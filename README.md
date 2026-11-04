@@ -1,0 +1,77 @@
+# Livraria e Leitor de E-books
+
+Plataforma de livraria digital com leitor de e-books integrado (web e mobile), inspirada no Kindle. Projeto de estágio técnico.
+
+## Stack
+
+| Camada | Tecnologia |
+|---|---|
+| API | AdonisJS v7, Lucid ORM, VineJS |
+| Web | Next.js (App Router), shadcn/ui, Tailwind |
+| Mobile | React Native + Expo |
+| Banco | PostgreSQL |
+| Arquivos | Drive local em dev, S3/MinIO em produção |
+
+## Estrutura
+
+```
+livraria-ebooks/
+  apps/
+    backend/   API REST (AdonisJS)
+    web/       Loja, biblioteca, leitor e painel admin (Next.js)
+    mobile/    App (Expo)
+  docs/        Guias e modelagem
+  docker-compose.yml   PostgreSQL para desenvolvimento
+```
+
+O starter `--kit=api` do AdonisJS gera um projeto simples na raiz; o conteúdo dele vai dentro de `apps/backend`.
+
+## Requisitos
+
+- Node.js 24 ou superior (exigência do AdonisJS v7)
+- Docker e Docker Compose
+- Git
+
+## Como rodar a API localmente
+
+Com Docker Desktop aberto, execute na raiz do projeto (PowerShell):
+
+```powershell
+docker compose up -d --wait postgres
+Set-Location apps/backend
+npm ci
+```
+
+Na primeira configuração, crie o ambiente local e gere sua chave:
+
+```powershell
+if (-not (Test-Path .env)) {
+  Copy-Item .env.example .env
+  node ace generate:key
+}
+```
+
+Depois, prepare o banco e inicie a API:
+
+```powershell
+node ace migration:run
+npm run dev
+```
+
+A API responde em `http://127.0.0.1:3333`. As credenciais PostgreSQL do `.env.example` correspondem ao `docker-compose.yml` e servem para desenvolvimento local. O `.env` fica fora do Git.
+
+A configuração inicial usa PostgreSQL, tokens com validade de 7 dias e limite de 5 requisições de login por minuto por IP. O limitador usa memória, adequada para uma única instância local; seus contadores reiniciam com o processo.
+
+Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o campo `data.token` da resposta de cadastro ou login para a variável `@token` desse arquivo.
+
+Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
+
+Ainda não há seeders, CRUDs da livraria, aplicação web ou aplicação mobile. O armazenamento de arquivos será configurado quando o módulo de uploads for implementado; o Compose atual contém apenas PostgreSQL.
+
+Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
+
+## Documentação
+
+- `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
+- `docs/02-entidades-para-o-diagrama.md`: entidades, campos, relacionamentos e regras extraídas do descritivo, para apoiar o diagrama SQL
+- `docs/03-roadmap.md`: ordem sugerida de implementação

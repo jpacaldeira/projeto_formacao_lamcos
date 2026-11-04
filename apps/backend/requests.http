@@ -1,0 +1,31 @@
+@baseUrl = http://127.0.0.1:3333/api/v1
+# Copie data.token da resposta de cadastro ou login para esta variável.
+@token = COLE_O_TOKEN_AQUI
+
+### Cadastro
+POST {{baseUrl}}/auth/signup
+Content-Type: application/json
+
+{
+  "fullName": "Teste",
+  "email": "teste@teste.com",
+  "password": "12345678",
+  "passwordConfirmation": "12345678"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "teste@teste.com",
+  "password": "12345678"
+}
+
+### Perfil (precisa de token)
+GET {{baseUrl}}/account/profile
+Authorization: Bearer {{token}}
+
+### Logout (precisa de token)
+POST {{baseUrl}}/account/logout
+Authorization: Bearer {{token}}
