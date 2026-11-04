@@ -1,0 +1,49 @@
+@baseUrl = http://127.0.0.1:3333/api/v1
+@token = COLE_O_TOKEN_AQUI
+@authorId = 1
+
+### Login com usuário de desenvolvimento (criado por node ace db:seed)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "editor@livraria.test",
+  "password": "DevAutores123!"
+}
+
+### Criar autor (copie data.token do login para @token)
+POST {{baseUrl}}/authors
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Machado de Assis",
+  "bio": "Escritor brasileiro.",
+  "nationality": "Brasileira",
+  "birthDate": "1839-06-21"
+}
+
+### Listar autores com busca e paginação
+GET {{baseUrl}}/authors?page=1&perPage=20&search=machado
+Authorization: Bearer {{token}}
+
+### Consultar um autor
+GET {{baseUrl}}/authors/{{authorId}}
+Authorization: Bearer {{token}}
+
+### Alterar somente os campos enviados
+PATCH {{baseUrl}}/authors/{{authorId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "bio": "Biografia atualizada."
+}
+
+### Remover foto
+DELETE {{baseUrl}}/authors/{{authorId}}/photo
+Authorization: Bearer {{token}}
+
+### Excluir autor sem vínculos com livros
+DELETE {{baseUrl}}/authors/{{authorId}}
+Authorization: Bearer {{token}}

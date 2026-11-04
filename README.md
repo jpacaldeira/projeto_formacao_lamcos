@@ -51,10 +51,12 @@ if (-not (Test-Path .env)) {
 }
 ```
 
-Depois, prepare o banco e inicie a API:
+Depois, atualize os arquivos gerados, prepare o banco e inicie a API:
 
 ```powershell
+node ace codegen
 node ace migration:run
+node ace db:seed
 npm run dev
 ```
 
@@ -66,7 +68,7 @@ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o ca
 
 Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
 
-Ainda não há seeders, CRUDs da livraria, aplicação web ou aplicação mobile. O armazenamento de arquivos será configurado quando o módulo de uploads for implementado; o Compose atual contém apenas PostgreSQL.
+O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos, endpoints e testes. Os outros módulos, a aplicação web e a aplicação mobile serão implementados nas próximas etapas. O Compose contém PostgreSQL; fotos de autores usam o Drive local.
 
 Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
 
@@ -75,3 +77,4 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
 - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
 - `docs/02-entidades-para-o-diagrama.md`: entidades, campos, relacionamentos e regras extraídas do descritivo, para apoiar o diagrama SQL
 - `docs/03-roadmap.md`: ordem sugerida de implementação
+- `docs/04-crud-autores.md`: arquivos, regras, permissões, fotos, endpoints e testes de autores

@@ -20,6 +20,15 @@ router
   .group(() => {
     router
       .group(() => {
+        router.post('authors/:id/photo', [controllers.Authors, 'photo'])
+        router.delete('authors/:id/photo', [controllers.Authors, 'removePhoto'])
+        router.resource('authors', controllers.Authors).apiOnly()
+      })
+      .use(middleware.auth())
+      .use(middleware.catalog())
+
+    router
+      .group(() => {
         router.post('signup', [controllers.NewAccount, 'store'])
         router.post('login', [controllers.AccessTokens, 'store']).use(loginThrottle)
       })

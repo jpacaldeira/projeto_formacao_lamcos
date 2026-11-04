@@ -17,6 +17,22 @@ export const createAuthorValidator = vine.create({
 })
 
 export const updateAuthorValidator = vine.create({
-  name: name().optional(),
+  name: name()
+    .optional()
+    .requiredWhen((field) => field.value !== undefined),
   ...optionalFields(),
+})
+
+export const listAuthorsValidator = vine.create({
+  page: vine.number().min(1).max(2_147_483_647).withoutDecimals().optional(),
+  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
+  search: vine.string().trim().maxLength(255).optional(),
+})
+
+export const authorIdValidator = vine.create({
+  id: vine.number().min(1).max(2_147_483_647).withoutDecimals(),
+})
+
+export const authorPhotoValidator = vine.create({
+  photo: vine.file({ size: '2mb', extnames: ['jpg', 'jpeg', 'png', 'webp'] }),
 })

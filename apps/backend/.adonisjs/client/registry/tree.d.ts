@@ -2,6 +2,20 @@
 import type { routes } from './index.ts'
 
 export interface ApiDefinition {
+  drive: {
+    authors: {
+      serve: typeof routes['drive.authors.serve']
+    }
+  }
+  authors: {
+    photo: typeof routes['authors.photo']
+    removePhoto: typeof routes['authors.remove_photo']
+    index: typeof routes['authors.index']
+    store: typeof routes['authors.store']
+    show: typeof routes['authors.show']
+    update: typeof routes['authors.update']
+    destroy: typeof routes['authors.destroy']
+  }
   auth: {
     newAccount: {
       store: typeof routes['auth.new_account.store']

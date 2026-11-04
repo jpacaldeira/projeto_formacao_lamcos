@@ -15,6 +15,12 @@ export default class AuthMiddleware {
     } = {}
   ) {
     await ctx.auth.authenticateUsing(options.guards)
+    if (!ctx.auth.getUserOrFail().isActive) {
+      return ctx.response.forbidden({
+        code: 'ACCOUNT_INACTIVE',
+        message: 'Esta conta está inativa.',
+      })
+    }
     return next()
   }
 }

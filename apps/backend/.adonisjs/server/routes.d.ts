@@ -4,21 +4,47 @@ type ParamValue = string | number | bigint | boolean
 
 export type ScannedRoutes = {
   ALL: {
+    'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'authors.remove_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'authors.index': { paramsTuple?: []; params?: {} }
+    'authors.store': { paramsTuple?: []; params?: {} }
+    'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'authors.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'auth.new_account.store': { paramsTuple?: []; params?: {} }
     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
   }
   GET: {
+    'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'authors.index': { paramsTuple?: []; params?: {} }
+    'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
   }
   HEAD: {
+    'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'authors.index': { paramsTuple?: []; params?: {} }
+    'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'profile.profile.show': { paramsTuple?: []; params?: {} }
   }
   POST: {
+    'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'authors.store': { paramsTuple?: []; params?: {} }
     'auth.new_account.store': { paramsTuple?: []; params?: {} }
     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
+  }
+  DELETE: {
+    'authors.remove_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'authors.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  PUT: {
+    'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  PATCH: {
+    'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {
