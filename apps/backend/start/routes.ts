@@ -24,6 +24,7 @@ router
         router.delete('authors/:id/photo', [controllers.Authors, 'removePhoto'])
         router.resource('authors', controllers.Authors).apiOnly()
         router.resource('categories', () => import('#controllers/categories_controller')).apiOnly()
+        router.resource('books', () => import('#controllers/books_controller')).apiOnly()
       })
       .use(middleware.auth())
       .use(middleware.catalog())

@@ -68,7 +68,7 @@ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o ca
 
 Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
 
-O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos, endpoints e testes. Os outros módulos, a aplicação web e a aplicação mobile serão implementados nas próximas etapas. O Compose contém PostgreSQL; fotos de autores usam o Drive local.
+O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. Categorias têm hierarquia de até dois níveis. O núcleo de livros inclui cadastro, vínculos, auditoria e exclusão lógica; publicação exige os requisitos descritos em `docs/05-crud-livros.md`, e o upload de capa/e-book será implementado na próxima etapa. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos, endpoints e testes de autores. Os módulos seguintes, a aplicação web e a aplicação mobile serão implementados nas próximas etapas. O Compose contém PostgreSQL; fotos de autores usam o Drive local.
 
 Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
 
@@ -78,4 +78,5 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
 - `docs/02-entidades-para-o-diagrama.md`: entidades, campos, relacionamentos e regras extraídas do descritivo, para apoiar o diagrama SQL
 - `docs/03-roadmap.md`: ordem sugerida de implementação
 - `docs/04-crud-autores.md`: arquivos, regras, permissões, fotos, endpoints e testes de autores
+- `docs/05-crud-livros.md`: cadastro de livros, vínculos, publicação, exclusão lógica e testes
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

@@ -41,6 +41,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido 
 - A revisão retroativa de autores usa `8cec066` como início e `56839d3` como fim: [relatório de autores](reviews/autores/README.md).
 - A configuração do próprio Orelha tem uma revisão separada: [relatório do harness](reviews/harness/README.md).
 - A correção da migration de categorias tem [diagnóstico com evidências](reviews/correcao-migration-categorias/DIAGNOSTICO.md) e [revisão Git/Graphify](reviews/correcao-migration-categorias/review.html).
+- A integração de livros tem [resultados de verificação](reviews/livros/VERIFICACAO.md) e [revisão Git/Graphify](reviews/livros/review.html).
 - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
 - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
 - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.

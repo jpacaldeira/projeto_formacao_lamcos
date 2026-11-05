@@ -16,6 +16,20 @@ export interface ApiDefinition {
     update: typeof routes['authors.update']
     destroy: typeof routes['authors.destroy']
   }
+  categories: {
+    index: typeof routes['categories.index']
+    store: typeof routes['categories.store']
+    show: typeof routes['categories.show']
+    update: typeof routes['categories.update']
+    destroy: typeof routes['categories.destroy']
+  }
+  books: {
+    index: typeof routes['books.index']
+    store: typeof routes['books.store']
+    show: typeof routes['books.show']
+    update: typeof routes['books.update']
+    destroy: typeof routes['books.destroy']
+  }
   auth: {
     newAccount: {
       store: typeof routes['auth.new_account.store']

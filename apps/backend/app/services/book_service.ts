@@ -1,0 +1,262 @@
+import { DateTime } from 'luxon'
+import db from '@adonisjs/lucid/services/db'
+import type { QueryClientContract } from '@adonisjs/lucid/types/database'
+import type { Infer } from '@vinejs/vine/types'
+import Book from '#models/book'
+import { recordAudit } from '#services/audit_service'
+import type { BookRelations } from '#transformers/book_transformer'
+import type { createBookValidator, updateBookValidator } from '#validators/book'
+
+export type CreateBookData = Infer<typeof createBookValidator>
+export type UpdateBookData = Infer<typeof updateBookValidator>
+export type BookRelationField = 'authorIds' | 'categoryIds'
+
+export class BookRelationsError extends Error {
+  readonly code = 'BOOK_RELATION_NOT_FOUND'
+
+  constructor(
+    readonly field: BookRelationField,
+    readonly missingIds: number[]
+  ) {
+    super(`Um ou mais IDs enviados em ${field} não existem.`)
+    this.name = 'BookRelationsError'
+  }
+}
+
+export class BookPromoPriceError extends Error {
+  readonly code = 'INVALID_PROMO_PRICE'
+
+  constructor() {
+    super('O preço promocional deve ser menor que o preço normal.')
+    this.name = 'BookPromoPriceError'
+  }
+}
+
+export class BookPublicationError extends Error {
+  readonly code = 'BOOK_PUBLICATION_INCOMPLETE'
+
+  constructor(readonly missingFields: string[]) {
+    super('Para publicar, o livro precisa de capa, e-book com formato, autor e categoria.')
+    this.name = 'BookPublicationError'
+  }
+}
+
+async function loadRelationIds(client: QueryClientContract, bookIds: number[]) {
+  const relations = new Map<number, BookRelations>(
+    bookIds.map((id) => [id, { authorIds: [], categoryIds: [] }])
+  )
+  if (bookIds.length === 0) return relations
+
+  const authors = await client
+    .from('author_book')
+    .whereIn('book_id', bookIds)
+    .select('book_id', 'author_id')
+    .orderBy('author_id', 'asc')
+  const categories = await client
+    .from('category_book')
+    .whereIn('book_id', bookIds)
+    .select('book_id', 'category_id')
+    .orderBy('category_id', 'asc')
+
+  for (const row of authors) {
+    relations.get(Number(row.book_id))?.authorIds.push(Number(row.author_id))
+  }
+  for (const row of categories) {
+    relations.get(Number(row.book_id))?.categoryIds.push(Number(row.category_id))
+  }
+
+  return relations
+}
+
+async function assertIdsExist(
+  client: QueryClientContract,
+  table: 'authors' | 'categories',
+  ids: number[],
+  field: BookRelationField
+) {
+  if (ids.length === 0) return
+  const rows = await client.from(table).whereIn('id', ids).select('id')
+  const existing = new Set(rows.map((row) => Number(row.id)))
+  const missing = ids.filter((id) => !existing.has(id))
+  if (missing.length) throw new BookRelationsError(field, missing)
+}
+
+async function replaceRelation(
+  client: QueryClientContract,
+  table: 'author_book' | 'category_book',
+  idColumn: 'author_id' | 'category_id',
+  bookId: number,
+  ids: number[]
+) {
+  await client.from(table).where('book_id', bookId).delete()
+  if (ids.length === 0) return
+
+  await client
+    .insertQuery()
+    .table(table)
+    .insert(ids.map((id) => ({ book_id: bookId, [idColumn]: id })))
+}
+
+function auditValues(book: Book, relations: BookRelations): Record<string, unknown> {
+  return {
+    ...(book.toJSON() as Record<string, unknown>),
+    authorIds: relations.authorIds,
+    categoryIds: relations.categoryIds,
+  }
+}
+
+function assertPromoPrice(price: number, promoPrice: number | null) {
+  if (promoPrice !== null && promoPrice >= price) throw new BookPromoPriceError()
+}
+
+function assertPublishable(
+  book: Pick<Book, 'status' | 'coverPath' | 'ebookPath' | 'format'>,
+  relations: BookRelations
+) {
+  if (book.status !== 'published') return
+
+  const missing: string[] = []
+  if (!book.coverPath?.trim()) missing.push('cover')
+  if (!book.ebookPath?.trim()) missing.push('ebook')
+  if (!book.format) missing.push('format')
+  if (relations.authorIds.length === 0) missing.push('authorIds')
+  if (relations.categoryIds.length === 0) missing.push('categoryIds')
+  if (missing.length) throw new BookPublicationError(missing)
+}
+
+export default class BookService {
+  static async create(data: CreateBookData, userId: number) {
+    const { authorIds = [], categoryIds = [], price, ...bookData } = data
+    const promoPrice = bookData.promoPrice ?? null
+    assertPromoPrice(price, promoPrice)
+
+    return db.transaction(async (trx) => {
+      await assertIdsExist(trx, 'authors', authorIds, 'authorIds')
+      await assertIdsExist(trx, 'categories', categoryIds, 'categoryIds')
+      assertPublishable(
+        {
+          status: bookData.status,
+          coverPath: null,
+          ebookPath: null,
+          format: bookData.format ?? null,
+        },
+        { authorIds, categoryIds }
+      )
+
+      const book = await Book.create(
+        {
+          ...bookData,
+          price: price.toFixed(2),
+          isbn: bookData.isbn ?? null,
+          subtitle: bookData.subtitle ?? null,
+          promoPrice: promoPrice === null ? null : promoPrice.toFixed(2),
+          format: bookData.format ?? null,
+        },
+        { client: trx }
+      )
+
+      await replaceRelation(trx, 'author_book', 'author_id', book.id, authorIds)
+      await replaceRelation(trx, 'category_book', 'category_id', book.id, categoryIds)
+      const relationMap = await loadRelationIds(trx, [book.id])
+      const relations = relationMap.get(book.id)!
+      await recordAudit(trx, {
+        userId,
+        action: 'create',
+        entityType: 'books',
+        entityId: book.id,
+        oldValues: null,
+        newValues: auditValues(book, relations),
+      })
+
+      return book
+    })
+  }
+
+  static async update(id: number, data: UpdateBookData, userId: number) {
+    const { authorIds, categoryIds, price, promoPrice, ...bookData } = data
+
+    return db.transaction(async (trx) => {
+      const book = await Book.query({ client: trx })
+        .where('id', id)
+        .whereNull('deleted_at')
+        .forUpdate()
+        .first()
+      if (!book) return null
+
+      const oldRelationMap = await loadRelationIds(trx, [book.id])
+      const oldRelations = oldRelationMap.get(book.id)!
+      const oldValues = auditValues(book, oldRelations)
+      const nextPrice = price ?? Number(book.price)
+      const currentPromoPrice = book.promoPrice === null ? null : Number(book.promoPrice)
+      const nextPromoPrice = promoPrice === undefined ? currentPromoPrice : promoPrice
+      assertPromoPrice(nextPrice, nextPromoPrice)
+
+      if (authorIds !== undefined) await assertIdsExist(trx, 'authors', authorIds, 'authorIds')
+      if (categoryIds !== undefined)
+        await assertIdsExist(trx, 'categories', categoryIds, 'categoryIds')
+
+      book.merge({
+        ...bookData,
+        ...(price !== undefined ? { price: price.toFixed(2) } : {}),
+        ...(promoPrice !== undefined
+          ? { promoPrice: promoPrice === null ? null : promoPrice.toFixed(2) }
+          : {}),
+      })
+      assertPublishable(book, {
+        authorIds: authorIds ?? oldRelations.authorIds,
+        categoryIds: categoryIds ?? oldRelations.categoryIds,
+      })
+      await book.save()
+
+      if (authorIds !== undefined) {
+        await replaceRelation(trx, 'author_book', 'author_id', book.id, authorIds)
+      }
+      if (categoryIds !== undefined) {
+        await replaceRelation(trx, 'category_book', 'category_id', book.id, categoryIds)
+      }
+
+      const newRelationMap = await loadRelationIds(trx, [book.id])
+      const newRelations = newRelationMap.get(book.id)!
+      await recordAudit(trx, {
+        userId,
+        action: 'update',
+        entityType: 'books',
+        entityId: book.id,
+        oldValues,
+        newValues: auditValues(book, newRelations),
+      })
+
+      return book
+    })
+  }
+
+  static async softDelete(id: number, userId: number) {
+    return db.transaction(async (trx) => {
+      const book = await Book.query({ client: trx })
+        .where('id', id)
+        .whereNull('deleted_at')
+        .forUpdate()
+        .first()
+      if (!book) return null
+
+      const relationMap = await loadRelationIds(trx, [book.id])
+      const relations = relationMap.get(book.id)!
+      const oldValues = auditValues(book, relations)
+      book.deletedAt = DateTime.utc()
+      await book.save()
+      await recordAudit(trx, {
+        userId,
+        action: 'delete',
+        entityType: 'books',
+        entityId: book.id,
+        oldValues,
+        newValues: null,
+      })
+      return book
+    })
+  }
+
+  static async relationIds(bookIds: number[]) {
+    return loadRelationIds(db.connection(), bookIds)
+  }
+}

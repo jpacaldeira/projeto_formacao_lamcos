@@ -6,12 +6,22 @@
 /// <reference path="./manifest.d.ts" />
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
 import type AuthorTransformer from '#transformers/author_transformer'
+import type BookTransformer from '#transformers/book_transformer'
+import type CategoryTransformer from '#transformers/category_transformer'
 import type UserTransformer from '#transformers/user_transformer'
 
 export namespace Data {
   export type Author = InferData<AuthorTransformer>
   export namespace Author {
     export type Variants = InferVariants<AuthorTransformer>
+  }
+  export type Book = InferData<BookTransformer>
+  export namespace Book {
+    export type Variants = InferVariants<BookTransformer>
+  }
+  export type Category = InferData<CategoryTransformer>
+  export namespace Category {
+    export type Variants = InferVariants<CategoryTransformer>
   }
   export type User = InferData<UserTransformer>
   export namespace User {

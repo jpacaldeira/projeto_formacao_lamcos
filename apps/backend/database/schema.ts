@@ -53,6 +53,15 @@ export class AuthAccessTokenSchema extends BaseModel {
   declare updatedAt: DateTime | null
 }
 
+export class AuthorBookSchema extends BaseModel {
+  static $columns = ['authorId', 'bookId'] as const
+  $columns = AuthorBookSchema.$columns
+  @column({ isPrimary: true })
+  declare authorId: number
+  @column()
+  declare bookId: number
+}
+
 export class AuthorSchema extends BaseModel {
   static $columns = ['bio', 'birthDate', 'createdAt', 'id', 'name', 'nationality', 'photoPath', 'updatedAt'] as const
   $columns = AuthorSchema.$columns
@@ -72,6 +81,75 @@ export class AuthorSchema extends BaseModel {
   declare photoPath: string | null
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+}
+
+export class BookSchema extends BaseModel {
+  static $columns = ['averageRating', 'coverPath', 'createdAt', 'deletedAt', 'ebookPath', 'format', 'id', 'isbn', 'language', 'pageCount', 'price', 'promoPrice', 'publicationYear', 'publisher', 'status', 'subtitle', 'synopsis', 'title', 'updatedAt'] as const
+  $columns = BookSchema.$columns
+  @column()
+  declare averageRating: string | null
+  @column()
+  declare coverPath: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column.dateTime()
+  declare deletedAt: DateTime | null
+  @column()
+  declare ebookPath: string | null
+  @column()
+  declare format: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare isbn: string | null
+  @column()
+  declare language: string
+  @column()
+  declare pageCount: number
+  @column()
+  declare price: string
+  @column()
+  declare promoPrice: string | null
+  @column()
+  declare publicationYear: number
+  @column()
+  declare publisher: string
+  @column()
+  declare status: string
+  @column()
+  declare subtitle: string | null
+  @column()
+  declare synopsis: string
+  @column()
+  declare title: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+}
+
+export class CategorySchema extends BaseModel {
+  static $columns = ['description', 'displayOrder', 'id', 'name', 'parentId', 'slug'] as const
+  $columns = CategorySchema.$columns
+  @column()
+  declare description: string | null
+  @column()
+  declare displayOrder: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare name: string
+  @column()
+  declare parentId: number | null
+  @column()
+  declare slug: string
+}
+
+export class CategoryBookSchema extends BaseModel {
+  static $columns = ['bookId', 'categoryId'] as const
+  $columns = CategoryBookSchema.$columns
+  @column()
+  declare bookId: number
+  @column({ isPrimary: true })
+  declare categoryId: number
 }
 
 export class UserSchema extends BaseModel {

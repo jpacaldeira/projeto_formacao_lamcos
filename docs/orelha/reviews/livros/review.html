@@ -1,0 +1,2506 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — livros</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: livros</h1>
+<p>Base <code>78577b0e399a</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-05T19:42:54Z">2026-11-05T19:42:54Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>20</div><div class="card"><b>Grafo base</b><br>402 nós · 627 relações</div><div class="card"><b>Grafo atual</b><br>471 nós · 792 relações</div><div class="card"><b>Delta estrutural</b><br>69 new nodes, 165 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/data.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/index.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/schema.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/tree.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/controllers.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/routes.d.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/controllers/books_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/models/book.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/book_service.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/category_service.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/transformers/book_transformer.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/validators/book.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/books.http</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/migrations/1793984400000_create_books_and_pivots_tables.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/schema.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/functional/books.spec.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>docs/05-crud-livros.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/orelha/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/README.md b/README.md
+index 0df3177..d705437 100644
+--- a/README.md
++++ b/README.md
+@@ -68,7 +68,7 @@ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o ca
+ 
+ Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
+ 
+-O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos, endpoints e testes. Os outros módulos, a aplicação web e a aplicação mobile serão implementados nas próximas etapas. O Compose contém PostgreSQL; fotos de autores usam o Drive local.
++O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. Categorias têm hierarquia de até dois níveis. O núcleo de livros inclui cadastro, vínculos, auditoria e exclusão lógica; publicação exige os requisitos descritos em `docs/05-crud-livros.md`, e o upload de capa/e-book será implementado na próxima etapa. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos, endpoints e testes de autores. Os módulos seguintes, a aplicação web e a aplicação mobile serão implementados nas próximas etapas. O Compose contém PostgreSQL; fotos de autores usam o Drive local.
+ 
+ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
+ 
+@@ -78,4 +78,5 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
+ - `docs/02-entidades-para-o-diagrama.md`: entidades, campos, relacionamentos e regras extraídas do descritivo, para apoiar o diagrama SQL
+ - `docs/03-roadmap.md`: ordem sugerida de implementação
+ - `docs/04-crud-autores.md`: arquivos, regras, permissões, fotos, endpoints e testes de autores
++- `docs/05-crud-livros.md`: cadastro de livros, vínculos, publicação, exclusão lógica e testes
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/.adonisjs/client/data.d.ts b/apps/backend/.adonisjs/client/data.d.ts
+index 520b009..b29cc65 100644
+--- a/apps/backend/.adonisjs/client/data.d.ts
++++ b/apps/backend/.adonisjs/client/data.d.ts
+@@ -6,6 +6,8 @@
+ /// &lt;reference path=&quot;./manifest.d.ts&quot; /&gt;
+ import type { InferData, InferVariants } from &#x27;@adonisjs/core/types/transformers&#x27;
+ import type AuthorTransformer from &#x27;#transformers/author_transformer&#x27;
++import type BookTransformer from &#x27;#transformers/book_transformer&#x27;
++import type CategoryTransformer from &#x27;#transformers/category_transformer&#x27;
+ import type UserTransformer from &#x27;#transformers/user_transformer&#x27;
+ 
+ export namespace Data {
+@@ -13,6 +15,14 @@ export namespace Data {
+   export namespace Author {
+     export type Variants = InferVariants&lt;AuthorTransformer&gt;
+   }
++  export type Book = InferData&lt;BookTransformer&gt;
++  export namespace Book {
++    export type Variants = InferVariants&lt;BookTransformer&gt;
++  }
++  export type Category = InferData&lt;CategoryTransformer&gt;
++  export namespace Category {
++    export type Variants = InferVariants&lt;CategoryTransformer&gt;
++  }
+   export type User = InferData&lt;UserTransformer&gt;
+   export namespace User {
+     export type Variants = InferVariants&lt;UserTransformer&gt;
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index 0a1960c..f1d5bae 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -56,6 +56,66 @@ const routes = {
+     tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;authors&quot;],[1,&quot;id&quot;]],
+     types: placeholder as Registry[&#x27;authors.destroy&#x27;][&#x27;types&#x27;],
+   },
++  &#x27;categories.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/categories&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;categories&quot;]],
++    types: placeholder as Registry[&#x27;categories.index&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;categories.store&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/categories&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;categories&quot;]],
++    types: placeholder as Registry[&#x27;categories.store&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;categories.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/categories/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;categories&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;categories.show&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;categories.update&#x27;: {
++    methods: [&quot;PUT&quot;,&quot;PATCH&quot;],
++    pattern: &#x27;/api/v1/categories/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;categories&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;categories.update&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;categories.destroy&#x27;: {
++    methods: [&quot;DELETE&quot;],
++    pattern: &#x27;/api/v1/categories/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;categories&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;categories.destroy&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;books.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/books&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;]],
++    types: placeholder as Registry[&#x27;books.index&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;books.store&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/books&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;]],
++    types: placeholder as Registry[&#x27;books.store&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;books.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/books/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;books.show&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;books.update&#x27;: {
++    methods: [&quot;PUT&quot;,&quot;PATCH&quot;],
++    pattern: &#x27;/api/v1/books/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;books.update&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;books.destroy&#x27;: {
++    methods: [&quot;DELETE&quot;],
++    pattern: &#x27;/api/v1/books/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;books.destroy&#x27;][&#x27;types&#x27;],
++  },
+   &#x27;auth.new_account.store&#x27;: {
+     methods: [&quot;POST&quot;],
+     pattern: &#x27;/api/v1/auth/signup&#x27;,
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 75e2b31..48af6fd 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -112,6 +112,136 @@ export interface Registry {
+       rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+     }
+   }
++  &#x27;categories.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/categories&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).listCategoriesValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;categories.store&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/categories&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).createCategoryValidator)&gt;&gt;
++      paramsTuple: []
++      params: {}
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).createCategoryValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;categories.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/categories/:id&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).categoryIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;categories.update&#x27;: {
++    methods: [&quot;PUT&quot;,&quot;PATCH&quot;]
++    pattern: &#x27;/api/v1/categories/:id&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).updateCategoryValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).categoryIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).updateCategoryValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).categoryIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;categories.destroy&#x27;: {
++    methods: [&quot;DELETE&quot;]
++    pattern: &#x27;/api/v1/categories/:id&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).categoryIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).categoryIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;books.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/books&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).listBooksValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;books.store&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/books&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).createBookValidator)&gt;&gt;
++      paramsTuple: []
++      params: {}
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).createBookValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;books.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/books/:id&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;books.update&#x27;: {
++    methods: [&quot;PUT&quot;,&quot;PATCH&quot;]
++    pattern: &#x27;/api/v1/books/:id&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).updateBookValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).updateBookValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;books.destroy&#x27;: {
++    methods: [&quot;DELETE&quot;]
++    pattern: &#x27;/api/v1/books/:id&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
+   &#x27;auth.new_account.store&#x27;: {
+     methods: [&quot;POST&quot;]
+     pattern: &#x27;/api/v1/auth/signup&#x27;
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index d12ed53..c2e7f42 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -16,6 +16,20 @@ export interface ApiDefinition {
+     update: typeof routes[&#x27;authors.update&#x27;]
+     destroy: typeof routes[&#x27;authors.destroy&#x27;]
+   }
++  categories: {
++    index: typeof routes[&#x27;categories.index&#x27;]
++    store: typeof routes[&#x27;categories.store&#x27;]
++    show: typeof routes[&#x27;categories.show&#x27;]
++    update: typeof routes[&#x27;categories.update&#x27;]
++    destroy: typeof routes[&#x27;categories.destroy&#x27;]
++  }
++  books: {
++    index: typeof routes[&#x27;books.index&#x27;]
++    store: typeof routes[&#x27;books.store&#x27;]
++    show: typeof routes[&#x27;books.show&#x27;]
++    update: typeof routes[&#x27;books.update&#x27;]
++    destroy: typeof routes[&#x27;books.destroy&#x27;]
++  }
+   auth: {
+     newAccount: {
+       store: typeof routes[&#x27;auth.new_account.store&#x27;]
+diff --git a/apps/backend/.adonisjs/server/controllers.ts b/apps/backend/.adonisjs/server/controllers.ts
+index 43c4b4b..41e33bd 100644
+--- a/apps/backend/.adonisjs/server/controllers.ts
++++ b/apps/backend/.adonisjs/server/controllers.ts
+@@ -6,6 +6,8 @@
+ export const controllers = {
+   AccessTokens: () =&gt; import(&#x27;#controllers/access_tokens_controller&#x27;),
+   Authors: () =&gt; import(&#x27;#controllers/authors_controller&#x27;),
++  Books: () =&gt; import(&#x27;#controllers/books_controller&#x27;),
++  Categories: () =&gt; import(&#x27;#controllers/categories_controller&#x27;),
+   NewAccount: () =&gt; import(&#x27;#controllers/new_account_controller&#x27;),
+   Profile: () =&gt; import(&#x27;#controllers/profile_controller&#x27;),
+ }
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 71e4d13..8533185 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -12,6 +12,16 @@ export type ScannedRoutes = {
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;categories.store&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;categories.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;books.store&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;books.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;auth.new_account.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;auth.access_tokens.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;profile.profile.show&#x27;: { paramsTuple?: []; params?: {} }
+@@ -21,17 +31,27 @@ export type ScannedRoutes = {
+     &#x27;drive.authors.serve&#x27;: { paramsTuple: [...ParamValue[]]; params: {&#x27;*&#x27;: ParamValue[]} }
+     &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;categories.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;books.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;profile.profile.show&#x27;: { paramsTuple?: []; params?: {} }
+   }
+   HEAD: {
+     &#x27;drive.authors.serve&#x27;: { paramsTuple: [...ParamValue[]]; params: {&#x27;*&#x27;: ParamValue[]} }
+     &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;categories.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;books.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;profile.profile.show&#x27;: { paramsTuple?: []; params?: {} }
+   }
+   POST: {
+     &#x27;authors.photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.store&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;categories.store&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;books.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;auth.new_account.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;auth.access_tokens.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;profile.access_tokens.destroy&#x27;: { paramsTuple?: []; params?: {} }
+@@ -39,12 +59,18 @@ export type ScannedRoutes = {
+   DELETE: {
+     &#x27;authors.remove_photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+   }
+   PUT: {
+     &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+   }
+   PATCH: {
+     &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+   }
+ }
+ declare module &#x27;@adonisjs/core/types/http&#x27; {
+diff --git a/apps/backend/app/services/category_service.ts b/apps/backend/app/services/category_service.ts
+index 7f828ea..43a156f 100644
+--- a/apps/backend/app/services/category_service.ts
++++ b/apps/backend/app/services/category_service.ts
+@@ -164,7 +164,7 @@ export default class CategoryService {
+         if (constraint?.includes(&#x27;categories_parent_id&#x27;)) {
+           throw new CategoryServiceError(&#x27;CATEGORY_HAS_CHILDREN&#x27;)
+         }
+-        if (constraint?.includes(&#x27;book_category&#x27;)) {
++        if (constraint === &#x27;category_book_category_id_foreign&#x27;) {
+           throw new CategoryServiceError(&#x27;CATEGORY_HAS_BOOKS&#x27;)
+         }
+       }
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index d12aabb..77fa1dc 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -53,6 +53,15 @@ export class AuthAccessTokenSchema extends BaseModel {
+   declare updatedAt: DateTime | null
+ }
+ 
++export class AuthorBookSchema extends BaseModel {
++  static $columns = [&#x27;authorId&#x27;, &#x27;bookId&#x27;] as const
++  $columns = AuthorBookSchema.$columns
++  @column({ isPrimary: true })
++  declare authorId: number
++  @column()
++  declare bookId: number
++}
++
+ export class AuthorSchema extends BaseModel {
+   static $columns = [&#x27;bio&#x27;, &#x27;birthDate&#x27;, &#x27;createdAt&#x27;, &#x27;id&#x27;, &#x27;name&#x27;, &#x27;nationality&#x27;, &#x27;photoPath&#x27;, &#x27;updatedAt&#x27;] as const
+   $columns = AuthorSchema.$columns
+@@ -74,6 +83,75 @@ export class AuthorSchema extends BaseModel {
+   declare updatedAt: DateTime
+ }
+ 
++export class BookSchema extends BaseModel {
++  static $columns = [&#x27;averageRating&#x27;, &#x27;coverPath&#x27;, &#x27;createdAt&#x27;, &#x27;deletedAt&#x27;, &#x27;ebookPath&#x27;, &#x27;format&#x27;, &#x27;id&#x27;, &#x27;isbn&#x27;, &#x27;language&#x27;, &#x27;pageCount&#x27;, &#x27;price&#x27;, &#x27;promoPrice&#x27;, &#x27;publicationYear&#x27;, &#x27;publisher&#x27;, &#x27;status&#x27;, &#x27;subtitle&#x27;, &#x27;synopsis&#x27;, &#x27;title&#x27;, &#x27;updatedAt&#x27;] as const
++  $columns = BookSchema.$columns
++  @column()
++  declare averageRating: string | null
++  @column()
++  declare coverPath: string | null
++  @column.dateTime({ autoCreate: true })
++  declare createdAt: DateTime
++  @column.dateTime()
++  declare deletedAt: DateTime | null
++  @column()
++  declare ebookPath: string | null
++  @column()
++  declare format: string | null
++  @column({ isPrimary: true })
++  declare id: number
++  @column()
++  declare isbn: string | null
++  @column()
++  declare language: string
++  @column()
++  declare pageCount: number
++  @column()
++  declare price: string
++  @column()
++  declare promoPrice: string | null
++  @column()
++  declare publicationYear: number
++  @column()
++  declare publisher: string
++  @column()
++  declare status: string
++  @column()
++  declare subtitle: string | null
++  @column()
++  declare synopsis: string
++  @column()
++  declare title: string
++  @column.dateTime({ autoCreate: true, autoUpdate: true })
++  declare updatedAt: DateTime
++}
++
++export class CategorySchema extends BaseModel {
++  static $columns = [&#x27;description&#x27;, &#x27;displayOrder&#x27;, &#x27;id&#x27;, &#x27;name&#x27;, &#x27;parentId&#x27;, &#x27;slug&#x27;] as const
++  $columns = CategorySchema.$columns
++  @column()
++  declare description: string | null
++  @column()
++  declare displayOrder: number
++  @column({ isPrimary: true })
++  declare id: number
++  @column()
++  declare name: string
++  @column()
++  declare parentId: number | null
++  @column()
++  declare slug: string
++}
++
++export class CategoryBookSchema extends BaseModel {
++  static $columns = [&#x27;bookId&#x27;, &#x27;categoryId&#x27;] as const
++  $columns = CategoryBookSchema.$columns
++  @column()
++  declare bookId: number
++  @column({ isPrimary: true })
++  declare categoryId: number
++}
++
+ export class UserSchema extends BaseModel {
+   static $columns = [&#x27;createdAt&#x27;, &#x27;email&#x27;, &#x27;fullName&#x27;, &#x27;id&#x27;, &#x27;isActive&#x27;, &#x27;password&#x27;, &#x27;role&#x27;, &#x27;updatedAt&#x27;] as const
+   $columns = UserSchema.$columns
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index bdf25d6..84122d0 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -24,6 +24,7 @@ router
+         router.delete(&#x27;authors/:id/photo&#x27;, [controllers.Authors, &#x27;removePhoto&#x27;])
+         router.resource(&#x27;authors&#x27;, controllers.Authors).apiOnly()
+         router.resource(&#x27;categories&#x27;, () =&gt; import(&#x27;#controllers/categories_controller&#x27;)).apiOnly()
++        router.resource(&#x27;books&#x27;, () =&gt; import(&#x27;#controllers/books_controller&#x27;)).apiOnly()
+       })
+       .use(middleware.auth())
+       .use(middleware.catalog())
+diff --git a/docs/orelha/README.md b/docs/orelha/README.md
+index a33e7ab..6b47080 100644
+--- a/docs/orelha/README.md
++++ b/docs/orelha/README.md
+@@ -41,6 +41,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido
+ - A revisão retroativa de autores usa `8cec066` como início e `56839d3` como fim: [relatório de autores](reviews/autores/README.md).
+ - A configuração do próprio Orelha tem uma revisão separada: [relatório do harness](reviews/harness/README.md).
+ - A correção da migration de categorias tem [diagnóstico com evidências](reviews/correcao-migration-categorias/DIAGNOSTICO.md) e [revisão Git/Graphify](reviews/correcao-migration-categorias/review.html).
++- A integração de livros tem [resultados de verificação](reviews/livros/VERIFICACAO.md) e [revisão Git/Graphify](reviews/livros/review.html).
+ - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
+ - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
+ - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.
+--- /dev/null
++++ b/apps/backend/app/controllers/books_controller.ts
+@@ -0,0 +1,180 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
+
++import Book from &#x27;#models/book&#x27;
+
++import BookService, {
+
++  BookPromoPriceError,
+
++  BookRelationsError,
+
++  BookPublicationError,
+
++} from &#x27;#services/book_service&#x27;
+
++import BookTransformer, { toBookResource } from &#x27;#transformers/book_transformer&#x27;
+
++import {
+
++  bookIdValidator,
+
++  createBookValidator,
+
++  listBooksValidator,
+
++  updateBookValidator,
+
++} from &#x27;#validators/book&#x27;
+
++
+
++function isIsbnUniqueViolation(error: unknown) {
+
++  if (typeof error !== &#x27;object&#x27; || error === null) return false
+
++  return (
+
++    &#x27;code&#x27; in error &amp;&amp;
+
++    error.code === &#x27;23505&#x27; &amp;&amp;
+
++    &#x27;constraint&#x27; in error &amp;&amp;
+
++    error.constraint === &#x27;books_isbn_unique&#x27;
+
++  )
+
++}
+
++
+
++function relationForeignKeyField(error: unknown) {
+
++  if (typeof error !== &#x27;object&#x27; || error === null) return null
+
++  if (!(&#x27;code&#x27; in error) || error.code !== &#x27;23503&#x27; || !(&#x27;constraint&#x27; in error)) return null
+
++  if (error.constraint === &#x27;author_book_author_id_foreign&#x27;) return &#x27;authorIds&#x27;
+
++  if (error.constraint === &#x27;category_book_category_id_foreign&#x27;) return &#x27;categoryIds&#x27;
+
++  return null
+
++}
+
++
+
++export default class BooksController {
+
++  async index({ request, serialize }: HttpContext) {
+
++    const filters = await request.validateUsing(listBooksValidator)
+
++    const { page = 1, perPage = 20, search, status, format, authorId, categoryId } = filters
+
++
+
++    const query = Book.query().whereNull(&#x27;deleted_at&#x27;).orderBy(&#x27;title&#x27;, &#x27;asc&#x27;).orderBy(&#x27;id&#x27;, &#x27;asc&#x27;)
+
++
+
++    if (search) {
+
++      const escaped = search.replace(/[\\%_]/g, &#x27;\\$&amp;&#x27;)
+
++      query.where((builder) =&gt; {
+
++        builder
+
++          .whereILike(&#x27;title&#x27;, `%${escaped}%`)
+
++          .orWhereILike(&#x27;subtitle&#x27;, `%${escaped}%`)
+
++          .orWhereILike(&#x27;isbn&#x27;, `%${escaped}%`)
+
++      })
+
++    }
+
++    if (status) query.where(&#x27;status&#x27;, status)
+
++    if (format) query.where(&#x27;format&#x27;, format)
+
++    if (authorId) {
+
++      query.whereRaw(
+
++        &#x27;EXISTS (SELECT 1 FROM author_book WHERE author_book.book_id = books.id AND author_book.author_id = ?)&#x27;,
+
++        [authorId]
+
++      )
+
++    }
+
++    if (categoryId) {
+
++      query.whereRaw(
+
++        &#x27;EXISTS (SELECT 1 FROM category_book WHERE category_book.book_id = books.id AND category_book.category_id = ?)&#x27;,
+
++        [categoryId]
+
++      )
+
++    }
+
++
+
++    const books = await query.paginate(page, perPage)
+
++    books.baseUrl(&#x27;/api/v1/books&#x27;)
+
++    books.queryString({
+
++      perPage,
+
++      ...(search ? { search } : {}),
+
++      ...(status ? { status } : {}),
+
++      ...(format ? { format } : {}),
+
++      ...(authorId ? { authorId } : {}),
+
++      ...(categoryId ? { categoryId } : {}),
+
++    })
+
++
+
++    const relations = await BookService.relationIds(books.all().map((book) =&gt; book.id))
+
++    const resources = books
+
++      .all()
+
++      .map((book) =&gt;
+
++        toBookResource(book, relations.get(book.id) ?? { authorIds: [], categoryIds: [] })
+
++      )
+
++    return serialize(BookTransformer.paginate(resources, books.getMeta()))
+
++  }
+
++
+
++  async store({ request, response, auth, serialize }: HttpContext) {
+
++    const data = await request.validateUsing(createBookValidator)
+
++    try {
+
++      const book = await BookService.create(data, auth.getUserOrFail().id)
+
++      const relationMap = await BookService.relationIds([book.id])
+
++      const relations = relationMap.get(book.id)!
+
++      return response.created(
+
++        await serialize(BookTransformer.transform(toBookResource(book, relations)))
+
++      )
+
++    } catch (error) {
+
++      return this.handleMutationError(error, response)
+
++    }
+
++  }
+
++
+
++  async show({ params, response, serialize }: HttpContext) {
+
++    const { id } = await bookIdValidator.validate(params)
+
++    const book = await Book.query().where(&#x27;id&#x27;, id).whereNull(&#x27;deleted_at&#x27;).first()
+
++    if (!book) return this.notFound(response)
+
++
+
++    const relationMap = await BookService.relationIds([book.id])
+
++    const relations = relationMap.get(book.id)!
+
++    return serialize(BookTransformer.transform(toBookResource(book, relations)))
+
++  }
+
++
+
++  async update({ params, request, response, auth, serialize }: HttpContext) {
+
++    const { id } = await bookIdValidator.validate(params)
+
++    const data = await request.validateUsing(updateBookValidator)
+
++    if (Object.keys(data).length === 0) {
+
++      return response.unprocessableEntity({
+
++        code: &#x27;EMPTY_BOOK_UPDATE&#x27;,
+
++        message: &#x27;Envie pelo menos um campo de livro para alterar.&#x27;,
+
++        fields: [],
+
++      })
+
++    }
+
++
+
++    try {
+
++      const book = await BookService.update(id, data, auth.getUserOrFail().id)
+
++      if (!book) return this.notFound(response)
+
++      const relationMap = await BookService.relationIds([book.id])
+
++      const relations = relationMap.get(book.id)!
+
++      return serialize(BookTransformer.transform(toBookResource(book, relations)))
+
++    } catch (error) {
+
++      return this.handleMutationError(error, response)
+
++    }
+
++  }
+
++
+
++  async destroy({ params, response, auth }: HttpContext) {
+
++    const { id } = await bookIdValidator.validate(params)
+
++    const book = await BookService.softDelete(id, auth.getUserOrFail().id)
+
++    if (!book) return this.notFound(response)
+
++    return response.noContent()
+
++  }
+
++
+
++  private handleMutationError(error: unknown, response: HttpContext[&#x27;response&#x27;]) {
+
++    if (error instanceof BookPublicationError) {
+
++      return response.unprocessableEntity({
+
++        code: error.code,
+
++        message: error.message,
+
++        fields: error.missingFields.map((field) =&gt; ({ field, rule: &#x27;requiredForPublication&#x27; })),
+
++      })
+
++    }
+
++    if (error instanceof BookRelationsError) {
+
++      return response.unprocessableEntity({
+
++        code: error.code,
+
++        message: error.message,
+
++        fields: [{ field: error.field, ids: error.missingIds }],
+
++      })
+
++    }
+
++    if (error instanceof BookPromoPriceError) {
+
++      return response.unprocessableEntity({
+
++        code: error.code,
+
++        message: error.message,
+
++        fields: [{ field: &#x27;promoPrice&#x27;, rule: &#x27;lessThanPrice&#x27; }],
+
++      })
+
++    }
+
++    if (isIsbnUniqueViolation(error)) {
+
++      return response.conflict({
+
++        code: &#x27;BOOK_ISBN_CONFLICT&#x27;,
+
++        message: &#x27;Já existe um livro cadastrado com esse ISBN.&#x27;,
+
++      })
+
++    }
+
++    const relationField = relationForeignKeyField(error)
+
++    if (relationField) {
+
++      return response.unprocessableEntity({
+
++        code: &#x27;BOOK_RELATION_NOT_FOUND&#x27;,
+
++        message: &#x27;Um autor ou categoria deixou de existir durante a gravação.&#x27;,
+
++        fields: [{ field: relationField }],
+
++      })
+
++    }
+
++    throw error
+
++  }
+
++
+
++  private notFound(response: HttpContext[&#x27;response&#x27;]) {
+
++    return response.notFound({ code: &#x27;BOOK_NOT_FOUND&#x27;, message: &#x27;Livro não encontrado.&#x27; })
+
++  }
+
++}
+
+--- /dev/null
++++ b/apps/backend/app/models/book.ts
+@@ -0,0 +1,3 @@
++import { BookSchema } from &#x27;#database/schema&#x27;
+
++
+
++export default class Book extends BookSchema {}
+
+--- /dev/null
++++ b/apps/backend/app/services/book_service.ts
+@@ -0,0 +1,262 @@
++import { DateTime } from &#x27;luxon&#x27;
+
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
+
++import type { QueryClientContract } from &#x27;@adonisjs/lucid/types/database&#x27;
+
++import type { Infer } from &#x27;@vinejs/vine/types&#x27;
+
++import Book from &#x27;#models/book&#x27;
+
++import { recordAudit } from &#x27;#services/audit_service&#x27;
+
++import type { BookRelations } from &#x27;#transformers/book_transformer&#x27;
+
++import type { createBookValidator, updateBookValidator } from &#x27;#validators/book&#x27;
+
++
+
++export type CreateBookData = Infer&lt;typeof createBookValidator&gt;
+
++export type UpdateBookData = Infer&lt;typeof updateBookValidator&gt;
+
++export type BookRelationField = &#x27;authorIds&#x27; | &#x27;categoryIds&#x27;
+
++
+
++export class BookRelationsError extends Error {
+
++  readonly code = &#x27;BOOK_RELATION_NOT_FOUND&#x27;
+
++
+
++  constructor(
+
++    readonly field: BookRelationField,
+
++    readonly missingIds: number[]
+
++  ) {
+
++    super(`Um ou mais IDs enviados em ${field} não existem.`)
+
++    this.name = &#x27;BookRelationsError&#x27;
+
++  }
+
++}
+
++
+
++export class BookPromoPriceError extends Error {
+
++  readonly code = &#x27;INVALID_PROMO_PRICE&#x27;
+
++
+
++  constructor() {
+
++    super(&#x27;O preço promocional deve ser menor que o preço normal.&#x27;)
+
++    this.name = &#x27;BookPromoPriceError&#x27;
+
++  }
+
++}
+
++
+
++export class BookPublicationError extends Error {
+
++  readonly code = &#x27;BOOK_PUBLICATION_INCOMPLETE&#x27;
+
++
+
++  constructor(readonly missingFields: string[]) {
+
++    super(&#x27;Para publicar, o livro precisa de capa, e-book com formato, autor e categoria.&#x27;)
+
++    this.name = &#x27;BookPublicationError&#x27;
+
++  }
+
++}
+
++
+
++async function loadRelationIds(client: QueryClientContract, bookIds: number[]) {
+
++  const relations = new Map&lt;number, BookRelations&gt;(
+
++    bookIds.map((id) =&gt; [id, { authorIds: [], categoryIds: [] }])
+
++  )
+
++  if (bookIds.length === 0) return relations
+
++
+
++  const authors = await client
+
++    .from(&#x27;author_book&#x27;)
+
++    .whereIn(&#x27;book_id&#x27;, bookIds)
+
++    .select(&#x27;book_id&#x27;, &#x27;author_id&#x27;)
+
++    .orderBy(&#x27;author_id&#x27;, &#x27;asc&#x27;)
+
++  const categories = await client
+
++    .from(&#x27;category_book&#x27;)
+
++    .whereIn(&#x27;book_id&#x27;, bookIds)
+
++    .select(&#x27;book_id&#x27;, &#x27;category_id&#x27;)
+
++    .orderBy(&#x27;category_id&#x27;, &#x27;asc&#x27;)
+
++
+
++  for (const row of authors) {
+
++    relations.get(Number(row.book_id))?.authorIds.push(Number(row.author_id))
+
++  }
+
++  for (const row of categories) {
+
++    relations.get(Number(row.book_id))?.categoryIds.push(Number(row.category_id))
+
++  }
+
++
+
++  return relations
+
++}
+
++
+
++async function assertIdsExist(
+
++  client: QueryClientContract,
+
++  table: &#x27;authors&#x27; | &#x27;categories&#x27;,
+
++  ids: number[],
+
++  field: BookRelationField
+
++) {
+
++  if (ids.length === 0) return
+
++  const rows = await client.from(table).whereIn(&#x27;id&#x27;, ids).select(&#x27;id&#x27;)
+
++  const existing = new Set(rows.map((row) =&gt; Number(row.id)))
+
++  const missing = ids.filter((id) =&gt; !existing.has(id))
+
++  if (missing.length) throw new BookRelationsError(field, missing)
+
++}
+
++
+
++async function replaceRelation(
+
++  client: QueryClientContract,
+
++  table: &#x27;author_book&#x27; | &#x27;category_book&#x27;,
+
++  idColumn: &#x27;author_id&#x27; | &#x27;category_id&#x27;,
+
++  bookId: number,
+
++  ids: number[]
+
++) {
+
++  await client.from(table).where(&#x27;book_id&#x27;, bookId).delete()
+
++  if (ids.length === 0) return
+
++
+
++  await client
+
++    .insertQuery()
+
++    .table(table)
+
++    .insert(ids.map((id) =&gt; ({ book_id: bookId, [idColumn]: id })))
+
++}
+
++
+
++function auditValues(book: Book, relations: BookRelations): Record&lt;string, unknown&gt; {
+
++  return {
+
++    ...(book.toJSON() as Record&lt;string, unknown&gt;),
+
++    authorIds: relations.authorIds,
+
++    categoryIds: relations.categoryIds,
+
++  }
+
++}
+
++
+
++function assertPromoPrice(price: number, promoPrice: number | null) {
+
++  if (promoPrice !== null &amp;&amp; promoPrice &gt;= price) throw new BookPromoPriceError()
+
++}
+
++
+
++function assertPublishable(
+
++  book: Pick&lt;Book, &#x27;status&#x27; | &#x27;coverPath&#x27; | &#x27;ebookPath&#x27; | &#x27;format&#x27;&gt;,
+
++  relations: BookRelations
+
++) {
+
++  if (book.status !== &#x27;published&#x27;) return
+
++
+
++  const missing: string[] = []
+
++  if (!book.coverPath?.trim()) missing.push(&#x27;cover&#x27;)
+
++  if (!book.ebookPath?.trim()) missing.push(&#x27;ebook&#x27;)
+
++  if (!book.format) missing.push(&#x27;format&#x27;)
+
++  if (relations.authorIds.length === 0) missing.push(&#x27;authorIds&#x27;)
+
++  if (relations.categoryIds.length === 0) missing.push(&#x27;categoryIds&#x27;)
+
++  if (missing.length) throw new BookPublicationError(missing)
+
++}
+
++
+
++export default class BookService {
+
++  static async create(data: CreateBookData, userId: number) {
+
++    const { authorIds = [], categoryIds = [], price, ...bookData } = data
+
++    const promoPrice = bookData.promoPrice ?? null
+
++    assertPromoPrice(price, promoPrice)
+
++
+
++    return db.transaction(async (trx) =&gt; {
+
++      await assertIdsExist(trx, &#x27;authors&#x27;, authorIds, &#x27;authorIds&#x27;)
+
++      await assertIdsExist(trx, &#x27;categories&#x27;, categoryIds, &#x27;categoryIds&#x27;)
+
++      assertPublishable(
+
++        {
+
++          status: bookData.status,
+
++          coverPath: null,
+
++          ebookPath: null,
+
++          format: bookData.format ?? null,
+
++        },
+
++        { authorIds, categoryIds }
+
++      )
+
++
+
++      const book = await Book.create(
+
++        {
+
++          ...bookData,
+
++          price: price.toFixed(2),
+
++          isbn: bookData.isbn ?? null,
+
++          subtitle: bookData.subtitle ?? null,
+
++          promoPrice: promoPrice === null ? null : promoPrice.toFixed(2),
+
++          format: bookData.format ?? null,
+
++        },
+
++        { client: trx }
+
++      )
+
++
+
++      await replaceRelation(trx, &#x27;author_book&#x27;, &#x27;author_id&#x27;, book.id, authorIds)
+
++      await replaceRelation(trx, &#x27;category_book&#x27;, &#x27;category_id&#x27;, book.id, categoryIds)
+
++      const relationMap = await loadRelationIds(trx, [book.id])
+
++      const relations = relationMap.get(book.id)!
+
++      await recordAudit(trx, {
+
++        userId,
+
++        action: &#x27;create&#x27;,
+
++        entityType: &#x27;books&#x27;,
+
++        entityId: book.id,
+
++        oldValues: null,
+
++        newValues: auditValues(book, relations),
+
++      })
+
++
+
++      return book
+
++    })
+
++  }
+
++
+
++  static async update(id: number, data: UpdateBookData, userId: number) {
+
++    const { authorIds, categoryIds, price, promoPrice, ...bookData } = data
+
++
+
++    return db.transaction(async (trx) =&gt; {
+
++      const book = await Book.query({ client: trx })
+
++        .where(&#x27;id&#x27;, id)
+
++        .whereNull(&#x27;deleted_at&#x27;)
+
++        .forUpdate()
+
++        .first()
+
++      if (!book) return null
+
++
+
++      const oldRelationMap = await loadRelationIds(trx, [book.id])
+
++      const oldRelations = oldRelationMap.get(book.id)!
+
++      const oldValues = auditValues(book, oldRelations)
+
++      const nextPrice = price ?? Number(book.price)
+
++      const currentPromoPrice = book.promoPrice === null ? null : Number(book.promoPrice)
+
++      const nextPromoPrice = promoPrice === undefined ? currentPromoPrice : promoPrice
+
++      assertPromoPrice(nextPrice, nextPromoPrice)
+
++
+
++      if (authorIds !== undefined) await assertIdsExist(trx, &#x27;authors&#x27;, authorIds, &#x27;authorIds&#x27;)
+
++      if (categoryIds !== undefined)
+
++        await assertIdsExist(trx, &#x27;categories&#x27;, categoryIds, &#x27;categoryIds&#x27;)
+
++
+
++      book.merge({
+
++        ...bookData,
+
++        ...(price !== undefined ? { price: price.toFixed(2) } : {}),
+
++        ...(promoPrice !== undefined
+
++          ? { promoPrice: promoPrice === null ? null : promoPrice.toFixed(2) }
+
++          : {}),
+
++      })
+
++      assertPublishable(book, {
+
++        authorIds: authorIds ?? oldRelations.authorIds,
+
++        categoryIds: categoryIds ?? oldRelations.categoryIds,
+
++      })
+
++      await book.save()
+
++
+
++      if (authorIds !== undefined) {
+
++        await replaceRelation(trx, &#x27;author_book&#x27;, &#x27;author_id&#x27;, book.id, authorIds)
+
++      }
+
++      if (categoryIds !== undefined) {
+
++        await replaceRelation(trx, &#x27;category_book&#x27;, &#x27;category_id&#x27;, book.id, categoryIds)
+
++      }
+
++
+
++      const newRelationMap = await loadRelationIds(trx, [book.id])
+
++      const newRelations = newRelationMap.get(book.id)!
+
++      await recordAudit(trx, {
+
++        userId,
+
++        action: &#x27;update&#x27;,
+
++        entityType: &#x27;books&#x27;,
+
++        entityId: book.id,
+
++        oldValues,
+
++        newValues: auditValues(book, newRelations),
+
++      })
+
++
+
++      return book
+
++    })
+
++  }
+
++
+
++  static async softDelete(id: number, userId: number) {
+
++    return db.transaction(async (trx) =&gt; {
+
++      const book = await Book.query({ client: trx })
+
++        .where(&#x27;id&#x27;, id)
+
++        .whereNull(&#x27;deleted_at&#x27;)
+
++        .forUpdate()
+
++        .first()
+
++      if (!book) return null
+
++
+
++      const relationMap = await loadRelationIds(trx, [book.id])
+
++      const relations = relationMap.get(book.id)!
+
++      const oldValues = auditValues(book, relations)
+
++      book.deletedAt = DateTime.utc()
+
++      await book.save()
+
++      await recordAudit(trx, {
+
++        userId,
+
++        action: &#x27;delete&#x27;,
+
++        entityType: &#x27;books&#x27;,
+
++        entityId: book.id,
+
++        oldValues,
+
++        newValues: null,
+
++      })
+
++      return book
+
++    })
+
++  }
+
++
+
++  static async relationIds(bookIds: number[]) {
+
++    return loadRelationIds(db.connection(), bookIds)
+
++  }
+
++}
+
+--- /dev/null
++++ b/apps/backend/app/transformers/book_transformer.ts
+@@ -0,0 +1,55 @@
++import type Book from &#x27;#models/book&#x27;
+
++import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
+
++
+
++export interface BookRelations {
+
++  authorIds: number[]
+
++  categoryIds: number[]
+
++}
+
++
+
++export interface BookResource {
+
++  id: number
+
++  isbn: string | null
+
++  title: string
+
++  subtitle: string | null
+
++  synopsis: string
+
++  language: string
+
++  pageCount: number
+
++  publicationYear: number
+
++  publisher: string
+
++  price: number
+
++  promoPrice: number | null
+
++  format: string | null
+
++  status: string
+
++  authorIds: number[]
+
++  categoryIds: number[]
+
++  createdAt: string
+
++  updatedAt: string
+
++}
+
++
+
++export function toBookResource(book: Book, relations: BookRelations): BookResource {
+
++  return {
+
++    id: book.id,
+
++    isbn: book.isbn,
+
++    title: book.title,
+
++    subtitle: book.subtitle,
+
++    synopsis: book.synopsis,
+
++    language: book.language,
+
++    pageCount: book.pageCount,
+
++    publicationYear: book.publicationYear,
+
++    publisher: book.publisher,
+
++    price: Number(book.price),
+
++    promoPrice: book.promoPrice === null ? null : Number(book.promoPrice),
+
++    format: book.format,
+
++    status: book.status,
+
++    authorIds: relations.authorIds,
+
++    categoryIds: relations.categoryIds,
+
++    createdAt: book.createdAt.toISO() ?? book.createdAt.toString(),
+
++    updatedAt: book.updatedAt.toISO() ?? book.updatedAt.toString(),
+
++  }
+
++}
+
++
+
++export default class BookTransformer extends BaseTransformer&lt;BookResource&gt; {
+
++  async toObject() {
+
++    return this.resource
+
++  }
+
++}
+
+--- /dev/null
++++ b/apps/backend/app/validators/book.ts
+@@ -0,0 +1,96 @@
++import vine from &#x27;@vinejs/vine&#x27;
+
++
+
++export const BOOK_FORMATS = [&#x27;epub&#x27;, &#x27;pdf&#x27;] as const
+
++export const BOOK_STATUSES = [&#x27;draft&#x27;, &#x27;published&#x27;, &#x27;unavailable&#x27;] as const
+
++
+
++const title = () =&gt; vine.string().trim().minLength(1).maxLength(255)
+
++const synopsis = () =&gt; vine.string().trim().minLength(1)
+
++const positiveId = () =&gt; vine.number().min(1).max(2_147_483_647).withoutDecimals()
+
++const relationId = () =&gt; vine.number({ strict: true }).min(1).max(2_147_483_647).withoutDecimals()
+
++const pageCount = () =&gt; vine.number().min(1).max(2_147_483_647).withoutDecimals()
+
++const publicationYear = () =&gt; vine.number().min(1).max(32_767).withoutDecimals()
+
++const money = () =&gt; vine.number().min(0).max(999_999.99).decimal([0, 2])
+
++
+
++const optionalRelations = () =&gt; ({
+
++  authorIds: vine
+
++    .array(relationId())
+
++    .distinct()
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++  categoryIds: vine
+
++    .array(relationId())
+
++    .distinct()
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++})
+
++
+
++export const createBookValidator = vine.create({
+
++  isbn: vine.string().trim().minLength(1).maxLength(20).nullable().optional(),
+
++  title: title(),
+
++  subtitle: vine.string().trim().maxLength(255).nullable().optional(),
+
++  synopsis: synopsis(),
+
++  language: vine.string().trim().minLength(1).maxLength(10),
+
++  pageCount: pageCount(),
+
++  publicationYear: publicationYear(),
+
++  publisher: vine.string().trim().minLength(1).maxLength(255),
+
++  price: money(),
+
++  promoPrice: money().nullable().optional(),
+
++  format: vine.enum(BOOK_FORMATS).nullable().optional(),
+
++  status: vine.enum(BOOK_STATUSES),
+
++  ...optionalRelations(),
+
++})
+
++
+
++export const updateBookValidator = vine.create({
+
++  isbn: vine.string().trim().minLength(1).maxLength(20).nullable().optional(),
+
++  title: title()
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++  subtitle: vine.string().trim().maxLength(255).nullable().optional(),
+
++  synopsis: synopsis()
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++  language: vine
+
++    .string()
+
++    .trim()
+
++    .minLength(1)
+
++    .maxLength(10)
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++  pageCount: pageCount()
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++  publicationYear: publicationYear()
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++  publisher: vine
+
++    .string()
+
++    .trim()
+
++    .minLength(1)
+
++    .maxLength(255)
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++  price: money()
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++  promoPrice: money().nullable().optional(),
+
++  format: vine.enum(BOOK_FORMATS).nullable().optional(),
+
++  status: vine
+
++    .enum(BOOK_STATUSES)
+
++    .optional()
+
++    .requiredWhen((field) =&gt; field.value !== undefined),
+
++  ...optionalRelations(),
+
++})
+
++
+
++export const listBooksValidator = vine.create({
+
++  page: vine.number().min(1).max(2_147_483_647).withoutDecimals().optional(),
+
++  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
+
++  search: vine.string().trim().maxLength(255).optional(),
+
++  status: vine.enum(BOOK_STATUSES).optional(),
+
++  format: vine.enum(BOOK_FORMATS).optional(),
+
++  authorId: positiveId().optional(),
+
++  categoryId: positiveId().optional(),
+
++})
+
++
+
++export const bookIdValidator = vine.create({
+
++  id: positiveId(),
+
++})
+
+--- /dev/null
++++ b/apps/backend/books.http
+@@ -0,0 +1,73 @@
++@baseUrl = http://127.0.0.1:3333/api/v1
++@token = COLE_O_TOKEN_DO_EDITOR_AQUI
++@bookId = 1
++@authorId = 1
++@categoryId = 1
++
++### Login de desenvolvimento (conta criada por node ace db:seed)
++POST {{baseUrl}}/auth/login
++Content-Type: application/json
++
++{
++  &quot;email&quot;: &quot;editor@livraria.test&quot;,
++  &quot;password&quot;: &quot;DevAutores123!&quot;
++}
++
++### Criar rascunho — copiar data.id para @bookId e data.token do login para @token
++POST {{baseUrl}}/books
++Authorization: Bearer {{token}}
++Content-Type: application/json
++
++{
++  &quot;title&quot;: &quot;Livro de teste&quot;,
++  &quot;synopsis&quot;: &quot;Uma sinopse para testar o catálogo.&quot;,
++  &quot;language&quot;: &quot;pt-BR&quot;,
++  &quot;pageCount&quot;: 120,
++  &quot;publicationYear&quot;: 2026,
++  &quot;publisher&quot;: &quot;Editora de teste&quot;,
++  &quot;price&quot;: 39.90,
++  &quot;promoPrice&quot;: 29.90,
++  &quot;status&quot;: &quot;draft&quot;
++}
++
++### Buscar e paginar
++GET {{baseUrl}}/books?page=1&amp;perPage=20&amp;search=teste&amp;status=draft
++Authorization: Bearer {{token}}
++
++### Consultar
++GET {{baseUrl}}/books/{{bookId}}
++Authorization: Bearer {{token}}
++
++### Alterar título e vínculos — informar IDs que já existam
++PATCH {{baseUrl}}/books/{{bookId}}
++Authorization: Bearer {{token}}
++Content-Type: application/json
++
++{
++  &quot;title&quot;: &quot;Livro editado&quot;,
++  &quot;authorIds&quot;: [{{authorId}}],
++  &quot;categoryIds&quot;: [{{categoryId}}]
++}
++
++### Limpar apenas autores e a promoção; categorias permanecem
++PATCH {{baseUrl}}/books/{{bookId}}
++Authorization: Bearer {{token}}
++Content-Type: application/json
++
++{
++  &quot;authorIds&quot;: [],
++  &quot;promoPrice&quot;: null
++}
++
++### Publicação sem mídia deve retornar 422 / BOOK_PUBLICATION_INCOMPLETE
++PATCH {{baseUrl}}/books/{{bookId}}
++Authorization: Bearer {{token}}
++Content-Type: application/json
++
++{
++  &quot;status&quot;: &quot;published&quot;
++}
++
++### Excluir logicamente; próximo GET deve retornar 404
++DELETE {{baseUrl}}/books/{{bookId}}
++Authorization: Bearer {{token}}
+--- /dev/null
++++ b/apps/backend/database/migrations/1793984400000_create_books_and_pivots_tables.ts
+@@ -0,0 +1,71 @@
++import { BaseSchema } from &#x27;@adonisjs/lucid/schema&#x27;
+
++
+
++export default class extends BaseSchema {
+
++  protected tableName = &#x27;books&#x27;
+
++
+
++  async up() {
+
++    this.schema.createTable(&#x27;books&#x27;, (table) =&gt; {
+
++      table.increments(&#x27;id&#x27;)
+
++
+
++      table.string(&#x27;isbn&#x27;, 20).nullable().unique({ indexName: &#x27;books_isbn_unique&#x27; })
+
++      table.string(&#x27;title&#x27;, 255).notNullable()
+
++      table.string(&#x27;subtitle&#x27;, 255).nullable()
+
++      table.text(&#x27;synopsis&#x27;).notNullable()
+
++      table.string(&#x27;language&#x27;, 10).notNullable()
+
++      table.integer(&#x27;page_count&#x27;).notNullable()
+
++      table.smallint(&#x27;publication_year&#x27;).notNullable()
+
++      table.string(&#x27;publisher&#x27;, 255).notNullable()
+
++      table.decimal(&#x27;price&#x27;, 8, 2).notNullable()
+
++      table.decimal(&#x27;promo_price&#x27;, 8, 2).nullable()
+
++      table.string(&#x27;cover_path&#x27;, 500).nullable()
+
++      table.string(&#x27;ebook_path&#x27;, 500).nullable()
+
++      table.string(&#x27;format&#x27;, 255).nullable().checkIn([&#x27;epub&#x27;, &#x27;pdf&#x27;], &#x27;books_format_check&#x27;)
+
++      table
+
++        .string(&#x27;status&#x27;, 255)
+
++        .notNullable()
+
++        .checkIn([&#x27;draft&#x27;, &#x27;published&#x27;, &#x27;unavailable&#x27;], &#x27;books_status_check&#x27;)
+
++      table.decimal(&#x27;average_rating&#x27;, 8, 2).nullable()
+
++
+
++      table.timestamp(&#x27;created_at&#x27;, { useTz: true, precision: 0 }).notNullable()
+
++      table.timestamp(&#x27;updated_at&#x27;, { useTz: true, precision: 0 }).notNullable()
+
++      table.timestamp(&#x27;deleted_at&#x27;, { useTz: true, precision: 0 }).nullable()
+
++
+
++      table.check(&#x27;&quot;price&quot; &gt;= 0&#x27;, [], &#x27;books_price_nonnegative&#x27;)
+
++      table.check(
+
++        &#x27;&quot;promo_price&quot; IS NULL OR (&quot;promo_price&quot; &gt;= 0 AND &quot;promo_price&quot; &lt; &quot;price&quot;)&#x27;,
+
++        [],
+
++        &#x27;books_promo_price_valid&#x27;
+
++      )
+
++      table.check(&#x27;&quot;page_count&quot; &gt; 0&#x27;, [], &#x27;books_page_count_positive&#x27;)
+
++      table.check(&#x27;&quot;publication_year&quot; &gt; 0&#x27;, [], &#x27;books_publication_year_positive&#x27;)
+
++    })
+
++
+
++    this.schema.createTable(&#x27;author_book&#x27;, (table) =&gt; {
+
++      table
+
++        .integer(&#x27;author_id&#x27;)
+
++        .notNullable()
+
++        .references(&#x27;id&#x27;)
+
++        .inTable(&#x27;authors&#x27;)
+
++        .onDelete(&#x27;RESTRICT&#x27;)
+
++      table.integer(&#x27;book_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;books&#x27;).onDelete(&#x27;RESTRICT&#x27;)
+
++      table.primary([&#x27;author_id&#x27;, &#x27;book_id&#x27;])
+
++    })
+
++
+
++    this.schema.createTable(&#x27;category_book&#x27;, (table) =&gt; {
+
++      table
+
++        .integer(&#x27;category_id&#x27;)
+
++        .notNullable()
+
++        .references(&#x27;id&#x27;)
+
++        .inTable(&#x27;categories&#x27;)
+
++        .onDelete(&#x27;RESTRICT&#x27;)
+
++      table.integer(&#x27;book_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;books&#x27;).onDelete(&#x27;RESTRICT&#x27;)
+
++      table.primary([&#x27;category_id&#x27;, &#x27;book_id&#x27;])
+
++    })
+
++  }
+
++
+
++  async down() {
+
++    this.schema.dropTableIfExists(&#x27;category_book&#x27;)
+
++    this.schema.dropTableIfExists(&#x27;author_book&#x27;)
+
++    this.schema.dropTableIfExists(this.tableName)
+
++  }
+
++}
+
+--- /dev/null
++++ b/apps/backend/tests/functional/books.spec.ts
+@@ -0,0 +1,449 @@
++import { randomUUID } from &#x27;node:crypto&#x27;
++import { rejects } from &#x27;node:assert/strict&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++import User from &#x27;#models/user&#x27;
++import Author from &#x27;#models/author&#x27;
++import Category from &#x27;#models/category&#x27;
++import Book from &#x27;#models/book&#x27;
++import type { BookResource } from &#x27;#transformers/book_transformer&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++
++const baseUrl: string = &#x27;/api/v1/books&#x27;
++const payload = {
++  title: &#x27;Livro de teste&#x27;,
++  synopsis: &#x27;Uma sinopse para testar o catálogo.&#x27;,
++  language: &#x27;pt-BR&#x27;,
++  pageCount: 120,
++  publicationYear: 2026,
++  publisher: &#x27;Editora de teste&#x27;,
++  price: 39.9,
++  status: &#x27;draft&#x27;,
++}
++
++async function createUser(role: User[&#x27;role&#x27;] = &#x27;editor&#x27;) {
++  return User.create({
++    fullName: &#x27;Pessoa de teste&#x27;,
++    email: `${randomUUID()}@livraria.test`,
++    password: &#x27;SenhaLivros123!&#x27;,
++    role,
++    isActive: true,
++  })
++}
++
++async function createRelations() {
++  const author = await Author.create({ name: &#x27;Autor de teste&#x27; })
++  const category = await Category.create({
++    name: &#x27;Categoria de teste&#x27;,
++    slug: &#x27;categoria-teste&#x27;,
++    displayOrder: 0,
++  })
++  return { author, category }
++}
++
++async function createDraft(overrides: Partial&lt;Book&gt; = {}) {
++  return Book.create({ ...payload, price: &#x27;39.90&#x27;, ...overrides })
++}
++
++function bookPayload(response: { body: () =&gt; unknown }) {
++  return (response.body() as { data: BookResource }).data
++}
++
++function bookPage(response: { body: () =&gt; unknown }) {
++  return (response.body() as { data: BookResource[] }).data
++}
++
++test.group(&#x27;Livros | API&#x27;, (group) =&gt; {
++  group.each.setup(() =&gt; testUtils.db().truncate())
++
++  test(&#x27;exige autenticação para acessar livros&#x27;, async ({ client }) =&gt; {
++    const response = await client.get(baseUrl)
++    response.assertStatus(401)
++  })
++
++  test(&#x27;leitor não pode listar o catálogo administrativo&#x27;, async ({ client }) =&gt; {
++    const user = await createUser(&#x27;reader&#x27;)
++    const response = await client.get(baseUrl).loginAs(user)
++    response.assertStatus(403)
++  })
++
++  test(&#x27;editor cadastra rascunho e registra auditoria&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser()
++    const response = await client.post(baseUrl).loginAs(user).json(payload)
++    response.assertStatus(201)
++    response.assertBodyContains({ data: { title: &#x27;Livro de teste&#x27;, price: 39.9, status: &#x27;draft&#x27; } })
++    const id = bookPayload(response).id
++    const book = await db.from(&#x27;books&#x27;).where(&#x27;id&#x27;, id).first()
++    assert.equal(book.price, &#x27;39.90&#x27;)
++    const audit = await db.from(&#x27;audit_logs&#x27;).where({ entity_type: &#x27;books&#x27;, entity_id: id }).first()
++    assert.equal(audit.user_id, user.id)
++    assert.equal(audit.action, &#x27;create&#x27;)
++    assert.isNull(audit.old_values)
++    assert.equal(audit.new_values.title, &#x27;Livro de teste&#x27;)
++  })
++
++  test(&#x27;admin consulta, filtra e pagina livros sem repetir resultados por vínculo&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser(&#x27;admin&#x27;)
++    const { author, category } = await createRelations()
++    const first = await createDraft({ title: &#x27;Ana 100%&#x27;, isbn: &#x27;9780000000001&#x27;, format: &#x27;epub&#x27; })
++    await createDraft({ title: &#x27;Zélia&#x27;, status: &#x27;unavailable&#x27; })
++    await db.insertQuery().table(&#x27;author_book&#x27;).insert({ author_id: author.id, book_id: first.id })
++    await db
++      .insertQuery()
++      .table(&#x27;category_book&#x27;)
++      .insert({ category_id: category.id, book_id: first.id })
++
++    const page = await client.get(baseUrl).loginAs(user).qs({ page: 1, perPage: 1 })
++    page.assertStatus(200)
++    page.assertBodyContains({
++      data: [{ title: &#x27;Ana 100%&#x27; }],
++      metadata: { total: 2, perPage: 1, lastPage: 2 },
++    })
++    const filtered = await client
++      .get(baseUrl)
++      .loginAs(user)
++      .qs({ authorId: author.id, categoryId: category.id, format: &#x27;epub&#x27;, status: &#x27;draft&#x27; })
++    filtered.assertStatus(200)
++    assert.lengthOf(bookPage(filtered), 1)
++    assert.equal(bookPage(filtered)[0].id, first.id)
++    const literal = await client.get(baseUrl).loginAs(user).qs({ search: &#x27;%&#x27; })
++    assert.lengthOf(bookPage(literal), 1)
++    assert.equal(bookPage(literal)[0].title, &#x27;Ana 100%&#x27;)
++    const isbn = await client.get(baseUrl).loginAs(user).qs({ search: &#x27;9780000000001&#x27; })
++    assert.equal(bookPage(isbn)[0].id, first.id)
++    const invalidPage = await client.get(baseUrl).loginAs(user).qs({ perPage: 101 })
++    invalidPage.assertStatus(422)
++  })
++
++  test(&#x27;leitor e atendimento não podem escrever, consultar ou excluir livros&#x27;, async ({
++    client,
++  }) =&gt; {
++    const book = await createDraft()
++    for (const role of [&#x27;reader&#x27;, &#x27;support&#x27;] as const) {
++      const user = await createUser(role)
++      const requests = [
++        client.get(`${baseUrl}/${book.id}`).loginAs(user),
++        client.post(baseUrl).loginAs(user).json(payload),
++        client.patch(`${baseUrl}/${book.id}`).loginAs(user).json({ title: &#x27;Mudança&#x27; }),
++        client.delete(`${baseUrl}/${book.id}`).loginAs(user),
++      ]
++      for (const request of requests) {
++        const response = await request
++        response.assertStatus(403)
++      }
++    }
++  })
++
++  test(&#x27;cadastro descarta campos internos e não expõe caminhos nem avaliação&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    const response = await client
++      .post(baseUrl)
++      .loginAs(user)
++      .json({
++        ...payload,
++        id: 99999,
++        coverPath: &#x27;capa.jpg&#x27;,
++        ebookPath: &#x27;privado.epub&#x27;,
++        averageRating: 5,
++        deletedAt: &#x27;2026-01-01&#x27;,
++      })
++    response.assertStatus(201)
++    const result = bookPayload(response)
++    for (const field of [&#x27;coverPath&#x27;, &#x27;ebookPath&#x27;, &#x27;averageRating&#x27;, &#x27;deletedAt&#x27;])
++      assert.notProperty(result, field)
++    assert.notEqual(result.id, 99999)
++    const book = await Book.findOrFail(result.id)
++    assert.isNull(book.coverPath)
++    assert.isNull(book.ebookPath)
++    assert.isNull(book.averageRating)
++    assert.isNull(book.deletedAt)
++  })
++
++  test(&#x27;rejeita nulos em campos obrigatórios, preços inválidos e PATCH vazio&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    for (const change of [
++      { title: null },
++      { pageCount: 0 },
++      { publicationYear: 0 },
++      { price: -0.01 },
++      { price: 1.234 },
++      { promoPrice: 39.9 },
++      { promoPrice: -1 },
++    ]) {
++      const response = await client
++        .post(baseUrl)
++        .loginAs(user)
++        .json({ ...payload, ...change })
++      response.assertStatus(422)
++    }
++    assert.lengthOf(await Book.all(), 0)
++    assert.lengthOf(await db.from(&#x27;audit_logs&#x27;), 0)
++    const book = await createDraft()
++    for (const change of [{}, { title: null }, { status: null }, { authorIds: null }]) {
++      const response = await client.patch(`${baseUrl}/${book.id}`).loginAs(user).json(change)
++      response.assertStatus(422)
++    }
++  })
++
++  test(&#x27;ISBN é opcional, único quando preenchido e reservado após exclusão lógica&#x27;, async ({
++    client,
++  }) =&gt; {
++    const user = await createUser()
++    const book = await createDraft({ isbn: &#x27;9780000000001&#x27; })
++    for (const isbn of [null, null]) {
++      const response = await client
++        .post(baseUrl)
++        .loginAs(user)
++        .json({ ...payload, isbn })
++      response.assertStatus(201)
++    }
++    const duplicate = await client
++      .post(baseUrl)
++      .loginAs(user)
++      .json({ ...payload, isbn: &#x27;9780000000001&#x27; })
++    duplicate.assertStatus(409)
++    duplicate.assertBodyContains({ code: &#x27;BOOK_ISBN_CONFLICT&#x27; })
++    const removed = await client.delete(`${baseUrl}/${book.id}`).loginAs(user)
++    removed.assertStatus(204)
++    const reserved = await client
++      .post(baseUrl)
++      .loginAs(user)
++      .json({ ...payload, isbn: &#x27;9780000000001&#x27; })
++    reserved.assertStatus(409)
++  })
++
++  test(&#x27;PATCH preserva vínculos omitidos e substitui apenas as listas enviadas&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    const { author, category } = await createRelations()
++    const created = await client
++      .post(baseUrl)
++      .loginAs(user)
++      .json({ ...payload, authorIds: [author.id], categoryIds: [category.id], promoPrice: 20 })
++    created.assertStatus(201)
++    const id = bookPayload(created).id
++    const renamed = await client
++      .patch(`${baseUrl}/${id}`)
++      .loginAs(user)
++      .json({ title: &#x27;Livro editado&#x27; })
++    renamed.assertStatus(200)
++    assert.deepEqual(bookPayload(renamed).authorIds, [author.id])
++    assert.deepEqual(bookPayload(renamed).categoryIds, [category.id])
++    const lowered = await client.patch(`${baseUrl}/${id}`).loginAs(user).json({ price: 10 })
++    lowered.assertStatus(422)
++    const cleared = await client
++      .patch(`${baseUrl}/${id}`)
++      .loginAs(user)
++      .json({ authorIds: [], promoPrice: null })
++    cleared.assertStatus(200)
++    assert.deepEqual(bookPayload(cleared).authorIds, [])
++    assert.deepEqual(bookPayload(cleared).categoryIds, [category.id])
++    assert.isNull(bookPayload(cleared).promoPrice)
++    const audits = await db
++      .from(&#x27;audit_logs&#x27;)
++      .where({ entity_type: &#x27;books&#x27;, entity_id: id })
++      .orderBy(&#x27;id&#x27;)
++    assert.lengthOf(audits, 3)
++    assert.equal(audits[1].old_values.title, &#x27;Livro de teste&#x27;)
++    assert.equal(audits[1].new_values.title, &#x27;Livro editado&#x27;)
++    assert.deepEqual(audits[2].old_values.authorIds, [author.id])
++    assert.deepEqual(audits[2].new_values.authorIds, [])
++  })
++
++  test(&#x27;IDs inexistentes não deixam livro, vínculos ou auditoria parcial&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    const { author } = await createRelations()
++    const response = await client
++      .post(baseUrl)
++      .loginAs(user)
++      .json({ ...payload, authorIds: [author.id], categoryIds: [2147483647] })
++    response.assertStatus(422)
++    response.assertBodyContains({ code: &#x27;BOOK_RELATION_NOT_FOUND&#x27; })
++    assert.lengthOf(await Book.all(), 0)
++    assert.lengthOf(await db.from(&#x27;author_book&#x27;), 0)
++    assert.lengthOf(await db.from(&#x27;audit_logs&#x27;), 0)
++  })
++
++  test(&#x27;IDs textuais ou repetidos nas listas retornam 422 em vez de falha de pivô&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    const { author, category } = await createRelations()
++    for (const changes of [
++      { authorIds: [author.id, String(author.id)] },
++      { categoryIds: [category.id, String(category.id)] },
++      { authorIds: [String(author.id)] },
++      { categoryIds: [category.id, category.id] },
++    ]) {
++      const response = await client
++        .post(baseUrl)
++        .loginAs(user)
++        .json({ ...payload, ...changes })
++      response.assertStatus(422)
++    }
++    assert.lengthOf(await Book.all(), 0)
++    assert.lengthOf(await db.from(&#x27;audit_logs&#x27;), 0)
++  })
++
++  test(&#x27;impede publicação de livro sem mídia e sem vínculos&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser()
++    const create = await client
++      .post(baseUrl)
++      .loginAs(user)
++      .json({ ...payload, status: &#x27;published&#x27; })
++    create.assertStatus(422)
++    create.assertBodyContains({ code: &#x27;BOOK_PUBLICATION_INCOMPLETE&#x27; })
++    assert.lengthOf(await Book.all(), 0)
++    const book = await createDraft()
++    const update = await client
++      .patch(`${baseUrl}/${book.id}`)
++      .loginAs(user)
++      .json({ status: &#x27;published&#x27; })
++    update.assertStatus(422)
++    const unchanged = await Book.findOrFail(book.id)
++    assert.equal(unchanged.status, &#x27;draft&#x27;)
++    assert.lengthOf(await db.from(&#x27;audit_logs&#x27;), 0)
++  })
++
++  test(&#x27;publica somente com todos os requisitos e protege edição parcial de publicado&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    const { author, category } = await createRelations()
++    const book = await createDraft({
++      coverPath: &#x27;books/capa.jpg&#x27;,
++      ebookPath: &#x27;private/livro.epub&#x27;,
++      format: &#x27;epub&#x27;,
++    })
++    const missing = await client
++      .patch(`${baseUrl}/${book.id}`)
++      .loginAs(user)
++      .json({ status: &#x27;published&#x27;, authorIds: [author.id] })
++    missing.assertStatus(422)
++    assert.lengthOf(await db.from(&#x27;author_book&#x27;), 0)
++    const published = await client
++      .patch(`${baseUrl}/${book.id}`)
++      .loginAs(user)
++      .json({ status: &#x27;published&#x27;, authorIds: [author.id], categoryIds: [category.id] })
++    published.assertStatus(200)
++    assert.equal(bookPayload(published).status, &#x27;published&#x27;)
++    for (const change of [{ authorIds: [] }, { categoryIds: [] }, { format: null }]) {
++      const response = await client.patch(`${baseUrl}/${book.id}`).loginAs(user).json(change)
++      response.assertStatus(422)
++    }
++    const demoted = await client
++      .patch(`${baseUrl}/${book.id}`)
++      .loginAs(user)
++      .json({ status: &#x27;draft&#x27;, authorIds: [], categoryIds: [], format: null })
++    demoted.assertStatus(200)
++    assert.deepEqual(bookPayload(demoted).authorIds, [])
++    assert.equal(bookPayload(demoted).status, &#x27;draft&#x27;)
++  })
++
++  test(&#x27;soft delete esconde o livro das rotas e preserva vínculos e auditoria&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    const { author, category } = await createRelations()
++    const created = await client
++      .post(baseUrl)
++      .loginAs(user)
++      .json({ ...payload, authorIds: [author.id], categoryIds: [category.id] })
++    created.assertStatus(201)
++    const id = bookPayload(created).id
++    const deleted = await client.delete(`${baseUrl}/${id}`).loginAs(user)
++    deleted.assertStatus(204)
++    const list = await client.get(baseUrl).loginAs(user)
++    assert.lengthOf(bookPage(list), 0)
++    for (const request of [
++      client.get(`${baseUrl}/${id}`).loginAs(user),
++      client.patch(`${baseUrl}/${id}`).loginAs(user).json({ title: &#x27;Tentativa&#x27; }),
++      client.delete(`${baseUrl}/${id}`).loginAs(user),
++    ]) {
++      const response = await request
++      response.assertStatus(404)
++    }
++    const removed = await Book.findOrFail(id)
++    assert.isNotNull(removed.deletedAt)
++    assert.lengthOf(await db.from(&#x27;author_book&#x27;).where(&#x27;book_id&#x27;, id), 1)
++    assert.lengthOf(await db.from(&#x27;category_book&#x27;).where(&#x27;book_id&#x27;, id), 1)
++    const audit = await db
++      .from(&#x27;audit_logs&#x27;)
++      .where({ entity_type: &#x27;books&#x27;, entity_id: id, action: &#x27;delete&#x27; })
++      .first()
++    assert.deepEqual(audit.old_values.authorIds, [author.id])
++    assert.isNull(audit.new_values)
++  })
++
++  test(&#x27;autor e categoria vinculados a livro retornam 409 na exclusão&#x27;, async ({ client }) =&gt; {
++    const user = await createUser()
++    const { author, category } = await createRelations()
++    const created = await client
++      .post(baseUrl)
++      .loginAs(user)
++      .json({ ...payload, authorIds: [author.id], categoryIds: [category.id] })
++    created.assertStatus(201)
++    const authorDelete = await client.delete(`/api/v1/authors/${author.id}`).loginAs(user)
++    authorDelete.assertStatus(409)
++    const categoryDelete = await client.delete(`/api/v1/categories/${category.id}`).loginAs(user)
++    categoryDelete.assertStatus(409)
++    categoryDelete.assertBodyContains({ code: &#x27;CATEGORY_HAS_BOOKS&#x27; })
++  })
++
++  test(&#x27;banco rejeita preços, páginas e anos inválidos mesmo sem passar pelo validator&#x27;, async () =&gt; {
++    for (const change of [
++      { price: &#x27;-0.01&#x27; },
++      { promoPrice: &#x27;39.90&#x27; },
++      { promoPrice: &#x27;-0.01&#x27; },
++      { pageCount: 0 },
++      { publicationYear: 0 },
++    ]) {
++      await rejects(
++        () =&gt; createDraft(change),
++        (error: Error &amp; { code?: string }) =&gt; error.code === &#x27;23514&#x27;
++      )
++    }
++  })
++
++  test(&#x27;falha de auditoria reverte livro e ambas as pivôs&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser()
++    const { author, category } = await createRelations()
++    await db.rawQuery(
++      &quot;CREATE FUNCTION test_reject_book_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION &#x27;test audit failure&#x27;; END; $$&quot;
++    )
++    try {
++      await db.rawQuery(
++        &quot;CREATE TRIGGER test_reject_book_audit BEFORE INSERT ON audit_logs FOR EACH ROW WHEN (NEW.entity_type = &#x27;books&#x27;) EXECUTE FUNCTION test_reject_book_audit()&quot;
++      )
++      const response = await client
++        .post(baseUrl)
++        .loginAs(user)
++        .json({ ...payload, authorIds: [author.id], categoryIds: [category.id] })
++      response.assertStatus(500)
++      assert.lengthOf(await Book.all(), 0)
++      assert.lengthOf(await db.from(&#x27;author_book&#x27;), 0)
++      assert.lengthOf(await db.from(&#x27;category_book&#x27;), 0)
++      assert.lengthOf(await db.from(&#x27;audit_logs&#x27;), 0)
++    } finally {
++      await db.rawQuery(&#x27;DROP TRIGGER IF EXISTS test_reject_book_audit ON audit_logs&#x27;)
++      await db.rawQuery(&#x27;DROP FUNCTION test_reject_book_audit()&#x27;)
++    }
++  })
++})
+--- /dev/null
++++ b/docs/05-crud-livros.md
+@@ -0,0 +1,88 @@
++# CRUD de livros
++
++O núcleo administrativo de livros usa a API existente do AdonisJS. Administradores e editores podem cadastrar metadados, manter autores/categorias, consultar e excluir logicamente. O pacote preparado em `Documentos/alterações futuras/livros-crud` foi reaproveitado e ajustado durante a integração.
++
++## Arquivos e fluxo
++
++`start/routes.ts` → middlewares `auth` e `catalog` → `books_controller.ts` + validator → `book_service.ts` → model/banco e `audit_logs` na mesma transação → transformer/resposta.
++
++- `database/migrations/1793984400000_create_books_and_pivots_tables.ts`: cria `books`, `author_book` e `category_book`, com chaves compostas, ISBN único e CHECKs para valores comerciais, páginas e ano.
++- `database/schema.ts`: gerado pelo Lucid; inclui `BookSchema` e preserva as classes anteriores, incluindo `CategorySchema`. Não editar manualmente.
++- `app/models/book.ts`: acesso Lucid tipado pelo schema gerado.
++- `app/validators/book.ts`: entrada, paginação, filtros e IDs. As listas de relações exigem números JSON; parâmetros da URL continuam aceitando conversão de texto para número.
++- `app/services/book_service.ts`: promoção, requisitos de publicação, transação, relações e exclusão lógica.
++- `app/controllers/books_controller.ts`: operações HTTP, busca e tratamento de erros.
++- `app/transformers/book_transformer.ts`: campos públicos do cadastro, preço como número e IDs dos vínculos; mantém caminhos de arquivos e nota derivada fora da resposta.
++- `app/services/category_service.ts`: reconhece explicitamente a FK `category_book_category_id_foreign` ao bloquear exclusão.
++- `books.http`: exemplos de chamadas.
++- `tests/functional/books.spec.ts`: testes HTTP e de integridade em PostgreSQL.
++
++O formato atual de categorias foi mantido: nome/slug com 255 caracteres, descrição opcional e sem timestamps. As diferenças do SQL novo nessas colunas não foram aplicadas nesta etapa.
++
++## Rotas
++
++Todas exigem token Bearer de `admin` ou `editor`.
++
++| Método | Rota | Resultado |
++|---|---|---|
++| GET | `/api/v1/books` | Lista paginada, 200 |
++| POST | `/api/v1/books` | Cria livro, 201 |
++| GET | `/api/v1/books/:id` | Consulta livro, 200 ou 404 |
++| PATCH/PUT | `/api/v1/books/:id` | Atualização parcial, 200 ou 404 |
++| DELETE | `/api/v1/books/:id` | Exclusão lógica, 204 ou 404 |
++
++Na criação, são obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price` e `status`. Os demais campos graváveis são `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds` e `categoryIds`.
++
++`status` aceita `draft`, `published` ou `unavailable`; `format` aceita `epub`, `pdf` ou nulo. ISBN é opcional e único quando preenchido. Preços vão de 0 a 999999.99 e têm até duas casas decimais; o service grava DECIMAL como string de duas casas. A promoção pode ser nula e, quando presente, deve ser menor que o preço normal. Editar só `price` também considera a promoção já existente.
++
++`authorIds` e `categoryIds` são opcionais no cadastro. No PATCH, omitir uma lista preserva seus vínculos; enviar uma lista substitui o conjunto; `[]` limpa. IDs inexistentes e listas inválidas retornam 422. Objetos extras como `id`, `averageRating`, `deletedAt`, `coverPath` e `ebookPath` são descartados.
++
++A listagem aceita `page`, `perPage` (máximo 100), `search` (título/subtítulo/ISBN), `status`, `format`, `authorId` e `categoryId`. Ordena por título e ID; inclui IDs dos vínculos e metadados de paginação.
++
++## Publicação e arquivos
++
++Um livro em `published` precisa ter capa, e-book, formato e pelo menos um autor e uma categoria. A validação considera o estado final de cada PATCH, mesmo quando o status não foi enviado. Limpar os vínculos de um publicado exige também mudar seu status para `draft` ou `unavailable`.
++
++O upload de capa/e-book é a etapa seguinte do roadmap. Como esta etapa ainda não recebe arquivos, novos livros devem ser salvos como `draft` ou `unavailable`. Tentativas de publicação incompleta retornam 422 com `BOOK_PUBLICATION_INCOMPLETE`. Os caminhos permanecem internos e não podem ser fornecidos pelo cliente.
++
++## Exclusão e auditoria
++
++DELETE preenche `deleted_at`; as demais rotas passam a responder como se o livro não existisse. A linha, o ISBN e as pivôs são preservados. Assim, o ISBN continua reservado e os vínculos continuam impedindo a exclusão de autores e categorias. Restauração e remoção física não fazem parte desta etapa.
++
++Create/update/delete gravam ator, ação, livro e estados dos vínculos na mesma transação. Se a auditoria falhar, todas as mudanças são revertidas. Um PATCH vazio retorna 422; ISBN repetido retorna 409.
++
++## Preparação e testes
++
++No ambiente de desenvolvimento, após obter estes arquivos, executar dentro de `apps/backend`:
++
++```bash
++node ./ace.js codegen
++node ./ace.js migration:run
++npm run typecheck
++npm run lint
++```
++
++Os testes funcionais precisam de banco separado: o bootstrap migra e limpa tabelas. No Codespaces, criar `livraria_test` uma vez a partir da raiz, se ele ainda não existir:
++
++```bash
++docker compose exec postgres createdb -U livraria livraria_test
++```
++
++No arquivo local `apps/backend/.env.test`, manter as configurações de conexão do ambiente e selecionar explicitamente o banco de testes e uma porta livre para a API:
++
++```dotenv
++DB_DATABASE=livraria_test
++PORT=3334
++APP_URL=http://127.0.0.1:3334
++SESSION_DRIVER=memory
++```
++
++Somente depois de conferir que a configuração de testes usa esse banco, rodar em `apps/backend`:
++
++```bash
++node ./ace.js test
++```
++
++Os testes cobrem permissões, filtros/paginação, descarte de campos internos, nulos, dinheiro, ISBN reservado, vínculos parciais, IDs inexistentes/mistos, requisitos de publicação, exclusão lógica, FKs, CHECKs e reversão quando a auditoria falha.
++
++Na integração, o PostgreSQL 16 utilizado para verificação foi um cluster descartável em `.orelha`, ligado apenas a `127.0.0.1` em porta temporária. Nenhum banco do usuário foi utilizado. A ferramenta local de binários é [embedded-postgres](https://github.com/leinelissen/embedded-postgres); ela não é dependência da API.
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Graphify não extraiu símbolos de `apps/backend/start/routes.ts`. Confira o registro HTTP no diff e no código-fonte.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

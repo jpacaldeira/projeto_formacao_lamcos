@@ -1,0 +1,1275 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_books_controller",
+      "label": "books_controller.ts"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "label": "BooksController"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_destroy",
+      "label": ".destroy()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_handlemutationerror",
+      "label": ".handleMutationError()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_index",
+      "label": ".index()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_notfound",
+      "label": ".notFound()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_show",
+      "label": ".show()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_store",
+      "label": ".store()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_update",
+      "label": ".update()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_isisbnuniqueviolation",
+      "label": "isIsbnUniqueViolation()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_relationforeignkeyfield",
+      "label": "relationForeignKeyField()"
+    },
+    {
+      "id": "apps_backend_app_models_book",
+      "label": "models/book.ts"
+    },
+    {
+      "id": "apps_backend_app_models_book_book",
+      "label": "Book"
+    },
+    {
+      "id": "apps_backend_app_services_book_service",
+      "label": "book_service.ts"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_assertidsexist",
+      "label": "assertIdsExist()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_assertpromoprice",
+      "label": "assertPromoPrice()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_assertpublishable",
+      "label": "assertPublishable()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_auditvalues",
+      "label": "auditValues()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookpromopriceerror",
+      "label": "BookPromoPriceError"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookpromopriceerror_constructor",
+      "label": ".constructor()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookpublicationerror",
+      "label": "BookPublicationError"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookpublicationerror_constructor",
+      "label": ".constructor()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookrelationfield",
+      "label": "BookRelationField"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookrelationserror",
+      "label": "BookRelationsError"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookrelationserror_constructor",
+      "label": ".constructor()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookservice",
+      "label": "BookService"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookservice_create",
+      "label": ".create()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookservice_relationids",
+      "label": ".relationIds()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookservice_softdelete",
+      "label": ".softDelete()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookservice_update",
+      "label": ".update()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_createbookdata",
+      "label": "CreateBookData"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_loadrelationids",
+      "label": "loadRelationIds()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_replacerelation",
+      "label": "replaceRelation()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_updatebookdata",
+      "label": "UpdateBookData"
+    },
+    {
+      "id": "apps_backend_app_transformers_book_transformer",
+      "label": "book_transformer.ts"
+    },
+    {
+      "id": "apps_backend_app_transformers_book_transformer_bookrelations",
+      "label": "BookRelations"
+    },
+    {
+      "id": "apps_backend_app_transformers_book_transformer_bookresource",
+      "label": "BookResource"
+    },
+    {
+      "id": "apps_backend_app_transformers_book_transformer_booktransformer",
+      "label": "BookTransformer"
+    },
+    {
+      "id": "apps_backend_app_transformers_book_transformer_booktransformer_toobject",
+      "label": ".toObject()"
+    },
+    {
+      "id": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "label": "toBookResource()"
+    },
+    {
+      "id": "apps_backend_app_validators_book",
+      "label": "validators/book.ts"
+    },
+    {
+      "id": "apps_backend_app_validators_book_book_formats",
+      "label": "BOOK_FORMATS"
+    },
+    {
+      "id": "apps_backend_app_validators_book_book_statuses",
+      "label": "BOOK_STATUSES"
+    },
+    {
+      "id": "apps_backend_app_validators_book_bookidvalidator",
+      "label": "bookIdValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_book_createbookvalidator",
+      "label": "createBookValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_book_listbooksvalidator",
+      "label": "listBooksValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_book_money",
+      "label": "money()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_optionalrelations",
+      "label": "optionalRelations()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_pagecount",
+      "label": "pageCount()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_positiveid",
+      "label": "positiveId()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_publicationyear",
+      "label": "publicationYear()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_relationid",
+      "label": "relationId()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_synopsis",
+      "label": "synopsis()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_title",
+      "label": "title()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_updatebookvalidator",
+      "label": "updateBookValidator"
+    },
+    {
+      "id": "apps_backend_database_migrations_1793984400000_create_books_and_pivots_tables",
+      "label": "1793984400000_create_books_and_pivots_tables.ts"
+    },
+    {
+      "id": "apps_backend_database_migrations_1793984400000_create_books_and_pivots_tables_down",
+      "label": "down()"
+    },
+    {
+      "id": "apps_backend_database_migrations_1793984400000_create_books_and_pivots_tables_up",
+      "label": "up()"
+    },
+    {
+      "id": "apps_backend_database_schema_authorbookschema",
+      "label": "AuthorBookSchema"
+    },
+    {
+      "id": "apps_backend_database_schema_bookschema",
+      "label": "BookSchema"
+    },
+    {
+      "id": "apps_backend_database_schema_categorybookschema",
+      "label": "CategoryBookSchema"
+    },
+    {
+      "id": "apps_backend_tests_functional_books_spec",
+      "label": "books.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_functional_books_spec_bookpage",
+      "label": "bookPage()"
+    },
+    {
+      "id": "apps_backend_tests_functional_books_spec_bookpayload",
+      "label": "bookPayload()"
+    },
+    {
+      "id": "apps_backend_tests_functional_books_spec_createdraft",
+      "label": "createDraft()"
+    },
+    {
+      "id": "apps_backend_tests_functional_books_spec_createrelations",
+      "label": "createRelations()"
+    },
+    {
+      "id": "apps_backend_tests_functional_books_spec_createuser",
+      "label": "createUser()"
+    },
+    {
+      "id": "apps_backend_tests_functional_books_spec_payload",
+      "label": "payload"
+    },
+    {
+      "id": "ref_node_assert",
+      "label": "ref_node_assert"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_destroy",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_notfound",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_destroy",
+      "target": "apps_backend_app_services_book_service_bookservice_softdelete",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_handlemutationerror",
+      "target": "apps_backend_app_controllers_books_controller_isisbnuniqueviolation",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_handlemutationerror",
+      "target": "apps_backend_app_controllers_books_controller_relationforeignkeyfield",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_index",
+      "target": "apps_backend_app_services_book_service_bookservice_relationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_index",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_show",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_notfound",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_show",
+      "target": "apps_backend_app_services_book_service_bookservice_relationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_show",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_store",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_handlemutationerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_store",
+      "target": "apps_backend_app_services_book_service_bookservice_create",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_store",
+      "target": "apps_backend_app_services_book_service_bookservice_relationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_store",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_update",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_handlemutationerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_update",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_notfound",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_update",
+      "target": "apps_backend_app_services_book_service_bookservice_relationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_update",
+      "target": "apps_backend_app_services_book_service_bookservice_update",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_update",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_assertidsexist",
+      "target": "apps_backend_app_services_book_service_bookrelationserror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_assertpromoprice",
+      "target": "apps_backend_app_services_book_service_bookpromopriceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_assertpublishable",
+      "target": "apps_backend_app_services_book_service_bookpublicationerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_create",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_create",
+      "target": "apps_backend_app_services_book_service_assertidsexist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_create",
+      "target": "apps_backend_app_services_book_service_assertpromoprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_create",
+      "target": "apps_backend_app_services_book_service_assertpublishable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_create",
+      "target": "apps_backend_app_services_book_service_auditvalues",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_create",
+      "target": "apps_backend_app_services_book_service_loadrelationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_create",
+      "target": "apps_backend_app_services_book_service_replacerelation",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_relationids",
+      "target": "apps_backend_app_services_book_service_loadrelationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_softdelete",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_softdelete",
+      "target": "apps_backend_app_services_book_service_auditvalues",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_softdelete",
+      "target": "apps_backend_app_services_book_service_loadrelationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_update",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_update",
+      "target": "apps_backend_app_services_book_service_assertidsexist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_update",
+      "target": "apps_backend_app_services_book_service_assertpromoprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_update",
+      "target": "apps_backend_app_services_book_service_assertpublishable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_update",
+      "target": "apps_backend_app_services_book_service_auditvalues",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_update",
+      "target": "apps_backend_app_services_book_service_loadrelationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_update",
+      "target": "apps_backend_app_services_book_service_replacerelation",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book_optionalrelations",
+      "target": "apps_backend_app_validators_book_relationid",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_bookpage",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_bookpayload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_createdraft",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_createrelations",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_createuser",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_controllers_books_controller_isisbnuniqueviolation",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_controllers_books_controller_relationforeignkeyfield",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_book",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_assertidsexist",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_assertpromoprice",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_assertpublishable",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_auditvalues",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_bookpromopriceerror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_bookpublicationerror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_bookrelationfield",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_bookrelationserror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_bookservice",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_createbookdata",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_loadrelationids",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_replacerelation",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_updatebookdata",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "apps_backend_app_transformers_book_transformer_bookrelations",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "apps_backend_app_transformers_book_transformer_bookresource",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "apps_backend_app_transformers_book_transformer_booktransformer",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_book_formats",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_book_statuses",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_bookidvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_createbookvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_listbooksvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_money",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_optionalrelations",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_pagecount",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_positiveid",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_publicationyear",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_relationid",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_synopsis",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_title",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_updatebookvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1793984400000_create_books_and_pivots_tables",
+      "target": "apps_backend_database_migrations_1793984400000_create_books_and_pivots_tables_down",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1793984400000_create_books_and_pivots_tables",
+      "target": "apps_backend_database_migrations_1793984400000_create_books_and_pivots_tables_up",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema",
+      "target": "apps_backend_database_schema_authorbookschema",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema",
+      "target": "apps_backend_database_schema_bookschema",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema",
+      "target": "apps_backend_database_schema_categorybookschema",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema",
+      "target": "apps_backend_database_schema_categoryschema",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_bookpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_bookpayload",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_createdraft",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_createrelations",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_createuser",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_tests_functional_books_spec_payload",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_services_book_service_bookpromopriceerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_services_book_service_bookpublicationerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_services_book_service_bookrelationserror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_services_book_service_bookservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_transformers_book_transformer_booktransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_validators_book_bookidvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_validators_book_createbookvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_validators_book_listbooksvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_validators_book_updatebookvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_book",
+      "target": "apps_backend_database_schema_bookschema",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_transformers_book_transformer_bookrelations",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_validators_book_createbookvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_validators_book_updatebookvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_models_author_author",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_models_category_category",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_transformers_book_transformer_bookresource",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_services_book_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_transformers_book_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_validators_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_book",
+      "target": "apps_backend_database_schema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_audit_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_transformers_book_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_validators_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "ref_luxon",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1793984400000_create_books_and_pivots_tables",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "apps_backend_app_controllers_books_controller",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_models_author",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_models_category",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "apps_backend_app_transformers_book_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "ref_node_assert",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_books_spec",
+      "target": "ref_node_crypto",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_book_book",
+      "target": "apps_backend_database_schema_bookschema",
+      "relation": "inherits",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_category_category",
+      "target": "apps_backend_database_schema_categoryschema",
+      "relation": "inherits",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_destroy",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_handlemutationerror",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_index",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_notfound",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_show",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_store",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_update",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookpromopriceerror",
+      "target": "apps_backend_app_services_book_service_bookpromopriceerror_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookpublicationerror",
+      "target": "apps_backend_app_services_book_service_bookpublicationerror_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookrelationserror",
+      "target": "apps_backend_app_services_book_service_bookrelationserror_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice",
+      "target": "apps_backend_app_services_book_service_bookservice_create",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice",
+      "target": "apps_backend_app_services_book_service_bookservice_relationids",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice",
+      "target": "apps_backend_app_services_book_service_bookservice_softdelete",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice",
+      "target": "apps_backend_app_services_book_service_bookservice_update",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer_booktransformer",
+      "target": "apps_backend_app_transformers_book_transformer_booktransformer_toobject",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema_authorbookschema",
+      "target": "column",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema_bookschema",
+      "target": "column",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema_bookschema",
+      "target": "datetime",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema_categorybookschema",
+      "target": "column",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema_categoryschema",
+      "target": "column",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "69 new nodes, 165 new edges"
+}

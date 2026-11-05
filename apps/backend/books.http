@@ -1,0 +1,73 @@
+@baseUrl = http://127.0.0.1:3333/api/v1
+@token = COLE_O_TOKEN_DO_EDITOR_AQUI
+@bookId = 1
+@authorId = 1
+@categoryId = 1
+
+### Login de desenvolvimento (conta criada por node ace db:seed)
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "editor@livraria.test",
+  "password": "DevAutores123!"
+}
+
+### Criar rascunho — copiar data.id para @bookId e data.token do login para @token
+POST {{baseUrl}}/books
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Livro de teste",
+  "synopsis": "Uma sinopse para testar o catálogo.",
+  "language": "pt-BR",
+  "pageCount": 120,
+  "publicationYear": 2026,
+  "publisher": "Editora de teste",
+  "price": 39.90,
+  "promoPrice": 29.90,
+  "status": "draft"
+}
+
+### Buscar e paginar
+GET {{baseUrl}}/books?page=1&perPage=20&search=teste&status=draft
+Authorization: Bearer {{token}}
+
+### Consultar
+GET {{baseUrl}}/books/{{bookId}}
+Authorization: Bearer {{token}}
+
+### Alterar título e vínculos — informar IDs que já existam
+PATCH {{baseUrl}}/books/{{bookId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "title": "Livro editado",
+  "authorIds": [{{authorId}}],
+  "categoryIds": [{{categoryId}}]
+}
+
+### Limpar apenas autores e a promoção; categorias permanecem
+PATCH {{baseUrl}}/books/{{bookId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "authorIds": [],
+  "promoPrice": null
+}
+
+### Publicação sem mídia deve retornar 422 / BOOK_PUBLICATION_INCOMPLETE
+PATCH {{baseUrl}}/books/{{bookId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "status": "published"
+}
+
+### Excluir logicamente; próximo GET deve retornar 404
+DELETE {{baseUrl}}/books/{{bookId}}
+Authorization: Bearer {{token}}

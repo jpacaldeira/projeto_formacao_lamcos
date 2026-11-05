@@ -164,7 +164,7 @@ export default class CategoryService {
         if (constraint?.includes('categories_parent_id')) {
           throw new CategoryServiceError('CATEGORY_HAS_CHILDREN')
         }
-        if (constraint?.includes('book_category')) {
+        if (constraint === 'category_book_category_id_foreign') {
           throw new CategoryServiceError('CATEGORY_HAS_BOOKS')
         }
       }
