@@ -1,0 +1,731 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_categories_controller",
+      "label": "categories_controller.ts"
+    },
+    {
+      "id": "apps_backend_app_controllers_categories_controller_categoriescontroller",
+      "label": "CategoriesController"
+    },
+    {
+      "id": "apps_backend_app_controllers_categories_controller_categoriescontroller_conflictresponse",
+      "label": ".conflictResponse()"
+    },
+    {
+      "id": "apps_backend_app_controllers_categories_controller_categoriescontroller_destroy",
+      "label": ".destroy()"
+    },
+    {
+      "id": "apps_backend_app_controllers_categories_controller_categoriescontroller_index",
+      "label": ".index()"
+    },
+    {
+      "id": "apps_backend_app_controllers_categories_controller_categoriescontroller_notfound",
+      "label": ".notFound()"
+    },
+    {
+      "id": "apps_backend_app_controllers_categories_controller_categoriescontroller_show",
+      "label": ".show()"
+    },
+    {
+      "id": "apps_backend_app_controllers_categories_controller_categoriescontroller_store",
+      "label": ".store()"
+    },
+    {
+      "id": "apps_backend_app_controllers_categories_controller_categoriescontroller_update",
+      "label": ".update()"
+    },
+    {
+      "id": "apps_backend_app_controllers_categories_controller_conflictmessages",
+      "label": "conflictMessages"
+    },
+    {
+      "id": "apps_backend_app_models_category",
+      "label": "models/category.ts"
+    },
+    {
+      "id": "apps_backend_app_models_category_category",
+      "label": "Category"
+    },
+    {
+      "id": "apps_backend_app_services_category_service",
+      "label": "category_service.ts"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryconflictcode",
+      "label": "CategoryConflictCode"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryservice",
+      "label": "CategoryService"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryservice_availableslug",
+      "label": ".availableSlug()"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryservice_create",
+      "label": ".create()"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryservice_databaseerrorfields",
+      "label": ".databaseErrorFields()"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryservice_destroy",
+      "label": ".destroy()"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryservice_rethrowuniqueconflict",
+      "label": ".rethrowUniqueConflict()"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryservice_update",
+      "label": ".update()"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryserviceerror",
+      "label": "CategoryServiceError"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_categoryserviceerror_constructor",
+      "label": ".constructor()"
+    },
+    {
+      "id": "apps_backend_app_services_category_service_databaseerrorfields",
+      "label": "DatabaseErrorFields"
+    },
+    {
+      "id": "apps_backend_app_services_category_slug",
+      "label": "category_slug.ts"
+    },
+    {
+      "id": "apps_backend_app_services_category_slug_slugifycategoryname",
+      "label": "slugifyCategoryName()"
+    },
+    {
+      "id": "apps_backend_app_transformers_category_transformer",
+      "label": "category_transformer.ts"
+    },
+    {
+      "id": "apps_backend_app_transformers_category_transformer_categorytransformer",
+      "label": "CategoryTransformer"
+    },
+    {
+      "id": "apps_backend_app_transformers_category_transformer_categorytransformer_toobject",
+      "label": ".toObject()"
+    },
+    {
+      "id": "apps_backend_app_validators_category",
+      "label": "validators/category.ts"
+    },
+    {
+      "id": "apps_backend_app_validators_category_categoryidvalidator",
+      "label": "categoryIdValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_category_createcategoryvalidator",
+      "label": "createCategoryValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_category_listcategoriesvalidator",
+      "label": "listCategoriesValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_category_name",
+      "label": "name()"
+    },
+    {
+      "id": "apps_backend_app_validators_category_optionalfields",
+      "label": "optionalFields()"
+    },
+    {
+      "id": "apps_backend_app_validators_category_slug",
+      "label": "slug()"
+    },
+    {
+      "id": "apps_backend_app_validators_category_updatecategoryvalidator",
+      "label": "updateCategoryValidator"
+    },
+    {
+      "id": "apps_backend_database_migrations_1793898000000_create_categories_table",
+      "label": "1793898000000_create_categories_table.ts"
+    },
+    {
+      "id": "apps_backend_database_migrations_1793898000000_create_categories_table_down",
+      "label": "down()"
+    },
+    {
+      "id": "apps_backend_database_migrations_1793898000000_create_categories_table_up",
+      "label": "up()"
+    },
+    {
+      "id": "apps_backend_database_schema_categoryschema",
+      "label": "apps_backend_database_schema_categoryschema"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller_destroy",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_conflictresponse",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller_destroy",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_notfound",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller_destroy",
+      "target": "apps_backend_app_services_category_service_categoryservice_destroy",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller_show",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_notfound",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller_store",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_conflictresponse",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller_store",
+      "target": "apps_backend_app_services_category_service_categoryservice_create",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller_update",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_conflictresponse",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller_update",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_notfound",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller_update",
+      "target": "apps_backend_app_services_category_service_categoryservice_update",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_availableslug",
+      "target": "apps_backend_app_services_category_slug_slugifycategoryname",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_create",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_create",
+      "target": "apps_backend_app_services_category_service_categoryservice_availableslug",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_create",
+      "target": "apps_backend_app_services_category_service_categoryservice_rethrowuniqueconflict",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_create",
+      "target": "apps_backend_app_services_category_service_categoryserviceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_destroy",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_destroy",
+      "target": "apps_backend_app_services_category_service_categoryservice_databaseerrorfields",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_destroy",
+      "target": "apps_backend_app_services_category_service_categoryserviceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_rethrowuniqueconflict",
+      "target": "apps_backend_app_services_category_service_categoryservice_databaseerrorfields",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_rethrowuniqueconflict",
+      "target": "apps_backend_app_services_category_service_categoryserviceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_update",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_update",
+      "target": "apps_backend_app_services_category_service_categoryservice_rethrowuniqueconflict",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_update",
+      "target": "apps_backend_app_services_category_service_categoryserviceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_category_optionalfields",
+      "target": "apps_backend_app_validators_category_slug",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_controllers_categories_controller_conflictmessages",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_category",
+      "target": "apps_backend_app_models_category_category",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_services_category_service_categoryconflictcode",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_services_category_service_categoryservice",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_services_category_service_categoryserviceerror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_services_category_service_databaseerrorfields",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_slug",
+      "target": "apps_backend_app_services_category_slug_slugifycategoryname",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_category_transformer",
+      "target": "apps_backend_app_transformers_category_transformer_categorytransformer",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_category",
+      "target": "apps_backend_app_validators_category_categoryidvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_category",
+      "target": "apps_backend_app_validators_category_createcategoryvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_category",
+      "target": "apps_backend_app_validators_category_listcategoriesvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_category",
+      "target": "apps_backend_app_validators_category_name",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_category",
+      "target": "apps_backend_app_validators_category_optionalfields",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_category",
+      "target": "apps_backend_app_validators_category_slug",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_category",
+      "target": "apps_backend_app_validators_category_updatecategoryvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1793898000000_create_categories_table",
+      "target": "apps_backend_database_migrations_1793898000000_create_categories_table_down",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1793898000000_create_categories_table",
+      "target": "apps_backend_database_migrations_1793898000000_create_categories_table_up",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "controllers",
+      "relation": "dynamic_import",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_models_category_category",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_services_category_service_categoryservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_services_category_service_categoryserviceerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_transformers_category_transformer_categorytransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_validators_category_categoryidvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_validators_category_createcategoryvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_validators_category_listcategoriesvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_validators_category_updatecategoryvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_category",
+      "target": "apps_backend_database_schema_categoryschema",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_models_category_category",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_services_category_slug_slugifycategoryname",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_validators_category_createcategoryvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_validators_category_updatecategoryvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_category_transformer",
+      "target": "apps_backend_app_models_category_category",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_models_category",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_services_category_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_transformers_category_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "apps_backend_app_validators_category",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_category",
+      "target": "apps_backend_database_schema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_models_category",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_services_audit_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_services_category_slug",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "apps_backend_app_validators_category",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_category_transformer",
+      "target": "apps_backend_app_models_category",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_category_transformer",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_category",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1793898000000_create_categories_table",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "apps_backend_app_controllers_categories_controller",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_conflictresponse",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_destroy",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_index",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_notfound",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_show",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_store",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_categories_controller_categoriescontroller",
+      "target": "apps_backend_app_controllers_categories_controller_categoriescontroller_update",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice",
+      "target": "apps_backend_app_services_category_service_categoryservice_availableslug",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice",
+      "target": "apps_backend_app_services_category_service_categoryservice_create",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice",
+      "target": "apps_backend_app_services_category_service_categoryservice_databaseerrorfields",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice",
+      "target": "apps_backend_app_services_category_service_categoryservice_destroy",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice",
+      "target": "apps_backend_app_services_category_service_categoryservice_rethrowuniqueconflict",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice",
+      "target": "apps_backend_app_services_category_service_categoryservice_update",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryserviceerror",
+      "target": "apps_backend_app_services_category_service_categoryserviceerror_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_category_transformer_categorytransformer",
+      "target": "apps_backend_app_transformers_category_transformer_categorytransformer_toobject",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_create",
+      "target": "apps_backend_app_models_category_category",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_create",
+      "target": "apps_backend_app_validators_category_createcategoryvalidator",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_update",
+      "target": "apps_backend_app_models_category_category",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_category_service_categoryservice_update",
+      "target": "apps_backend_app_validators_category_updatecategoryvalidator",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "41 new nodes, 93 new edges"
+}

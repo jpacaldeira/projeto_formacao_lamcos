@@ -1,0 +1,1830 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — autores</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: autores</h1>
+<p>Base <code>8cec0664f954</code> → <code>56839d3d8c74</code></p>
+<p>Gerado em <time datetime="2026-11-04T23:59:20Z">2026-11-04T23:59:20Z</time></p>
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>35</div><div class="card"><b>Grafo base</b><br>295 nós · 398 relações</div><div class="card"><b>Grafo atual</b><br>342 nós · 513 relações</div><div class="card"><b>Delta estrutural</b><br>47 new nodes, 115 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/data.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/manifest.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/index.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/schema.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/tree.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/controllers.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/routes.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.gitignore</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/adonisrc.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/access_tokens_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/authors_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/exceptions/handler.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/middleware/auth_middleware.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/middleware/catalog_middleware.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/models/author.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/audit_service.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/author_service.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/transformers/author_transformer.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/transformers/user_transformer.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/validators/author.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/authors.http</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/config/drive.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/migrations/1793819962053_alter_users_table.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/migrations/1793819980662_create_audit_logs_table.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/schema.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/schema_rules.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/seeders/development_users_seeder.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/package-lock.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/package.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/kernel.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/bootstrap.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/functional/authors.spec.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>docs/04-crud-autores.md</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/README.md b/README.md
+index 04971bc..dd42e29 100644
+--- a/README.md
++++ b/README.md
+@@ -51,10 +51,12 @@ if (-not (Test-Path .env)) {
+ }
+ ```
+ 
+-Depois, prepare o banco e inicie a API:
++Depois, atualize os arquivos gerados, prepare o banco e inicie a API:
+ 
+ ```powershell
++node ace codegen
+ node ace migration:run
++node ace db:seed
+ npm run dev
+ ```
+ 
+@@ -66,7 +68,7 @@ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o ca
+ 
+ Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
+ 
+-Ainda não há seeders, CRUDs da livraria, aplicação web ou aplicação mobile. O armazenamento de arquivos será configurado quando o módulo de uploads for implementado; o Compose atual contém apenas PostgreSQL.
++O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos, endpoints e testes. Os outros módulos, a aplicação web e a aplicação mobile serão implementados nas próximas etapas. O Compose contém PostgreSQL; fotos de autores usam o Drive local.
+ 
+ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
+ 
+@@ -75,3 +77,4 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
+ - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
+ - `docs/02-entidades-para-o-diagrama.md`: entidades, campos, relacionamentos e regras extraídas do descritivo, para apoiar o diagrama SQL
+ - `docs/03-roadmap.md`: ordem sugerida de implementação
++- `docs/04-crud-autores.md`: arquivos, regras, permissões, fotos, endpoints e testes de autores
+diff --git a/apps/backend/.adonisjs/client/data.d.ts b/apps/backend/.adonisjs/client/data.d.ts
+index ee014a4..520b009 100644
+--- a/apps/backend/.adonisjs/client/data.d.ts
++++ b/apps/backend/.adonisjs/client/data.d.ts
+@@ -5,9 +5,14 @@
+ 
+ /// &lt;reference path=&quot;./manifest.d.ts&quot; /&gt;
+ import type { InferData, InferVariants } from &#x27;@adonisjs/core/types/transformers&#x27;
++import type AuthorTransformer from &#x27;#transformers/author_transformer&#x27;
+ import type UserTransformer from &#x27;#transformers/user_transformer&#x27;
+ 
+ export namespace Data {
++  export type Author = InferData&lt;AuthorTransformer&gt;
++  export namespace Author {
++    export type Variants = InferVariants&lt;AuthorTransformer&gt;
++  }
+   export type User = InferData&lt;UserTransformer&gt;
+   export namespace User {
+     export type Variants = InferVariants&lt;UserTransformer&gt;
+diff --git a/apps/backend/.adonisjs/client/manifest.d.ts b/apps/backend/.adonisjs/client/manifest.d.ts
+index b1c625c..e46698e 100644
+--- a/apps/backend/.adonisjs/client/manifest.d.ts
++++ b/apps/backend/.adonisjs/client/manifest.d.ts
+@@ -5,6 +5,7 @@
+ 
+ /// &lt;reference path=&quot;../../adonisrc.ts&quot; /&gt;
+ /// &lt;reference path=&quot;../../config/auth.ts&quot; /&gt;
++/// &lt;reference path=&quot;../../config/drive.ts&quot; /&gt;
+ /// &lt;reference path=&quot;../../config/hash.ts&quot; /&gt;
+ /// &lt;reference path=&quot;../../config/limiter.ts&quot; /&gt;
+ /// &lt;reference path=&quot;../../config/logger.ts&quot; /&gt;
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index c0eeb81..0a1960c 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -8,6 +8,54 @@ export type { Route, Path } from &#x27;./schema.d.ts&#x27;
+ const placeholder: any = {}
+ 
+ const routes = {
++  &#x27;drive.authors.serve&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/uploads/authors/*&#x27;,
++    tokens: [[0,&quot;uploads&quot;],[0,&quot;authors&quot;],[2,&quot;*&quot;]],
++    types: placeholder as Registry[&#x27;drive.authors.serve&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;authors.photo&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/authors/:id/photo&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;authors&quot;],[1,&quot;id&quot;],[0,&quot;photo&quot;]],
++    types: placeholder as Registry[&#x27;authors.photo&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;authors.remove_photo&#x27;: {
++    methods: [&quot;DELETE&quot;],
++    pattern: &#x27;/api/v1/authors/:id/photo&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;authors&quot;],[1,&quot;id&quot;],[0,&quot;photo&quot;]],
++    types: placeholder as Registry[&#x27;authors.remove_photo&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;authors.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/authors&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;authors&quot;]],
++    types: placeholder as Registry[&#x27;authors.index&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;authors.store&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/authors&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;authors&quot;]],
++    types: placeholder as Registry[&#x27;authors.store&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;authors.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/authors/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;authors&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;authors.show&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;authors.update&#x27;: {
++    methods: [&quot;PUT&quot;,&quot;PATCH&quot;],
++    pattern: &#x27;/api/v1/authors/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;authors&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;authors.update&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;authors.destroy&#x27;: {
++    methods: [&quot;DELETE&quot;],
++    pattern: &#x27;/api/v1/authors/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;authors&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;authors.destroy&#x27;][&#x27;types&#x27;],
++  },
+   &#x27;auth.new_account.store&#x27;: {
+     methods: [&quot;POST&quot;],
+     pattern: &#x27;/api/v1/auth/signup&#x27;,
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 1ac4f1d..75e2b31 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -8,6 +8,110 @@ import type { routes } from &#x27;./index.ts&#x27;
+ export type ParamValue = string | number | bigint | boolean
+ 
+ export interface Registry {
++  &#x27;drive.authors.serve&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/uploads/authors/*&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { &#x27;*&#x27;: ParamValue[] }
++      query: {}
++      response: unknown
++      errorResponse: unknown
++      rawResponse: ExtractRawResponse&lt;unknown&gt;
++    }
++  }
++  &#x27;authors.photo&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/authors/:id/photo&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorPhotoValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorPhotoValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;photo&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;photo&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;photo&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;authors.remove_photo&#x27;: {
++    methods: [&quot;DELETE&quot;]
++    pattern: &#x27;/api/v1/authors/:id/photo&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;removePhoto&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;removePhoto&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;removePhoto&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;authors.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/authors&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).listAuthorsValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;authors.store&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/authors&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).createAuthorValidator)&gt;&gt;
++      paramsTuple: []
++      params: {}
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).createAuthorValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;authors.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/authors/:id&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;authors.update&#x27;: {
++    methods: [&quot;PUT&quot;,&quot;PATCH&quot;]
++    pattern: &#x27;/api/v1/authors/:id&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).updateAuthorValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).updateAuthorValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;authors.destroy&#x27;: {
++    methods: [&quot;DELETE&quot;]
++    pattern: &#x27;/api/v1/authors/:id&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
+   &#x27;auth.new_account.store&#x27;: {
+     methods: [&quot;POST&quot;]
+     pattern: &#x27;/api/v1/auth/signup&#x27;
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index 3964805..d12ed53 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -2,6 +2,20 @@
+ import type { routes } from &#x27;./index.ts&#x27;
+ 
+ export interface ApiDefinition {
++  drive: {
++    authors: {
++      serve: typeof routes[&#x27;drive.authors.serve&#x27;]
++    }
++  }
++  authors: {
++    photo: typeof routes[&#x27;authors.photo&#x27;]
++    removePhoto: typeof routes[&#x27;authors.remove_photo&#x27;]
++    index: typeof routes[&#x27;authors.index&#x27;]
++    store: typeof routes[&#x27;authors.store&#x27;]
++    show: typeof routes[&#x27;authors.show&#x27;]
++    update: typeof routes[&#x27;authors.update&#x27;]
++    destroy: typeof routes[&#x27;authors.destroy&#x27;]
++  }
+   auth: {
+     newAccount: {
+       store: typeof routes[&#x27;auth.new_account.store&#x27;]
+diff --git a/apps/backend/.adonisjs/server/controllers.ts b/apps/backend/.adonisjs/server/controllers.ts
+index 202eb41..43c4b4b 100644
+--- a/apps/backend/.adonisjs/server/controllers.ts
++++ b/apps/backend/.adonisjs/server/controllers.ts
+@@ -5,6 +5,7 @@
+ 
+ export const controllers = {
+   AccessTokens: () =&gt; import(&#x27;#controllers/access_tokens_controller&#x27;),
++  Authors: () =&gt; import(&#x27;#controllers/authors_controller&#x27;),
+   NewAccount: () =&gt; import(&#x27;#controllers/new_account_controller&#x27;),
+   Profile: () =&gt; import(&#x27;#controllers/profile_controller&#x27;),
+ }
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 9aa155f..71e4d13 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -4,22 +4,48 @@ type ParamValue = string | number | bigint | boolean
+ 
+ export type ScannedRoutes = {
+   ALL: {
++    &#x27;drive.authors.serve&#x27;: { paramsTuple: [...ParamValue[]]; params: {&#x27;*&#x27;: ParamValue[]} }
++    &#x27;authors.photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;authors.remove_photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;authors.store&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;authors.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;auth.new_account.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;auth.access_tokens.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;profile.profile.show&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;profile.access_tokens.destroy&#x27;: { paramsTuple?: []; params?: {} }
+   }
+   GET: {
++    &#x27;drive.authors.serve&#x27;: { paramsTuple: [...ParamValue[]]; params: {&#x27;*&#x27;: ParamValue[]} }
++    &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;profile.profile.show&#x27;: { paramsTuple?: []; params?: {} }
+   }
+   HEAD: {
++    &#x27;drive.authors.serve&#x27;: { paramsTuple: [...ParamValue[]]; params: {&#x27;*&#x27;: ParamValue[]} }
++    &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;profile.profile.show&#x27;: { paramsTuple?: []; params?: {} }
+   }
+   POST: {
++    &#x27;authors.photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;authors.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;auth.new_account.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;auth.access_tokens.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;profile.access_tokens.destroy&#x27;: { paramsTuple?: []; params?: {} }
+   }
++  DELETE: {
++    &#x27;authors.remove_photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;authors.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++  }
++  PUT: {
++    &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++  }
++  PATCH: {
++    &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++  }
+ }
+ declare module &#x27;@adonisjs/core/types/http&#x27; {
+   export interface RoutesList extends ScannedRoutes {}
+diff --git a/apps/backend/.gitignore b/apps/backend/.gitignore
+index dd7579a..0c82bdd 100644
+--- a/apps/backend/.gitignore
++++ b/apps/backend/.gitignore
+@@ -1,6 +1,7 @@
+ # Dependencies and AdonisJS build
+ node_modules
+ build
++.adonisjs/server/routes.json
+ tmp/*
+ !tmp/.gitkeep
+ 
+diff --git a/apps/backend/adonisrc.ts b/apps/backend/adonisrc.ts
+index 25f70f7..7253b6c 100644
+--- a/apps/backend/adonisrc.ts
++++ b/apps/backend/adonisrc.ts
+@@ -53,6 +53,7 @@ export default defineConfig({
+     () =&gt; import(&#x27;@adonisjs/cors/cors_provider&#x27;),
+     () =&gt; import(&#x27;@adonisjs/auth/auth_provider&#x27;),
+     () =&gt; import(&#x27;@adonisjs/limiter/limiter_provider&#x27;),
++    () =&gt; import(&#x27;@adonisjs/drive/drive_provider&#x27;),
+     () =&gt; import(&#x27;#providers/api_provider&#x27;),
+   ],
+ 
+diff --git a/apps/backend/app/controllers/access_tokens_controller.ts b/apps/backend/app/controllers/access_tokens_controller.ts
+index 153267c..ae24ec7 100644
+--- a/apps/backend/app/controllers/access_tokens_controller.ts
++++ b/apps/backend/app/controllers/access_tokens_controller.ts
+@@ -4,10 +4,13 @@ import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
+ import UserTransformer from &#x27;#transformers/user_transformer&#x27;
+ 
+ export default class AccessTokensController {
+-  async store({ request, serialize }: HttpContext) {
++  async store({ request, response, serialize }: HttpContext) {
+     const { email, password } = await request.validateUsing(loginValidator)
+ 
+     const user = await User.verifyCredentials(email, password)
++    if (!user.isActive) {
++      return response.forbidden({ code: &#x27;ACCOUNT_INACTIVE&#x27;, message: &#x27;Esta conta está inativa.&#x27; })
++    }
+     const token = await User.accessTokens.create(user)
+ 
+     return serialize({
+diff --git a/apps/backend/app/controllers/authors_controller.ts b/apps/backend/app/controllers/authors_controller.ts
+index bc7dc30..67dc9ef 100644
+--- a/apps/backend/app/controllers/authors_controller.ts
++++ b/apps/backend/app/controllers/authors_controller.ts
+@@ -1,28 +1,150 @@
+ import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import { randomUUID } from &#x27;node:crypto&#x27;
++import Author from &#x27;#models/author&#x27;
++import AuthorService from &#x27;#services/author_service&#x27;
++import AuthorTransformer from &#x27;#transformers/author_transformer&#x27;
++import {
++  authorIdValidator,
++  authorPhotoValidator,
++  createAuthorValidator,
++  listAuthorsValidator,
++  updateAuthorValidator,
++} from &#x27;#validators/author&#x27;
++import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ 
+ export default class AuthorsController {
+   /**
+    * Display a list of resource
+    */
+-  async index({}: HttpContext) {}
++  async index({ request, serialize }: HttpContext) {
++    const { page = 1, perPage = 20, search } = await request.validateUsing(listAuthorsValidator)
++    const query = Author.query().orderBy(&#x27;name&#x27;, &#x27;asc&#x27;).orderBy(&#x27;id&#x27;, &#x27;asc&#x27;)
++
++    if (search) {
++      const escaped = search.replace(/[\\%_]/g, &#x27;\\$&amp;&#x27;)
++      query.whereILike(&#x27;name&#x27;, `%${escaped}%`)
++    }
++
++    const authors = await query.paginate(page, perPage)
++    authors.baseUrl(&#x27;/api/v1/authors&#x27;)
++    authors.queryString({ perPage, ...(search ? { search } : {}) })
++    return serialize(AuthorTransformer.paginate(authors.all(), authors.getMeta()))
++  }
+ 
+   /**
+    * Handle form submission for the create action
+    */
+-  async store({ request }: HttpContext) {}
++  async store({ request, response, auth, serialize }: HttpContext) {
++    const data = await request.validateUsing(createAuthorValidator)
++    const author = await AuthorService.create(data, auth.getUserOrFail().id)
++    return response.created({
++      ...(await serialize(AuthorTransformer.transform(author))),
++      warnings: await AuthorService.duplicateWarnings(author),
++    })
++  }
+ 
+   /**
+    * Show individual record
+    */
+-  async show({ params }: HttpContext) {}
++  async show({ params, response, serialize }: HttpContext) {
++    const { id } = await authorIdValidator.validate(params)
++    const author = await Author.find(id)
++    if (!author) return this.notFound(response)
++    return serialize(AuthorTransformer.transform(author))
++  }
+ 
+   /**
+    * Handle form submission for the edit action
+    */
+-  async update({ params, request }: HttpContext) {}
++  async update({ params, request, response, auth, serialize }: HttpContext) {
++    const { id } = await authorIdValidator.validate(params)
++    const data = await request.validateUsing(updateAuthorValidator)
++    if (Object.keys(data).length === 0) {
++      return response.unprocessableEntity({
++        code: &#x27;EMPTY_AUTHOR_UPDATE&#x27;,
++        message: &#x27;Envie pelo menos um campo de autor para alterar.&#x27;,
++        fields: [],
++      })
++    }
++
++    const author = await AuthorService.update(id, data, auth.getUserOrFail().id)
++    if (!author) return this.notFound(response)
++    return {
++      ...(await serialize(AuthorTransformer.transform(author))),
++      warnings: await AuthorService.duplicateWarnings(author),
++    }
++  }
+ 
+   /**
+    * Delete record
+    */
+-  async destroy({ params }: HttpContext) {}
+-}
+\ No newline at end of file
++  async destroy({ params, response, auth, logger }: HttpContext) {
++    const { id } = await authorIdValidator.validate(params)
++    try {
++      const result = await AuthorService.destroy(id, auth.getUserOrFail().id)
++      if (!result) return this.notFound(response)
++      await this.deletePhoto(result.photoPath, logger)
++      return response.noContent()
++    } catch (error) {
++      if (
++        typeof error === &#x27;object&#x27; &amp;&amp;
++        error !== null &amp;&amp;
++        &#x27;code&#x27; in error &amp;&amp;
++        (error.code === &#x27;23503&#x27; || error.code === &#x27;23001&#x27;)
++      ) {
++        return response.conflict({
++          code: &#x27;AUTHOR_HAS_BOOKS&#x27;,
++          message: &#x27;Não é possível excluir um autor vinculado a livros.&#x27;,
++        })
++      }
++      throw error
++    }
++  }
++
++  async photo({ params, request, response, auth, serialize, logger }: HttpContext) {
++    const { id } = await authorIdValidator.validate(params)
++    if (!(await Author.find(id))) return this.notFound(response)
++
++    const { photo } = await request.validateUsing(authorPhotoValidator)
++    const key = `${randomUUID()}.${photo.extname}`
++    let result: Awaited&lt;ReturnType&lt;typeof AuthorService.updatePhoto&gt;&gt;
++
++    try {
++      await photo.moveToDisk(key, &#x27;authors&#x27;)
++      result = await AuthorService.updatePhoto(id, key, auth.getUserOrFail().id)
++    } catch (error) {
++      await this.deletePhoto(key, logger)
++      throw error
++    }
++
++    if (!result) {
++      await this.deletePhoto(key, logger)
++      return this.notFound(response)
++    }
++
++    await this.deletePhoto(result.previousPhotoPath, logger)
++    return serialize(AuthorTransformer.transform(result.author))
++  }
++
++  async removePhoto({ params, response, auth, logger }: HttpContext) {
++    const { id } = await authorIdValidator.validate(params)
++    const result = await AuthorService.updatePhoto(id, null, auth.getUserOrFail().id)
++    if (!result) return this.notFound(response)
++    await this.deletePhoto(result.previousPhotoPath, logger)
++    return response.noContent()
++  }
++
++  private notFound(response: HttpContext[&#x27;response&#x27;]) {
++    return response.notFound({ code: &#x27;AUTHOR_NOT_FOUND&#x27;, message: &#x27;Autor não encontrado.&#x27; })
++  }
++
++  private async deletePhoto(key: string | null, logger: HttpContext[&#x27;logger&#x27;]) {
++    if (!key) return
++    try {
++      await drive.use(&#x27;authors&#x27;).delete(key)
++    } catch (error) {
++      // A alteração no banco já foi confirmada; uma falha de limpeza não deve desfazê-la.
++      logger.warn({ err: error, key }, &#x27;Não foi possível remover uma foto antiga de autor.&#x27;)
++    }
++  }
++}
+diff --git a/apps/backend/app/exceptions/handler.ts b/apps/backend/app/exceptions/handler.ts
+index 30ddc51..f2289ad 100644
+--- a/apps/backend/app/exceptions/handler.ts
++++ b/apps/backend/app/exceptions/handler.ts
+@@ -1,5 +1,6 @@
+ import app from &#x27;@adonisjs/core/services/app&#x27;
+ import { type HttpContext, ExceptionHandler } from &#x27;@adonisjs/core/http&#x27;
++import { errors } from &#x27;@vinejs/vine&#x27;
+ 
+ export default class HttpExceptionHandler extends ExceptionHandler {
+   /**
+@@ -13,6 +14,13 @@ export default class HttpExceptionHandler extends ExceptionHandler {
+    * response to the client
+    */
+   async handle(error: unknown, ctx: HttpContext) {
++    if (error instanceof errors.E_VALIDATION_ERROR) {
++      return ctx.response.unprocessableEntity({
++        code: &#x27;VALIDATION_ERROR&#x27;,
++        message: &#x27;Confira os dados enviados.&#x27;,
++        fields: error.messages,
++      })
++    }
+     return super.handle(error, ctx)
+   }
+ 
+diff --git a/apps/backend/app/middleware/auth_middleware.ts b/apps/backend/app/middleware/auth_middleware.ts
+index 8c86950..4968d61 100644
+--- a/apps/backend/app/middleware/auth_middleware.ts
++++ b/apps/backend/app/middleware/auth_middleware.ts
+@@ -15,6 +15,12 @@ export default class AuthMiddleware {
+     } = {}
+   ) {
+     await ctx.auth.authenticateUsing(options.guards)
++    if (!ctx.auth.getUserOrFail().isActive) {
++      return ctx.response.forbidden({
++        code: &#x27;ACCOUNT_INACTIVE&#x27;,
++        message: &#x27;Esta conta está inativa.&#x27;,
++      })
++    }
+     return next()
+   }
+ }
+diff --git a/apps/backend/app/middleware/catalog_middleware.ts b/apps/backend/app/middleware/catalog_middleware.ts
+new file mode 100644
+index 0000000..13ef008
+--- /dev/null
++++ b/apps/backend/app/middleware/catalog_middleware.ts
+@@ -0,0 +1,17 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import type { NextFn } from &#x27;@adonisjs/core/types/http&#x27;
++
++export default class CatalogMiddleware {
++  async handle({ auth, response }: HttpContext, next: NextFn) {
++    const user = auth.getUserOrFail()
++
++    if (![&#x27;admin&#x27;, &#x27;editor&#x27;].includes(user.role)) {
++      return response.forbidden({
++        code: &#x27;CATALOG_ACCESS_DENIED&#x27;,
++        message: &#x27;Somente administradores e editores podem gerenciar o catálogo.&#x27;,
++      })
++    }
++
++    return next()
++  }
++}
+diff --git a/apps/backend/app/models/author.ts b/apps/backend/app/models/author.ts
+index c9f504f..a316c98 100644
+--- a/apps/backend/app/models/author.ts
++++ b/apps/backend/app/models/author.ts
+@@ -1,4 +1,3 @@
+ import { AuthorSchema } from &#x27;#database/schema&#x27;
+ 
+-export default class Author extends AuthorSchema {
+-}
+\ No newline at end of file
++export default class Author extends AuthorSchema {}
+diff --git a/apps/backend/app/services/audit_service.ts b/apps/backend/app/services/audit_service.ts
+new file mode 100644
+index 0000000..912aa8a
+--- /dev/null
++++ b/apps/backend/app/services/audit_service.ts
+@@ -0,0 +1,21 @@
++import type { TransactionClientContract } from &#x27;@adonisjs/lucid/types/database&#x27;
++
++interface AuditEntry {
++  userId: number
++  action: &#x27;create&#x27; | &#x27;update&#x27; | &#x27;delete&#x27;
++  entityType: string
++  entityId: number
++  oldValues: Record&lt;string, unknown&gt; | null
++  newValues: Record&lt;string, unknown&gt; | null
++}
++
++export async function recordAudit(trx: TransactionClientContract, entry: AuditEntry) {
++  await trx.insertQuery().table(&#x27;audit_logs&#x27;).insert({
++    user_id: entry.userId,
++    action: entry.action,
++    entity_type: entry.entityType,
++    entity_id: entry.entityId,
++    old_values: entry.oldValues,
++    new_values: entry.newValues,
++  })
++}
+diff --git a/apps/backend/app/services/author_service.ts b/apps/backend/app/services/author_service.ts
+new file mode 100644
+index 0000000..35b8dd7
+--- /dev/null
++++ b/apps/backend/app/services/author_service.ts
+@@ -0,0 +1,102 @@
++import Author from &#x27;#models/author&#x27;
++import { recordAudit } from &#x27;#services/audit_service&#x27;
++import type { createAuthorValidator, updateAuthorValidator } from &#x27;#validators/author&#x27;
++import type { Infer } from &#x27;@vinejs/vine/types&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++
++export default class AuthorService {
++  static async create(data: Infer&lt;typeof createAuthorValidator&gt;, userId: number) {
++    return db.transaction(async (trx) =&gt; {
++      const author = await Author.create(data, { client: trx })
++      await recordAudit(trx, {
++        userId,
++        action: &#x27;create&#x27;,
++        entityType: &#x27;authors&#x27;,
++        entityId: author.id,
++        oldValues: null,
++        newValues: author.toJSON(),
++      })
++      return author
++    })
++  }
++
++  static async update(id: number, data: Infer&lt;typeof updateAuthorValidator&gt;, userId: number) {
++    return db.transaction(async (trx) =&gt; {
++      const author = await Author.query({ client: trx }).where(&#x27;id&#x27;, id).forUpdate().first()
++      if (!author) return null
++
++      const oldValues = author.toJSON()
++      author.merge(data)
++      await author.save()
++      await recordAudit(trx, {
++        userId,
++        action: &#x27;update&#x27;,
++        entityType: &#x27;authors&#x27;,
++        entityId: author.id,
++        oldValues,
++        newValues: author.toJSON(),
++      })
++      return author
++    })
++  }
++
++  static async destroy(id: number, userId: number) {
++    return db.transaction(async (trx) =&gt; {
++      const author = await Author.query({ client: trx }).where(&#x27;id&#x27;, id).forUpdate().first()
++      if (!author) return null
++
++      const oldValues = author.toJSON()
++      const photoPath = author.photoPath
++      // A FK da futura pivô author_book impede a exclusão quando houver livros.
++      await author.delete()
++      await recordAudit(trx, {
++        userId,
++        action: &#x27;delete&#x27;,
++        entityType: &#x27;authors&#x27;,
++        entityId: id,
++        oldValues,
++        newValues: null,
++      })
++      return { photoPath }
++    })
++  }
++
++  static async updatePhoto(id: number, photoPath: string | null, userId: number) {
++    return db.transaction(async (trx) =&gt; {
++      const author = await Author.query({ client: trx }).where(&#x27;id&#x27;, id).forUpdate().first()
++      if (!author) return null
++
++      const previousPhotoPath = author.photoPath
++      if (previousPhotoPath === photoPath) return { author, previousPhotoPath: null }
++
++      const oldValues = author.toJSON()
++      author.photoPath = photoPath
++      await author.save()
++      await recordAudit(trx, {
++        userId,
++        action: &#x27;update&#x27;,
++        entityType: &#x27;authors&#x27;,
++        entityId: id,
++        oldValues,
++        newValues: author.toJSON(),
++      })
++      return { author, previousPhotoPath }
++    })
++  }
++
++  static async duplicateWarnings(author: Author) {
++    const duplicate = await Author.query()
++      .whereRaw(&#x27;LOWER(TRIM(name)) = LOWER(TRIM(?))&#x27;, [author.name])
++      .whereNot(&#x27;id&#x27;, author.id)
++      .first()
++
++    return duplicate
++      ? [
++          {
++            code: &#x27;POSSIBLE_DUPLICATE_AUTHOR&#x27;,
++            message: &#x27;Já existe outro autor com esse nome. Confira se são pessoas diferentes.&#x27;,
++          },
++        ]
++      : []
++  }
++}
+diff --git a/apps/backend/app/transformers/author_transformer.ts b/apps/backend/app/transformers/author_transformer.ts
+new file mode 100644
+index 0000000..4baef64
+--- /dev/null
++++ b/apps/backend/app/transformers/author_transformer.ts
+@@ -0,0 +1,15 @@
++import type Author from &#x27;#models/author&#x27;
++import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
++import drive from &#x27;@adonisjs/drive/services/main&#x27;
++
++export default class AuthorTransformer extends BaseTransformer&lt;Author&gt; {
++  async toObject() {
++    return {
++      ...this.pick(this.resource, [&#x27;id&#x27;, &#x27;name&#x27;, &#x27;bio&#x27;, &#x27;nationality&#x27;, &#x27;createdAt&#x27;, &#x27;updatedAt&#x27;]),
++      birthDate: this.resource.birthDate?.toISODate() ?? null,
++      photoUrl: this.resource.photoPath
++        ? await drive.use(&#x27;authors&#x27;).getUrl(this.resource.photoPath)
++        : null,
++    }
++  }
++}
+diff --git a/apps/backend/app/transformers/user_transformer.ts b/apps/backend/app/transformers/user_transformer.ts
+index c772ff7..75c5135 100644
+--- a/apps/backend/app/transformers/user_transformer.ts
++++ b/apps/backend/app/transformers/user_transformer.ts
+@@ -7,6 +7,8 @@ export default class UserTransformer extends BaseTransformer&lt;User&gt; {
+       &#x27;id&#x27;,
+       &#x27;fullName&#x27;,
+       &#x27;email&#x27;,
++      &#x27;role&#x27;,
++      &#x27;isActive&#x27;,
+       &#x27;createdAt&#x27;,
+       &#x27;updatedAt&#x27;,
+       &#x27;initials&#x27;,
+diff --git a/apps/backend/app/validators/author.ts b/apps/backend/app/validators/author.ts
+index 0190ccb..4977095 100644
+--- a/apps/backend/app/validators/author.ts
++++ b/apps/backend/app/validators/author.ts
+@@ -17,6 +17,22 @@ export const createAuthorValidator = vine.create({
+ })
+ 
+ export const updateAuthorValidator = vine.create({
+-  name: name().optional(),
++  name: name()
++    .optional()
++    .requiredWhen((field) =&gt; field.value !== undefined),
+   ...optionalFields(),
+ })
++
++export const listAuthorsValidator = vine.create({
++  page: vine.number().min(1).max(2_147_483_647).withoutDecimals().optional(),
++  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
++  search: vine.string().trim().maxLength(255).optional(),
++})
++
++export const authorIdValidator = vine.create({
++  id: vine.number().min(1).max(2_147_483_647).withoutDecimals(),
++})
++
++export const authorPhotoValidator = vine.create({
++  photo: vine.file({ size: &#x27;2mb&#x27;, extnames: [&#x27;jpg&#x27;, &#x27;jpeg&#x27;, &#x27;png&#x27;, &#x27;webp&#x27;] }),
++})
+diff --git a/apps/backend/authors.http b/apps/backend/authors.http
+new file mode 100644
+index 0000000..f63cc69
+--- /dev/null
++++ b/apps/backend/authors.http
+@@ -0,0 +1,49 @@
++@baseUrl = http://127.0.0.1:3333/api/v1
++@token = COLE_O_TOKEN_AQUI
++@authorId = 1
++
++### Login com usuário de desenvolvimento (criado por node ace db:seed)
++POST {{baseUrl}}/auth/login
++Content-Type: application/json
++
++{
++  &quot;email&quot;: &quot;editor@livraria.test&quot;,
++  &quot;password&quot;: &quot;DevAutores123!&quot;
++}
++
++### Criar autor (copie data.token do login para @token)
++POST {{baseUrl}}/authors
++Authorization: Bearer {{token}}
++Content-Type: application/json
++
++{
++  &quot;name&quot;: &quot;Machado de Assis&quot;,
++  &quot;bio&quot;: &quot;Escritor brasileiro.&quot;,
++  &quot;nationality&quot;: &quot;Brasileira&quot;,
++  &quot;birthDate&quot;: &quot;1839-06-21&quot;
++}
++
++### Listar autores com busca e paginação
++GET {{baseUrl}}/authors?page=1&amp;perPage=20&amp;search=machado
++Authorization: Bearer {{token}}
++
++### Consultar um autor
++GET {{baseUrl}}/authors/{{authorId}}
++Authorization: Bearer {{token}}
++
++### Alterar somente os campos enviados
++PATCH {{baseUrl}}/authors/{{authorId}}
++Authorization: Bearer {{token}}
++Content-Type: application/json
++
++{
++  &quot;bio&quot;: &quot;Biografia atualizada.&quot;
++}
++
++### Remover foto
++DELETE {{baseUrl}}/authors/{{authorId}}/photo
++Authorization: Bearer {{token}}
++
++### Excluir autor sem vínculos com livros
++DELETE {{baseUrl}}/authors/{{authorId}}
++Authorization: Bearer {{token}}
+diff --git a/apps/backend/config/drive.ts b/apps/backend/config/drive.ts
+new file mode 100644
+index 0000000..68b3f2b
+--- /dev/null
++++ b/apps/backend/config/drive.ts
+@@ -0,0 +1,22 @@
++import app from &#x27;@adonisjs/core/services/app&#x27;
++import { defineConfig, services } from &#x27;@adonisjs/drive&#x27;
++import type { InferDriveDisks } from &#x27;@adonisjs/drive/types&#x27;
++
++const driveConfig = defineConfig({
++  default: &#x27;authors&#x27;,
++  services: {
++    // Este disco público guarda somente fotos de autores, nunca e-books.
++    authors: services.fs({
++      location: app.makePath(&#x27;storage/authors&#x27;),
++      serveFiles: true,
++      routeBasePath: &#x27;/uploads/authors&#x27;,
++      visibility: &#x27;public&#x27;,
++    }),
++  },
++})
++
++export default driveConfig
++
++declare module &#x27;@adonisjs/drive/types&#x27; {
++  export interface DriveDisks extends InferDriveDisks&lt;typeof driveConfig&gt; {}
++}
+diff --git a/apps/backend/database/migrations/1793819962053_alter_users_table.ts b/apps/backend/database/migrations/1793819962053_alter_users_table.ts
+new file mode 100644
+index 0000000..5ae802e
+--- /dev/null
++++ b/apps/backend/database/migrations/1793819962053_alter_users_table.ts
+@@ -0,0 +1,18 @@
++import { BaseSchema } from &#x27;@adonisjs/lucid/schema&#x27;
++
++export default class extends BaseSchema {
++  protected tableName = &#x27;users&#x27;
++
++  async up() {
++    this.schema.alterTable(this.tableName, (table) =&gt; {
++      table.enum(&#x27;role&#x27;, [&#x27;admin&#x27;, &#x27;editor&#x27;, &#x27;support&#x27;, &#x27;reader&#x27;]).notNullable().defaultTo(&#x27;reader&#x27;)
++      table.boolean(&#x27;is_active&#x27;).notNullable().defaultTo(true)
++    })
++  }
++
++  async down() {
++    this.schema.alterTable(this.tableName, (table) =&gt; {
++      table.dropColumns(&#x27;role&#x27;, &#x27;is_active&#x27;)
++    })
++  }
++}
+diff --git a/apps/backend/database/migrations/1793819980662_create_audit_logs_table.ts b/apps/backend/database/migrations/1793819980662_create_audit_logs_table.ts
+new file mode 100644
+index 0000000..bdfaffe
+--- /dev/null
++++ b/apps/backend/database/migrations/1793819980662_create_audit_logs_table.ts
+@@ -0,0 +1,25 @@
++import { BaseSchema } from &#x27;@adonisjs/lucid/schema&#x27;
++
++export default class extends BaseSchema {
++  protected tableName = &#x27;audit_logs&#x27;
++
++  async up() {
++    this.schema.createTable(this.tableName, (table) =&gt; {
++      table.increments(&#x27;id&#x27;)
++      table.integer(&#x27;user_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;users&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table.string(&#x27;action&#x27;, 50).notNullable()
++      table.string(&#x27;entity_type&#x27;, 50).notNullable()
++      table.integer(&#x27;entity_id&#x27;).notNullable()
++      table.jsonb(&#x27;old_values&#x27;).nullable()
++      table.jsonb(&#x27;new_values&#x27;).nullable()
++      table
++        .timestamp(&#x27;created_at&#x27;, { useTz: true, precision: 3 })
++        .notNullable()
++        .defaultTo(this.now(3))
++    })
++  }
++
++  async down() {
++    this.schema.dropTable(this.tableName)
++  }
++}
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index d4ad75a..d12aabb 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -7,6 +7,27 @@
+ import { BaseModel, column } from &#x27;@adonisjs/lucid/orm&#x27;
+ import { DateTime } from &#x27;luxon&#x27;
+ 
++export class AuditLogSchema extends BaseModel {
++  static $columns = [&#x27;action&#x27;, &#x27;createdAt&#x27;, &#x27;entityId&#x27;, &#x27;entityType&#x27;, &#x27;id&#x27;, &#x27;newValues&#x27;, &#x27;oldValues&#x27;, &#x27;userId&#x27;] as const
++  $columns = AuditLogSchema.$columns
++  @column()
++  declare action: string
++  @column.dateTime({ autoCreate: true })
++  declare createdAt: DateTime
++  @column()
++  declare entityId: number
++  @column()
++  declare entityType: string
++  @column({ isPrimary: true })
++  declare id: number
++  @column()
++  declare newValues: any | null
++  @column()
++  declare oldValues: any | null
++  @column()
++  declare userId: number
++}
++
+ export class AuthAccessTokenSchema extends BaseModel {
+   static $columns = [&#x27;abilities&#x27;, &#x27;createdAt&#x27;, &#x27;expiresAt&#x27;, &#x27;hash&#x27;, &#x27;id&#x27;, &#x27;lastUsedAt&#x27;, &#x27;name&#x27;, &#x27;tokenableId&#x27;, &#x27;type&#x27;, &#x27;updatedAt&#x27;] as const
+   $columns = AuthAccessTokenSchema.$columns
+@@ -54,7 +75,7 @@ export class AuthorSchema extends BaseModel {
+ }
+ 
+ export class UserSchema extends BaseModel {
+-  static $columns = [&#x27;createdAt&#x27;, &#x27;email&#x27;, &#x27;fullName&#x27;, &#x27;id&#x27;, &#x27;password&#x27;, &#x27;updatedAt&#x27;] as const
++  static $columns = [&#x27;createdAt&#x27;, &#x27;email&#x27;, &#x27;fullName&#x27;, &#x27;id&#x27;, &#x27;isActive&#x27;, &#x27;password&#x27;, &#x27;role&#x27;, &#x27;updatedAt&#x27;] as const
+   $columns = UserSchema.$columns
+   @column.dateTime({ autoCreate: true })
+   declare createdAt: DateTime
+@@ -64,8 +85,12 @@ export class UserSchema extends BaseModel {
+   declare fullName: string | null
+   @column({ isPrimary: true })
+   declare id: number
++  @column()
++  declare isActive: boolean
+   @column({ serializeAs: null })
+   declare password: string
++  @column()
++  declare role: &#x27;admin&#x27; | &#x27;editor&#x27; | &#x27;support&#x27; | &#x27;reader&#x27;
+   @column.dateTime({ autoCreate: true, autoUpdate: true })
+   declare updatedAt: DateTime | null
+ }
+diff --git a/apps/backend/database/schema_rules.ts b/apps/backend/database/schema_rules.ts
+index 1153c92..d95b14c 100644
+--- a/apps/backend/database/schema_rules.ts
++++ b/apps/backend/database/schema_rules.ts
+@@ -1,3 +1,14 @@
+ import { type SchemaRules } from &#x27;@adonisjs/lucid/types/schema_generator&#x27;
+ 
+-export default {} satisfies SchemaRules
++export default {
++  tables: {
++    users: {
++      columns: {
++        role: {
++          decorators: [{ name: &#x27;@column&#x27; }],
++          tsType: &quot;&#x27;admin&#x27; | &#x27;editor&#x27; | &#x27;support&#x27; | &#x27;reader&#x27;&quot;,
++        },
++      },
++    },
++  },
++} satisfies SchemaRules
+diff --git a/apps/backend/database/seeders/development_users_seeder.ts b/apps/backend/database/seeders/development_users_seeder.ts
+new file mode 100644
+index 0000000..53d2f55
+--- /dev/null
++++ b/apps/backend/database/seeders/development_users_seeder.ts
+@@ -0,0 +1,23 @@
++import User from &#x27;#models/user&#x27;
++import { BaseSeeder } from &#x27;@adonisjs/lucid/seeders&#x27;
++
++export default class DevelopmentUsersSeeder extends BaseSeeder {
++  static environment = [&#x27;development&#x27;]
++
++  async run() {
++    const profiles: { email: string; fullName: string; role: User[&#x27;role&#x27;] }[] = [
++      { email: &#x27;admin@livraria.test&#x27;, fullName: &#x27;Administrador de teste&#x27;, role: &#x27;admin&#x27; },
++      { email: &#x27;editor@livraria.test&#x27;, fullName: &#x27;Editor de teste&#x27;, role: &#x27;editor&#x27; },
++      { email: &#x27;support@livraria.test&#x27;, fullName: &#x27;Atendimento de teste&#x27;, role: &#x27;support&#x27; },
++      { email: &#x27;reader@livraria.test&#x27;, fullName: &#x27;Leitor de teste&#x27;, role: &#x27;reader&#x27; },
++    ]
++
++    for (const profile of profiles) {
++      // firstOrCreate preserva contas e senhas que já existam.
++      await User.firstOrCreate(
++        { email: profile.email },
++        { ...profile, password: &#x27;DevAutores123!&#x27;, isActive: true }
++      )
++    }
++  }
++}
+diff --git a/apps/backend/package-lock.json b/apps/backend/package-lock.json
+index 977caf6..f5f4488 100644
+--- a/apps/backend/package-lock.json
++++ b/apps/backend/package-lock.json
+@@ -12,6 +12,7 @@
+         &quot;@adonisjs/auth&quot;: &quot;^10.1.0&quot;,
+         &quot;@adonisjs/core&quot;: &quot;^7.5.2&quot;,
+         &quot;@adonisjs/cors&quot;: &quot;^3.0.0&quot;,
++        &quot;@adonisjs/drive&quot;: &quot;^4.0.0&quot;,
+         &quot;@adonisjs/limiter&quot;: &quot;^3.0.1&quot;,
+         &quot;@adonisjs/lucid&quot;: &quot;^22.4.2&quot;,
+         &quot;@adonisjs/session&quot;: &quot;^8.1.0&quot;,
+@@ -296,6 +297,43 @@
+         }
+       }
+     },
++    &quot;node_modules/@adonisjs/drive&quot;: {
++      &quot;version&quot;: &quot;4.0.0&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/@adonisjs/drive/-/drive-4.0.0.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-dJPmTKmYba05/e6x807VjL9m5JT56bZKqAgFknkS96kUSH52i9M+InsZTwUQ87cW9UQ1tED8ts++LgsyE3EkEQ==&quot;,
++      &quot;license&quot;: &quot;MIT&quot;,
++      &quot;dependencies&quot;: {
++        &quot;flydrive&quot;: &quot;^2.0.0&quot;
++      },
++      &quot;engines&quot;: {
++        &quot;node&quot;: &quot;&gt;=24.0.0&quot;
++      },
++      &quot;peerDependencies&quot;: {
++        &quot;@adonisjs/assembler&quot;: &quot;^8.0.0-next.7 || ^8.0.0&quot;,
++        &quot;@adonisjs/core&quot;: &quot;^7.0.0-next.0 || ^7.0.0&quot;,
++        &quot;@aws-sdk/client-s3&quot;: &quot;^3.884.0&quot;,
++        &quot;@aws-sdk/s3-request-presigner&quot;: &quot;^3.884.0&quot;,
++        &quot;@google-cloud/storage&quot;: &quot;^7.17.0&quot;,
++        &quot;edge.js&quot;: &quot;^6.4.0&quot;
++      },
++      &quot;peerDependenciesMeta&quot;: {
++        &quot;@adonisjs/assembler&quot;: {
++          &quot;optional&quot;: true
++        },
++        &quot;@aws-sdk/client-s3&quot;: {
++          &quot;optional&quot;: true
++        },
++        &quot;@aws-sdk/s3-request-presigner&quot;: {
++          &quot;optional&quot;: true
++        },
++        &quot;@google-cloud/storage&quot;: {
++          &quot;optional&quot;: true
++        },
++        &quot;edge.js&quot;: {
++          &quot;optional&quot;: true
++        }
++      }
++    },
+     &quot;node_modules/@adonisjs/env&quot;: {
+       &quot;version&quot;: &quot;7.1.0&quot;,
+       &quot;resolved&quot;: &quot;https://registry.npmjs.org/@adonisjs/env/-/env-7.1.0.tgz&quot;,
+@@ -1216,7 +1254,6 @@
+       &quot;version&quot;: &quot;0.4.3&quot;,
+       &quot;resolved&quot;: &quot;https://registry.npmjs.org/@humanwhocodes/retry/-/retry-0.4.3.tgz&quot;,
+       &quot;integrity&quot;: &quot;sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==&quot;,
+-      &quot;dev&quot;: true,
+       &quot;license&quot;: &quot;Apache-2.0&quot;,
+       &quot;engines&quot;: {
+         &quot;node&quot;: &quot;&gt;=18.18&quot;
+@@ -4096,6 +4133,37 @@
+         &quot;node&quot;: &quot;&gt;=8&quot;
+       }
+     },
++    &quot;node_modules/flydrive&quot;: {
++      &quot;version&quot;: &quot;2.2.0&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/flydrive/-/flydrive-2.2.0.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-e4xYe+I1J0O0jufOS38jKPxdxzxcRzX+1GM4IP0xRcJtvwBizbJ3r5z1uGghfx1+FQLbQxD0LxHLQU6UbpegMg==&quot;,
++      &quot;license&quot;: &quot;MIT&quot;,
++      &quot;dependencies&quot;: {
++        &quot;@humanwhocodes/retry&quot;: &quot;^0.4.3&quot;,
++        &quot;@poppinss/utils&quot;: &quot;^7.1.1&quot;,
++        &quot;etag&quot;: &quot;^1.8.1&quot;,
++        &quot;mime-types&quot;: &quot;^3.0.2&quot;
++      },
++      &quot;engines&quot;: {
++        &quot;node&quot;: &quot;&gt;=24.0.0&quot;
++      },
++      &quot;peerDependencies&quot;: {
++        &quot;@aws-sdk/client-s3&quot;: &quot;^3.577.0 || ^3.1147.0&quot;,
++        &quot;@aws-sdk/s3-request-presigner&quot;: &quot;^3.577.0 || ^3.1147.0&quot;,
++        &quot;@google-cloud/storage&quot;: &quot;^7.10.2 || ^8.2.0&quot;
++      },
++      &quot;peerDependenciesMeta&quot;: {
++        &quot;@aws-sdk/client-s3&quot;: {
++          &quot;optional&quot;: true
++        },
++        &quot;@aws-sdk/s3-request-presigner&quot;: {
++          &quot;optional&quot;: true
++        },
++        &quot;@google-cloud/storage&quot;: {
++          &quot;optional&quot;: true
++        }
++      }
++    },
+     &quot;node_modules/form-data&quot;: {
+       &quot;version&quot;: &quot;4.0.6&quot;,
+       &quot;resolved&quot;: &quot;https://registry.npmjs.org/form-data/-/form-data-4.0.6.tgz&quot;,
+diff --git a/apps/backend/package.json b/apps/backend/package.json
+index 9bbd866..bd02223 100644
+--- a/apps/backend/package.json
++++ b/apps/backend/package.json
+@@ -59,6 +59,7 @@
+     &quot;@adonisjs/auth&quot;: &quot;^10.1.0&quot;,
+     &quot;@adonisjs/core&quot;: &quot;^7.5.2&quot;,
+     &quot;@adonisjs/cors&quot;: &quot;^3.0.0&quot;,
++    &quot;@adonisjs/drive&quot;: &quot;^4.0.0&quot;,
+     &quot;@adonisjs/limiter&quot;: &quot;^3.0.1&quot;,
+     &quot;@adonisjs/lucid&quot;: &quot;^22.4.2&quot;,
+     &quot;@adonisjs/session&quot;: &quot;^8.1.0&quot;,
+diff --git a/apps/backend/start/kernel.ts b/apps/backend/start/kernel.ts
+index d3c18be..bf67e13 100644
+--- a/apps/backend/start/kernel.ts
++++ b/apps/backend/start/kernel.ts
+@@ -46,4 +46,5 @@ router.use([
+  */
+ export const middleware = router.named({
+   auth: () =&gt; import(&#x27;#middleware/auth_middleware&#x27;),
++  catalog: () =&gt; import(&#x27;#middleware/catalog_middleware&#x27;),
+ })
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index ebf0ee7..7f5d82a 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -18,6 +18,15 @@ router.get(&#x27;/&#x27;, () =&gt; {
+ 
+ router
+   .group(() =&gt; {
++    router
++      .group(() =&gt; {
++        router.post(&#x27;authors/:id/photo&#x27;, [controllers.Authors, &#x27;photo&#x27;])
++        router.delete(&#x27;authors/:id/photo&#x27;, [controllers.Authors, &#x27;removePhoto&#x27;])
++        router.resource(&#x27;authors&#x27;, controllers.Authors).apiOnly()
++      })
++      .use(middleware.auth())
++      .use(middleware.catalog())
++
+     router
+       .group(() =&gt; {
+         router.post(&#x27;signup&#x27;, [controllers.NewAccount, &#x27;store&#x27;])
+diff --git a/apps/backend/tests/bootstrap.ts b/apps/backend/tests/bootstrap.ts
+index bee79df..cce0702 100644
+--- a/apps/backend/tests/bootstrap.ts
++++ b/apps/backend/tests/bootstrap.ts
+@@ -41,7 +41,7 @@ export const plugins: Config[&#x27;plugins&#x27;] = [
+  * The teardown functions are executed after all the tests
+  */
+ export const runnerHooks: Required&lt;Pick&lt;Config, &#x27;setup&#x27; | &#x27;teardown&#x27;&gt;&gt; = {
+-  setup: [],
++  setup: [() =&gt; testUtils.db().migrate()],
+   teardown: [],
+ }
+ 
+diff --git a/apps/backend/tests/functional/authors.spec.ts b/apps/backend/tests/functional/authors.spec.ts
+new file mode 100644
+index 0000000..f435dd3
+--- /dev/null
++++ b/apps/backend/tests/functional/authors.spec.ts
+@@ -0,0 +1,429 @@
++import { randomUUID } from &#x27;node:crypto&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++import Author from &#x27;#models/author&#x27;
++import User from &#x27;#models/user&#x27;
++import drive from &#x27;@adonisjs/drive/services/main&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++
++// URL ampla para permitir também requisições deliberadamente inválidas nos testes HTTP.
++const baseUrl: string = &#x27;/api/v1/authors&#x27;
++const password = &#x27;SenhaAutores123!&#x27;
++const png = Buffer.from(
++  &#x27;iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6xR8AAAAASUVORK5CYII=&#x27;,
++  &#x27;base64&#x27;
++)
++
++async function createUser(role: User[&#x27;role&#x27;] = &#x27;editor&#x27;, isActive = true) {
++  return User.create({
++    fullName: &#x27;Pessoa de teste&#x27;,
++    email: `${randomUUID()}@livraria.test`,
++    password,
++    role,
++    isActive,
++  })
++}
++
++async function expectStatus(
++  request: PromiseLike&lt;{ assertStatus: (status: number) =&gt; void }&gt;,
++  status: number
++) {
++  const response = await request
++  response.assertStatus(status)
++}
++
++function authorPayload(response: { body: () =&gt; unknown }) {
++  return response.body() as {
++    data: { id: number; name: string }
++    warnings: { code: string; message: string }[]
++  }
++}
++
++function authorPage(response: { body: () =&gt; unknown }) {
++  return response.body() as { data: { id: number; name: string }[] }
++}
++
++test.group(&#x27;Autores | API&#x27;, (group) =&gt; {
++  group.each.setup(() =&gt; testUtils.db().truncate())
++
++  test(&#x27;exige autenticação&#x27;, async ({ client }) =&gt; {
++    await expectStatus(client.get(baseUrl), 401)
++    await expectStatus(client.post(baseUrl).json({ name: &#x27;Autor&#x27; }), 401)
++  })
++
++  test(&#x27;leitores e atendimento não podem acessar o CRUD&#x27;, async ({ client }) =&gt; {
++    const author = await Author.create({ name: &#x27;Autor protegido&#x27; })
++    for (const role of [&#x27;reader&#x27;, &#x27;support&#x27;] as const) {
++      const user = await createUser(role)
++      await expectStatus(client.get(baseUrl).loginAs(user), 403)
++      await expectStatus(client.get(`${baseUrl}/${author.id}`).loginAs(user), 403)
++      await expectStatus(client.post(baseUrl).loginAs(user).json({ name: &#x27;Outro&#x27; }), 403)
++      await expectStatus(
++        client.patch(`${baseUrl}/${author.id}`).loginAs(user).json({ bio: &#x27;Teste&#x27; }),
++        403
++      )
++      await expectStatus(client.delete(`${baseUrl}/${author.id}`).loginAs(user), 403)
++      await expectStatus(client.post(`${baseUrl}/${author.id}/photo`).loginAs(user), 403)
++      await expectStatus(client.delete(`${baseUrl}/${author.id}/photo`).loginAs(user), 403)
++    }
++  })
++
++  test(&#x27;conta inativa não acessa o catálogo nem recebe token no login&#x27;, async ({ client }) =&gt; {
++    const user = await createUser(&#x27;editor&#x27;, false)
++    await expectStatus(client.get(baseUrl).loginAs(user), 403)
++    const login = await client.post(&#x27;/api/v1/auth/login&#x27;).json({ email: user.email, password })
++    login.assertStatus(403)
++    login.assertBodyContains({ code: &#x27;ACCOUNT_INACTIVE&#x27; })
++  })
++
++  test(&#x27;login real retorna token capaz de acessar o catálogo&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser(&#x27;admin&#x27;)
++    const login = await client.post(&#x27;/api/v1/auth/login&#x27;).json({ email: user.email, password })
++    login.assertStatus(200)
++    assert.equal(login.body().data.user.role, &#x27;admin&#x27;)
++    const token = login.body().data.token
++    await expectStatus(client.get(baseUrl).header(&#x27;Authorization&#x27;, `Bearer ${token}`), 200)
++  })
++
++  test(&#x27;autocadastro continua leitor, mesmo tentando enviar um perfil interno&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const email = `${randomUUID()}@livraria.test`
++    const payload = {
++      fullName: &#x27;Leitor novo&#x27;,
++      email,
++      password,
++      passwordConfirmation: password,
++      role: &#x27;admin&#x27;,
++    }
++    const signup = await client.post(&#x27;/api/v1/auth/signup&#x27;).json(payload)
++    signup.assertStatus(200)
++    const user = await User.findByOrFail(&#x27;email&#x27;, email)
++    assert.equal(user.role, &#x27;reader&#x27;)
++  })
++
++  test(&#x27;editor cadastra autor, normaliza campos e registra auditoria&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    const response = await client.post(baseUrl).loginAs(user).json({
++      name: &#x27;  Machado de Assis  &#x27;,
++      nationality: &#x27; Brasileira &#x27;,
++      birthDate: &#x27;1839-06-21&#x27;,
++      photoPath: &#x27;../../arquivo-interno&#x27;,
++      userId: 999,
++    })
++    response.assertStatus(201)
++    response.assertBodyContains({
++      data: {
++        name: &#x27;Machado de Assis&#x27;,
++        nationality: &#x27;Brasileira&#x27;,
++        birthDate: &#x27;1839-06-21&#x27;,
++        photoUrl: null,
++      },
++      warnings: [],
++    })
++    assert.notProperty(authorPayload(response).data, &#x27;photoPath&#x27;)
++    const author = await Author.findOrFail(authorPayload(response).data.id)
++    assert.isNull(author.photoPath)
++    const audit = await db.from(&#x27;audit_logs&#x27;).where(&#x27;entity_id&#x27;, author.id).firstOrFail()
++    assert.equal(audit.user_id, user.id)
++    assert.equal(audit.action, &#x27;create&#x27;)
++    assert.equal(audit.entity_type, &#x27;authors&#x27;)
++    assert.isNull(audit.old_values)
++    assert.equal(audit.new_values.name, author.name)
++  })
++
++  test(&#x27;nome repetido gera alerta, sem impedir o cadastro&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser()
++    await Author.create({ name: &#x27;Machado de Assis&#x27; })
++    const response = await client.post(baseUrl).loginAs(user).json({ name: &#x27;machado de assis&#x27; })
++    response.assertStatus(201)
++    assert.equal(authorPayload(response).warnings[0].code, &#x27;POSSIBLE_DUPLICATE_AUTHOR&#x27;)
++    assert.lengthOf(await Author.all(), 2)
++  })
++
++  test(&#x27;lista com busca, paginação e ordenação estável&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser(&#x27;admin&#x27;)
++    await Author.createMany([{ name: &#x27;Zélia&#x27; }, { name: &#x27;Machado&#x27; }, { name: &#x27;Ana&#x27; }])
++    const page = await client.get(baseUrl).loginAs(user).qs({ page: 1, perPage: 2 })
++    page.assertStatus(200)
++    assert.deepEqual(
++      authorPage(page).data.map((author) =&gt; author.name),
++      [&#x27;Ana&#x27;, &#x27;Machado&#x27;]
++    )
++    page.assertBodyContains({ metadata: { total: 3, perPage: 2, currentPage: 1, lastPage: 2 } })
++    const search = await client.get(baseUrl).loginAs(user).qs({ search: &#x27;MACH&#x27;, perPage: 10 })
++    search.assertStatus(200)
++    assert.lengthOf(authorPage(search).data, 1)
++    assert.equal(authorPage(search).data[0].name, &#x27;Machado&#x27;)
++    await Author.create({ name: &#x27;Autor 100%&#x27; })
++    const literal = await client.get(baseUrl).loginAs(user).qs({ search: &#x27;%&#x27; })
++    assert.lengthOf(authorPage(literal).data, 1)
++    assert.equal(authorPage(literal).data[0].name, &#x27;Autor 100%&#x27;)
++  })
++
++  test(&#x27;rejeita entradas inválidas e não grava autor nem auditoria&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser()
++    for (const payload of [
++      {},
++      { name: &#x27;   &#x27; },
++      { name: &#x27;a&#x27;.repeat(256) },
++      { name: &#x27;Autor&#x27;, nationality: &#x27;a&#x27;.repeat(101) },
++      { name: &#x27;Autor&#x27;, birthDate: &#x27;2026-02-31&#x27; },
++    ]) {
++      const response = await client.post(baseUrl).loginAs(user).json(payload)
++      response.assertStatus(422)
++      response.assertBodyContains({ code: &#x27;VALIDATION_ERROR&#x27; })
++    }
++    await expectStatus(client.get(baseUrl).loginAs(user).qs({ perPage: 101 }), 422)
++    await expectStatus(client.get(baseUrl).loginAs(user).qs({ page: 0 }), 422)
++    await expectStatus(client.get(`${baseUrl}/abc`).loginAs(user), 422)
++    assert.isEmpty(await Author.all())
++    assert.isEmpty(await db.from(&#x27;audit_logs&#x27;))
++  })
++
++  test(&#x27;consulta, altera parcialmente e preserva o histórico anterior&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    const author = await Author.create({
++      name: &#x27;Clarice&#x27;,
++      nationality: &#x27;Brasileira&#x27;,
++      bio: &#x27;Texto anterior&#x27;,
++    })
++    await expectStatus(client.get(`${baseUrl}/${author.id}`).loginAs(user), 200)
++    const update = await client.patch(`${baseUrl}/${author.id}`).loginAs(user).json({ bio: null })
++    update.assertStatus(200)
++    update.assertBodyContains({ data: { name: &#x27;Clarice&#x27;, nationality: &#x27;Brasileira&#x27;, bio: null } })
++    const audit = await db.from(&#x27;audit_logs&#x27;).where(&#x27;entity_id&#x27;, author.id).firstOrFail()
++    assert.equal(audit.action, &#x27;update&#x27;)
++    assert.equal(audit.old_values.bio, &#x27;Texto anterior&#x27;)
++    assert.isNull(audit.new_values.bio)
++    await expectStatus(
++      client.patch(`${baseUrl}/${author.id}`).loginAs(user).json({ name: null }),
++      422
++    )
++    await expectStatus(client.patch(`${baseUrl}/${author.id}`).loginAs(user).json({}), 422)
++  })
++
++  test(&#x27;retorna 404 para autor inexistente&#x27;, async ({ client }) =&gt; {
++    const user = await createUser()
++    await expectStatus(client.get(`${baseUrl}/2147483647`).loginAs(user), 404)
++    await expectStatus(
++      client.patch(`${baseUrl}/2147483647`).loginAs(user).json({ name: &#x27;Outro&#x27; }),
++      404
++    )
++    await expectStatus(client.delete(`${baseUrl}/2147483647`).loginAs(user), 404)
++  })
++
++  test(&#x27;exclui autor sem vínculos e registra os dados anteriores&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser(&#x27;admin&#x27;)
++    const author = await Author.create({ name: &#x27;Autor removível&#x27; })
++    await expectStatus(client.delete(`${baseUrl}/${author.id}`).loginAs(user), 204)
++    assert.isNull(await Author.find(author.id))
++    const audit = await db.from(&#x27;audit_logs&#x27;).where(&#x27;entity_id&#x27;, author.id).firstOrFail()
++    assert.equal(audit.action, &#x27;delete&#x27;)
++    assert.equal(audit.old_values.name, &#x27;Autor removível&#x27;)
++    assert.isNull(audit.new_values)
++  })
++
++  test(&#x27;FK bloqueia exclusão de autor vinculado a livros&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser()
++    const author = await Author.create({ name: &#x27;Autor com livro&#x27; })
++    // Fixture de FK: o módulo real de livros/pivô será implementado em outra etapa.
++    for (const onDelete of [&#x27;RESTRICT&#x27;, &#x27;NO ACTION&#x27;]) {
++      await db.connection().schema.createTable(&#x27;authors_books_test&#x27;, (table) =&gt; {
++        table
++          .integer(&#x27;author_id&#x27;)
++          .notNullable()
++          .references(&#x27;id&#x27;)
++          .inTable(&#x27;authors&#x27;)
++          .onDelete(onDelete)
++        table.integer(&#x27;book_id&#x27;).notNullable()
++      })
++      try {
++        await db.table(&#x27;authors_books_test&#x27;).insert({ author_id: author.id, book_id: 1 })
++        const response = await client.delete(`${baseUrl}/${author.id}`).loginAs(user)
++        response.assertStatus(409)
++        response.assertBodyContains({ code: &#x27;AUTHOR_HAS_BOOKS&#x27; })
++        assert.isNotNull(await Author.find(author.id))
++        assert.isEmpty(await db.from(&#x27;audit_logs&#x27;))
++      } finally {
++        await db.connection().schema.dropTable(&#x27;authors_books_test&#x27;)
++      }
++    }
++  })
++
++  test(&#x27;falha na auditoria desfaz a criação do autor&#x27;, async ({ client, assert }) =&gt; {
++    const user = await createUser()
++    await db.rawQuery(
++      &quot;ALTER TABLE audit_logs ADD CONSTRAINT authors_test_audit_failure CHECK (action &lt;&gt; &#x27;create&#x27;)&quot;
++    )
++    try {
++      await expectStatus(
++        client.post(baseUrl).loginAs(user).json({ name: &#x27;Não pode persistir&#x27; }),
++        500
++      )
++      assert.isEmpty(await Author.all())
++      assert.isEmpty(await db.from(&#x27;audit_logs&#x27;))
++    } finally {
++      await db.rawQuery(&#x27;ALTER TABLE audit_logs DROP CONSTRAINT authors_test_audit_failure&#x27;)
++    }
++  })
++
++  test(&#x27;envia e remove foto, sem expor o caminho interno&#x27;, async ({ client, assert }) =&gt; {
++    using fakeDisk = drive.fake(&#x27;authors&#x27;)
++    const user = await createUser()
++    const author = await Author.create({ name: &#x27;Autor com foto&#x27; })
++    const upload = await client
++      .post(`${baseUrl}/${author.id}/photo`)
++      .loginAs(user)
++      .file(&#x27;photo&#x27;, png, {
++        filename: &#x27;foto.png&#x27;,
++        contentType: &#x27;image/png&#x27;,
++      })
++    upload.assertStatus(200)
++    assert.isString(upload.body().data.photoUrl)
++    assert.notProperty(upload.body().data, &#x27;photoPath&#x27;)
++    await author.refresh()
++    const key = author.photoPath!
++    fakeDisk.assertExists(key)
++    await expectStatus(client.delete(`${baseUrl}/${author.id}/photo`).loginAs(user), 204)
++    await author.refresh()
++    assert.isNull(author.photoPath)
++    fakeDisk.assertMissing(key)
++    assert.lengthOf(await db.from(&#x27;audit_logs&#x27;).where(&#x27;entity_id&#x27;, author.id), 2)
++  })
++
++  test(&#x27;substitui a foto e limpa o arquivo anterior; excluir autor limpa a foto atual&#x27;, async ({
++    client,
++  }) =&gt; {
++    using fakeDisk = drive.fake(&#x27;authors&#x27;)
++    const user = await createUser()
++    const author = await Author.create({ name: &#x27;Autor troca foto&#x27; })
++    await expectStatus(
++      client
++        .post(`${baseUrl}/${author.id}/photo`)
++        .loginAs(user)
++        .file(&#x27;photo&#x27;, png, { filename: &#x27;a.png&#x27; }),
++      200
++    )
++    await author.refresh()
++    const oldKey = author.photoPath!
++    await expectStatus(
++      client
++        .post(`${baseUrl}/${author.id}/photo`)
++        .loginAs(user)
++        .file(&#x27;photo&#x27;, png, { filename: &#x27;b.png&#x27; }),
++      200
++    )
++    await author.refresh()
++    const currentKey = author.photoPath!
++    fakeDisk.assertMissing(oldKey)
++    fakeDisk.assertExists(currentKey)
++    await expectStatus(client.delete(`${baseUrl}/${author.id}`).loginAs(user), 204)
++    fakeDisk.assertMissing(currentKey)
++  })
++
++  test(&#x27;foto enviada fica disponível pela URL pública do disco de autores&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const user = await createUser()
++    const author = await Author.create({ name: &#x27;Autor com foto pública&#x27; })
++    const disk = drive.use(&#x27;authors&#x27;)
++    let key: string | null = null
++    try {
++      const upload = await client
++        .post(`${baseUrl}/${author.id}/photo`)
++        .loginAs(user)
++        .file(&#x27;photo&#x27;, png, { filename: &#x27;publica.png&#x27;, contentType: &#x27;image/png&#x27; })
++      await author.refresh()
++      key = author.photoPath
++      upload.assertStatus(200)
++      const photoUrl: string = upload.body().data.photoUrl
++      const image = await client.get(photoUrl)
++      image.assertStatus(200)
++      image.assertHeader(&#x27;content-type&#x27;, &#x27;image/png&#x27;)
++      image.assertHeader(&#x27;content-length&#x27;, String(png.length))
++      await expectStatus(client.delete(`${baseUrl}/${author.id}/photo`).loginAs(user), 204)
++      assert.isFalse(await disk.exists(key!))
++    } finally {
++      if (key &amp;&amp; (await disk.exists(key))) await disk.delete(key)
++    }
++  })
++
++  test(&#x27;falha na auditoria da foto preserva a foto anterior e limpa o upload novo&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    using fakeDisk = drive.fake(&#x27;authors&#x27;)
++    const user = await createUser()
++    const author = await Author.create({ name: &#x27;Autor preserva foto&#x27; })
++    await expectStatus(
++      client
++        .post(`${baseUrl}/${author.id}/photo`)
++        .loginAs(user)
++        .file(&#x27;photo&#x27;, png, { filename: &#x27;anterior.png&#x27; }),
++      200
++    )
++    await author.refresh()
++    const originalKey = author.photoPath!
++    await db.rawQuery(
++      &quot;ALTER TABLE audit_logs ADD CONSTRAINT authors_test_photo_failure CHECK (action &lt;&gt; &#x27;update&#x27;) NOT VALID&quot;
++    )
++    try {
++      await expectStatus(
++        client
++          .post(`${baseUrl}/${author.id}/photo`)
++          .loginAs(user)
++          .file(&#x27;photo&#x27;, png, { filename: &#x27;nova.png&#x27; }),
++        500
++      )
++      await author.refresh()
++      assert.equal(author.photoPath, originalKey)
++      fakeDisk.assertExists(originalKey)
++      const files = await fakeDisk.listAll()
++      assert.lengthOf([...files.objects], 1)
++      assert.lengthOf(await db.from(&#x27;audit_logs&#x27;).where(&#x27;entity_id&#x27;, author.id), 1)
++    } finally {
++      await db.rawQuery(&#x27;ALTER TABLE audit_logs DROP CONSTRAINT authors_test_photo_failure&#x27;)
++    }
++  })
++
++  test(&#x27;rejeita foto ausente, falsa ou maior que 2 MB&#x27;, async ({ client, assert }) =&gt; {
++    using fakeDisk = drive.fake(&#x27;authors&#x27;)
++    const user = await createUser()
++    const author = await Author.create({ name: &#x27;Autor sem foto&#x27; })
++    await expectStatus(client.post(`${baseUrl}/${author.id}/photo`).loginAs(user), 422)
++    await expectStatus(
++      client
++        .post(`${baseUrl}/${author.id}/photo`)
++        .loginAs(user)
++        .file(&#x27;photo&#x27;, Buffer.from(&#x27;imagem falsa&#x27;), {
++          filename: &#x27;foto.jpg&#x27;,
++          contentType: &#x27;image/jpeg&#x27;,
++        }),
++      422
++    )
++    await expectStatus(
++      client
++        .post(`${baseUrl}/${author.id}/photo`)
++        .loginAs(user)
++        .file(&#x27;photo&#x27;, Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)]), {
++          filename: &#x27;grande.png&#x27;,
++          contentType: &#x27;image/png&#x27;,
++        }),
++      422
++    )
++    await author.refresh()
++    assert.isNull(author.photoPath)
++    assert.isEmpty(await db.from(&#x27;audit_logs&#x27;))
++    const files = await fakeDisk.listAll()
++    assert.lengthOf([...files.objects], 0)
++  })
++})
+diff --git a/docs/04-crud-autores.md b/docs/04-crud-autores.md
+new file mode 100644
+index 0000000..fe10387
+--- /dev/null
++++ b/docs/04-crud-autores.md
+@@ -0,0 +1,135 @@
++# CRUD de autores
++
++O módulo gerencia os dados dos autores e sua foto opcional. Todas as rotas exigem um usuário ativo com perfil `admin` ou `editor`. Leitores e atendimento recebem 403.
++
++## Arquivos e responsabilidades
++
++| Arquivo no backend                                             | Responsabilidade                                                                 |
++| -------------------------------------------------------------- | -------------------------------------------------------------------------------- |
++| `database/migrations/1793818025829_create_authors_table.ts`    | Cria a tabela de autores                                                         |
++| `database/migrations/1793819962053_alter_users_table.ts`       | Adiciona perfil e status ativo aos usuários; contas existentes ficam como leitor |
++| `database/migrations/1793819980662_create_audit_logs_table.ts` | Cria o histórico de alterações                                                   |
++| `database/schema_rules.ts`                                     | Define o tipo dos quatro perfis para a geração do schema                         |
++| `database/schema.ts`                                           | Arquivo gerado automaticamente pelo Lucid                                        |
++| `app/models/author.ts`                                         | Herda os campos e métodos de consulta/gravação do Lucid                          |
++| `app/validators/author.ts`                                     | Valida cadastro, edição, parâmetros, paginação e foto                            |
++| `app/transformers/author_transformer.ts`                       | Define o JSON público; retorna `photoUrl`, sem expor `photoPath`                 |
++| `app/services/author_service.ts`                               | Executa as alterações e sua auditoria na mesma transação                         |
++| `app/services/audit_service.ts`                                | Registra ator, ação, entidade e valores anteriores/novos                         |
++| `app/controllers/authors_controller.ts`                        | Recebe as requisições e escolhe as respostas HTTP                                |
++| `app/middleware/catalog_middleware.ts`                         | Restringe o catálogo a Administrador/Editor                                      |
++| `app/middleware/auth_middleware.ts`                            | Exige autenticação e conta ativa                                                 |
++| `start/routes.ts`                                              | Publica os endpoints em `/api/v1/authors`                                        |
++| `config/drive.ts`                                              | Disco público exclusivo para fotos de autores                                    |
++| `database/seeders/development_users_seeder.ts`                 | Contas demonstrativas, somente em desenvolvimento                                |
++| `tests/functional/authors.spec.ts`                             | Testes HTTP e de integridade do módulo                                           |
++| `authors.http`                                                 | Exemplos para testar manualmente                                                 |
++
++Também ajustei a base que sustenta o módulo:
++
++| Arquivo no backend                            | Alteração                                                                      |
++| --------------------------------------------- | ------------------------------------------------------------------------------ |
++| `app/controllers/access_tokens_controller.ts` | Impede login de uma conta inativa                                              |
++| `app/transformers/user_transformer.ts`        | Inclui perfil e status ativo na resposta do próprio usuário                    |
++| `app/exceptions/handler.ts`                   | Padroniza erros do Vine em JSON com código, mensagem e campos                  |
++| `start/kernel.ts`                             | Registra o middleware de permissão do catálogo                                 |
++| `adonisrc.ts`                                 | Carrega o provider do Drive                                                    |
++| `package.json` e `package-lock.json`          | Adiciona `@adonisjs/drive` para armazenar as fotos                             |
++| `tests/bootstrap.ts`                          | Aplica migrations no banco de testes e as desfaz ao terminar                   |
++| `.gitignore`                                  | Ignora o índice de rotas JSON gerado durante a execução                        |
++| `.adonisjs/`                                  | Índices de controllers e transformers e tipos de rotas atualizados pelo Adonis |
++
++O `README.md` da raiz também foi atualizado com os comandos e este guia.
++
++Para entender o caminho de uma requisição: a rota chama os middlewares de autenticação e permissão; o controller recebe os dados e chama o validator; o service usa o model para gravar o autor e o histórico na mesma transação; o transformer monta o JSON da resposta. O model herda as colunas do schema, que é gerado pelo Lucid a partir do banco criado pelas migrations.
++
++## Preparar o ambiente
++
++Depois de trazer os arquivos atualizados para o Codespaces, com PostgreSQL rodando, execute dentro do backend:
++
++```bash
++npm ci
++node ace codegen
++node ace migration:run
++node ace db:seed
++npm run dev
++```
++
++O `codegen` atualiza os índices de controllers, transformers e os tipos de rotas. A migration gera o schema a partir do banco; esse arquivo não deve ser editado manualmente.
++
++No schema de autores, `createdAt` usa `autoCreate` e `updatedAt` usa `autoCreate` e `autoUpdate`. Assim, o Lucid preenche esses campos ao criar/salvar o model; você não precisa recebê-los no JSON. Esse comportamento pertence ao Lucid: um comando SQL executado diretamente não recebe a mesma atualização automática.
++
++O seeder cria estas contas de desenvolvimento, com senha `DevAutores123!`:
++
++| E-mail                  | Perfil        |
++| ----------------------- | ------------- |
++| `admin@livraria.test`   | Administrador |
++| `editor@livraria.test`  | Editor        |
++| `support@livraria.test` | Atendimento   |
++| `reader@livraria.test`  | Leitor        |
++
++O seeder é limitado a `NODE_ENV=development` e preserva contas/senhas já existentes. Faça login com Administrador ou Editor para usar o módulo. O autocadastro público continua criando leitores; enviar `role` no cadastro não concede acesso interno.
++
++## Endpoints
++
++| Método    | URL                                                | Resultado                                                             |
++| --------- | -------------------------------------------------- | --------------------------------------------------------------------- |
++| GET       | `/api/v1/authors?page=1&amp;perPage=20&amp;search=machado` | Lista paginada, busca pelo nome sem diferenciar maiúsculas/minúsculas |
++| GET       | `/api/v1/authors/:id`                              | Consulta um autor                                                     |
++| POST      | `/api/v1/authors`                                  | Cadastra e retorna 201                                                |
++| PATCH/PUT | `/api/v1/authors/:id`                              | Altera os campos enviados                                             |
++| DELETE    | `/api/v1/authors/:id`                              | Exclui e retorna 204, se não houver vínculos                          |
++| POST      | `/api/v1/authors/:id/photo`                        | Envia foto por multipart, campo `photo`                               |
++| DELETE    | `/api/v1/authors/:id/photo`                        | Remove a foto e retorna 204                                           |
++
++Envie `Authorization: Bearer SEU_TOKEN`. Os exemplos JSON estão em `apps/backend/authors.http`.
++
++Os campos de cadastro/edição são `name`, `bio`, `nationality` e `birthDate`. Apenas o nome é obrigatório no cadastro. Datas usam `YYYY-MM-DD` na entrada e na resposta; os campos opcionais podem ser limpos com `null`. Uma edição deve enviar ao menos um campo válido. IDs, perfil e caminho de arquivo não são aceitos como campos editáveis.
++
++A paginação usa `page` a partir de 1 e `perPage` entre 1 e 100, com padrão de 20. A listagem retorna `data` e `metadata`. A ordenação é por nome e, em caso de empate, por ID.
++
++Nomes iguais são permitidos. Cadastro e edição retornam uma lista `warnings`; havendo outro autor com o mesmo nome, aparece o código `POSSIBLE_DUPLICATE_AUTHOR`. O alerta não cancela a gravação.
++
++## Foto opcional
++
++São aceitos JPG, JPEG, PNG e WebP de até 2 MB, com validação do conteúdo do arquivo. O servidor gera um nome aleatório e guarda somente a chave em `photo_path`. A resposta expõe `photoUrl`.
++
++O Drive usa `storage/authors`, ignorado pelo Git, e serve somente essas imagens em `/uploads/authors`. E-books não devem ser guardados nesse disco público. Na futura implantação em produção, o disco de fotos pode ser trocado por armazenamento em nuvem.
++
++Exemplo no terminal do Codespaces, ajustando token, ID e caminho da foto:
++
++```bash
++curl -X POST http://127.0.0.1:3333/api/v1/authors/1/photo \
++  -H &quot;Authorization: Bearer SEU_TOKEN&quot; \
++  -F &quot;photo=@/caminho/para/foto.png&quot;
++```
++
++Substituir/remover uma foto também gera auditoria. Se a gravação no banco falhar após o upload, o arquivo novo é removido. Arquivos antigos são limpos após o sucesso da transação; falhas nessa limpeza são registradas no logger.
++
++## Exclusão e auditoria
++
++Criação, edição, alteração de foto e exclusão gravam `audit_logs` com o ID do usuário autenticado, ação, entidade, ID do autor e dados anteriores/novos. Autor e auditoria são confirmados na mesma transação: se o log falhar, a alteração é desfeita.
++
++O módulo de livros ainda será implementado. Ao criar a pivô `author_book`, mantenha a FK `author_id -&gt; authors.id` com `ON DELETE RESTRICT` (ou o padrão `NO ACTION`). O controller trata a violação dessa FK com 409 `AUTHOR_HAS_BOOKS`; nenhum autor nem histórico é apagado quando a exclusão é bloqueada. O teste usa uma tabela de referência isolada para exercitar essa proteção sem criar um módulo de livros incompleto.
++
++Erros de validação retornam 422 com `code`, `message` e `fields`. Autor inexistente retorna 404 `AUTHOR_NOT_FOUND`; edição vazia, 422 `EMPTY_AUTHOR_UPDATE`; perfil sem permissão ou conta inativa, 403.
++
++## Testar
++
++Use o banco exclusivo `livraria_test`, selecionado em `.env.test`. Para criá-lo uma vez, na raiz do projeto:
++
++```bash
++docker compose exec postgres createdb -U livraria livraria_test
++```
++
++Dentro do backend:
++
++```bash
++npm run typecheck
++npm run lint
++node ace test functional --files authors.spec.ts
++```
++
++Os testes aplicam e desfazem migrations no banco de testes, e limpam os dados entre os casos. Cobrem os quatro perfis, login, conta inativa, validação, paginação, duplicidade, auditoria transacional, exclusão com vínculo, upload, acesso à URL pública da foto e limpeza de arquivos quando a auditoria falha.
++
++Nesta implementação, os 19 testes HTTP, o TypeScript, o lint e o build passaram. Também foi conferido que executar o seeder duas vezes preserva as mesmas quatro contas e suas senhas. A verificação usou um banco temporário isolado com PostgreSQL 18.6 via PGlite, sem adicionar essa ferramenta às dependências do projeto. O Compose usa PostgreSQL 16; a execução nessa versão fica para o seu ambiente do Codespaces.
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Graphify não extraiu símbolos de `apps/backend/start/routes.ts`. Confira o registro HTTP no diff e no código-fonte.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

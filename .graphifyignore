@@ -1,0 +1,41 @@
+# Local/private state
+.git/
+.ssh/
+.obsidian/
+.orelha/
+**/.env*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.p7b
+**/*.p7c
+**/*.p7m
+**/*.p7s
+**/*.p8
+**/*.der
+**/*.jks
+**/*.keystore
+**/*.ppk
+**/*.asc
+**/id_rsa
+**/id_dsa
+**/id_ecdsa
+**/id_ed25519
+**/*secret*.json
+**/*credential*.json
+
+# Dependencies and generated output
+**/node_modules/
+**/build/
+**/dist/
+**/storage/
+**/tmp/
+**/.adonisjs/client/
+docs/orelha/reviews/
+
+# Vendored prompts and tool implementation are not livraria architecture
+tools/orelha/vendor/
+tools/orelha/skills/
+tools/orelha/review_graphs.py
+docs/superpowers/

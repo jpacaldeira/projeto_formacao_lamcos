@@ -1,0 +1,813 @@
+{
+  "new_nodes": [
+    {
+      "id": "argparse",
+      "label": "argparse"
+    },
+    {
+      "id": "difflib",
+      "label": "difflib"
+    },
+    {
+      "id": "html",
+      "label": "html"
+    },
+    {
+      "id": "io",
+      "label": "io"
+    },
+    {
+      "id": "json",
+      "label": "json"
+    },
+    {
+      "id": "namespace",
+      "label": "Namespace"
+    },
+    {
+      "id": "os",
+      "label": "os"
+    },
+    {
+      "id": "path",
+      "label": "Path"
+    },
+    {
+      "id": "pathlib",
+      "label": "pathlib"
+    },
+    {
+      "id": "re",
+      "label": "re"
+    },
+    {
+      "id": "runtimeerror",
+      "label": "RuntimeError"
+    },
+    {
+      "id": "shutil",
+      "label": "shutil"
+    },
+    {
+      "id": "subprocess",
+      "label": "subprocess"
+    },
+    {
+      "id": "sys",
+      "label": "sys"
+    },
+    {
+      "id": "tarfile",
+      "label": "tarfile"
+    },
+    {
+      "id": "tempfile",
+      "label": "tempfile"
+    },
+    {
+      "id": "tools_orelha_review_graphs",
+      "label": "review_graphs.py"
+    },
+    {
+      "id": "tools_orelha_review_graphs_callflow_sections",
+      "label": "callflow_sections()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_changed_paths",
+      "label": "changed_paths()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "label": "copy_commit_snapshot()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_copy_worktree_snapshot",
+      "label": "copy_worktree_snapshot()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_create_html_report",
+      "label": "create_html_report()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_create_markdown_report",
+      "label": "create_markdown_report()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_detected_limitations",
+      "label": "detected_limitations()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_git",
+      "label": "git()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_main",
+      "label": "main()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_make_diff_snapshots",
+      "label": "make_diff_snapshots()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_parse_args",
+      "label": "parse_args()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_rationale_2",
+      "label": "Create a Git and Graphify review for one project stage."
+    },
+    {
+      "id": "tools_orelha_review_graphs_rationale_229",
+      "label": "Group Graphify's detected communities into readable project areas."
+    },
+    {
+      "id": "tools_orelha_review_graphs_read_untracked_text",
+      "label": "read_untracked_text()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_relative_repo_path",
+      "label": "relative_repo_path()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_resolve_commit",
+      "label": "resolve_commit()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_resolved_environment",
+      "label": "resolved_environment()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_reviewerror",
+      "label": "ReviewError"
+    },
+    {
+      "id": "tools_orelha_review_graphs_run_graphify",
+      "label": "run_graphify()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_safe_destination",
+      "label": "safe_destination()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_should_exclude",
+      "label": "should_exclude()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_sorted_graph_delta",
+      "label": "sorted_graph_delta()"
+    },
+    {
+      "id": "tools_orelha_review_graphs_write_git_diff",
+      "label": "write_git_diff()"
+    },
+    {
+      "id": "tools_orelha_setup_ps1_tools_orelha_setup",
+      "label": "setup.ps1"
+    },
+    {
+      "id": "tools_orelha_setup_pythonpath",
+      "label": "PYTHONPATH"
+    },
+    {
+      "id": "tools_orelha_setup_sh__entry",
+      "label": "setup.sh script"
+    },
+    {
+      "id": "tools_orelha_setup_sh_tools_orelha_setup",
+      "label": "setup.sh"
+    },
+    {
+      "id": "tools_orelha_setup_uv_project_environment",
+      "label": "UV_PROJECT_ENVIRONMENT"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "tools_orelha_review_graphs_callflow_sections",
+      "target": "tools_orelha_review_graphs_relative_repo_path",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_changed_paths",
+      "target": "tools_orelha_review_graphs_git",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_changed_paths",
+      "target": "tools_orelha_review_graphs_relative_repo_path",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_changed_paths",
+      "target": "tools_orelha_review_graphs_should_exclude",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "target": "io",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "target": "shutil",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "target": "tarfile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "target": "tools_orelha_review_graphs_git",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "target": "tools_orelha_review_graphs_relative_repo_path",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "target": "tools_orelha_review_graphs_safe_destination",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "target": "tools_orelha_review_graphs_should_exclude",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_worktree_snapshot",
+      "target": "shutil",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_worktree_snapshot",
+      "target": "tools_orelha_review_graphs_git",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_worktree_snapshot",
+      "target": "tools_orelha_review_graphs_relative_repo_path",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_worktree_snapshot",
+      "target": "tools_orelha_review_graphs_safe_destination",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_worktree_snapshot",
+      "target": "tools_orelha_review_graphs_should_exclude",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_create_html_report",
+      "target": "html",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_detected_limitations",
+      "target": "tools_orelha_review_graphs_relative_repo_path",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_git",
+      "target": "subprocess",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_git",
+      "target": "tools_orelha_review_graphs_reviewerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "json",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "re",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "shutil",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tempfile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_callflow_sections",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_changed_paths",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_copy_worktree_snapshot",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_create_html_report",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_create_markdown_report",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_detected_limitations",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_make_diff_snapshots",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_parse_args",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_resolve_commit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_resolved_environment",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_reviewerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_run_graphify",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "tools_orelha_review_graphs_write_git_diff",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_make_diff_snapshots",
+      "target": "tools_orelha_review_graphs_run_graphify",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_make_diff_snapshots",
+      "target": "tools_orelha_review_graphs_sorted_graph_delta",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_parse_args",
+      "target": "argparse",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_resolve_commit",
+      "target": "tools_orelha_review_graphs_git",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_resolved_environment",
+      "target": "re",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_resolved_environment",
+      "target": "subprocess",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_run_graphify",
+      "target": "subprocess",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_run_graphify",
+      "target": "tools_orelha_review_graphs_reviewerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_safe_destination",
+      "target": "tools_orelha_review_graphs_reviewerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_should_exclude",
+      "target": "tools_orelha_review_graphs_relative_repo_path",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_sorted_graph_delta",
+      "target": "json",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_write_git_diff",
+      "target": "difflib",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_write_git_diff",
+      "target": "tools_orelha_review_graphs_git",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_write_git_diff",
+      "target": "tools_orelha_review_graphs_read_untracked_text",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_callflow_sections",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_changed_paths",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_copy_worktree_snapshot",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_create_html_report",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_create_markdown_report",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_detected_limitations",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_git",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_main",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_make_diff_snapshots",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_parse_args",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_read_untracked_text",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_relative_repo_path",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_resolve_commit",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_resolved_environment",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_reviewerror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_run_graphify",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_safe_destination",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_should_exclude",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_sorted_graph_delta",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tools_orelha_review_graphs_write_git_diff",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_setup_sh_tools_orelha_setup",
+      "target": "tools_orelha_setup_sh__entry",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_setup_sh_tools_orelha_setup",
+      "target": "tools_orelha_setup_pythonpath",
+      "relation": "defines",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_setup_sh_tools_orelha_setup",
+      "target": "tools_orelha_setup_uv_project_environment",
+      "relation": "defines",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "argparse",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "difflib",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "html",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "io",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "json",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "os",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "re",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "shutil",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "subprocess",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "sys",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tarfile",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "tempfile",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "datetime",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs",
+      "target": "pathlib",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_reviewerror",
+      "target": "runtimeerror",
+      "relation": "inherits",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_rationale_2",
+      "target": "tools_orelha_review_graphs",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_rationale_229",
+      "target": "tools_orelha_review_graphs_callflow_sections",
+      "relation": "rationale_for",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_callflow_sections",
+      "target": "path",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_commit_snapshot",
+      "target": "path",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_copy_worktree_snapshot",
+      "target": "path",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_create_html_report",
+      "target": "path",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_create_markdown_report",
+      "target": "path",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_detected_limitations",
+      "target": "path",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_make_diff_snapshots",
+      "target": "path",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_parse_args",
+      "target": "namespace",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_safe_destination",
+      "target": "path",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_write_git_diff",
+      "target": "path",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_review_graphs_main",
+      "target": "apps_backend_package_version",
+      "relation": "calls",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "45 new nodes, 104 new edges"
+}

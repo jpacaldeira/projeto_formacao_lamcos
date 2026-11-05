@@ -78,3 +78,4 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
 - `docs/02-entidades-para-o-diagrama.md`: entidades, campos, relacionamentos e regras extraídas do descritivo, para apoiar o diagrama SQL
 - `docs/03-roadmap.md`: ordem sugerida de implementação
 - `docs/04-crud-autores.md`: arquivos, regras, permissões, fotos, endpoints e testes de autores
+- `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

@@ -1,0 +1,460 @@
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 7f5d82a..bdf25d6 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -23,6 +23,7 @@ router
+         router.post('authors/:id/photo', [controllers.Authors, 'photo'])
+         router.delete('authors/:id/photo', [controllers.Authors, 'removePhoto'])
+         router.resource('authors', controllers.Authors).apiOnly()
++        router.resource('categories', () => import('#controllers/categories_controller')).apiOnly()
+       })
+       .use(middleware.auth())
+       .use(middleware.catalog())
+--- /dev/null
++++ b/apps/backend/app/controllers/categories_controller.ts
+@@ -0,0 +1,105 @@
++import type { HttpContext } from '@adonisjs/core/http'
++import Category from '#models/category'
++import CategoryService, { CategoryServiceError } from '#services/category_service'
++import CategoryTransformer from '#transformers/category_transformer'
++import {
++  categoryIdValidator,
++  createCategoryValidator,
++  listCategoriesValidator,
++  updateCategoryValidator,
++} from '#validators/category'
++
++const conflictMessages = {
++  CATEGORY_NAME_CONFLICT: 'Já existe uma categoria com esse nome.',
++  CATEGORY_SLUG_CONFLICT: 'Já existe uma categoria com esse slug.',
++  CATEGORY_PARENT_INVALID:
++    'A categoria pai precisa existir, ser diferente da categoria atual e ser uma raiz; a hierarquia aceita no máximo dois níveis.',
++  CATEGORY_HAS_CHILDREN: 'Não é possível excluir uma categoria que ainda possui subcategorias.',
++  CATEGORY_HAS_BOOKS: 'Não é possível excluir uma categoria vinculada a livros.',
++}
++
++export default class CategoriesController {
++  async index({ request, serialize }: HttpContext) {
++    const { page = 1, perPage = 20, search } = await request.validateUsing(listCategoriesValidator)
++    const query = Category.query()
++      .orderBy('displayOrder', 'asc')
++      .orderBy('name', 'asc')
++      .orderBy('id', 'asc')
++
++    if (search) {
++      const escaped = search.replace(/[\\%_]/g, '\\$&')
++      query.where((builder) => {
++        builder
++          .whereILike('name', `%${escaped}%`)
++          .orWhereILike('slug', `%${escaped}%`)
++      })
++    }
++
++    const categories = await query.paginate(page, perPage)
++    categories.baseUrl('/api/v1/categories')
++    categories.queryString({ perPage, ...(search ? { search } : {}) })
++    return serialize(CategoryTransformer.paginate(categories.all(), categories.getMeta()))
++  }
++
++  async store({ request, response, auth, serialize }: HttpContext) {
++    const data = await request.validateUsing(createCategoryValidator)
++
++    try {
++      const category = await CategoryService.create(data, auth.getUserOrFail().id)
++      return response.created(await serialize(CategoryTransformer.transform(category)))
++    } catch (error) {
++      return this.conflictResponse(response, error)
++    }
++  }
++
++  async show({ params, response, serialize }: HttpContext) {
++    const { id } = await categoryIdValidator.validate(params)
++    const category = await Category.find(id)
++    if (!category) return this.notFound(response)
++    return serialize(CategoryTransformer.transform(category))
++  }
++
++  async update({ params, request, response, auth, serialize }: HttpContext) {
++    const { id } = await categoryIdValidator.validate(params)
++    const data = await request.validateUsing(updateCategoryValidator)
++    if (Object.keys(data).length === 0) {
++      return response.unprocessableEntity({
++        code: 'EMPTY_CATEGORY_UPDATE',
++        message: 'Envie pelo menos um campo de categoria para alterar.',
++        fields: [],
++      })
++    }
++
++    try {
++      const category = await CategoryService.update(id, data, auth.getUserOrFail().id)
++      if (!category) return this.notFound(response)
++      return serialize(CategoryTransformer.transform(category))
++    } catch (error) {
++      return this.conflictResponse(response, error)
++    }
++  }
++
++  async destroy({ params, response, auth }: HttpContext) {
++    const { id } = await categoryIdValidator.validate(params)
++
++    try {
++      const deleted = await CategoryService.destroy(id, auth.getUserOrFail().id)
++      if (!deleted) return this.notFound(response)
++      return response.noContent()
++    } catch (error) {
++      return this.conflictResponse(response, error)
++    }
++  }
++
++  private notFound(response: HttpContext['response']) {
++    return response.notFound({ code: 'CATEGORY_NOT_FOUND', message: 'Categoria não encontrada.' })
++  }
++
++  private conflictResponse(response: HttpContext['response'], error: unknown) {
++    if (!(error instanceof CategoryServiceError)) throw error
++    return response.conflict({
++      code: error.code,
++      message: conflictMessages[error.code],
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/models/category.ts
+@@ -0,0 +1,3 @@
++import { CategorySchema } from '#database/schema'
++
++export default class Category extends CategorySchema {}
+--- /dev/null
++++ b/apps/backend/app/services/category_service.ts
+@@ -0,0 +1,218 @@
++import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
++import type { Infer } from '@vinejs/vine/types'
++import db from '@adonisjs/lucid/services/db'
++import Category from '#models/category'
++import { recordAudit } from '#services/audit_service'
++import { slugifyCategoryName } from '#services/category_slug'
++import type { createCategoryValidator, updateCategoryValidator } from '#validators/category'
++
++export type CategoryConflictCode =
++  | 'CATEGORY_NAME_CONFLICT'
++  | 'CATEGORY_SLUG_CONFLICT'
++  | 'CATEGORY_PARENT_INVALID'
++  | 'CATEGORY_HAS_CHILDREN'
++  | 'CATEGORY_HAS_BOOKS'
++
++export class CategoryServiceError extends Error {
++  constructor(readonly code: CategoryConflictCode) {
++    super(code)
++    this.name = 'CategoryServiceError'
++  }
++}
++
++type DatabaseErrorFields = {
++  code?: unknown
++  constraint?: unknown
++  cause?: unknown
++}
++
++export default class CategoryService {
++  static async create(data: Infer<typeof createCategoryValidator>, userId: number): Promise<Category> {
++    try {
++      return await db.transaction(async (trx) => {
++        const parentId = data.parentId ?? null
++        if (parentId !== null) {
++          const parent = await Category.query({ client: trx })
++            .where('id', parentId)
++            .forUpdate()
++            .first()
++
++          if (!parent || parent.parentId !== null) {
++            throw new CategoryServiceError('CATEGORY_PARENT_INVALID')
++          }
++        }
++
++        const slug = data.slug ?? (await this.availableSlug(data.name, trx))
++        const category = await Category.create(
++          {
++            name: data.name,
++            slug,
++            description: data.description ?? null,
++            parentId,
++            displayOrder: data.displayOrder ?? 0,
++          },
++          { client: trx }
++        )
++
++        await recordAudit(trx, {
++          userId,
++          action: 'create',
++          entityType: 'categories',
++          entityId: category.id,
++          oldValues: null,
++          newValues: category.toJSON(),
++        })
++
++        return category
++      })
++    } catch (error) {
++      this.rethrowUniqueConflict(error)
++    }
++  }
++
++  static async update(
++    id: number,
++    data: Infer<typeof updateCategoryValidator>,
++    userId: number
++  ): Promise<Category | null> {
++    try {
++      return await db.transaction(async (trx) => {
++        const requestedParentId = data.parentId
++        const lockIds =
++          requestedParentId !== undefined && requestedParentId !== null && requestedParentId !== id
++            ? [id, requestedParentId].sort((left, right) => left - right)
++            : [id]
++        const lockedCategories = await Category.query({ client: trx })
++          .whereIn('id', lockIds)
++          .orderBy('id', 'asc')
++          .forUpdate()
++        const category = lockedCategories.find((item) => item.id === id)
++        if (!category) return null
++
++        if (requestedParentId !== undefined && requestedParentId !== null) {
++          if (requestedParentId === id) {
++            throw new CategoryServiceError('CATEGORY_PARENT_INVALID')
++          }
++
++          const parent = lockedCategories.find((item) => item.id === requestedParentId)
++          if (!parent || parent.parentId !== null) {
++            throw new CategoryServiceError('CATEGORY_PARENT_INVALID')
++          }
++
++          if (category.parentId === null) {
++            const child = await Category.query({ client: trx }).where('parentId', id).first()
++            if (child) {
++              throw new CategoryServiceError('CATEGORY_PARENT_INVALID')
++            }
++          }
++        }
++
++        const oldValues = category.toJSON()
++        if (data.name !== undefined) category.name = data.name
++        if (data.slug !== undefined) category.slug = data.slug
++        if (data.description !== undefined) category.description = data.description
++        if (data.parentId !== undefined) category.parentId = data.parentId
++        if (data.displayOrder !== undefined) category.displayOrder = data.displayOrder
++
++        await category.save()
++        await recordAudit(trx, {
++          userId,
++          action: 'update',
++          entityType: 'categories',
++          entityId: category.id,
++          oldValues,
++          newValues: category.toJSON(),
++        })
++
++        return category
++      })
++    } catch (error) {
++      this.rethrowUniqueConflict(error)
++    }
++  }
++
++  static async destroy(id: number, userId: number): Promise<boolean> {
++    try {
++      return await db.transaction(async (trx) => {
++        const category = await Category.query({ client: trx }).where('id', id).forUpdate().first()
++        if (!category) return false
++
++        const child = await Category.query({ client: trx }).where('parentId', id).first()
++        if (child) {
++          throw new CategoryServiceError('CATEGORY_HAS_CHILDREN')
++        }
++
++        const oldValues = category.toJSON()
++        await category.delete()
++        await recordAudit(trx, {
++          userId,
++          action: 'delete',
++          entityType: 'categories',
++          entityId: id,
++          oldValues,
++          newValues: null,
++        })
++
++        return true
++      })
++    } catch (error) {
++      const { code, constraint } = this.databaseErrorFields(error)
++      if (code === '23503' || code === '23001') {
++        if (constraint?.includes('categories_parent_id')) {
++          throw new CategoryServiceError('CATEGORY_HAS_CHILDREN')
++        }
++        if (constraint?.includes('book_category')) {
++          throw new CategoryServiceError('CATEGORY_HAS_BOOKS')
++        }
++      }
++      throw error
++    }
++  }
++
++  private static async availableSlug(name: string, trx: TransactionClientContract): Promise<string> {
++    const base = slugifyCategoryName(name)
++    let candidate = base
++    let suffix = 2
++
++    while (await Category.query({ client: trx }).where('slug', candidate).first()) {
++      const tail = `-${suffix}`
++      candidate = `${base.slice(0, 255 - tail.length).replace(/-+$/g, '')}${tail}`
++      suffix += 1
++    }
++
++    return candidate
++  }
++
++  private static rethrowUniqueConflict(error: unknown): never {
++    const { code, constraint } = this.databaseErrorFields(error)
++    if (code === '23505') {
++      if (constraint === 'categories_name_lower_unique') {
++        throw new CategoryServiceError('CATEGORY_NAME_CONFLICT')
++      }
++      if (constraint === 'categories_slug_unique') {
++        throw new CategoryServiceError('CATEGORY_SLUG_CONFLICT')
++      }
++    }
++    throw error
++  }
++
++  private static databaseErrorFields(error: unknown): {
++    code?: string
++    constraint?: string
++  } {
++    let current: unknown = error
++    let code: string | undefined
++    let constraint: string | undefined
++    const visited = new Set<object>()
++
++    while (current && typeof current === 'object' && !visited.has(current)) {
++      visited.add(current)
++      const fields = current as DatabaseErrorFields
++      if (!code && typeof fields.code === 'string') code = fields.code
++      if (!constraint && typeof fields.constraint === 'string') constraint = fields.constraint
++      current = fields.cause
++    }
++
++    return { code, constraint }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/services/category_slug.ts
+@@ -0,0 +1,12 @@
++export function slugifyCategoryName(name: string): string {
++  const slug = name
++    .normalize('NFD')
++    .replace(/[\u0300-\u036f]/g, '')
++    .toLowerCase()
++    .replace(/[^a-z0-9]+/g, '-')
++    .replace(/^-+|-+$/g, '')
++    .slice(0, 255)
++    .replace(/-+$/g, '')
++
++  return slug || 'categoria'
++}
+--- /dev/null
++++ b/apps/backend/app/transformers/category_transformer.ts
+@@ -0,0 +1,15 @@
++import type Category from '#models/category'
++import { BaseTransformer } from '@adonisjs/core/transformers'
++
++export default class CategoryTransformer extends BaseTransformer<Category> {
++  async toObject() {
++    return this.pick(this.resource, [
++      'id',
++      'name',
++      'slug',
++      'description',
++      'parentId',
++      'displayOrder',
++    ])
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/validators/category.ts
+@@ -0,0 +1,39 @@
++import vine from '@vinejs/vine'
++
++const name = () => vine.string().trim().minLength(1).maxLength(255)
++
++const slug = () =>
++  vine
++    .string()
++    .trim()
++    .maxLength(255)
++    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
++
++const optionalFields = () => ({
++  slug: slug().optional(),
++  description: vine.string().trim().nullable().optional(),
++  parentId: vine.number().min(1).max(2_147_483_647).withoutDecimals().nullable().optional(),
++  displayOrder: vine.number().min(0).max(2_147_483_647).withoutDecimals().optional(),
++})
++
++export const createCategoryValidator = vine.create({
++  name: name(),
++  ...optionalFields(),
++})
++
++export const updateCategoryValidator = vine.create({
++  name: name()
++    .optional()
++    .requiredWhen((field) => field.value !== undefined),
++  ...optionalFields(),
++})
++
++export const listCategoriesValidator = vine.create({
++  page: vine.number().min(1).max(2_147_483_647).withoutDecimals().optional(),
++  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
++  search: vine.string().trim().maxLength(255).optional(),
++})
++
++export const categoryIdValidator = vine.create({
++  id: vine.number().min(1).max(2_147_483_647).withoutDecimals(),
++})
+--- /dev/null
++++ b/apps/backend/database/migrations/1793898000000_create_categories_table.ts
+@@ -0,0 +1,35 @@
++import { BaseSchema } from '@adonisjs/lucid/schema'
++
++export default class extends BaseSchema {
++  protected tableName = 'categories'
++
++  async up() {
++    await this.schema.createTable(this.tableName, (table) => {
++      table.increments('id')
++      table.string('name', 255).notNullable()
++      table.string('slug', 255).notNullable()
++      table.text('description').nullable()
++      table.integer('parent_id').nullable()
++      table.integer('display_order').notNullable().defaultTo(0)
++
++      table.unique(['slug'], { indexName: 'categories_slug_unique' })
++      table.index(['parent_id'], 'categories_parent_id_index')
++      table
++        .foreign('parent_id', 'categories_parent_id_foreign')
++        .references('id')
++        .inTable(this.tableName)
++        .onDelete('RESTRICT')
++    })
++
++    await this.schema.raw(
++      'CREATE UNIQUE INDEX categories_name_lower_unique ON categories (LOWER(name))'
++    )
++    await this.schema.raw(
++      'ALTER TABLE categories ADD CONSTRAINT categories_display_order_nonnegative CHECK (display_order >= 0)'
++    )
++  }
++
++  async down() {
++    await this.schema.dropTable(this.tableName)
++  }
++}

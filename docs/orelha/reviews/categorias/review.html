@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — categorias</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: categorias</h1>
+<p>Base <code>56839d3d8c74</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-05T17:22:43Z">2026-11-05T17:22:43Z</time></p>
+<p>Grafo-base Graphify: <code>.orelha/stages/categorias/base/graphify-out/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>8</div><div class="card"><b>Grafo base</b><br>347 nós · 516 relações</div><div class="card"><b>Grafo atual</b><br>388 nós · 609 relações</div><div class="card"><b>Delta estrutural</b><br>41 new nodes, 93 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>adicionado</td><td><code>apps/backend/app/controllers/categories_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/models/category.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/category_service.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/category_slug.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/transformers/category_transformer.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/validators/category.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/migrations/1793898000000_create_categories_table.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 7f5d82a..bdf25d6 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -23,6 +23,7 @@ router
+         router.post(&#x27;authors/:id/photo&#x27;, [controllers.Authors, &#x27;photo&#x27;])
+         router.delete(&#x27;authors/:id/photo&#x27;, [controllers.Authors, &#x27;removePhoto&#x27;])
+         router.resource(&#x27;authors&#x27;, controllers.Authors).apiOnly()
++        router.resource(&#x27;categories&#x27;, () =&gt; import(&#x27;#controllers/categories_controller&#x27;)).apiOnly()
+       })
+       .use(middleware.auth())
+       .use(middleware.catalog())
+--- /dev/null
++++ b/apps/backend/app/controllers/categories_controller.ts
+@@ -0,0 +1,105 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import Category from &#x27;#models/category&#x27;
++import CategoryService, { CategoryServiceError } from &#x27;#services/category_service&#x27;
++import CategoryTransformer from &#x27;#transformers/category_transformer&#x27;
++import {
++  categoryIdValidator,
++  createCategoryValidator,
++  listCategoriesValidator,
++  updateCategoryValidator,
++} from &#x27;#validators/category&#x27;
++
++const conflictMessages = {
++  CATEGORY_NAME_CONFLICT: &#x27;Já existe uma categoria com esse nome.&#x27;,
++  CATEGORY_SLUG_CONFLICT: &#x27;Já existe uma categoria com esse slug.&#x27;,
++  CATEGORY_PARENT_INVALID:
++    &#x27;A categoria pai precisa existir, ser diferente da categoria atual e ser uma raiz; a hierarquia aceita no máximo dois níveis.&#x27;,
++  CATEGORY_HAS_CHILDREN: &#x27;Não é possível excluir uma categoria que ainda possui subcategorias.&#x27;,
++  CATEGORY_HAS_BOOKS: &#x27;Não é possível excluir uma categoria vinculada a livros.&#x27;,
++}
++
++export default class CategoriesController {
++  async index({ request, serialize }: HttpContext) {
++    const { page = 1, perPage = 20, search } = await request.validateUsing(listCategoriesValidator)
++    const query = Category.query()
++      .orderBy(&#x27;displayOrder&#x27;, &#x27;asc&#x27;)
++      .orderBy(&#x27;name&#x27;, &#x27;asc&#x27;)
++      .orderBy(&#x27;id&#x27;, &#x27;asc&#x27;)
++
++    if (search) {
++      const escaped = search.replace(/[\\%_]/g, &#x27;\\$&amp;&#x27;)
++      query.where((builder) =&gt; {
++        builder
++          .whereILike(&#x27;name&#x27;, `%${escaped}%`)
++          .orWhereILike(&#x27;slug&#x27;, `%${escaped}%`)
++      })
++    }
++
++    const categories = await query.paginate(page, perPage)
++    categories.baseUrl(&#x27;/api/v1/categories&#x27;)
++    categories.queryString({ perPage, ...(search ? { search } : {}) })
++    return serialize(CategoryTransformer.paginate(categories.all(), categories.getMeta()))
++  }
++
++  async store({ request, response, auth, serialize }: HttpContext) {
++    const data = await request.validateUsing(createCategoryValidator)
++
++    try {
++      const category = await CategoryService.create(data, auth.getUserOrFail().id)
++      return response.created(await serialize(CategoryTransformer.transform(category)))
++    } catch (error) {
++      return this.conflictResponse(response, error)
++    }
++  }
++
++  async show({ params, response, serialize }: HttpContext) {
++    const { id } = await categoryIdValidator.validate(params)
++    const category = await Category.find(id)
++    if (!category) return this.notFound(response)
++    return serialize(CategoryTransformer.transform(category))
++  }
++
++  async update({ params, request, response, auth, serialize }: HttpContext) {
++    const { id } = await categoryIdValidator.validate(params)
++    const data = await request.validateUsing(updateCategoryValidator)
++    if (Object.keys(data).length === 0) {
++      return response.unprocessableEntity({
++        code: &#x27;EMPTY_CATEGORY_UPDATE&#x27;,
++        message: &#x27;Envie pelo menos um campo de categoria para alterar.&#x27;,
++        fields: [],
++      })
++    }
++
++    try {
++      const category = await CategoryService.update(id, data, auth.getUserOrFail().id)
++      if (!category) return this.notFound(response)
++      return serialize(CategoryTransformer.transform(category))
++    } catch (error) {
++      return this.conflictResponse(response, error)
++    }
++  }
++
++  async destroy({ params, response, auth }: HttpContext) {
++    const { id } = await categoryIdValidator.validate(params)
++
++    try {
++      const deleted = await CategoryService.destroy(id, auth.getUserOrFail().id)
++      if (!deleted) return this.notFound(response)
++      return response.noContent()
++    } catch (error) {
++      return this.conflictResponse(response, error)
++    }
++  }
++
++  private notFound(response: HttpContext[&#x27;response&#x27;]) {
++    return response.notFound({ code: &#x27;CATEGORY_NOT_FOUND&#x27;, message: &#x27;Categoria não encontrada.&#x27; })
++  }
++
++  private conflictResponse(response: HttpContext[&#x27;response&#x27;], error: unknown) {
++    if (!(error instanceof CategoryServiceError)) throw error
++    return response.conflict({
++      code: error.code,
++      message: conflictMessages[error.code],
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/models/category.ts
+@@ -0,0 +1,3 @@
++import { CategorySchema } from &#x27;#database/schema&#x27;
++
++export default class Category extends CategorySchema {}
+--- /dev/null
++++ b/apps/backend/app/services/category_service.ts
+@@ -0,0 +1,218 @@
++import type { TransactionClientContract } from &#x27;@adonisjs/lucid/types/database&#x27;
++import type { Infer } from &#x27;@vinejs/vine/types&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import Category from &#x27;#models/category&#x27;
++import { recordAudit } from &#x27;#services/audit_service&#x27;
++import { slugifyCategoryName } from &#x27;#services/category_slug&#x27;
++import type { createCategoryValidator, updateCategoryValidator } from &#x27;#validators/category&#x27;
++
++export type CategoryConflictCode =
++  | &#x27;CATEGORY_NAME_CONFLICT&#x27;
++  | &#x27;CATEGORY_SLUG_CONFLICT&#x27;
++  | &#x27;CATEGORY_PARENT_INVALID&#x27;
++  | &#x27;CATEGORY_HAS_CHILDREN&#x27;
++  | &#x27;CATEGORY_HAS_BOOKS&#x27;
++
++export class CategoryServiceError extends Error {
++  constructor(readonly code: CategoryConflictCode) {
++    super(code)
++    this.name = &#x27;CategoryServiceError&#x27;
++  }
++}
++
++type DatabaseErrorFields = {
++  code?: unknown
++  constraint?: unknown
++  cause?: unknown
++}
++
++export default class CategoryService {
++  static async create(data: Infer&lt;typeof createCategoryValidator&gt;, userId: number): Promise&lt;Category&gt; {
++    try {
++      return await db.transaction(async (trx) =&gt; {
++        const parentId = data.parentId ?? null
++        if (parentId !== null) {
++          const parent = await Category.query({ client: trx })
++            .where(&#x27;id&#x27;, parentId)
++            .forUpdate()
++            .first()
++
++          if (!parent || parent.parentId !== null) {
++            throw new CategoryServiceError(&#x27;CATEGORY_PARENT_INVALID&#x27;)
++          }
++        }
++
++        const slug = data.slug ?? (await this.availableSlug(data.name, trx))
++        const category = await Category.create(
++          {
++            name: data.name,
++            slug,
++            description: data.description ?? null,
++            parentId,
++            displayOrder: data.displayOrder ?? 0,
++          },
++          { client: trx }
++        )
++
++        await recordAudit(trx, {
++          userId,
++          action: &#x27;create&#x27;,
++          entityType: &#x27;categories&#x27;,
++          entityId: category.id,
++          oldValues: null,
++          newValues: category.toJSON(),
++        })
++
++        return category
++      })
++    } catch (error) {
++      this.rethrowUniqueConflict(error)
++    }
++  }
++
++  static async update(
++    id: number,
++    data: Infer&lt;typeof updateCategoryValidator&gt;,
++    userId: number
++  ): Promise&lt;Category | null&gt; {
++    try {
++      return await db.transaction(async (trx) =&gt; {
++        const requestedParentId = data.parentId
++        const lockIds =
++          requestedParentId !== undefined &amp;&amp; requestedParentId !== null &amp;&amp; requestedParentId !== id
++            ? [id, requestedParentId].sort((left, right) =&gt; left - right)
++            : [id]
++        const lockedCategories = await Category.query({ client: trx })
++          .whereIn(&#x27;id&#x27;, lockIds)
++          .orderBy(&#x27;id&#x27;, &#x27;asc&#x27;)
++          .forUpdate()
++        const category = lockedCategories.find((item) =&gt; item.id === id)
++        if (!category) return null
++
++        if (requestedParentId !== undefined &amp;&amp; requestedParentId !== null) {
++          if (requestedParentId === id) {
++            throw new CategoryServiceError(&#x27;CATEGORY_PARENT_INVALID&#x27;)
++          }
++
++          const parent = lockedCategories.find((item) =&gt; item.id === requestedParentId)
++          if (!parent || parent.parentId !== null) {
++            throw new CategoryServiceError(&#x27;CATEGORY_PARENT_INVALID&#x27;)
++          }
++
++          if (category.parentId === null) {
++            const child = await Category.query({ client: trx }).where(&#x27;parentId&#x27;, id).first()
++            if (child) {
++              throw new CategoryServiceError(&#x27;CATEGORY_PARENT_INVALID&#x27;)
++            }
++          }
++        }
++
++        const oldValues = category.toJSON()
++        if (data.name !== undefined) category.name = data.name
++        if (data.slug !== undefined) category.slug = data.slug
++        if (data.description !== undefined) category.description = data.description
++        if (data.parentId !== undefined) category.parentId = data.parentId
++        if (data.displayOrder !== undefined) category.displayOrder = data.displayOrder
++
++        await category.save()
++        await recordAudit(trx, {
++          userId,
++          action: &#x27;update&#x27;,
++          entityType: &#x27;categories&#x27;,
++          entityId: category.id,
++          oldValues,
++          newValues: category.toJSON(),
++        })
++
++        return category
++      })
++    } catch (error) {
++      this.rethrowUniqueConflict(error)
++    }
++  }
++
++  static async destroy(id: number, userId: number): Promise&lt;boolean&gt; {
++    try {
++      return await db.transaction(async (trx) =&gt; {
++        const category = await Category.query({ client: trx }).where(&#x27;id&#x27;, id).forUpdate().first()
++        if (!category) return false
++
++        const child = await Category.query({ client: trx }).where(&#x27;parentId&#x27;, id).first()
++        if (child) {
++          throw new CategoryServiceError(&#x27;CATEGORY_HAS_CHILDREN&#x27;)
++        }
++
++        const oldValues = category.toJSON()
++        await category.delete()
++        await recordAudit(trx, {
++          userId,
++          action: &#x27;delete&#x27;,
++          entityType: &#x27;categories&#x27;,
++          entityId: id,
++          oldValues,
++          newValues: null,
++        })
++
++        return true
++      })
++    } catch (error) {
++      const { code, constraint } = this.databaseErrorFields(error)
++      if (code === &#x27;23503&#x27; || code === &#x27;23001&#x27;) {
++        if (constraint?.includes(&#x27;categories_parent_id&#x27;)) {
++          throw new CategoryServiceError(&#x27;CATEGORY_HAS_CHILDREN&#x27;)
++        }
++        if (constraint?.includes(&#x27;book_category&#x27;)) {
++          throw new CategoryServiceError(&#x27;CATEGORY_HAS_BOOKS&#x27;)
++        }
++      }
++      throw error
++    }
++  }
++
++  private static async availableSlug(name: string, trx: TransactionClientContract): Promise&lt;string&gt; {
++    const base = slugifyCategoryName(name)
++    let candidate = base
++    let suffix = 2
++
++    while (await Category.query({ client: trx }).where(&#x27;slug&#x27;, candidate).first()) {
++      const tail = `-${suffix}`
++      candidate = `${base.slice(0, 255 - tail.length).replace(/-+$/g, &#x27;&#x27;)}${tail}`
++      suffix += 1
++    }
++
++    return candidate
++  }
++
++  private static rethrowUniqueConflict(error: unknown): never {
++    const { code, constraint } = this.databaseErrorFields(error)
++    if (code === &#x27;23505&#x27;) {
++      if (constraint === &#x27;categories_name_lower_unique&#x27;) {
++        throw new CategoryServiceError(&#x27;CATEGORY_NAME_CONFLICT&#x27;)
++      }
++      if (constraint === &#x27;categories_slug_unique&#x27;) {
++        throw new CategoryServiceError(&#x27;CATEGORY_SLUG_CONFLICT&#x27;)
++      }
++    }
++    throw error
++  }
++
++  private static databaseErrorFields(error: unknown): {
++    code?: string
++    constraint?: string
++  } {
++    let current: unknown = error
++    let code: string | undefined
++    let constraint: string | undefined
++    const visited = new Set&lt;object&gt;()
++
++    while (current &amp;&amp; typeof current === &#x27;object&#x27; &amp;&amp; !visited.has(current)) {
++      visited.add(current)
++      const fields = current as DatabaseErrorFields
++      if (!code &amp;&amp; typeof fields.code === &#x27;string&#x27;) code = fields.code
++      if (!constraint &amp;&amp; typeof fields.constraint === &#x27;string&#x27;) constraint = fields.constraint
++      current = fields.cause
++    }
++
++    return { code, constraint }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/services/category_slug.ts
+@@ -0,0 +1,12 @@
++export function slugifyCategoryName(name: string): string {
++  const slug = name
++    .normalize(&#x27;NFD&#x27;)
++    .replace(/[\u0300-\u036f]/g, &#x27;&#x27;)
++    .toLowerCase()
++    .replace(/[^a-z0-9]+/g, &#x27;-&#x27;)
++    .replace(/^-+|-+$/g, &#x27;&#x27;)
++    .slice(0, 255)
++    .replace(/-+$/g, &#x27;&#x27;)
++
++  return slug || &#x27;categoria&#x27;
++}
+--- /dev/null
++++ b/apps/backend/app/transformers/category_transformer.ts
+@@ -0,0 +1,15 @@
++import type Category from &#x27;#models/category&#x27;
++import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
++
++export default class CategoryTransformer extends BaseTransformer&lt;Category&gt; {
++  async toObject() {
++    return this.pick(this.resource, [
++      &#x27;id&#x27;,
++      &#x27;name&#x27;,
++      &#x27;slug&#x27;,
++      &#x27;description&#x27;,
++      &#x27;parentId&#x27;,
++      &#x27;displayOrder&#x27;,
++    ])
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/validators/category.ts
+@@ -0,0 +1,39 @@
++import vine from &#x27;@vinejs/vine&#x27;
++
++const name = () =&gt; vine.string().trim().minLength(1).maxLength(255)
++
++const slug = () =&gt;
++  vine
++    .string()
++    .trim()
++    .maxLength(255)
++    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/)
++
++const optionalFields = () =&gt; ({
++  slug: slug().optional(),
++  description: vine.string().trim().nullable().optional(),
++  parentId: vine.number().min(1).max(2_147_483_647).withoutDecimals().nullable().optional(),
++  displayOrder: vine.number().min(0).max(2_147_483_647).withoutDecimals().optional(),
++})
++
++export const createCategoryValidator = vine.create({
++  name: name(),
++  ...optionalFields(),
++})
++
++export const updateCategoryValidator = vine.create({
++  name: name()
++    .optional()
++    .requiredWhen((field) =&gt; field.value !== undefined),
++  ...optionalFields(),
++})
++
++export const listCategoriesValidator = vine.create({
++  page: vine.number().min(1).max(2_147_483_647).withoutDecimals().optional(),
++  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
++  search: vine.string().trim().maxLength(255).optional(),
++})
++
++export const categoryIdValidator = vine.create({
++  id: vine.number().min(1).max(2_147_483_647).withoutDecimals(),
++})
+--- /dev/null
++++ b/apps/backend/database/migrations/1793898000000_create_categories_table.ts
+@@ -0,0 +1,35 @@
++import { BaseSchema } from &#x27;@adonisjs/lucid/schema&#x27;
++
++export default class extends BaseSchema {
++  protected tableName = &#x27;categories&#x27;
++
++  async up() {
++    await this.schema.createTable(this.tableName, (table) =&gt; {
++      table.increments(&#x27;id&#x27;)
++      table.string(&#x27;name&#x27;, 255).notNullable()
++      table.string(&#x27;slug&#x27;, 255).notNullable()
++      table.text(&#x27;description&#x27;).nullable()
++      table.integer(&#x27;parent_id&#x27;).nullable()
++      table.integer(&#x27;display_order&#x27;).notNullable().defaultTo(0)
++
++      table.unique([&#x27;slug&#x27;], { indexName: &#x27;categories_slug_unique&#x27; })
++      table.index([&#x27;parent_id&#x27;], &#x27;categories_parent_id_index&#x27;)
++      table
++        .foreign(&#x27;parent_id&#x27;, &#x27;categories_parent_id_foreign&#x27;)
++        .references(&#x27;id&#x27;)
++        .inTable(this.tableName)
++        .onDelete(&#x27;RESTRICT&#x27;)
++    })
++
++    await this.schema.raw(
++      &#x27;CREATE UNIQUE INDEX categories_name_lower_unique ON categories (LOWER(name))&#x27;
++    )
++    await this.schema.raw(
++      &#x27;ALTER TABLE categories ADD CONSTRAINT categories_display_order_nonnegative CHECK (display_order &gt;= 0)&#x27;
++    )
++  }
++
++  async down() {
++    await this.schema.dropTable(this.tableName)
++  }
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Graphify não extraiu símbolos de `apps/backend/start/routes.ts`. Confira o registro HTTP no diff e no código-fonte.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>
