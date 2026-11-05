@@ -192,10 +192,16 @@ def read_untracked_text(path: str) -> str | None:
 
 
 def write_git_diff(base: str, target: str | None, changes: list[dict[str, str]], output: Path) -> None:
-    tracked = [item["path"] for item in changes if item["status"] != "A" or (REPO_ROOT / item["path"]).exists()]
-    tracked = [path for path in tracked if (target is not None) or path not in {
-        item["path"] for item in changes if item["status"] == "A" and not (REPO_ROOT / item["path"]).exists()
-    }]
+    untracked_paths: set[str] = set()
+    if target is None:
+        untracked = git("ls-files", "--others", "--exclude-standard", "-z")
+        assert isinstance(untracked, str)
+        untracked_paths = set(untracked.split("\0"))
+    # O Git fornece os arquivos históricos mesmo quando não existem no checkout atual.
+    tracked = [
+        item["path"] for item in changes
+        if item["status"] != "A" or item["path"] not in untracked_paths
+    ]
     chunks: list[str] = []
     if tracked:
         args = ["diff", "--no-ext-diff", "--no-color", "--no-renames", "--binary", base]
@@ -208,7 +214,8 @@ def write_git_diff(base: str, target: str | None, changes: list[dict[str, str]],
 
     if target is None:
         for item in changes:
-            if item["status"] != "A" or not (REPO_ROOT / item["path"]).exists():
+            # git diff já inclui arquivos novos que entraram no índice ou em um commit.
+            if item["status"] != "A" or item["path"] not in untracked_paths:
                 continue
             content = read_untracked_text(item["path"])
             if content is None:

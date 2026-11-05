@@ -1,0 +1,173 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_tests_unit_category_migration_spec",
+      "label": "category_migration.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_unit_category_migration_spec_migrationcontext",
+      "label": "migrationContext()"
+    },
+    {
+      "id": "importlib_util",
+      "label": "importlib_util"
+    },
+    {
+      "id": "pathlib",
+      "label": "pathlib"
+    },
+    {
+      "id": "ref_knex",
+      "label": "ref_knex"
+    },
+    {
+      "id": "tools_orelha_tests_test_review_graphs",
+      "label": "test_review_graphs.py"
+    },
+    {
+      "id": "tools_orelha_tests_test_review_graphs_gitdifftests",
+      "label": "GitDiffTests"
+    },
+    {
+      "id": "tools_orelha_tests_test_review_graphs_gitdifftests_test_added_file_already_in_git_is_not_appended_twice",
+      "label": ".test_added_file_already_in_git_is_not_appended_twice()"
+    },
+    {
+      "id": "tools_orelha_tests_test_review_graphs_gitdifftests_test_added_file_already_in_git_is_not_appended_twice_git",
+      "label": "git()"
+    },
+    {
+      "id": "tools_orelha_tests_test_review_graphs_gitdifftests_test_historical_diff_includes_file_absent_from_current_checkout",
+      "label": ".test_historical_diff_includes_file_absent_from_current_checkout()"
+    },
+    {
+      "id": "tools_orelha_tests_test_review_graphs_gitdifftests_test_untracked_file_is_still_included_once",
+      "label": ".test_untracked_file_is_still_included_once()"
+    },
+    {
+      "id": "tools_orelha_tests_test_review_graphs_gitdifftests_test_untracked_file_is_still_included_once_git",
+      "label": "git()"
+    },
+    {
+      "id": "unittest",
+      "label": "unittest"
+    },
+    {
+      "id": "unittest_mock",
+      "label": "unittest_mock"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_tests_unit_category_migration_spec",
+      "target": "apps_backend_tests_unit_category_migration_spec_migrationcontext",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_category_migration_spec",
+      "target": "apps_backend_tests_unit_category_migration_spec_migrationcontext",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs",
+      "target": "tools_orelha_tests_test_review_graphs_gitdifftests",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs_gitdifftests_test_added_file_already_in_git_is_not_appended_twice",
+      "target": "tools_orelha_tests_test_review_graphs_gitdifftests_test_added_file_already_in_git_is_not_appended_twice_git",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs_gitdifftests_test_untracked_file_is_still_included_once",
+      "target": "tools_orelha_tests_test_review_graphs_gitdifftests_test_untracked_file_is_still_included_once_git",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs",
+      "target": "importlib_util",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs",
+      "target": "unittest",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_category_migration_spec",
+      "target": "apps_backend_database_migrations_1793898000000_create_categories_table",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_category_migration_spec",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_category_migration_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_category_migration_spec",
+      "target": "ref_knex",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs",
+      "target": "pathlib",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs",
+      "target": "unittest_mock",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs_gitdifftests",
+      "target": "tools_orelha_tests_test_review_graphs_gitdifftests_test_added_file_already_in_git_is_not_appended_twice",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs_gitdifftests",
+      "target": "tools_orelha_tests_test_review_graphs_gitdifftests_test_historical_diff_includes_file_absent_from_current_checkout",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs_gitdifftests",
+      "target": "tools_orelha_tests_test_review_graphs_gitdifftests_test_untracked_file_is_still_included_once",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs_gitdifftests_test_added_file_already_in_git_is_not_appended_twice",
+      "target": "tools_orelha_tests_test_review_graphs_gitdifftests_test_added_file_already_in_git_is_not_appended_twice_git",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "tools_orelha_tests_test_review_graphs_gitdifftests_test_untracked_file_is_still_included_once",
+      "target": "tools_orelha_tests_test_review_graphs_gitdifftests_test_added_file_already_in_git_is_not_appended_twice_git",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "14 new nodes, 18 new edges"
+}

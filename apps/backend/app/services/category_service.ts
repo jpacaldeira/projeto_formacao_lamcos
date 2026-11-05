@@ -27,7 +27,10 @@ type DatabaseErrorFields = {
 }
 
 export default class CategoryService {
-  static async create(data: Infer<typeof createCategoryValidator>, userId: number): Promise<Category> {
+  static async create(
+    data: Infer<typeof createCategoryValidator>,
+    userId: number
+  ): Promise<Category> {
     try {
       return await db.transaction(async (trx) => {
         const parentId = data.parentId ?? null
@@ -169,7 +172,10 @@ export default class CategoryService {
     }
   }
 
-  private static async availableSlug(name: string, trx: TransactionClientContract): Promise<string> {
+  private static async availableSlug(
+    name: string,
+    trx: TransactionClientContract
+  ): Promise<string> {
     const base = slugifyCategoryName(name)
     let candidate = base
     let suffix = 2

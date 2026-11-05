@@ -1,0 +1,318 @@
+diff --git a/apps/backend/app/controllers/categories_controller.ts b/apps/backend/app/controllers/categories_controller.ts
+index aabff02..fb1705d 100644
+--- a/apps/backend/app/controllers/categories_controller.ts
++++ b/apps/backend/app/controllers/categories_controller.ts
+@@ -29,9 +29,7 @@ export default class CategoriesController {
+     if (search) {
+       const escaped = search.replace(/[\\%_]/g, '\\$&')
+       query.where((builder) => {
+-        builder
+-          .whereILike('name', `%${escaped}%`)
+-          .orWhereILike('slug', `%${escaped}%`)
++        builder.whereILike('name', `%${escaped}%`).orWhereILike('slug', `%${escaped}%`)
+       })
+     }
+ 
+@@ -102,4 +100,4 @@ export default class CategoriesController {
+       message: conflictMessages[error.code],
+     })
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/apps/backend/app/models/category.ts b/apps/backend/app/models/category.ts
+index 00685e8..0a79f60 100644
+--- a/apps/backend/app/models/category.ts
++++ b/apps/backend/app/models/category.ts
+@@ -1,3 +1,3 @@
+ import { CategorySchema } from '#database/schema'
+ 
+-export default class Category extends CategorySchema {}
+\ No newline at end of file
++export default class Category extends CategorySchema {}
+diff --git a/apps/backend/app/services/category_service.ts b/apps/backend/app/services/category_service.ts
+index 8b8c052..7f828ea 100644
+--- a/apps/backend/app/services/category_service.ts
++++ b/apps/backend/app/services/category_service.ts
+@@ -27,7 +27,10 @@ type DatabaseErrorFields = {
+ }
+ 
+ export default class CategoryService {
+-  static async create(data: Infer<typeof createCategoryValidator>, userId: number): Promise<Category> {
++  static async create(
++    data: Infer<typeof createCategoryValidator>,
++    userId: number
++  ): Promise<Category> {
+     try {
+       return await db.transaction(async (trx) => {
+         const parentId = data.parentId ?? null
+@@ -169,7 +172,10 @@ export default class CategoryService {
+     }
+   }
+ 
+-  private static async availableSlug(name: string, trx: TransactionClientContract): Promise<string> {
++  private static async availableSlug(
++    name: string,
++    trx: TransactionClientContract
++  ): Promise<string> {
+     const base = slugifyCategoryName(name)
+     let candidate = base
+     let suffix = 2
+@@ -215,4 +221,4 @@ export default class CategoryService {
+ 
+     return { code, constraint }
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/apps/backend/app/services/category_slug.ts b/apps/backend/app/services/category_slug.ts
+index f832bba..f68005e 100644
+--- a/apps/backend/app/services/category_slug.ts
++++ b/apps/backend/app/services/category_slug.ts
+@@ -9,4 +9,4 @@ export function slugifyCategoryName(name: string): string {
+     .replace(/-+$/g, '')
+ 
+   return slug || 'categoria'
+-}
+\ No newline at end of file
++}
+diff --git a/apps/backend/app/transformers/category_transformer.ts b/apps/backend/app/transformers/category_transformer.ts
+index 7c1e89e..3d73030 100644
+--- a/apps/backend/app/transformers/category_transformer.ts
++++ b/apps/backend/app/transformers/category_transformer.ts
+@@ -12,4 +12,4 @@ export default class CategoryTransformer extends BaseTransformer<Category> {
+       'displayOrder',
+     ])
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/apps/backend/app/validators/category.ts b/apps/backend/app/validators/category.ts
+index 9d4cf0e..d28ee0f 100644
+--- a/apps/backend/app/validators/category.ts
++++ b/apps/backend/app/validators/category.ts
+@@ -36,4 +36,4 @@ export const listCategoriesValidator = vine.create({
+ 
+ export const categoryIdValidator = vine.create({
+   id: vine.number().min(1).max(2_147_483_647).withoutDecimals(),
+-})
+\ No newline at end of file
++})
+diff --git a/apps/backend/database/migrations/1793898000000_create_categories_table.ts b/apps/backend/database/migrations/1793898000000_create_categories_table.ts
+index 7bec172..4f60f53 100644
+--- a/apps/backend/database/migrations/1793898000000_create_categories_table.ts
++++ b/apps/backend/database/migrations/1793898000000_create_categories_table.ts
+@@ -4,7 +4,8 @@ export default class extends BaseSchema {
+   protected tableName = 'categories'
+ 
+   async up() {
+-    await this.schema.createTable(this.tableName, (table) => {
++    // O Lucid executa esta fila depois de up(); await executaria o mesmo SQL duas vezes.
++    this.schema.createTable(this.tableName, (table) => {
+       table.increments('id')
+       table.string('name', 255).notNullable()
+       table.string('slug', 255).notNullable()
+@@ -21,15 +22,13 @@ export default class extends BaseSchema {
+         .onDelete('RESTRICT')
+     })
+ 
+-    await this.schema.raw(
+-      'CREATE UNIQUE INDEX categories_name_lower_unique ON categories (LOWER(name))'
+-    )
+-    await this.schema.raw(
++    this.schema.raw('CREATE UNIQUE INDEX categories_name_lower_unique ON categories (LOWER(name))')
++    this.schema.raw(
+       'ALTER TABLE categories ADD CONSTRAINT categories_display_order_nonnegative CHECK (display_order >= 0)'
+     )
+   }
+ 
+   async down() {
+-    await this.schema.dropTable(this.tableName)
++    this.schema.dropTable(this.tableName)
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/tools/orelha/review_graphs.py b/tools/orelha/review_graphs.py
+index 001e174..49b7df5 100644
+--- a/tools/orelha/review_graphs.py
++++ b/tools/orelha/review_graphs.py
+@@ -192,10 +192,16 @@ def read_untracked_text(path: str) -> str | None:
+ 
+ 
+ def write_git_diff(base: str, target: str | None, changes: list[dict[str, str]], output: Path) -> None:
+-    tracked = [item["path"] for item in changes if item["status"] != "A" or (REPO_ROOT / item["path"]).exists()]
+-    tracked = [path for path in tracked if (target is not None) or path not in {
+-        item["path"] for item in changes if item["status"] == "A" and not (REPO_ROOT / item["path"]).exists()
+-    }]
++    untracked_paths: set[str] = set()
++    if target is None:
++        untracked = git("ls-files", "--others", "--exclude-standard", "-z")
++        assert isinstance(untracked, str)
++        untracked_paths = set(untracked.split("\0"))
++    # O Git fornece os arquivos históricos mesmo quando não existem no checkout atual.
++    tracked = [
++        item["path"] for item in changes
++        if item["status"] != "A" or item["path"] not in untracked_paths
++    ]
+     chunks: list[str] = []
+     if tracked:
+         args = ["diff", "--no-ext-diff", "--no-color", "--no-renames", "--binary", base]
+@@ -208,7 +214,8 @@ def write_git_diff(base: str, target: str | None, changes: list[dict[str, str]],
+ 
+     if target is None:
+         for item in changes:
+-            if item["status"] != "A" or not (REPO_ROOT / item["path"]).exists():
++            # git diff já inclui arquivos novos que entraram no índice ou em um commit.
++            if item["status"] != "A" or item["path"] not in untracked_paths:
+                 continue
+             content = read_untracked_text(item["path"])
+             if content is None:
+--- /dev/null
++++ b/apps/backend/tests/unit/category_migration.spec.ts
+@@ -0,0 +1,75 @@
++import { test } from '@japa/runner'
++import knex from 'knex'
++import type { QueryClientContract } from '@adonisjs/lucid/types/database'
++import CategoryMigration from '../../database/migrations/1793898000000_create_categories_table.js'
++
++function migrationContext() {
++  const queries: string[] = []
++  const client = knex({ client: 'pg' })
++
++  // Lucid e Knex reais; interceptamos somente o envio SQL, sem abrir conexão com PostgreSQL.
++  Object.assign(client.client, {
++    acquireConnection: async () => ({}),
++    releaseConnection: async () => {},
++    _query: async (_connection: unknown, query: { sql: string }) => {
++      queries.push(query.sql)
++      return { ...query, response: { rows: [], rowCount: 0 } }
++    },
++  })
++
++  const db = {
++    debug: false,
++    connectionName: 'category-migration-regression',
++    isTransaction: true,
++    emitter: { hasListeners: () => false },
++    get schema() {
++      return client.schema
++    },
++  } as unknown as QueryClientContract
++
++  return {
++    queries,
++    migration: (dryRun = false) => new CategoryMigration(db, 'categories', dryRun),
++    close: () => client.destroy(),
++  }
++}
++
++test.group('Categorias | execução da migration', (group) => {
++  let context: ReturnType<typeof migrationContext>
++
++  group.each.setup(() => {
++    context = migrationContext()
++    return () => context.close()
++  })
++
++  test('cria a tabela e suas restrições uma única vez', async ({ assert }) => {
++    await context.migration().execUp()
++
++    assert.lengthOf(
++      context.queries.filter((sql) => sql.startsWith('create table ')),
++      1
++    )
++    assert.equal(context.queries.length, new Set(context.queries).size)
++  })
++
++  test('reverte a tabela uma única vez', async ({ assert }) => {
++    await context.migration().execDown()
++
++    assert.deepEqual(context.queries, ['drop table "categories"'])
++  })
++
++  test('simula criação sem executar SQL', async ({ assert }) => {
++    const queries = await context.migration(true).execUp()
++
++    assert.isArray(queries)
++    assert.isNotEmpty(queries)
++    assert.isEmpty(context.queries)
++  })
++
++  test('simula reversão sem executar SQL', async ({ assert }) => {
++    const queries = await context.migration(true).execDown()
++
++    assert.deepEqual(queries, ['drop table "categories"'])
++    assert.isEmpty(context.queries)
++  })
++})
+--- /dev/null
++++ b/tools/orelha/tests/test_review_graphs.py
+@@ -0,0 +1,67 @@
++import importlib.util
++import unittest
++from pathlib import Path
++from unittest.mock import Mock, patch
++
++
++spec = importlib.util.spec_from_file_location(
++    "review_graphs", Path(__file__).resolve().parents[1] / "review_graphs.py"
++)
++review_graphs = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(review_graphs)
++
++
++class GitDiffTests(unittest.TestCase):
++    def test_added_file_already_in_git_is_not_appended_twice(self):
++        path = "apps/backend/app/models/category.ts"
++        expected = f"diff --git a/{path} b/{path}\n--- /dev/null\n+++ b/{path}\n@@ -0,0 +1 @@\n+model\n"
++        output = Mock(spec=Path)
++
++        def git(*args, **_kwargs):
++            return "" if args[0] == "ls-files" else expected
++
++        with (
++            patch.object(review_graphs, "git", side_effect=git),
++            patch.object(review_graphs, "read_untracked_text", return_value="model\n") as read,
++            patch.object(Path, "exists", return_value=True),
++        ):
++            review_graphs.write_git_diff("base", None, [{"status": "A", "path": path}], output)
++
++        output.write_text.assert_called_once_with(expected, encoding="utf-8")
++        read.assert_not_called()
++
++    def test_untracked_file_is_still_included_once(self):
++        path = "apps/backend/tests/unit/category_migration.spec.ts"
++        output = Mock(spec=Path)
++
++        def git(*args, **_kwargs):
++            return path + "\0" if args[0] == "ls-files" else ""
++
++        with (
++            patch.object(review_graphs, "git", side_effect=git),
++            patch.object(review_graphs, "read_untracked_text", return_value="test\n"),
++            patch.object(Path, "exists", return_value=True),
++        ):
++            review_graphs.write_git_diff("base", None, [{"status": "A", "path": path}], output)
++
++        content = output.write_text.call_args.args[0]
++        self.assertEqual(content.count(f"+++ b/{path}"), 1)
++        self.assertIn("+test\n", content)
++
++    def test_historical_diff_includes_file_absent_from_current_checkout(self):
++        path = "apps/backend/app/models/historical.ts"
++        expected = f"diff --git a/{path} b/{path}\n--- /dev/null\n+++ b/{path}\n@@ -0,0 +1 @@\n+model\n"
++        output = Mock(spec=Path)
++
++        with (
++            patch.object(review_graphs, "git", return_value=expected) as git,
++            patch.object(Path, "exists", return_value=False),
++        ):
++            review_graphs.write_git_diff("base", "target", [{"status": "A", "path": path}], output)
++
++        git.assert_called_once()
++        output.write_text.assert_called_once_with(expected, encoding="utf-8")
++
++
++if __name__ == "__main__":
++    unittest.main()

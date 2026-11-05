@@ -4,7 +4,8 @@ export default class extends BaseSchema {
   protected tableName = 'categories'
 
   async up() {
-    await this.schema.createTable(this.tableName, (table) => {
+    // O Lucid executa esta fila depois de up(); await executaria o mesmo SQL duas vezes.
+    this.schema.createTable(this.tableName, (table) => {
       table.increments('id')
       table.string('name', 255).notNullable()
       table.string('slug', 255).notNullable()
@@ -21,15 +22,13 @@ export default class extends BaseSchema {
         .onDelete('RESTRICT')
     })
 
-    await this.schema.raw(
-      'CREATE UNIQUE INDEX categories_name_lower_unique ON categories (LOWER(name))'
-    )
-    await this.schema.raw(
+    this.schema.raw('CREATE UNIQUE INDEX categories_name_lower_unique ON categories (LOWER(name))')
+    this.schema.raw(
       'ALTER TABLE categories ADD CONSTRAINT categories_display_order_nonnegative CHECK (display_order >= 0)'
     )
   }
 
   async down() {
-    await this.schema.dropTable(this.tableName)
+    this.schema.dropTable(this.tableName)
   }
 }

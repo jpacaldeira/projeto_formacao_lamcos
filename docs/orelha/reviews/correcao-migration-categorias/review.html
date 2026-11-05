@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — correcao-migration-categorias</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: correcao-migration-categorias</h1>
+<p>Base <code>e4a2a03f4432</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-05T18:37:02Z">2026-11-05T18:37:02Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>10</div><div class="card"><b>Grafo base</b><br>388 nós · 609 relações</div><div class="card"><b>Grafo atual</b><br>402 nós · 627 relações</div><div class="card"><b>Delta estrutural</b><br>14 new nodes, 18 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/app/controllers/categories_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/models/category.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/category_service.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/category_slug.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/transformers/category_transformer.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/validators/category.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/migrations/1793898000000_create_categories_table.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/unit/category_migration.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>tools/orelha/review_graphs.py</code></td></tr>
+<tr><td>adicionado</td><td><code>tools/orelha/tests/test_review_graphs.py</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/app/controllers/categories_controller.ts b/apps/backend/app/controllers/categories_controller.ts
+index aabff02..fb1705d 100644
+--- a/apps/backend/app/controllers/categories_controller.ts
++++ b/apps/backend/app/controllers/categories_controller.ts
+@@ -29,9 +29,7 @@ export default class CategoriesController {
+     if (search) {
+       const escaped = search.replace(/[\\%_]/g, &#x27;\\$&amp;&#x27;)
+       query.where((builder) =&gt; {
+-        builder
+-          .whereILike(&#x27;name&#x27;, `%${escaped}%`)
+-          .orWhereILike(&#x27;slug&#x27;, `%${escaped}%`)
++        builder.whereILike(&#x27;name&#x27;, `%${escaped}%`).orWhereILike(&#x27;slug&#x27;, `%${escaped}%`)
+       })
+     }
+ 
+@@ -102,4 +100,4 @@ export default class CategoriesController {
+       message: conflictMessages[error.code],
+     })
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/apps/backend/app/models/category.ts b/apps/backend/app/models/category.ts
+index 00685e8..0a79f60 100644
+--- a/apps/backend/app/models/category.ts
++++ b/apps/backend/app/models/category.ts
+@@ -1,3 +1,3 @@
+ import { CategorySchema } from &#x27;#database/schema&#x27;
+ 
+-export default class Category extends CategorySchema {}
+\ No newline at end of file
++export default class Category extends CategorySchema {}
+diff --git a/apps/backend/app/services/category_service.ts b/apps/backend/app/services/category_service.ts
+index 8b8c052..7f828ea 100644
+--- a/apps/backend/app/services/category_service.ts
++++ b/apps/backend/app/services/category_service.ts
+@@ -27,7 +27,10 @@ type DatabaseErrorFields = {
+ }
+ 
+ export default class CategoryService {
+-  static async create(data: Infer&lt;typeof createCategoryValidator&gt;, userId: number): Promise&lt;Category&gt; {
++  static async create(
++    data: Infer&lt;typeof createCategoryValidator&gt;,
++    userId: number
++  ): Promise&lt;Category&gt; {
+     try {
+       return await db.transaction(async (trx) =&gt; {
+         const parentId = data.parentId ?? null
+@@ -169,7 +172,10 @@ export default class CategoryService {
+     }
+   }
+ 
+-  private static async availableSlug(name: string, trx: TransactionClientContract): Promise&lt;string&gt; {
++  private static async availableSlug(
++    name: string,
++    trx: TransactionClientContract
++  ): Promise&lt;string&gt; {
+     const base = slugifyCategoryName(name)
+     let candidate = base
+     let suffix = 2
+@@ -215,4 +221,4 @@ export default class CategoryService {
+ 
+     return { code, constraint }
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/apps/backend/app/services/category_slug.ts b/apps/backend/app/services/category_slug.ts
+index f832bba..f68005e 100644
+--- a/apps/backend/app/services/category_slug.ts
++++ b/apps/backend/app/services/category_slug.ts
+@@ -9,4 +9,4 @@ export function slugifyCategoryName(name: string): string {
+     .replace(/-+$/g, &#x27;&#x27;)
+ 
+   return slug || &#x27;categoria&#x27;
+-}
+\ No newline at end of file
++}
+diff --git a/apps/backend/app/transformers/category_transformer.ts b/apps/backend/app/transformers/category_transformer.ts
+index 7c1e89e..3d73030 100644
+--- a/apps/backend/app/transformers/category_transformer.ts
++++ b/apps/backend/app/transformers/category_transformer.ts
+@@ -12,4 +12,4 @@ export default class CategoryTransformer extends BaseTransformer&lt;Category&gt; {
+       &#x27;displayOrder&#x27;,
+     ])
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/apps/backend/app/validators/category.ts b/apps/backend/app/validators/category.ts
+index 9d4cf0e..d28ee0f 100644
+--- a/apps/backend/app/validators/category.ts
++++ b/apps/backend/app/validators/category.ts
+@@ -36,4 +36,4 @@ export const listCategoriesValidator = vine.create({
+ 
+ export const categoryIdValidator = vine.create({
+   id: vine.number().min(1).max(2_147_483_647).withoutDecimals(),
+-})
+\ No newline at end of file
++})
+diff --git a/apps/backend/database/migrations/1793898000000_create_categories_table.ts b/apps/backend/database/migrations/1793898000000_create_categories_table.ts
+index 7bec172..4f60f53 100644
+--- a/apps/backend/database/migrations/1793898000000_create_categories_table.ts
++++ b/apps/backend/database/migrations/1793898000000_create_categories_table.ts
+@@ -4,7 +4,8 @@ export default class extends BaseSchema {
+   protected tableName = &#x27;categories&#x27;
+ 
+   async up() {
+-    await this.schema.createTable(this.tableName, (table) =&gt; {
++    // O Lucid executa esta fila depois de up(); await executaria o mesmo SQL duas vezes.
++    this.schema.createTable(this.tableName, (table) =&gt; {
+       table.increments(&#x27;id&#x27;)
+       table.string(&#x27;name&#x27;, 255).notNullable()
+       table.string(&#x27;slug&#x27;, 255).notNullable()
+@@ -21,15 +22,13 @@ export default class extends BaseSchema {
+         .onDelete(&#x27;RESTRICT&#x27;)
+     })
+ 
+-    await this.schema.raw(
+-      &#x27;CREATE UNIQUE INDEX categories_name_lower_unique ON categories (LOWER(name))&#x27;
+-    )
+-    await this.schema.raw(
++    this.schema.raw(&#x27;CREATE UNIQUE INDEX categories_name_lower_unique ON categories (LOWER(name))&#x27;)
++    this.schema.raw(
+       &#x27;ALTER TABLE categories ADD CONSTRAINT categories_display_order_nonnegative CHECK (display_order &gt;= 0)&#x27;
+     )
+   }
+ 
+   async down() {
+-    await this.schema.dropTable(this.tableName)
++    this.schema.dropTable(this.tableName)
+   }
+-}
+\ No newline at end of file
++}
+diff --git a/tools/orelha/review_graphs.py b/tools/orelha/review_graphs.py
+index 001e174..49b7df5 100644
+--- a/tools/orelha/review_graphs.py
++++ b/tools/orelha/review_graphs.py
+@@ -192,10 +192,16 @@ def read_untracked_text(path: str) -&gt; str | None:
+ 
+ 
+ def write_git_diff(base: str, target: str | None, changes: list[dict[str, str]], output: Path) -&gt; None:
+-    tracked = [item[&quot;path&quot;] for item in changes if item[&quot;status&quot;] != &quot;A&quot; or (REPO_ROOT / item[&quot;path&quot;]).exists()]
+-    tracked = [path for path in tracked if (target is not None) or path not in {
+-        item[&quot;path&quot;] for item in changes if item[&quot;status&quot;] == &quot;A&quot; and not (REPO_ROOT / item[&quot;path&quot;]).exists()
+-    }]
++    untracked_paths: set[str] = set()
++    if target is None:
++        untracked = git(&quot;ls-files&quot;, &quot;--others&quot;, &quot;--exclude-standard&quot;, &quot;-z&quot;)
++        assert isinstance(untracked, str)
++        untracked_paths = set(untracked.split(&quot;\0&quot;))
++    # O Git fornece os arquivos históricos mesmo quando não existem no checkout atual.
++    tracked = [
++        item[&quot;path&quot;] for item in changes
++        if item[&quot;status&quot;] != &quot;A&quot; or item[&quot;path&quot;] not in untracked_paths
++    ]
+     chunks: list[str] = []
+     if tracked:
+         args = [&quot;diff&quot;, &quot;--no-ext-diff&quot;, &quot;--no-color&quot;, &quot;--no-renames&quot;, &quot;--binary&quot;, base]
+@@ -208,7 +214,8 @@ def write_git_diff(base: str, target: str | None, changes: list[dict[str, str]],
+ 
+     if target is None:
+         for item in changes:
+-            if item[&quot;status&quot;] != &quot;A&quot; or not (REPO_ROOT / item[&quot;path&quot;]).exists():
++            # git diff já inclui arquivos novos que entraram no índice ou em um commit.
++            if item[&quot;status&quot;] != &quot;A&quot; or item[&quot;path&quot;] not in untracked_paths:
+                 continue
+             content = read_untracked_text(item[&quot;path&quot;])
+             if content is None:
+--- /dev/null
++++ b/apps/backend/tests/unit/category_migration.spec.ts
+@@ -0,0 +1,75 @@
++import { test } from &#x27;@japa/runner&#x27;
++import knex from &#x27;knex&#x27;
++import type { QueryClientContract } from &#x27;@adonisjs/lucid/types/database&#x27;
++import CategoryMigration from &#x27;../../database/migrations/1793898000000_create_categories_table.js&#x27;
++
++function migrationContext() {
++  const queries: string[] = []
++  const client = knex({ client: &#x27;pg&#x27; })
++
++  // Lucid e Knex reais; interceptamos somente o envio SQL, sem abrir conexão com PostgreSQL.
++  Object.assign(client.client, {
++    acquireConnection: async () =&gt; ({}),
++    releaseConnection: async () =&gt; {},
++    _query: async (_connection: unknown, query: { sql: string }) =&gt; {
++      queries.push(query.sql)
++      return { ...query, response: { rows: [], rowCount: 0 } }
++    },
++  })
++
++  const db = {
++    debug: false,
++    connectionName: &#x27;category-migration-regression&#x27;,
++    isTransaction: true,
++    emitter: { hasListeners: () =&gt; false },
++    get schema() {
++      return client.schema
++    },
++  } as unknown as QueryClientContract
++
++  return {
++    queries,
++    migration: (dryRun = false) =&gt; new CategoryMigration(db, &#x27;categories&#x27;, dryRun),
++    close: () =&gt; client.destroy(),
++  }
++}
++
++test.group(&#x27;Categorias | execução da migration&#x27;, (group) =&gt; {
++  let context: ReturnType&lt;typeof migrationContext&gt;
++
++  group.each.setup(() =&gt; {
++    context = migrationContext()
++    return () =&gt; context.close()
++  })
++
++  test(&#x27;cria a tabela e suas restrições uma única vez&#x27;, async ({ assert }) =&gt; {
++    await context.migration().execUp()
++
++    assert.lengthOf(
++      context.queries.filter((sql) =&gt; sql.startsWith(&#x27;create table &#x27;)),
++      1
++    )
++    assert.equal(context.queries.length, new Set(context.queries).size)
++  })
++
++  test(&#x27;reverte a tabela uma única vez&#x27;, async ({ assert }) =&gt; {
++    await context.migration().execDown()
++
++    assert.deepEqual(context.queries, [&#x27;drop table &quot;categories&quot;&#x27;])
++  })
++
++  test(&#x27;simula criação sem executar SQL&#x27;, async ({ assert }) =&gt; {
++    const queries = await context.migration(true).execUp()
++
++    assert.isArray(queries)
++    assert.isNotEmpty(queries)
++    assert.isEmpty(context.queries)
++  })
++
++  test(&#x27;simula reversão sem executar SQL&#x27;, async ({ assert }) =&gt; {
++    const queries = await context.migration(true).execDown()
++
++    assert.deepEqual(queries, [&#x27;drop table &quot;categories&quot;&#x27;])
++    assert.isEmpty(context.queries)
++  })
++})
+--- /dev/null
++++ b/tools/orelha/tests/test_review_graphs.py
+@@ -0,0 +1,67 @@
++import importlib.util
++import unittest
++from pathlib import Path
++from unittest.mock import Mock, patch
++
++
++spec = importlib.util.spec_from_file_location(
++    &quot;review_graphs&quot;, Path(__file__).resolve().parents[1] / &quot;review_graphs.py&quot;
++)
++review_graphs = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(review_graphs)
++
++
++class GitDiffTests(unittest.TestCase):
++    def test_added_file_already_in_git_is_not_appended_twice(self):
++        path = &quot;apps/backend/app/models/category.ts&quot;
++        expected = f&quot;diff --git a/{path} b/{path}\n--- /dev/null\n+++ b/{path}\n@@ -0,0 +1 @@\n+model\n&quot;
++        output = Mock(spec=Path)
++
++        def git(*args, **_kwargs):
++            return &quot;&quot; if args[0] == &quot;ls-files&quot; else expected
++
++        with (
++            patch.object(review_graphs, &quot;git&quot;, side_effect=git),
++            patch.object(review_graphs, &quot;read_untracked_text&quot;, return_value=&quot;model\n&quot;) as read,
++            patch.object(Path, &quot;exists&quot;, return_value=True),
++        ):
++            review_graphs.write_git_diff(&quot;base&quot;, None, [{&quot;status&quot;: &quot;A&quot;, &quot;path&quot;: path}], output)
++
++        output.write_text.assert_called_once_with(expected, encoding=&quot;utf-8&quot;)
++        read.assert_not_called()
++
++    def test_untracked_file_is_still_included_once(self):
++        path = &quot;apps/backend/tests/unit/category_migration.spec.ts&quot;
++        output = Mock(spec=Path)
++
++        def git(*args, **_kwargs):
++            return path + &quot;\0&quot; if args[0] == &quot;ls-files&quot; else &quot;&quot;
++
++        with (
++            patch.object(review_graphs, &quot;git&quot;, side_effect=git),
++            patch.object(review_graphs, &quot;read_untracked_text&quot;, return_value=&quot;test\n&quot;),
++            patch.object(Path, &quot;exists&quot;, return_value=True),
++        ):
++            review_graphs.write_git_diff(&quot;base&quot;, None, [{&quot;status&quot;: &quot;A&quot;, &quot;path&quot;: path}], output)
++
++        content = output.write_text.call_args.args[0]
++        self.assertEqual(content.count(f&quot;+++ b/{path}&quot;), 1)
++        self.assertIn(&quot;+test\n&quot;, content)
++
++    def test_historical_diff_includes_file_absent_from_current_checkout(self):
++        path = &quot;apps/backend/app/models/historical.ts&quot;
++        expected = f&quot;diff --git a/{path} b/{path}\n--- /dev/null\n+++ b/{path}\n@@ -0,0 +1 @@\n+model\n&quot;
++        output = Mock(spec=Path)
++
++        with (
++            patch.object(review_graphs, &quot;git&quot;, return_value=expected) as git,
++            patch.object(Path, &quot;exists&quot;, return_value=False),
++        ):
++            review_graphs.write_git_diff(&quot;base&quot;, &quot;target&quot;, [{&quot;status&quot;: &quot;A&quot;, &quot;path&quot;: path}], output)
++
++        git.assert_called_once()
++        output.write_text.assert_called_once_with(expected, encoding=&quot;utf-8&quot;)
++
++
++if __name__ == &quot;__main__&quot;:
++    unittest.main()
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Graphify não extraiu símbolos de `apps/backend/start/routes.ts`. Confira o registro HTTP no diff e no código-fonte.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

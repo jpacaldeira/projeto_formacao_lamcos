@@ -29,9 +29,7 @@ export default class CategoriesController {
     if (search) {
       const escaped = search.replace(/[\\%_]/g, '\\$&')
       query.where((builder) => {
-        builder
-          .whereILike('name', `%${escaped}%`)
-          .orWhereILike('slug', `%${escaped}%`)
+        builder.whereILike('name', `%${escaped}%`).orWhereILike('slug', `%${escaped}%`)
       })
     }
 
