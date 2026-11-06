@@ -53,6 +53,14 @@ Create/update/delete gravam ator, ação, livro e estados dos vínculos na mesma
 
 ## Preparação e testes
 
+Os tipos de `books.status` (`draft`, `published`, `unavailable`) e `books.format`
+(`epub`, `pdf` ou `null`) são definidos também em `database/schema_rules.ts`.
+Assim, gerar `database/schema.ts` novamente preserva as opções permitidas no
+TypeScript. A regra existente de `users.role` segue o mesmo padrão. O recurso
+de resposta de livros deriva esses tipos do model, em vez de usar `string`.
+Esses tipos ajudam na compilação; a validação em execução continua sendo feita
+pelos validators e pelas restrições CHECK já existentes no PostgreSQL.
+
 No ambiente de desenvolvimento, após obter estes arquivos, executar dentro de `apps/backend`:
 
 ```bash

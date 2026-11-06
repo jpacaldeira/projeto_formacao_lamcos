@@ -1,0 +1,492 @@
+const $ = (selector) => document.querySelector(selector)
+const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+const escapeHtml = (value) =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]
+  )
+const definitions = {
+  books: {
+    title: 'Livros',
+    singular: 'livro',
+    description: 'Organize os títulos que fazem parte da sua livraria.',
+    search: 'Buscar por título, subtítulo ou ISBN',
+    note: 'Capas e arquivos de e-book ainda não têm upload. Cadastre como rascunho ou indisponível; a API exige os arquivos para publicar.',
+  },
+  authors: {
+    title: 'Autores',
+    singular: 'autor',
+    description: 'As pessoas por trás de cada história.',
+    search: 'Buscar por nome',
+    note: 'Autores vinculados a livros não podem ser excluídos. A foto do autor pode ser gerenciada pela API; este painel cuida dos dados cadastrais.',
+  },
+  categories: {
+    title: 'Categorias',
+    singular: 'categoria',
+    description: 'Uma organização simples para encontrar boas leituras.',
+    search: 'Buscar por nome ou slug',
+    note: 'As categorias aceitam dois níveis. Categorias com subcategorias ou livros vinculados não podem ser excluídas.',
+  },
+}
+const statuses = { draft: 'Rascunho', published: 'Publicado', unavailable: 'Indisponível' }
+const state = {
+  token: null,
+  section: 'books',
+  page: 1,
+  search: '',
+  records: [],
+  metadata: {},
+  request: 0,
+  editing: null,
+  deleting: null,
+  busy: false,
+}
+
+function message(selector, text = '') {
+  const element = $(selector)
+  element.textContent = text
+  element.hidden = !text
+}
+
+function resetSession() {
+  state.token = null
+  state.request++
+  state.records = []
+  $('#workspace').hidden = true
+  $('#login-view').hidden = false
+  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
+  $('#login-form').elements.password.value = ''
+}
+
+async function api(path, { method = 'GET', body } = {}) {
+  const requestToken = state.token
+  let response
+  try {
+    response = await fetch(`/api/v1/${path}`, {
+      method,
+      headers: {
+        Accept: 'application/json',
+        ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}),
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    })
+  } catch {
+    throw new Error(
+      'Não foi possível acessar a API. Confira se o servidor está em execução e tente novamente.'
+    )
+  }
+  const payload = response.status === 204 ? null : await response.json().catch(() => null)
+  if (!response.ok) {
+    if (response.status === 401 && requestToken && state.token === requestToken) {
+      resetSession()
+      message('#login-error', 'Sua sessão expirou. Entre novamente.')
+    }
+    const details = payload?.errors
+      ?.map((error) => `${error.field ? `${error.field}: ` : ''}${error.message}`)
+      .join(' · ')
+    const missing = payload?.fields
+      ?.filter((field) => field.rule === 'requiredForPublication')
+      .map(
+        (field) =>
+          ({
+            cover: 'capa',
+            ebook: 'arquivo do livro',
+            format: 'formato',
+            authorIds: 'autor',
+            categoryIds: 'categoria',
+          })[field.field] ?? field.field
+      )
+    const explanation =
+      response.status === 401
+        ? 'E-mail ou senha inválidos.'
+        : response.status === 403
+          ? 'Este painel exige uma conta de administrador ou editor.'
+          : `Não foi possível concluir a operação (HTTP ${response.status}).`
+    throw new Error(
+      (details || payload?.message || explanation) +
+        (missing?.length ? ` Faltam: ${missing.join(', ')}.` : '')
+    )
+  }
+  return payload
+}
+
+function setSection(section) {
+  if (state.busy) return
+  state.section = section
+  state.page = 1
+  state.search = ''
+  $('#search').value = ''
+  const definition = definitions[section]
+  $('#section-title').textContent = definition.title
+  $('#breadcrumb').textContent = definition.title
+  $('#section-description').textContent = definition.description
+  $('#section-note').textContent = definition.note
+  $('#search').placeholder = definition.search
+  $('#create').textContent =
+    `+ ${section === 'categories' ? 'Nova' : 'Novo'} ${definition.singular}`
+  document.querySelectorAll('[data-section]').forEach((button) => {
+    if (button.dataset.section === section) button.setAttribute('aria-current', 'page')
+    else button.removeAttribute('aria-current')
+  })
+  message('#notice')
+  loadList()
+}
+
+function rowContent(record) {
+  if (state.section === 'books')
+    return `<td><strong>${escapeHtml(record.title)}</strong><small>${escapeHtml(record.subtitle || record.publisher)}</small></td><td>${escapeHtml(record.isbn || '—')}</td><td>${money.format(record.price)}${record.promoPrice !== null ? `<small>Promoção: ${money.format(record.promoPrice)}</small>` : ''}</td><td><span class="badge ${escapeHtml(record.status)}">${escapeHtml(statuses[record.status] ?? record.status)}</span></td>`
+  if (state.section === 'authors')
+    return `<td><strong>${escapeHtml(record.name)}</strong><small>#${record.id}</small></td><td>${escapeHtml(record.nationality || '—')}</td><td>${record.birthDate ? escapeHtml(record.birthDate.split('-').reverse().join('/')) : '—'}</td>`
+  return `<td><strong>${escapeHtml(record.name)}</strong><small>${escapeHtml(record.slug)}</small></td><td>${record.parentId === null ? '<span class="badge">Raiz</span>' : `Subcategoria · pai #${record.parentId}`}</td><td>${record.displayOrder}</td>`
+}
+
+function renderList() {
+  const headers =
+    state.section === 'books'
+      ? ['Livro', 'ISBN', 'Preço', 'Status']
+      : state.section === 'authors'
+        ? ['Autor', 'Nacionalidade', 'Nascimento']
+        : ['Categoria', 'Hierarquia', 'Ordem']
+  if (!state.records.length) {
+    $('#list-region').innerHTML =
+      `<div class="empty"><span aria-hidden="true">▤</span><h2>${state.search ? 'Nenhum resultado encontrado' : 'Seu catálogo começa aqui'}</h2><p>${state.search ? 'Tente buscar por outro termo.' : `Use o botão acima para cadastrar ${definitions[state.section].singular === 'categoria' ? 'sua primeira categoria' : `seu primeiro ${definitions[state.section].singular}`}.`}</p></div>`
+  } else {
+    $('#list-region').innerHTML =
+      `<div class="table-scroll"><table><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join('')}<th scope="col" class="actions">Ações</th></tr></thead><tbody>${state.records.map((record) => `<tr>${rowContent(record)}<td class="actions"><button data-edit="${record.id}" aria-label="Editar ${escapeHtml(record.title ?? record.name)}">Editar</button><button data-delete="${record.id}" class="delete-button" aria-label="Excluir ${escapeHtml(record.title ?? record.name)}">Excluir</button></td></tr>`).join('')}</tbody></table></div>`
+  }
+  const meta = state.metadata
+  $('#page-info').textContent =
+    `${meta.total ?? 0} registro(s) · Página ${state.page} de ${Math.max(1, meta.lastPage ?? 1)}`
+  $('#previous').disabled = state.page <= 1
+  $('#next').disabled = state.page >= (meta.lastPage ?? 1)
+}
+
+async function loadList() {
+  const request = ++state.request
+  message('#list-error')
+  $('#list-region').setAttribute('aria-busy', 'true')
+  $('#list-region').innerHTML = '<div class="empty"><p>Carregando catálogo…</p></div>'
+  $('#previous').disabled = true
+  $('#next').disabled = true
+  $('#page-info').textContent = 'Carregando…'
+  try {
+    const params = new URLSearchParams({ page: state.page, perPage: 10 })
+    if (state.search) params.set('search', state.search)
+    const result = await api(`${state.section}?${params}`)
+    if (request !== state.request) return
+    state.records = result.data
+    state.metadata = result.metadata
+    if (!state.records.length && state.page > 1) {
+      state.page--
+      return loadList()
+    }
+    renderList()
+  } catch (error) {
+    if (request !== state.request) return
+    message('#list-error', error.message)
+    $('#list-region').innerHTML =
+      '<div class="empty"><p>Não foi possível carregar os registros. Use Atualizar para tentar novamente.</p></div>'
+    $('#page-info').textContent = ''
+  } finally {
+    if (request === state.request) $('#list-region').setAttribute('aria-busy', 'false')
+  }
+}
+
+// Relacionamentos precisam incluir todas as páginas, não apenas os 10 itens visíveis.
+async function allRecords(section) {
+  const records = []
+  let page = 1
+  let lastPage = 1
+  do {
+    const result = await api(`${section}?perPage=100&page=${page}`)
+    records.push(...result.data)
+    lastPage = result.metadata.lastPage
+    page++
+  } while (page <= lastPage)
+  return records
+}
+
+function field(
+  name,
+  label,
+  { type = 'text', required = false, value = '', max = '', min = '', step = '', wide = false } = {}
+) {
+  return `<label class="${wide ? 'wide' : ''}">${label}${required ? ' *' : ''}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${required ? 'required' : ''} ${max ? `${type === 'number' ? 'max' : 'maxlength'}="${max}"` : ''} ${min !== '' ? `min="${min}"` : ''} ${step ? `step="${step}"` : ''} /></label>`
+}
+function textarea(name, label, value = '', required = false) {
+  return `<label class="wide">${label}${required ? ' *' : ''}<textarea name="${name}" rows="3" ${required ? 'required' : ''}>${escapeHtml(value)}</textarea></label>`
+}
+function select(name, label, options, value = '') {
+  return `<label>${label}<select name="${name}">${options.map(([id, text]) => `<option value="${escapeHtml(id)}" ${String(value ?? '') === String(id) ? 'selected' : ''}>${escapeHtml(text)}</option>`).join('')}</select></label>`
+}
+function checks(name, label, records, selected = []) {
+  return `<fieldset><legend>${label}</legend><div class="choices">${records.length ? records.map((record) => `<label><input type="checkbox" name="${name}" value="${record.id}" ${selected.includes(record.id) ? 'checked' : ''} />${escapeHtml(record.name)}</label>`).join('') : '<p class="muted">Nenhum registro disponível. Cadastre primeiro na seção correspondente.</p>'}</div></fieldset>`
+}
+
+async function openEditor(id = null) {
+  if (state.busy) return
+  state.busy = true
+  $('#create').disabled = true
+  message('#list-error')
+  const section = state.section
+  try {
+    const record = id ? (await api(`${section}/${id}`)).data : {}
+    let fields
+    if (section === 'books') {
+      const [authors, categories] = await Promise.all([
+        allRecords('authors'),
+        allRecords('categories'),
+      ])
+      fields =
+        field('title', 'Título', { required: true, value: record.title, max: 255, wide: true }) +
+        field('subtitle', 'Subtítulo', { value: record.subtitle, max: 255, wide: true }) +
+        textarea('synopsis', 'Sinopse', record.synopsis, true) +
+        field('isbn', 'ISBN', { value: record.isbn, max: 20 }) +
+        field('publisher', 'Editora', { required: true, value: record.publisher, max: 255 }) +
+        field('language', 'Idioma', {
+          required: true,
+          value: record.language ?? 'pt-BR',
+          max: 10,
+        }) +
+        field('pageCount', 'Páginas', {
+          type: 'number',
+          required: true,
+          value: record.pageCount,
+          min: 1,
+          max: 2147483647,
+          step: 1,
+        }) +
+        field('publicationYear', 'Ano de publicação', {
+          type: 'number',
+          required: true,
+          value: record.publicationYear,
+          min: 1,
+          max: 32767,
+          step: 1,
+        }) +
+        select(
+          'format',
+          'Formato',
+          [
+            ['', 'Não definido'],
+            ['epub', 'EPUB'],
+            ['pdf', 'PDF'],
+          ],
+          record.format
+        ) +
+        field('price', 'Preço (R$)', {
+          type: 'number',
+          required: true,
+          value: record.price,
+          min: 0,
+          max: 999999.99,
+          step: '0.01',
+        }) +
+        field('promoPrice', 'Preço promocional (R$)', {
+          type: 'number',
+          value: record.promoPrice,
+          min: 0,
+          max: 999999.99,
+          step: '0.01',
+        }) +
+        select('status', 'Status *', Object.entries(statuses), record.status ?? 'draft') +
+        '<p class="footnote">Publicar exige capa e e-book, além de autor e categoria. O upload será disponibilizado em outra etapa.</p>' +
+        checks('authorIds', 'Autores', authors, record.authorIds) +
+        checks('categoryIds', 'Categorias', categories, record.categoryIds)
+    } else if (section === 'authors') {
+      fields =
+        field('name', 'Nome', { required: true, value: record.name, max: 255, wide: true }) +
+        field('nationality', 'Nacionalidade', { value: record.nationality, max: 100 }) +
+        field('birthDate', 'Nascimento', { type: 'date', value: record.birthDate }) +
+        textarea('bio', 'Biografia', record.bio)
+    } else {
+      const roots = (await allRecords('categories')).filter(
+        (category) => category.parentId === null && category.id !== id
+      )
+      fields =
+        field('name', 'Nome', { required: true, value: record.name, max: 255 }) +
+        field('slug', 'Slug (gerado se vazio no cadastro)', { value: record.slug, max: 255 }) +
+        textarea('description', 'Descrição', record.description) +
+        select(
+          'parentId',
+          'Categoria pai',
+          [
+            ['', 'Sem pai (categoria raiz)'],
+            ...roots.map((category) => [category.id, category.name]),
+          ],
+          record.parentId
+        ) +
+        field('displayOrder', 'Ordem de exibição', {
+          type: 'number',
+          required: true,
+          value: record.displayOrder ?? 0,
+          min: 0,
+          max: 2147483647,
+          step: 1,
+        })
+    }
+    if (!state.token || section !== state.section) return
+    state.editing = { id, section }
+    $('#editor-title').textContent =
+      `${id ? 'Editar' : section === 'categories' ? 'Nova' : 'Novo'} ${definitions[section].singular}`
+    $('#form-fields').innerHTML = fields
+    message('#form-error')
+    $('#editor').showModal()
+  } catch (error) {
+    message('#list-error', error.message)
+  } finally {
+    state.busy = false
+    $('#create').disabled = false
+  }
+}
+
+function formPayload(form, section) {
+  const data = new FormData(form)
+  const payload = Object.fromEntries(data)
+  const nullable =
+    section === 'books'
+      ? ['isbn', 'subtitle', 'promoPrice', 'format']
+      : section === 'authors'
+        ? ['bio', 'nationality', 'birthDate']
+        : ['description', 'parentId']
+  nullable.forEach((key) => {
+    if (payload[key] === '') payload[key] = null
+  })
+  const numeric =
+    section === 'books'
+      ? ['pageCount', 'publicationYear', 'price', 'promoPrice']
+      : section === 'categories'
+        ? ['parentId', 'displayOrder']
+        : []
+  numeric.forEach((key) => {
+    if (payload[key] !== null) payload[key] = Number(payload[key])
+  })
+  if (section === 'books') {
+    payload.authorIds = data.getAll('authorIds').map(Number)
+    payload.categoryIds = data.getAll('categoryIds').map(Number)
+  }
+  if (section === 'categories' && !payload.slug.trim()) delete payload.slug
+  return payload
+}
+
+$('#login-form').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  const button = event.currentTarget.querySelector('button')
+  button.disabled = true
+  message('#login-error')
+  try {
+    const credentials = Object.fromEntries(new FormData(event.currentTarget))
+    const { data } = await api('auth/login', { method: 'POST', body: credentials })
+    state.token = data.token
+    $('#login-form').elements.password.value = ''
+    if (!['admin', 'editor'].includes(data.user.role)) {
+      await api('account/logout', { method: 'POST' }).catch(() => {})
+      resetSession()
+      throw new Error('Este painel exige uma conta de administrador ou editor.')
+    }
+    $('#account-name').textContent = data.user.fullName
+    $('#account-role').textContent = data.user.role === 'admin' ? 'Administrador' : 'Editor'
+    $('#login-view').hidden = true
+    $('#workspace').hidden = false
+    setSection('books')
+  } catch (error) {
+    message('#login-error', error.message)
+  } finally {
+    button.disabled = false
+  }
+})
+$('#logout').addEventListener('click', async () => {
+  if (state.busy) return
+  const logoutToken = state.token
+  $('#logout').disabled = true
+  try {
+    await api('account/logout', { method: 'POST' })
+    if (state.token === logoutToken) resetSession()
+  } catch (error) {
+    message('#list-error', `Não foi possível encerrar a sessão no servidor. ${error.message}`)
+  } finally {
+    $('#logout').disabled = false
+  }
+})
+document
+  .querySelectorAll('[data-section]')
+  .forEach((button) => button.addEventListener('click', () => setSection(button.dataset.section)))
+$('#search-form').addEventListener('submit', (event) => {
+  event.preventDefault()
+  state.search = $('#search').value.trim()
+  state.page = 1
+  loadList()
+})
+$('#refresh').addEventListener('click', loadList)
+$('#previous').addEventListener('click', () => {
+  state.page--
+  loadList()
+})
+$('#next').addEventListener('click', () => {
+  state.page++
+  loadList()
+})
+$('#create').addEventListener('click', () => openEditor())
+$('#list-region').addEventListener('click', (event) => {
+  if (state.busy) return
+  const edit = event.target.closest('[data-edit]')
+  if (edit) return openEditor(Number(edit.dataset.edit))
+  const deletion = event.target.closest('[data-delete]')
+  if (!deletion) return
+  const record = state.records.find((item) => item.id === Number(deletion.dataset.delete))
+  state.deleting = { id: record.id, section: state.section }
+  $('#confirmation-message').textContent =
+    `Excluir “${record.title ?? record.name}”? ${state.section === 'books' ? 'O livro sairá do catálogo. Seu registro e ISBN serão preservados.' : 'O registro será removido se não houver vínculos que impeçam a exclusão.'}`
+  message('#delete-error')
+  $('#confirmation').showModal()
+})
+document.querySelectorAll('[data-close]').forEach((button) =>
+  button.addEventListener('click', () => {
+    if (!state.busy) $(`#${button.dataset.close}`).close()
+  })
+)
+document.querySelectorAll('dialog').forEach((dialog) =>
+  dialog.addEventListener('cancel', (event) => {
+    if (state.busy) event.preventDefault()
+  })
+)
+$('#editor-form').addEventListener('submit', async (event) => {
+  event.preventDefault()
+  if (state.busy) return
+  state.busy = true
+  $('#save').disabled = true
+  message('#form-error')
+  const { id, section } = state.editing
+  try {
+    await api(`${section}${id ? `/${id}` : ''}`, {
+      method: id ? 'PATCH' : 'POST',
+      body: formPayload(event.currentTarget, section),
+    })
+    $('#editor').close()
+    message('#notice', 'Registro salvo com sucesso.')
+    await loadList()
+  } catch (error) {
+    message('#form-error', error.message)
+  } finally {
+    state.busy = false
+    $('#save').disabled = false
+  }
+})
+$('#confirm-delete').addEventListener('click', async () => {
+  if (state.busy) return
+  state.busy = true
+  $('#confirm-delete').disabled = true
+  message('#delete-error')
+  try {
+    await api(`${state.deleting.section}/${state.deleting.id}`, { method: 'DELETE' })
+    $('#confirmation').close()
+    message('#notice', 'Registro excluído com sucesso.')
+    await loadList()
+  } catch (error) {
+    message('#delete-error', error.message)
+  } finally {
+    state.busy = false
+    $('#confirm-delete').disabled = false
+  }
+})

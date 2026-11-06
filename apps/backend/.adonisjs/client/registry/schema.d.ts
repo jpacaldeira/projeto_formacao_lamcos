@@ -21,6 +21,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<unknown>
     }
   }
+  'panel.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/painel'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['index']>>>
+    }
+  }
+  'panel.styles': {
+    methods: ["GET","HEAD"]
+    pattern: '/painel/styles.css'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['styles']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['styles']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['styles']>>>
+    }
+  }
+  'panel.script': {
+    methods: ["GET","HEAD"]
+    pattern: '/painel/app.js'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
+    }
+  }
   'authors.photo': {
     methods: ["POST"]
     pattern: '/api/v1/authors/:id/photo'

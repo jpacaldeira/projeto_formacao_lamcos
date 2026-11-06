@@ -79,4 +79,5 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
 - `docs/03-roadmap.md`: ordem sugerida de implementação
 - `docs/04-crud-autores.md`: arquivos, regras, permissões, fotos, endpoints e testes de autores
 - `docs/05-crud-livros.md`: cadastro de livros, vínculos, publicação, exclusão lógica e testes
+- `docs/06-painel-catalogo.md`: painel visual em `/painel` para experimentar os três CRUDs
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

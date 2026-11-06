@@ -9,5 +9,6 @@ export const controllers = {
   Books: () => import('#controllers/books_controller'),
   Categories: () => import('#controllers/categories_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
+  Panel: () => import('#controllers/panel_controller'),
   Profile: () => import('#controllers/profile_controller'),
 }

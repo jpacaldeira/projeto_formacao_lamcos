@@ -1,0 +1,1783 @@
+diff --git a/README.md b/README.md
+index d705437..fe94d94 100644
+--- a/README.md
++++ b/README.md
+@@ -79,4 +79,5 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
+ - `docs/03-roadmap.md`: ordem sugerida de implementação
+ - `docs/04-crud-autores.md`: arquivos, regras, permissões, fotos, endpoints e testes de autores
+ - `docs/05-crud-livros.md`: cadastro de livros, vínculos, publicação, exclusão lógica e testes
++- `docs/06-painel-catalogo.md`: painel visual em `/painel` para experimentar os três CRUDs
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index f1d5bae..d4bf115 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -14,6 +14,24 @@ const routes = {
+     tokens: [[0,"uploads"],[0,"authors"],[2,"*"]],
+     types: placeholder as Registry['drive.authors.serve']['types'],
+   },
++  'panel.index': {
++    methods: ["GET","HEAD"],
++    pattern: '/painel',
++    tokens: [[0,"painel"]],
++    types: placeholder as Registry['panel.index']['types'],
++  },
++  'panel.styles': {
++    methods: ["GET","HEAD"],
++    pattern: '/painel/styles.css',
++    tokens: [[0,"painel"],[0,"styles.css"]],
++    types: placeholder as Registry['panel.styles']['types'],
++  },
++  'panel.script': {
++    methods: ["GET","HEAD"],
++    pattern: '/painel/app.js',
++    tokens: [[0,"painel"],[0,"app.js"]],
++    types: placeholder as Registry['panel.script']['types'],
++  },
+   'authors.photo': {
+     methods: ["POST"],
+     pattern: '/api/v1/authors/:id/photo',
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 48af6fd..6e20f43 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -21,6 +21,45 @@ export interface Registry {
+       rawResponse: ExtractRawResponse<unknown>
+     }
+   }
++  'panel.index': {
++    methods: ["GET","HEAD"]
++    pattern: '/painel'
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: {}
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['index']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['index']>>>
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['index']>>>
++    }
++  }
++  'panel.styles': {
++    methods: ["GET","HEAD"]
++    pattern: '/painel/styles.css'
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: {}
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['styles']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['styles']>>>
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['styles']>>>
++    }
++  }
++  'panel.script': {
++    methods: ["GET","HEAD"]
++    pattern: '/painel/app.js'
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: {}
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
++    }
++  }
+   'authors.photo': {
+     methods: ["POST"]
+     pattern: '/api/v1/authors/:id/photo'
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index c2e7f42..41a9e91 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -7,6 +7,11 @@ export interface ApiDefinition {
+       serve: typeof routes['drive.authors.serve']
+     }
+   }
++  panel: {
++    index: typeof routes['panel.index']
++    styles: typeof routes['panel.styles']
++    script: typeof routes['panel.script']
++  }
+   authors: {
+     photo: typeof routes['authors.photo']
+     removePhoto: typeof routes['authors.remove_photo']
+diff --git a/apps/backend/.adonisjs/server/controllers.ts b/apps/backend/.adonisjs/server/controllers.ts
+index 41e33bd..28c77a7 100644
+--- a/apps/backend/.adonisjs/server/controllers.ts
++++ b/apps/backend/.adonisjs/server/controllers.ts
+@@ -9,5 +9,6 @@ export const controllers = {
+   Books: () => import('#controllers/books_controller'),
+   Categories: () => import('#controllers/categories_controller'),
+   NewAccount: () => import('#controllers/new_account_controller'),
++  Panel: () => import('#controllers/panel_controller'),
+   Profile: () => import('#controllers/profile_controller'),
+ }
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 8533185..ce01768 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -5,6 +5,9 @@ type ParamValue = string | number | bigint | boolean
+ export type ScannedRoutes = {
+   ALL: {
+     'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
++    'panel.index': { paramsTuple?: []; params?: {} }
++    'panel.styles': { paramsTuple?: []; params?: {} }
++    'panel.script': { paramsTuple?: []; params?: {} }
+     'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'authors.remove_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'authors.index': { paramsTuple?: []; params?: {} }
+@@ -29,6 +32,9 @@ export type ScannedRoutes = {
+   }
+   GET: {
+     'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
++    'panel.index': { paramsTuple?: []; params?: {} }
++    'panel.styles': { paramsTuple?: []; params?: {} }
++    'panel.script': { paramsTuple?: []; params?: {} }
+     'authors.index': { paramsTuple?: []; params?: {} }
+     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'categories.index': { paramsTuple?: []; params?: {} }
+@@ -39,6 +45,9 @@ export type ScannedRoutes = {
+   }
+   HEAD: {
+     'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
++    'panel.index': { paramsTuple?: []; params?: {} }
++    'panel.styles': { paramsTuple?: []; params?: {} }
++    'panel.script': { paramsTuple?: []; params?: {} }
+     'authors.index': { paramsTuple?: []; params?: {} }
+     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'categories.index': { paramsTuple?: []; params?: {} }
+diff --git a/apps/backend/adonisrc.ts b/apps/backend/adonisrc.ts
+index 7253b6c..6aa77ce 100644
+--- a/apps/backend/adonisrc.ts
++++ b/apps/backend/adonisrc.ts
+@@ -105,7 +105,7 @@ export default defineConfig({
+   | the production build.
+   |
+   */
+-  metaFiles: [],
++  metaFiles: [{ pattern: 'public/**', reloadServer: false }],
+ 
+   hooks: {
+     init: [
+diff --git a/apps/backend/app/transformers/book_transformer.ts b/apps/backend/app/transformers/book_transformer.ts
+index a4fa9e7..2263e27 100644
+--- a/apps/backend/app/transformers/book_transformer.ts
++++ b/apps/backend/app/transformers/book_transformer.ts
+@@ -18,8 +18,8 @@ export interface BookResource {
+   publisher: string
+   price: number
+   promoPrice: number | null
+-  format: string | null
+-  status: string
++  format: Book['format']
++  status: Book['status']
+   authorIds: number[]
+   categoryIds: number[]
+   createdAt: string
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index 77fa1dc..abc4e5e 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -97,7 +97,7 @@ export class BookSchema extends BaseModel {
+   @column()
+   declare ebookPath: string | null
+   @column()
+-  declare format: string | null
++  declare format: 'epub' | 'pdf' | null
+   @column({ isPrimary: true })
+   declare id: number
+   @column()
+@@ -115,7 +115,7 @@ export class BookSchema extends BaseModel {
+   @column()
+   declare publisher: string
+   @column()
+-  declare status: string
++  declare status: 'draft' | 'published' | 'unavailable'
+   @column()
+   declare subtitle: string | null
+   @column()
+diff --git a/apps/backend/database/schema_rules.ts b/apps/backend/database/schema_rules.ts
+index d95b14c..c13bcf5 100644
+--- a/apps/backend/database/schema_rules.ts
++++ b/apps/backend/database/schema_rules.ts
+@@ -2,6 +2,18 @@ import { type SchemaRules } from '@adonisjs/lucid/types/schema_generator'
+ 
+ export default {
+   tables: {
++    books: {
++      columns: {
++        status: {
++          decorators: [{ name: '@column' }],
++          tsType: "'draft' | 'published' | 'unavailable'",
++        },
++        format: {
++          decorators: [{ name: '@column' }],
++          tsType: "'epub' | 'pdf'",
++        },
++      },
++    },
+     users: {
+       columns: {
+         role: {
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 84122d0..e1c2815 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -16,6 +16,11 @@ router.get('/', () => {
+   return { hello: 'world' }
+ })
+ 
++const Panel = () => import('#controllers/panel_controller')
++router.get('/painel', [Panel, 'index'])
++router.get('/painel/styles.css', [Panel, 'styles'])
++router.get('/painel/app.js', [Panel, 'script'])
++
+ router
+   .group(() => {
+     router
+diff --git a/apps/backend/tests/functional/books.spec.ts b/apps/backend/tests/functional/books.spec.ts
+index 764420a..78bf4fc 100644
+--- a/apps/backend/tests/functional/books.spec.ts
++++ b/apps/backend/tests/functional/books.spec.ts
+@@ -18,7 +18,7 @@ const payload = {
+   publicationYear: 2026,
+   publisher: 'Editora de teste',
+   price: 39.9,
+-  status: 'draft',
++  status: 'draft' as const,
+ }
+ 
+ async function createUser(role: User['role'] = 'editor') {
+@@ -422,6 +422,31 @@ test.group('Livros | API', (group) => {
+     }
+   })
+ 
++  test('API e banco rejeitam status, formato e perfil fora das opções permitidas', async ({
++    client,
++  }) => {
++    const user = await createUser()
++    for (const change of [{ status: 'invalid' }, { format: 'mobi' }]) {
++      const response = await client
++        .post(baseUrl)
++        .loginAs(user)
++        .json({ ...payload, ...change })
++      response.assertStatus(422)
++    }
++
++    const book = await createDraft()
++    for (const change of [{ status: 'invalid' }, { format: 'mobi' }]) {
++      await rejects(
++        () => db.from('books').where('id', book.id).update(change),
++        (error: Error & { code?: string }) => error.code === '23514'
++      )
++    }
++    await rejects(
++      () => db.from('users').where('id', user.id).update({ role: 'superadmin' }),
++      (error: Error & { code?: string }) => error.code === '23514'
++    )
++  })
++
+   test('falha de auditoria reverte livro e ambas as pivôs', async ({ client, assert }) => {
+     const user = await createUser()
+     const { author, category } = await createRelations()
+diff --git a/docs/05-crud-livros.md b/docs/05-crud-livros.md
+index 4376d7c..09072d9 100644
+--- a/docs/05-crud-livros.md
++++ b/docs/05-crud-livros.md
+@@ -53,6 +53,14 @@ Create/update/delete gravam ator, ação, livro e estados dos vínculos na mesma
+ 
+ ## Preparação e testes
+ 
++Os tipos de `books.status` (`draft`, `published`, `unavailable`) e `books.format`
++(`epub`, `pdf` ou `null`) são definidos também em `database/schema_rules.ts`.
++Assim, gerar `database/schema.ts` novamente preserva as opções permitidas no
++TypeScript. A regra existente de `users.role` segue o mesmo padrão. O recurso
++de resposta de livros deriva esses tipos do model, em vez de usar `string`.
++Esses tipos ajudam na compilação; a validação em execução continua sendo feita
++pelos validators e pelas restrições CHECK já existentes no PostgreSQL.
++
+ No ambiente de desenvolvimento, após obter estes arquivos, executar dentro de `apps/backend`:
+ 
+ ```bash
+diff --git a/docs/orelha/README.md b/docs/orelha/README.md
+index 6b47080..742f2c4 100644
+--- a/docs/orelha/README.md
++++ b/docs/orelha/README.md
+@@ -42,6 +42,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido
+ - A configuração do próprio Orelha tem uma revisão separada: [relatório do harness](reviews/harness/README.md).
+ - A correção da migration de categorias tem [diagnóstico com evidências](reviews/correcao-migration-categorias/DIAGNOSTICO.md) e [revisão Git/Graphify](reviews/correcao-migration-categorias/review.html).
+ - A integração de livros tem [resultados de verificação](reviews/livros/VERIFICACAO.md) e [revisão Git/Graphify](reviews/livros/review.html).
++- O painel do catálogo tem [resultados de verificação](reviews/painel/VERIFICACAO.md) e [revisão Git/Graphify](reviews/painel/review.html).
+ - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
+ - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
+ - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.
+--- /dev/null
++++ b/apps/backend/app/controllers/panel_controller.ts
+@@ -0,0 +1,22 @@
++import { readFile } from 'node:fs/promises'
++import app from '@adonisjs/core/services/app'
++import type { HttpContext } from '@adonisjs/core/http'
++
++export default class PanelController {
++  private async asset(response: HttpContext['response'], file: string, type: string) {
++    const content = await readFile(app.publicPath(`painel/${file}`), 'utf8')
++    return response.header('Cache-Control', 'no-store').type(type).send(content)
++  }
++
++  index({ response }: HttpContext) {
++    return this.asset(response, 'index.html', 'text/html; charset=utf-8')
++  }
++
++  styles({ response }: HttpContext) {
++    return this.asset(response, 'styles.css', 'text/css; charset=utf-8')
++  }
++
++  script({ response }: HttpContext) {
++    return this.asset(response, 'app.js', 'text/javascript; charset=utf-8')
++  }
++}
+--- /dev/null
++++ b/apps/backend/public/painel/app.js
+@@ -0,0 +1,492 @@
++const $ = (selector) => document.querySelector(selector)
++const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
++const escapeHtml = (value) =>
++  String(value ?? '').replace(
++    /[&<>"']/g,
++    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]
++  )
++const definitions = {
++  books: {
++    title: 'Livros',
++    singular: 'livro',
++    description: 'Organize os títulos que fazem parte da sua livraria.',
++    search: 'Buscar por título, subtítulo ou ISBN',
++    note: 'Capas e arquivos de e-book ainda não têm upload. Cadastre como rascunho ou indisponível; a API exige os arquivos para publicar.',
++  },
++  authors: {
++    title: 'Autores',
++    singular: 'autor',
++    description: 'As pessoas por trás de cada história.',
++    search: 'Buscar por nome',
++    note: 'Autores vinculados a livros não podem ser excluídos. A foto do autor pode ser gerenciada pela API; este painel cuida dos dados cadastrais.',
++  },
++  categories: {
++    title: 'Categorias',
++    singular: 'categoria',
++    description: 'Uma organização simples para encontrar boas leituras.',
++    search: 'Buscar por nome ou slug',
++    note: 'As categorias aceitam dois níveis. Categorias com subcategorias ou livros vinculados não podem ser excluídas.',
++  },
++}
++const statuses = { draft: 'Rascunho', published: 'Publicado', unavailable: 'Indisponível' }
++const state = {
++  token: null,
++  section: 'books',
++  page: 1,
++  search: '',
++  records: [],
++  metadata: {},
++  request: 0,
++  editing: null,
++  deleting: null,
++  busy: false,
++}
++
++function message(selector, text = '') {
++  const element = $(selector)
++  element.textContent = text
++  element.hidden = !text
++}
++
++function resetSession() {
++  state.token = null
++  state.request++
++  state.records = []
++  $('#workspace').hidden = true
++  $('#login-view').hidden = false
++  for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
++  $('#login-form').elements.password.value = ''
++}
++
++async function api(path, { method = 'GET', body } = {}) {
++  const requestToken = state.token
++  let response
++  try {
++    response = await fetch(`/api/v1/${path}`, {
++      method,
++      headers: {
++        Accept: 'application/json',
++        ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}),
++        ...(body ? { 'Content-Type': 'application/json' } : {}),
++      },
++      ...(body ? { body: JSON.stringify(body) } : {}),
++    })
++  } catch {
++    throw new Error(
++      'Não foi possível acessar a API. Confira se o servidor está em execução e tente novamente.'
++    )
++  }
++  const payload = response.status === 204 ? null : await response.json().catch(() => null)
++  if (!response.ok) {
++    if (response.status === 401 && requestToken && state.token === requestToken) {
++      resetSession()
++      message('#login-error', 'Sua sessão expirou. Entre novamente.')
++    }
++    const details = payload?.errors
++      ?.map((error) => `${error.field ? `${error.field}: ` : ''}${error.message}`)
++      .join(' · ')
++    const missing = payload?.fields
++      ?.filter((field) => field.rule === 'requiredForPublication')
++      .map(
++        (field) =>
++          ({
++            cover: 'capa',
++            ebook: 'arquivo do livro',
++            format: 'formato',
++            authorIds: 'autor',
++            categoryIds: 'categoria',
++          })[field.field] ?? field.field
++      )
++    const explanation =
++      response.status === 401
++        ? 'E-mail ou senha inválidos.'
++        : response.status === 403
++          ? 'Este painel exige uma conta de administrador ou editor.'
++          : `Não foi possível concluir a operação (HTTP ${response.status}).`
++    throw new Error(
++      (details || payload?.message || explanation) +
++        (missing?.length ? ` Faltam: ${missing.join(', ')}.` : '')
++    )
++  }
++  return payload
++}
++
++function setSection(section) {
++  if (state.busy) return
++  state.section = section
++  state.page = 1
++  state.search = ''
++  $('#search').value = ''
++  const definition = definitions[section]
++  $('#section-title').textContent = definition.title
++  $('#breadcrumb').textContent = definition.title
++  $('#section-description').textContent = definition.description
++  $('#section-note').textContent = definition.note
++  $('#search').placeholder = definition.search
++  $('#create').textContent =
++    `+ ${section === 'categories' ? 'Nova' : 'Novo'} ${definition.singular}`
++  document.querySelectorAll('[data-section]').forEach((button) => {
++    if (button.dataset.section === section) button.setAttribute('aria-current', 'page')
++    else button.removeAttribute('aria-current')
++  })
++  message('#notice')
++  loadList()
++}
++
++function rowContent(record) {
++  if (state.section === 'books')
++    return `<td><strong>${escapeHtml(record.title)}</strong><small>${escapeHtml(record.subtitle || record.publisher)}</small></td><td>${escapeHtml(record.isbn || '—')}</td><td>${money.format(record.price)}${record.promoPrice !== null ? `<small>Promoção: ${money.format(record.promoPrice)}</small>` : ''}</td><td><span class="badge ${escapeHtml(record.status)}">${escapeHtml(statuses[record.status] ?? record.status)}</span></td>`
++  if (state.section === 'authors')
++    return `<td><strong>${escapeHtml(record.name)}</strong><small>#${record.id}</small></td><td>${escapeHtml(record.nationality || '—')}</td><td>${record.birthDate ? escapeHtml(record.birthDate.split('-').reverse().join('/')) : '—'}</td>`
++  return `<td><strong>${escapeHtml(record.name)}</strong><small>${escapeHtml(record.slug)}</small></td><td>${record.parentId === null ? '<span class="badge">Raiz</span>' : `Subcategoria · pai #${record.parentId}`}</td><td>${record.displayOrder}</td>`
++}
++
++function renderList() {
++  const headers =
++    state.section === 'books'
++      ? ['Livro', 'ISBN', 'Preço', 'Status']
++      : state.section === 'authors'
++        ? ['Autor', 'Nacionalidade', 'Nascimento']
++        : ['Categoria', 'Hierarquia', 'Ordem']
++  if (!state.records.length) {
++    $('#list-region').innerHTML =
++      `<div class="empty"><span aria-hidden="true">▤</span><h2>${state.search ? 'Nenhum resultado encontrado' : 'Seu catálogo começa aqui'}</h2><p>${state.search ? 'Tente buscar por outro termo.' : `Use o botão acima para cadastrar ${definitions[state.section].singular === 'categoria' ? 'sua primeira categoria' : `seu primeiro ${definitions[state.section].singular}`}.`}</p></div>`
++  } else {
++    $('#list-region').innerHTML =
++      `<div class="table-scroll"><table><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join('')}<th scope="col" class="actions">Ações</th></tr></thead><tbody>${state.records.map((record) => `<tr>${rowContent(record)}<td class="actions"><button data-edit="${record.id}" aria-label="Editar ${escapeHtml(record.title ?? record.name)}">Editar</button><button data-delete="${record.id}" class="delete-button" aria-label="Excluir ${escapeHtml(record.title ?? record.name)}">Excluir</button></td></tr>`).join('')}</tbody></table></div>`
++  }
++  const meta = state.metadata
++  $('#page-info').textContent =
++    `${meta.total ?? 0} registro(s) · Página ${state.page} de ${Math.max(1, meta.lastPage ?? 1)}`
++  $('#previous').disabled = state.page <= 1
++  $('#next').disabled = state.page >= (meta.lastPage ?? 1)
++}
++
++async function loadList() {
++  const request = ++state.request
++  message('#list-error')
++  $('#list-region').setAttribute('aria-busy', 'true')
++  $('#list-region').innerHTML = '<div class="empty"><p>Carregando catálogo…</p></div>'
++  $('#previous').disabled = true
++  $('#next').disabled = true
++  $('#page-info').textContent = 'Carregando…'
++  try {
++    const params = new URLSearchParams({ page: state.page, perPage: 10 })
++    if (state.search) params.set('search', state.search)
++    const result = await api(`${state.section}?${params}`)
++    if (request !== state.request) return
++    state.records = result.data
++    state.metadata = result.metadata
++    if (!state.records.length && state.page > 1) {
++      state.page--
++      return loadList()
++    }
++    renderList()
++  } catch (error) {
++    if (request !== state.request) return
++    message('#list-error', error.message)
++    $('#list-region').innerHTML =
++      '<div class="empty"><p>Não foi possível carregar os registros. Use Atualizar para tentar novamente.</p></div>'
++    $('#page-info').textContent = ''
++  } finally {
++    if (request === state.request) $('#list-region').setAttribute('aria-busy', 'false')
++  }
++}
++
++// Relacionamentos precisam incluir todas as páginas, não apenas os 10 itens visíveis.
++async function allRecords(section) {
++  const records = []
++  let page = 1
++  let lastPage = 1
++  do {
++    const result = await api(`${section}?perPage=100&page=${page}`)
++    records.push(...result.data)
++    lastPage = result.metadata.lastPage
++    page++
++  } while (page <= lastPage)
++  return records
++}
++
++function field(
++  name,
++  label,
++  { type = 'text', required = false, value = '', max = '', min = '', step = '', wide = false } = {}
++) {
++  return `<label class="${wide ? 'wide' : ''}">${label}${required ? ' *' : ''}<input name="${name}" type="${type}" value="${escapeHtml(value)}" ${required ? 'required' : ''} ${max ? `${type === 'number' ? 'max' : 'maxlength'}="${max}"` : ''} ${min !== '' ? `min="${min}"` : ''} ${step ? `step="${step}"` : ''} /></label>`
++}
++function textarea(name, label, value = '', required = false) {
++  return `<label class="wide">${label}${required ? ' *' : ''}<textarea name="${name}" rows="3" ${required ? 'required' : ''}>${escapeHtml(value)}</textarea></label>`
++}
++function select(name, label, options, value = '') {
++  return `<label>${label}<select name="${name}">${options.map(([id, text]) => `<option value="${escapeHtml(id)}" ${String(value ?? '') === String(id) ? 'selected' : ''}>${escapeHtml(text)}</option>`).join('')}</select></label>`
++}
++function checks(name, label, records, selected = []) {
++  return `<fieldset><legend>${label}</legend><div class="choices">${records.length ? records.map((record) => `<label><input type="checkbox" name="${name}" value="${record.id}" ${selected.includes(record.id) ? 'checked' : ''} />${escapeHtml(record.name)}</label>`).join('') : '<p class="muted">Nenhum registro disponível. Cadastre primeiro na seção correspondente.</p>'}</div></fieldset>`
++}
++
++async function openEditor(id = null) {
++  if (state.busy) return
++  state.busy = true
++  $('#create').disabled = true
++  message('#list-error')
++  const section = state.section
++  try {
++    const record = id ? (await api(`${section}/${id}`)).data : {}
++    let fields
++    if (section === 'books') {
++      const [authors, categories] = await Promise.all([
++        allRecords('authors'),
++        allRecords('categories'),
++      ])
++      fields =
++        field('title', 'Título', { required: true, value: record.title, max: 255, wide: true }) +
++        field('subtitle', 'Subtítulo', { value: record.subtitle, max: 255, wide: true }) +
++        textarea('synopsis', 'Sinopse', record.synopsis, true) +
++        field('isbn', 'ISBN', { value: record.isbn, max: 20 }) +
++        field('publisher', 'Editora', { required: true, value: record.publisher, max: 255 }) +
++        field('language', 'Idioma', {
++          required: true,
++          value: record.language ?? 'pt-BR',
++          max: 10,
++        }) +
++        field('pageCount', 'Páginas', {
++          type: 'number',
++          required: true,
++          value: record.pageCount,
++          min: 1,
++          max: 2147483647,
++          step: 1,
++        }) +
++        field('publicationYear', 'Ano de publicação', {
++          type: 'number',
++          required: true,
++          value: record.publicationYear,
++          min: 1,
++          max: 32767,
++          step: 1,
++        }) +
++        select(
++          'format',
++          'Formato',
++          [
++            ['', 'Não definido'],
++            ['epub', 'EPUB'],
++            ['pdf', 'PDF'],
++          ],
++          record.format
++        ) +
++        field('price', 'Preço (R$)', {
++          type: 'number',
++          required: true,
++          value: record.price,
++          min: 0,
++          max: 999999.99,
++          step: '0.01',
++        }) +
++        field('promoPrice', 'Preço promocional (R$)', {
++          type: 'number',
++          value: record.promoPrice,
++          min: 0,
++          max: 999999.99,
++          step: '0.01',
++        }) +
++        select('status', 'Status *', Object.entries(statuses), record.status ?? 'draft') +
++        '<p class="footnote">Publicar exige capa e e-book, além de autor e categoria. O upload será disponibilizado em outra etapa.</p>' +
++        checks('authorIds', 'Autores', authors, record.authorIds) +
++        checks('categoryIds', 'Categorias', categories, record.categoryIds)
++    } else if (section === 'authors') {
++      fields =
++        field('name', 'Nome', { required: true, value: record.name, max: 255, wide: true }) +
++        field('nationality', 'Nacionalidade', { value: record.nationality, max: 100 }) +
++        field('birthDate', 'Nascimento', { type: 'date', value: record.birthDate }) +
++        textarea('bio', 'Biografia', record.bio)
++    } else {
++      const roots = (await allRecords('categories')).filter(
++        (category) => category.parentId === null && category.id !== id
++      )
++      fields =
++        field('name', 'Nome', { required: true, value: record.name, max: 255 }) +
++        field('slug', 'Slug (gerado se vazio no cadastro)', { value: record.slug, max: 255 }) +
++        textarea('description', 'Descrição', record.description) +
++        select(
++          'parentId',
++          'Categoria pai',
++          [
++            ['', 'Sem pai (categoria raiz)'],
++            ...roots.map((category) => [category.id, category.name]),
++          ],
++          record.parentId
++        ) +
++        field('displayOrder', 'Ordem de exibição', {
++          type: 'number',
++          required: true,
++          value: record.displayOrder ?? 0,
++          min: 0,
++          max: 2147483647,
++          step: 1,
++        })
++    }
++    if (!state.token || section !== state.section) return
++    state.editing = { id, section }
++    $('#editor-title').textContent =
++      `${id ? 'Editar' : section === 'categories' ? 'Nova' : 'Novo'} ${definitions[section].singular}`
++    $('#form-fields').innerHTML = fields
++    message('#form-error')
++    $('#editor').showModal()
++  } catch (error) {
++    message('#list-error', error.message)
++  } finally {
++    state.busy = false
++    $('#create').disabled = false
++  }
++}
++
++function formPayload(form, section) {
++  const data = new FormData(form)
++  const payload = Object.fromEntries(data)
++  const nullable =
++    section === 'books'
++      ? ['isbn', 'subtitle', 'promoPrice', 'format']
++      : section === 'authors'
++        ? ['bio', 'nationality', 'birthDate']
++        : ['description', 'parentId']
++  nullable.forEach((key) => {
++    if (payload[key] === '') payload[key] = null
++  })
++  const numeric =
++    section === 'books'
++      ? ['pageCount', 'publicationYear', 'price', 'promoPrice']
++      : section === 'categories'
++        ? ['parentId', 'displayOrder']
++        : []
++  numeric.forEach((key) => {
++    if (payload[key] !== null) payload[key] = Number(payload[key])
++  })
++  if (section === 'books') {
++    payload.authorIds = data.getAll('authorIds').map(Number)
++    payload.categoryIds = data.getAll('categoryIds').map(Number)
++  }
++  if (section === 'categories' && !payload.slug.trim()) delete payload.slug
++  return payload
++}
++
++$('#login-form').addEventListener('submit', async (event) => {
++  event.preventDefault()
++  const button = event.currentTarget.querySelector('button')
++  button.disabled = true
++  message('#login-error')
++  try {
++    const credentials = Object.fromEntries(new FormData(event.currentTarget))
++    const { data } = await api('auth/login', { method: 'POST', body: credentials })
++    state.token = data.token
++    $('#login-form').elements.password.value = ''
++    if (!['admin', 'editor'].includes(data.user.role)) {
++      await api('account/logout', { method: 'POST' }).catch(() => {})
++      resetSession()
++      throw new Error('Este painel exige uma conta de administrador ou editor.')
++    }
++    $('#account-name').textContent = data.user.fullName
++    $('#account-role').textContent = data.user.role === 'admin' ? 'Administrador' : 'Editor'
++    $('#login-view').hidden = true
++    $('#workspace').hidden = false
++    setSection('books')
++  } catch (error) {
++    message('#login-error', error.message)
++  } finally {
++    button.disabled = false
++  }
++})
++$('#logout').addEventListener('click', async () => {
++  if (state.busy) return
++  const logoutToken = state.token
++  $('#logout').disabled = true
++  try {
++    await api('account/logout', { method: 'POST' })
++    if (state.token === logoutToken) resetSession()
++  } catch (error) {
++    message('#list-error', `Não foi possível encerrar a sessão no servidor. ${error.message}`)
++  } finally {
++    $('#logout').disabled = false
++  }
++})
++document
++  .querySelectorAll('[data-section]')
++  .forEach((button) => button.addEventListener('click', () => setSection(button.dataset.section)))
++$('#search-form').addEventListener('submit', (event) => {
++  event.preventDefault()
++  state.search = $('#search').value.trim()
++  state.page = 1
++  loadList()
++})
++$('#refresh').addEventListener('click', loadList)
++$('#previous').addEventListener('click', () => {
++  state.page--
++  loadList()
++})
++$('#next').addEventListener('click', () => {
++  state.page++
++  loadList()
++})
++$('#create').addEventListener('click', () => openEditor())
++$('#list-region').addEventListener('click', (event) => {
++  if (state.busy) return
++  const edit = event.target.closest('[data-edit]')
++  if (edit) return openEditor(Number(edit.dataset.edit))
++  const deletion = event.target.closest('[data-delete]')
++  if (!deletion) return
++  const record = state.records.find((item) => item.id === Number(deletion.dataset.delete))
++  state.deleting = { id: record.id, section: state.section }
++  $('#confirmation-message').textContent =
++    `Excluir “${record.title ?? record.name}”? ${state.section === 'books' ? 'O livro sairá do catálogo. Seu registro e ISBN serão preservados.' : 'O registro será removido se não houver vínculos que impeçam a exclusão.'}`
++  message('#delete-error')
++  $('#confirmation').showModal()
++})
++document.querySelectorAll('[data-close]').forEach((button) =>
++  button.addEventListener('click', () => {
++    if (!state.busy) $(`#${button.dataset.close}`).close()
++  })
++)
++document.querySelectorAll('dialog').forEach((dialog) =>
++  dialog.addEventListener('cancel', (event) => {
++    if (state.busy) event.preventDefault()
++  })
++)
++$('#editor-form').addEventListener('submit', async (event) => {
++  event.preventDefault()
++  if (state.busy) return
++  state.busy = true
++  $('#save').disabled = true
++  message('#form-error')
++  const { id, section } = state.editing
++  try {
++    await api(`${section}${id ? `/${id}` : ''}`, {
++      method: id ? 'PATCH' : 'POST',
++      body: formPayload(event.currentTarget, section),
++    })
++    $('#editor').close()
++    message('#notice', 'Registro salvo com sucesso.')
++    await loadList()
++  } catch (error) {
++    message('#form-error', error.message)
++  } finally {
++    state.busy = false
++    $('#save').disabled = false
++  }
++})
++$('#confirm-delete').addEventListener('click', async () => {
++  if (state.busy) return
++  state.busy = true
++  $('#confirm-delete').disabled = true
++  message('#delete-error')
++  try {
++    await api(`${state.deleting.section}/${state.deleting.id}`, { method: 'DELETE' })
++    $('#confirmation').close()
++    message('#notice', 'Registro excluído com sucesso.')
++    await loadList()
++  } catch (error) {
++    message('#delete-error', error.message)
++  } finally {
++    state.busy = false
++    $('#confirm-delete').disabled = false
++  }
++})
+--- /dev/null
++++ b/apps/backend/public/painel/index.html
+@@ -0,0 +1,130 @@
++<!doctype html>
++<html lang="pt-BR">
++  <head>
++    <meta charset="UTF-8" />
++    <meta name="viewport" content="width=device-width, initial-scale=1" />
++    <title>Orelha · Catálogo</title>
++    <link rel="stylesheet" href="/painel/styles.css" />
++    <script type="module" src="/painel/app.js"></script>
++  </head>
++  <body>
++    <section id="login-view" class="login-view">
++      <div class="login-intro">
++        <div class="brand"><span class="brand-mark" aria-hidden="true">o.</span> Orelha</div>
++        <p class="eyebrow">SEU CATÁLOGO, MAIS PERTO</p>
++        <h1>Um lugar para<br />organizar histórias.</h1>
++        <p>Livros, autores e categorias.<br />Tudo começa com um bom catálogo.</p>
++        <div class="book-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
++      </div>
++      <form id="login-form" class="login-card">
++        <p class="eyebrow">PAINEL DO CATÁLOGO</p>
++        <h2>Bem-vindo de volta</h2>
++        <p class="muted">Entre com uma conta de administrador ou editor.</p>
++        <label>E-mail<input name="email" type="email" autocomplete="username" required /></label>
++        <label
++          >Senha<input name="password" type="password" autocomplete="current-password" required
++        /></label>
++        <p id="login-error" class="error" role="alert" hidden></p>
++        <button class="primary" type="submit">
++          Entrar no painel <span aria-hidden="true">→</span>
++        </button>
++        <p class="footnote">A sessão termina ao atualizar ou fechar esta página.</p>
++      </form>
++    </section>
++
++    <div id="workspace" class="workspace" hidden>
++      <aside class="sidebar">
++        <div class="brand"><span class="brand-mark" aria-hidden="true">o.</span> Orelha</div>
++        <p class="nav-caption">GERENCIAR CATÁLOGO</p>
++        <nav aria-label="Catálogo">
++          <button data-section="books" aria-current="page">
++            <span aria-hidden="true">▤</span> Livros
++          </button>
++          <button data-section="authors"><span aria-hidden="true">✎</span> Autores</button>
++          <button data-section="categories"><span aria-hidden="true">▦</span> Categorias</button>
++        </nav>
++        <div class="sidebar-bottom">
++          <small id="account-name"></small><span id="account-role" class="muted"></span
++          ><button id="logout" class="text-button">Sair da conta ↗</button>
++        </div>
++      </aside>
++      <main>
++        <header class="topbar">
++          <span
++            >Catálogo <span aria-hidden="true">/</span>
++            <strong id="breadcrumb">Livros</strong></span
++          ><span class="workspace-label">ESPAÇO DE GESTÃO</span>
++        </header>
++        <div class="content">
++          <div class="page-heading">
++            <div>
++              <p class="eyebrow">CATÁLOGO DA LIVRARIA</p>
++              <h1 id="section-title">Livros</h1>
++              <p id="section-description" class="muted"></p>
++            </div>
++            <button id="create" class="primary">+ Novo livro</button>
++          </div>
++          <p id="notice" role="status" class="notice" hidden></p>
++          <p id="list-error" role="alert" class="error" hidden></p>
++          <section class="catalog-card" aria-label="Registros do catálogo">
++            <div class="toolbar">
++              <form id="search-form" role="search">
++                <label for="search" class="sr-only">Buscar no catálogo</label
++                ><input
++                  id="search"
++                  type="search"
++                  maxlength="255"
++                  placeholder="Buscar por título, subtítulo ou ISBN"
++                /><button type="submit">Buscar</button>
++              </form>
++              <button id="refresh" class="text-button">↻ Atualizar</button>
++            </div>
++            <div id="list-region" aria-live="polite" aria-busy="false"></div>
++            <footer class="pagination">
++              <span id="page-info"></span>
++              <div>
++                <button id="previous" aria-label="Página anterior">← Anterior</button
++                ><button id="next" aria-label="Próxima página">Próxima →</button>
++              </div>
++            </footer>
++          </section>
++          <p id="section-note" class="footnote"></p>
++        </div>
++      </main>
++    </div>
++
++    <dialog id="editor" aria-labelledby="editor-title">
++      <form id="editor-form">
++        <div class="dialog-heading">
++          <div>
++            <p class="eyebrow">CATÁLOGO</p>
++            <h2 id="editor-title"></h2>
++          </div>
++          <button
++            type="button"
++            data-close="editor"
++            class="icon-button"
++            aria-label="Fechar formulário"
++          >
++            ×
++          </button>
++        </div>
++        <div id="form-fields" class="form-grid"></div>
++        <p id="form-error" role="alert" class="error" hidden></p>
++        <div class="dialog-actions">
++          <button type="button" data-close="editor">Cancelar</button
++          ><button id="save" class="primary" type="submit">Salvar</button>
++        </div>
++      </form>
++    </dialog>
++    <dialog id="confirmation" aria-labelledby="confirmation-title">
++      <h2 id="confirmation-title">Excluir registro?</h2>
++      <p id="confirmation-message"></p>
++      <p id="delete-error" role="alert" class="error" hidden></p>
++      <div class="dialog-actions">
++        <button data-close="confirmation">Cancelar</button
++        ><button id="confirm-delete" class="danger">Excluir</button>
++      </div>
++    </dialog>
++  </body>
++</html>
+--- /dev/null
++++ b/apps/backend/public/painel/styles.css
+@@ -0,0 +1,673 @@
++:root {
++  color-scheme: light;
++  --ink: #243c34;
++  --muted: #6c7870;
++  --green: #285a45;
++  --border: #e1e6df;
++  --canvas: #f7f8f4;
++  font-family:
++    Inter,
++    ui-sans-serif,
++    system-ui,
++    -apple-system,
++    sans-serif;
++  color: var(--ink);
++  background: var(--canvas);
++}
++* {
++  box-sizing: border-box;
++}
++body {
++  margin: 0;
++  font-size: 14px;
++  line-height: 1.55;
++}
++[hidden] {
++  display: none !important;
++}
++button,
++input,
++textarea,
++select {
++  font: inherit;
++}
++button {
++  cursor: pointer;
++  background: white;
++  color: var(--ink);
++  border: 1px solid var(--border);
++  border-radius: 7px;
++  padding: 9px 14px;
++  font-weight: 550;
++}
++button:hover {
++  background: #eef2ec;
++}
++button:disabled {
++  cursor: default;
++  opacity: 0.5;
++}
++button:focus-visible,
++input:focus-visible,
++select:focus-visible,
++textarea:focus-visible {
++  outline: 3px solid #99bda4;
++  outline-offset: 3px;
++}
++button.primary {
++  background: var(--green);
++  color: white;
++  border-color: var(--green);
++}
++button.primary:hover {
++  background: #1f4736;
++}
++button.danger {
++  background: #a23e34;
++  border-color: #a23e34;
++  color: white;
++}
++button.text-button {
++  border: 0;
++  background: transparent;
++}
++h1,
++h2,
++p {
++  margin-top: 0;
++}
++h1 {
++  font-size: 36px;
++  letter-spacing: -1.2px;
++  line-height: 1.18;
++  font-weight: 600;
++  margin-bottom: 12px;
++}
++h2 {
++  font-size: 24px;
++  letter-spacing: -0.6px;
++  font-weight: 600;
++  margin-bottom: 12px;
++}
++.muted,
++.footnote {
++  color: var(--muted);
++}
++.footnote {
++  font-size: 12px;
++  margin: 20px 0 0;
++}
++.eyebrow {
++  font-size: 10px;
++  font-weight: 700;
++  letter-spacing: 1.8px;
++  color: #71856e;
++  margin-bottom: 12px;
++}
++.brand {
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  font-size: 23px;
++  letter-spacing: -0.8px;
++  font-weight: 650;
++}
++.brand-mark {
++  display: grid;
++  place-items: center;
++  background: var(--green);
++  color: #f5f3dc;
++  width: 36px;
++  height: 36px;
++  border-radius: 9px;
++  font-family: Georgia, serif;
++  font-size: 30px;
++  padding-bottom: 5px;
++}
++.login-view {
++  min-height: 100vh;
++  display: grid;
++  grid-template-columns: 1fr 1fr;
++}
++.login-intro {
++  background: #e9eddf;
++  padding: 44px 12%;
++  display: flex;
++  flex-direction: column;
++  justify-content: center;
++  overflow: hidden;
++}
++.login-intro .brand {
++  margin-bottom: 90px;
++}
++.login-intro h1 {
++  font-family: Georgia, serif;
++  font-weight: 400;
++  font-size: clamp(38px, 4vw, 60px);
++}
++.login-intro > p:not(.eyebrow) {
++  color: #66745f;
++  font-size: 16px;
++}
++.book-art {
++  display: flex;
++  align-items: flex-end;
++  height: 130px;
++  gap: 7px;
++  border-bottom: 2px solid #ced6c1;
++  margin-top: 36px;
++}
++.book-art i {
++  width: 44px;
++  height: 100px;
++  background: #698065;
++  border-radius: 3px 6px 0 0;
++  border-left: 5px solid #ffffff25;
++}
++.book-art i:nth-child(2) {
++  height: 124px;
++  background: #b1b79b;
++}
++.book-art i:nth-child(3) {
++  height: 106px;
++  background: #c3aa7f;
++  transform: rotate(-9deg);
++  transform-origin: bottom;
++  margin-left: 11px;
++}
++.book-art i:nth-child(4) {
++  height: 83px;
++  background: #405f50;
++  margin-left: 9px;
++}
++.login-card {
++  width: min(390px, 80%);
++  margin: auto;
++  padding: 40px 0;
++}
++.login-card h2 {
++  font-size: 28px;
++}
++.login-card label {
++  margin-top: 22px;
++}
++.login-card .primary {
++  width: 100%;
++  display: flex;
++  justify-content: space-between;
++  margin-top: 28px;
++  padding: 13px 16px;
++}
++label {
++  display: flex;
++  flex-direction: column;
++  gap: 7px;
++  font-size: 13px;
++  font-weight: 550;
++}
++input,
++select,
++textarea {
++  width: 100%;
++  border: 1px solid #d7dfd5;
++  background: white;
++  border-radius: 6px;
++  color: var(--ink);
++  padding: 10px 12px;
++  min-width: 0;
++}
++textarea {
++  resize: vertical;
++}
++.workspace {
++  display: grid;
++  grid-template-columns: 220px minmax(0, 1fr);
++  min-height: 100vh;
++}
++.sidebar {
++  background: #f0f3e9;
++  border-right: 1px solid var(--border);
++  padding: 30px 22px;
++  display: flex;
++  flex-direction: column;
++}
++.sidebar .brand {
++  margin-bottom: 50px;
++}
++.nav-caption {
++  font-size: 9px;
++  letter-spacing: 1.5px;
++  color: #7f8b78;
++  font-weight: 650;
++}
++nav {
++  display: grid;
++  gap: 6px;
++}
++nav button {
++  display: flex;
++  gap: 13px;
++  text-align: left;
++  border: 0;
++  background: transparent;
++  color: #65755f;
++  padding: 11px 13px;
++}
++nav button span {
++  font-size: 19px;
++  line-height: 1.1;
++  width: 20px;
++}
++nav button[aria-current] {
++  background: #dfe8d6;
++  color: #274a37;
++}
++.sidebar-bottom {
++  margin-top: auto;
++  padding-top: 60px;
++  display: flex;
++  flex-direction: column;
++  gap: 4px;
++}
++.sidebar-bottom .text-button {
++  padding-left: 0;
++  text-align: left;
++  font-size: 12px;
++  margin-top: 12px;
++}
++.sidebar-bottom .muted {
++  font-size: 12px;
++}
++.topbar {
++  height: 76px;
++  border-bottom: 1px solid var(--border);
++  display: flex;
++  justify-content: space-between;
++  align-items: center;
++  padding: 0 40px;
++  background: #fcfcf9;
++  color: var(--muted);
++  font-size: 12px;
++}
++.topbar span span {
++  padding: 0 12px;
++  opacity: 0.4;
++}
++.topbar strong {
++  font-weight: 500;
++  color: var(--ink);
++}
++.workspace-label {
++  font-size: 9px;
++  letter-spacing: 1.5px;
++}
++.content {
++  max-width: 1440px;
++  margin: auto;
++  padding: 44px 40px;
++}
++.page-heading {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 18px;
++  margin-bottom: 28px;
++}
++.page-heading h1 {
++  font-size: 32px;
++  margin-bottom: 8px;
++}
++.page-heading p:last-child {
++  margin-bottom: 0;
++}
++.page-heading .primary {
++  white-space: nowrap;
++}
++.catalog-card {
++  border: 1px solid var(--border);
++  border-radius: 10px;
++  background: white;
++  overflow: hidden;
++}
++.toolbar {
++  display: flex;
++  justify-content: space-between;
++  gap: 12px;
++  padding: 20px;
++  border-bottom: 1px solid var(--border);
++}
++.toolbar form {
++  display: flex;
++  gap: 8px;
++  width: min(480px, 80%);
++}
++.toolbar input {
++  background: #fafbf8;
++  font-size: 12px;
++}
++.table-scroll {
++  overflow-x: auto;
++}
++table {
++  border-collapse: collapse;
++  text-align: left;
++  width: 100%;
++  white-space: nowrap;
++}
++th {
++  background: #fbfcf9;
++  color: #7d8878;
++  font-size: 10px;
++  text-transform: uppercase;
++  font-weight: 650;
++  letter-spacing: 0.8px;
++  padding: 14px 22px;
++}
++td {
++  padding: 19px 22px;
++  border-top: 1px solid #edf0e9;
++  font-size: 13px;
++}
++td:first-child {
++  white-space: normal;
++  min-width: 200px;
++  max-width: 400px;
++  overflow-wrap: anywhere;
++}
++td strong {
++  font-weight: 550;
++}
++td small {
++  display: block;
++  color: var(--muted);
++  margin-top: 3px;
++  font-size: 11px;
++}
++td.actions,
++th.actions {
++  text-align: right;
++}
++.actions button {
++  font-size: 11px;
++  padding: 6px 9px;
++  margin-left: 5px;
++}
++.actions .delete-button {
++  border-color: transparent;
++  background: transparent;
++  color: #a4584d;
++}
++.badge {
++  display: inline-block;
++  font-size: 10px;
++  border: 1px solid #e2e6d9;
++  color: #7c795c;
++  background: #f5f3e9;
++  padding: 3px 9px;
++  border-radius: 5px;
++}
++.badge.published {
++  background: #eaf3e7;
++  color: #477247;
++  border-color: #d7e5d2;
++}
++.badge.unavailable {
++  background: #f0f0ee;
++  color: #7b7e75;
++  border-color: #e4e5e0;
++}
++.pagination {
++  border-top: 1px solid var(--border);
++  padding: 16px 22px;
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 15px;
++  color: var(--muted);
++  font-size: 11px;
++}
++.pagination div {
++  display: flex;
++  gap: 8px;
++}
++.pagination button {
++  font-size: 11px;
++  padding: 7px 10px;
++}
++.empty {
++  min-height: 280px;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  text-align: center;
++  padding: 35px;
++  color: var(--muted);
++}
++.empty > span {
++  font-size: 36px;
++  color: #8ca184;
++}
++.empty h2 {
++  font-size: 19px;
++  color: var(--ink);
++  margin: 12px 0 8px;
++}
++.error,
++.notice {
++  padding: 12px 16px;
++  font-size: 13px;
++  border-radius: 7px;
++  overflow-wrap: anywhere;
++  white-space: pre-line;
++}
++.error {
++  background: #fbefeb;
++  color: #8c3b32;
++  border: 1px solid #efd8d1;
++}
++.notice {
++  background: #eaf2e5;
++  color: #385e37;
++  border: 1px solid #d6e3cf;
++}
++dialog {
++  width: min(680px, calc(100% - 32px));
++  max-height: calc(100dvh - 48px);
++  border: 1px solid var(--border);
++  border-radius: 13px;
++  padding: 28px;
++  color: var(--ink);
++  box-shadow: 0 20px 80px #1b30252e;
++}
++dialog::backdrop {
++  background: #172c2466;
++  backdrop-filter: blur(2px);
++}
++#confirmation {
++  max-width: 450px;
++}
++.dialog-heading {
++  display: flex;
++  align-items: flex-start;
++  justify-content: space-between;
++  gap: 10px;
++  margin-bottom: 20px;
++}
++.dialog-heading h2 {
++  margin: 0;
++}
++.dialog-heading .eyebrow {
++  margin-bottom: 6px;
++}
++.icon-button {
++  border: 0;
++  font-size: 25px;
++  padding: 0 9px;
++  background: transparent;
++}
++.form-grid {
++  display: grid;
++  grid-template-columns: 1fr 1fr;
++  gap: 18px;
++}
++.wide,
++fieldset {
++  grid-column: 1 / -1;
++}
++fieldset {
++  border: 1px solid var(--border);
++  border-radius: 6px;
++  padding: 12px;
++  margin: 0;
++  min-width: 0;
++}
++legend {
++  padding: 0 6px;
++  font-size: 13px;
++  font-weight: 550;
++}
++.choices {
++  max-height: 160px;
++  overflow-y: auto;
++}
++.choices label {
++  flex-direction: row;
++  align-items: flex-start;
++  gap: 9px;
++  padding: 5px;
++  overflow-wrap: anywhere;
++}
++.choices input {
++  width: 16px;
++  height: 16px;
++  accent-color: var(--green);
++  flex-shrink: 0;
++}
++.dialog-actions {
++  display: flex;
++  justify-content: flex-end;
++  gap: 10px;
++  border-top: 1px solid var(--border);
++  padding-top: 20px;
++  margin-top: 24px;
++}
++.sr-only {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  padding: 0;
++  margin: -1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
++  border: 0;
++}
++@media (max-width: 900px) {
++  .workspace {
++    grid-template-columns: 175px minmax(0, 1fr);
++  }
++  .sidebar {
++    padding: 24px 14px;
++  }
++  .content {
++    padding: 28px 20px;
++  }
++  .topbar {
++    padding: 0 20px;
++  }
++  .workspace-label {
++    display: none;
++  }
++  .login-intro {
++    padding: 30px 10%;
++  }
++}
++@media (max-width: 620px) {
++  .login-view {
++    display: block;
++  }
++  .login-intro {
++    padding: 25px;
++  }
++  .login-intro .brand {
++    margin-bottom: 25px;
++  }
++  .login-intro h1 {
++    font-size: 34px;
++  }
++  .login-intro > p:not(.eyebrow),
++  .book-art {
++    display: none;
++  }
++  .login-card {
++    width: auto;
++    margin: 0 25px;
++  }
++  .workspace {
++    display: block;
++  }
++  .sidebar {
++    border-right: 0;
++    border-bottom: 1px solid var(--border);
++    padding: 16px;
++  }
++  .sidebar .brand {
++    margin-bottom: 16px;
++  }
++  .nav-caption,
++  .sidebar-bottom small,
++  #account-role {
++    display: none;
++  }
++  nav {
++    display: flex;
++  }
++  nav button {
++    flex: 1;
++    justify-content: center;
++    padding: 9px;
++    gap: 7px;
++  }
++  .sidebar-bottom {
++    padding: 0;
++    position: absolute;
++    top: 13px;
++    right: 16px;
++  }
++  .topbar {
++    height: 48px;
++  }
++  .page-heading {
++    align-items: flex-start;
++  }
++  .page-heading h1 {
++    font-size: 28px;
++  }
++  .page-heading .muted {
++    font-size: 12px;
++  }
++  .content {
++    padding: 25px 14px;
++  }
++  .toolbar {
++    padding: 12px;
++    flex-wrap: wrap;
++  }
++  .toolbar form {
++    width: 100%;
++  }
++  .toolbar > button {
++    margin-left: auto;
++  }
++  .pagination {
++    padding: 14px;
++    flex-wrap: wrap;
++  }
++  .form-grid {
++    grid-template-columns: 1fr;
++  }
++  dialog {
++    padding: 20px;
++  }
++}
+--- /dev/null
++++ b/apps/backend/tests/functional/panel.spec.ts
+@@ -0,0 +1,31 @@
++import { test } from '@japa/runner'
++
++test.group('Painel | entrega HTTP', () => {
++  test('serve a tela e seus arquivos sem exigir token', async ({ client, assert }) => {
++    const page = await client.get('/painel')
++    page.assertStatus(200)
++    assert.include(page.header('content-type'), 'text/html')
++    assert.include(page.text(), 'id="login-form"')
++
++    const script = await client.get('/painel/app.js')
++    script.assertStatus(200)
++    assert.include(script.header('content-type'), 'javascript')
++    assert.include(script.text(), '/api/v1/')
++
++    const styles = await client.get('/painel/styles.css')
++    styles.assertStatus(200)
++    assert.include(styles.header('content-type'), 'text/css')
++    assert.include(styles.text(), '.login-view')
++  })
++
++  test('a tela pública não abre os CRUDs sem autenticação nem altera a raiz', async ({
++    client,
++  }) => {
++    for (const resource of ['books', 'authors', 'categories']) {
++      const response = await client.get(`/api/v1/${resource}`)
++      response.assertStatus(401)
++    }
++    const home = await client.get('/')
++    home.assertBody({ hello: 'world' })
++  })
++})
+--- /dev/null
++++ b/apps/backend/tests/unit/panel_session.spec.ts
+@@ -0,0 +1,44 @@
++import { readFile } from 'node:fs/promises'
++import { runInNewContext } from 'node:vm'
++import { test } from '@japa/runner'
++
++test('Painel | 401 antigo não encerra uma sessão nova', async ({ assert }) => {
++  const source = await readFile(new URL('../../public/painel/app.js', import.meta.url), 'utf8')
++  const elements = new Map()
++  const document = {
++    querySelector(selector: string) {
++      if (!elements.has(selector)) {
++        elements.set(selector, {
++          hidden: false,
++          textContent: '',
++          elements: { password: { value: '' } },
++          addEventListener() {},
++        })
++      }
++      return elements.get(selector)
++    },
++    querySelectorAll() {
++      return []
++    },
++  }
++  let respond!: (value: unknown) => void
++  const context = {
++    document,
++    fetch: () =>
++      new Promise((resolve) => {
++        respond = resolve
++      }),
++    harness: undefined as unknown as {
++      state: { token: string }
++      api: (path: string) => Promise<unknown>
++    },
++  }
++  runInNewContext(`${source}\nglobalThis.harness = { state, api }`, context)
++  context.harness.state.token = 'sessao-antiga'
++  const pending = context.harness.api('books').catch(() => {})
++  context.harness.state.token = 'sessao-nova'
++  respond({ status: 401, ok: false, json: async () => ({}) })
++  await pending
++  assert.equal(context.harness.state.token, 'sessao-nova')
++  assert.isFalse(document.querySelector('#workspace').hidden)
++})
+--- /dev/null
++++ b/docs/06-painel-catalogo.md
+@@ -0,0 +1,55 @@
++# Painel do catálogo
++
++O painel está em `/painel`, servido pelo próprio Adonis. Usa HTML, CSS e
++JavaScript do navegador, sem instalação ou servidor de frontend adicional.
++
++## Abrir no Codespace
++
++Com o PostgreSQL e o `.env` já configurados, no terminal:
++
++```bash
++cd /workspaces/projeto_formacao_lamcos/apps/backend
++npm run dev
++```
++
++Abra a porta 3333 na aba **Ports/Portas** do Codespace e acrescente `/painel`
++ao endereço encaminhado. Entre com uma conta de administrador ou editor.
++Se precisar criar as contas demonstrativas de desenvolvimento:
++
++```bash
++node ./ace.js db:seed
++```
++
++Os acessos demonstrativos estão em `docs/04-crud-autores.md`. O token fica
++apenas na memória da página: ao atualizar ou fechar, é necessário entrar
++novamente. O botão Sair revoga o token no servidor. Atualizar a página não
++revoga o token anterior; ele segue a validade definida pela API.
++
++## Funcionalidades
++
++- Login e mensagens de falha de autenticação/permissão.
++- Listagem com busca, paginação e atualização de livros, autores e categorias.
++- Cadastro e edição em formulários, com seleção de vínculos dos livros e pai
++  das categorias. As opções carregam todas as páginas da API.
++- Exclusão com confirmação e exibição dos conflitos retornados pela API.
++- Dados vazios, carregamento, validações e erros de conexão visíveis.
++- Layout adaptado para telas estreitas e formulários com rótulos e foco.
++
++O painel usa os CRUDs existentes, inclusive suas permissões e auditoria.
++Não simula dados, não recebe caminhos internos de arquivos e não implementa
++upload de foto, capa ou e-book. Livros novos devem ser rascunhos ou indisponíveis.
++A API continua verificando todos os requisitos de publicação.
++
++## Arquivos
++
++- `apps/backend/public/painel/index.html`: estrutura das telas e formulários.
++- `apps/backend/public/painel/styles.css`: estilos e adaptação ao celular.
++- `apps/backend/public/painel/app.js`: chamadas à API e interação dos CRUDs.
++- `apps/backend/app/controllers/panel_controller.ts`: entrega dos três arquivos
++  fixos, sem acesso arbitrário ao sistema de arquivos.
++- `apps/backend/start/routes.ts`: rotas GET públicas de `/painel` e seus assets.
++- `apps/backend/adonisrc.ts`: inclui `public/**` no build do backend.
++- `apps/backend/tests/functional/panel.spec.ts`: entrega HTTP e manutenção das
++  proteções da API.
++
++Não é necessário executar novas migrations para adicionar o painel.

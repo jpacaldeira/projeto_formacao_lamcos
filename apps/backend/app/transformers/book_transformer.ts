@@ -18,8 +18,8 @@ export interface BookResource {
   publisher: string
   price: number
   promoPrice: number | null
-  format: string | null
-  status: string
+  format: Book['format']
+  status: Book['status']
   authorIds: number[]
   categoryIds: number[]
   createdAt: string

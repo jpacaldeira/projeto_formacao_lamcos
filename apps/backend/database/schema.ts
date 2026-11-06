@@ -97,7 +97,7 @@ export class BookSchema extends BaseModel {
   @column()
   declare ebookPath: string | null
   @column()
-  declare format: string | null
+  declare format: 'epub' | 'pdf' | null
   @column({ isPrimary: true })
   declare id: number
   @column()
@@ -115,7 +115,7 @@ export class BookSchema extends BaseModel {
   @column()
   declare publisher: string
   @column()
-  declare status: string
+  declare status: 'draft' | 'published' | 'unavailable'
   @column()
   declare subtitle: string | null
   @column()

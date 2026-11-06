@@ -18,7 +18,7 @@ const payload = {
   publicationYear: 2026,
   publisher: 'Editora de teste',
   price: 39.9,
-  status: 'draft',
+  status: 'draft' as const,
 }
 
 async function createUser(role: User['role'] = 'editor') {
@@ -420,6 +420,31 @@ test.group('Livros | API', (group) => {
         (error: Error & { code?: string }) => error.code === '23514'
       )
     }
+  })
+
+  test('API e banco rejeitam status, formato e perfil fora das opções permitidas', async ({
+    client,
+  }) => {
+    const user = await createUser()
+    for (const change of [{ status: 'invalid' }, { format: 'mobi' }]) {
+      const response = await client
+        .post(baseUrl)
+        .loginAs(user)
+        .json({ ...payload, ...change })
+      response.assertStatus(422)
+    }
+
+    const book = await createDraft()
+    for (const change of [{ status: 'invalid' }, { format: 'mobi' }]) {
+      await rejects(
+        () => db.from('books').where('id', book.id).update(change),
+        (error: Error & { code?: string }) => error.code === '23514'
+      )
+    }
+    await rejects(
+      () => db.from('users').where('id', user.id).update({ role: 'superadmin' }),
+      (error: Error & { code?: string }) => error.code === '23514'
+    )
   })
 
   test('falha de auditoria reverte livro e ambas as pivôs', async ({ client, assert }) => {

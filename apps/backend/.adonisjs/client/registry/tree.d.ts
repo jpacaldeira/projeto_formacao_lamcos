@@ -7,6 +7,11 @@ export interface ApiDefinition {
       serve: typeof routes['drive.authors.serve']
     }
   }
+  panel: {
+    index: typeof routes['panel.index']
+    styles: typeof routes['panel.styles']
+    script: typeof routes['panel.script']
+  }
   authors: {
     photo: typeof routes['authors.photo']
     removePhoto: typeof routes['authors.remove_photo']

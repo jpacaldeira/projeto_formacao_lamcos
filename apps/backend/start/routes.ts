@@ -16,6 +16,11 @@ router.get('/', () => {
   return { hello: 'world' }
 })
 
+const Panel = () => import('#controllers/panel_controller')
+router.get('/painel', [Panel, 'index'])
+router.get('/painel/styles.css', [Panel, 'styles'])
+router.get('/painel/app.js', [Panel, 'script'])
+
 router
   .group(() => {
     router

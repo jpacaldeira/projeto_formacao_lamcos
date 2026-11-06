@@ -14,6 +14,24 @@ const routes = {
     tokens: [[0,"uploads"],[0,"authors"],[2,"*"]],
     types: placeholder as Registry['drive.authors.serve']['types'],
   },
+  'panel.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/painel',
+    tokens: [[0,"painel"]],
+    types: placeholder as Registry['panel.index']['types'],
+  },
+  'panel.styles': {
+    methods: ["GET","HEAD"],
+    pattern: '/painel/styles.css',
+    tokens: [[0,"painel"],[0,"styles.css"]],
+    types: placeholder as Registry['panel.styles']['types'],
+  },
+  'panel.script': {
+    methods: ["GET","HEAD"],
+    pattern: '/painel/app.js',
+    tokens: [[0,"painel"],[0,"app.js"]],
+    types: placeholder as Registry['panel.script']['types'],
+  },
   'authors.photo': {
     methods: ["POST"],
     pattern: '/api/v1/authors/:id/photo',

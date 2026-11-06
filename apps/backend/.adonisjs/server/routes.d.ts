@@ -5,6 +5,9 @@ type ParamValue = string | number | bigint | boolean
 export type ScannedRoutes = {
   ALL: {
     'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'panel.index': { paramsTuple?: []; params?: {} }
+    'panel.styles': { paramsTuple?: []; params?: {} }
+    'panel.script': { paramsTuple?: []; params?: {} }
     'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.remove_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.index': { paramsTuple?: []; params?: {} }
@@ -29,6 +32,9 @@ export type ScannedRoutes = {
   }
   GET: {
     'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'panel.index': { paramsTuple?: []; params?: {} }
+    'panel.styles': { paramsTuple?: []; params?: {} }
+    'panel.script': { paramsTuple?: []; params?: {} }
     'authors.index': { paramsTuple?: []; params?: {} }
     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.index': { paramsTuple?: []; params?: {} }
@@ -39,6 +45,9 @@ export type ScannedRoutes = {
   }
   HEAD: {
     'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'panel.index': { paramsTuple?: []; params?: {} }
+    'panel.styles': { paramsTuple?: []; params?: {} }
+    'panel.script': { paramsTuple?: []; params?: {} }
     'authors.index': { paramsTuple?: []; params?: {} }
     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.index': { paramsTuple?: []; params?: {} }
