@@ -6,6 +6,9 @@ export interface ApiDefinition {
     authors: {
       serve: typeof routes['drive.authors.serve']
     }
+    bookCovers: {
+      serve: typeof routes['drive.bookCovers.serve']
+    }
   }
   panel: {
     index: typeof routes['panel.index']
@@ -27,6 +30,12 @@ export interface ApiDefinition {
     show: typeof routes['categories.show']
     update: typeof routes['categories.update']
     destroy: typeof routes['categories.destroy']
+  }
+  bookMedia: {
+    cover: typeof routes['book_media.cover']
+    removeCover: typeof routes['book_media.remove_cover']
+    ebook: typeof routes['book_media.ebook']
+    removeEbook: typeof routes['book_media.remove_ebook']
   }
   books: {
     index: typeof routes['books.index']

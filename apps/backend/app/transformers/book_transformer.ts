@@ -1,5 +1,6 @@
 import type Book from '#models/book'
 import { BaseTransformer } from '@adonisjs/core/transformers'
+import drive from '@adonisjs/drive/services/main'
 
 export interface BookRelations {
   authorIds: number[]
@@ -20,13 +21,15 @@ export interface BookResource {
   promoPrice: number | null
   format: Book['format']
   status: Book['status']
+  coverUrl: string | null
+  hasEbook: boolean
   authorIds: number[]
   categoryIds: number[]
   createdAt: string
   updatedAt: string
 }
 
-export function toBookResource(book: Book, relations: BookRelations): BookResource {
+export async function toBookResource(book: Book, relations: BookRelations): Promise<BookResource> {
   return {
     id: book.id,
     isbn: book.isbn,
@@ -41,6 +44,8 @@ export function toBookResource(book: Book, relations: BookRelations): BookResour
     promoPrice: book.promoPrice === null ? null : Number(book.promoPrice),
     format: book.format,
     status: book.status,
+    coverUrl: book.coverPath ? await drive.use('bookCovers').getUrl(book.coverPath) : null,
+    hasEbook: Boolean(book.ebookPath),
     authorIds: relations.authorIds,
     categoryIds: relations.categoryIds,
     createdAt: book.createdAt.toISO() ?? book.createdAt.toString(),

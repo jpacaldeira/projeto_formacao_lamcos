@@ -5,6 +5,7 @@ type ParamValue = string | number | bigint | boolean
 export type ScannedRoutes = {
   ALL: {
     'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'drive.bookCovers.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'panel.index': { paramsTuple?: []; params?: {} }
     'panel.styles': { paramsTuple?: []; params?: {} }
     'panel.script': { paramsTuple?: []; params?: {} }
@@ -20,6 +21,10 @@ export type ScannedRoutes = {
     'categories.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.remove_cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.remove_ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'books.index': { paramsTuple?: []; params?: {} }
     'books.store': { paramsTuple?: []; params?: {} }
     'books.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -32,6 +37,7 @@ export type ScannedRoutes = {
   }
   GET: {
     'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'drive.bookCovers.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'panel.index': { paramsTuple?: []; params?: {} }
     'panel.styles': { paramsTuple?: []; params?: {} }
     'panel.script': { paramsTuple?: []; params?: {} }
@@ -45,6 +51,7 @@ export type ScannedRoutes = {
   }
   HEAD: {
     'drive.authors.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
+    'drive.bookCovers.serve': { paramsTuple: [...ParamValue[]]; params: {'*': ParamValue[]} }
     'panel.index': { paramsTuple?: []; params?: {} }
     'panel.styles': { paramsTuple?: []; params?: {} }
     'panel.script': { paramsTuple?: []; params?: {} }
@@ -60,6 +67,8 @@ export type ScannedRoutes = {
     'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.store': { paramsTuple?: []; params?: {} }
     'categories.store': { paramsTuple?: []; params?: {} }
+    'book_media.cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'books.store': { paramsTuple?: []; params?: {} }
     'auth.new_account.store': { paramsTuple?: []; params?: {} }
     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
@@ -69,6 +78,8 @@ export type ScannedRoutes = {
     'authors.remove_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.remove_cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.remove_ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'books.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   PUT: {

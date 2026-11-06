@@ -68,7 +68,7 @@ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o ca
 
 Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
 
-O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. Categorias têm hierarquia de até dois níveis. O núcleo de livros inclui cadastro, vínculos, auditoria e exclusão lógica; publicação exige os requisitos descritos em `docs/05-crud-livros.md`, e o upload de capa/e-book será implementado na próxima etapa. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos, endpoints e testes de autores. Os módulos seguintes, a aplicação web e a aplicação mobile serão implementados nas próximas etapas. O Compose contém PostgreSQL; fotos de autores usam o Drive local.
+O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. Categorias têm hierarquia de até dois níveis. Livros incluem cadastro, vínculos, auditoria, exclusão lógica e upload de capa/e-book; a publicação exige os requisitos descritos em `docs/05-crud-livros.md`. O painel em `/painel` permite testar os três CRUDs e gerenciar arquivos. Capas são públicas; e-books ficam em disco privado, sem rota pública de download. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos de teste. O Compose contém PostgreSQL e os uploads usam o Drive local. Os módulos seguintes e as interfaces completas de web/mobile serão implementados nas próximas etapas.
 
 Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
 
@@ -80,4 +80,5 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
 - `docs/04-crud-autores.md`: arquivos, regras, permissões, fotos, endpoints e testes de autores
 - `docs/05-crud-livros.md`: cadastro de livros, vínculos, publicação, exclusão lógica e testes
 - `docs/06-painel-catalogo.md`: painel visual em `/painel` para experimentar os três CRUDs
+- `docs/07-upload-livros.md`: envio, substituição e remoção de capa/e-book pelo painel e API
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

@@ -14,6 +14,12 @@ const routes = {
     tokens: [[0,"uploads"],[0,"authors"],[2,"*"]],
     types: placeholder as Registry['drive.authors.serve']['types'],
   },
+  'drive.bookCovers.serve': {
+    methods: ["GET","HEAD"],
+    pattern: '/uploads/book-covers/*',
+    tokens: [[0,"uploads"],[0,"book-covers"],[2,"*"]],
+    types: placeholder as Registry['drive.bookCovers.serve']['types'],
+  },
   'panel.index': {
     methods: ["GET","HEAD"],
     pattern: '/painel',
@@ -103,6 +109,30 @@ const routes = {
     pattern: '/api/v1/categories/:id',
     tokens: [[0,"api"],[0,"v1"],[0,"categories"],[1,"id"]],
     types: placeholder as Registry['categories.destroy']['types'],
+  },
+  'book_media.cover': {
+    methods: ["POST"],
+    pattern: '/api/v1/books/:id/cover',
+    tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"],[0,"cover"]],
+    types: placeholder as Registry['book_media.cover']['types'],
+  },
+  'book_media.remove_cover': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/books/:id/cover',
+    tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"],[0,"cover"]],
+    types: placeholder as Registry['book_media.remove_cover']['types'],
+  },
+  'book_media.ebook': {
+    methods: ["POST"],
+    pattern: '/api/v1/books/:id/ebook',
+    tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"],[0,"ebook"]],
+    types: placeholder as Registry['book_media.ebook']['types'],
+  },
+  'book_media.remove_ebook': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/books/:id/ebook',
+    tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"],[0,"ebook"]],
+    types: placeholder as Registry['book_media.remove_ebook']['types'],
   },
   'books.index': {
     methods: ["GET","HEAD"],

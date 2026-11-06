@@ -12,6 +12,17 @@ const driveConfig = defineConfig({
       routeBasePath: '/uploads/authors',
       visibility: 'public',
     }),
+    bookCovers: services.fs({
+      location: app.makePath('storage/book-covers'),
+      serveFiles: true,
+      routeBasePath: '/uploads/book-covers',
+      visibility: 'public',
+    }),
+    ebooks: services.fs({
+      location: app.makePath('storage/ebooks'),
+      serveFiles: false,
+      visibility: 'private',
+    }),
   },
 })
 

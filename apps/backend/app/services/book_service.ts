@@ -11,6 +11,15 @@ export type CreateBookData = Infer<typeof createBookValidator>
 export type UpdateBookData = Infer<typeof updateBookValidator>
 export type BookRelationField = 'authorIds' | 'categoryIds'
 
+export class BookMediaError extends Error {
+  readonly code = 'BOOK_FORMAT_MANAGED_BY_FILE'
+
+  constructor() {
+    super('O formato é definido pelo e-book enviado. Envie outro arquivo para alterá-lo.')
+    this.name = 'BookMediaError'
+  }
+}
+
 export class BookRelationsError extends Error {
   readonly code = 'BOOK_RELATION_NOT_FOUND'
 
@@ -183,6 +192,10 @@ export default class BookService {
         .first()
       if (!book) return null
 
+      if (book.ebookPath && bookData.format !== undefined && bookData.format !== book.format) {
+        throw new BookMediaError()
+      }
+
       const oldRelationMap = await loadRelationIds(trx, [book.id])
       const oldRelations = oldRelationMap.get(book.id)!
       const oldValues = auditValues(book, oldRelations)
@@ -253,6 +266,46 @@ export default class BookService {
         newValues: null,
       })
       return book
+    })
+  }
+
+  static async replaceMedia(
+    id: number,
+    kind: 'cover' | 'ebook',
+    key: string | null,
+    format: Book['format'],
+    userId: number
+  ) {
+    return db.transaction(async (trx) => {
+      const book = await Book.query({ client: trx })
+        .where('id', id)
+        .whereNull('deleted_at')
+        .forUpdate()
+        .first()
+      if (!book) return null
+      const relationMap = await loadRelationIds(trx, [id])
+      const relations = relationMap.get(id)!
+      const oldValues = auditValues(book, relations)
+      const previousPath = kind === 'cover' ? book.coverPath : book.ebookPath
+      const previousFormat = book.format
+      if (kind === 'cover') book.coverPath = key
+      else {
+        book.ebookPath = key
+        book.format = key ? format : null
+      }
+      assertPublishable(book, relations)
+      if (previousPath === key && previousFormat === book.format)
+        return { book, previousPath: null }
+      await book.save()
+      await recordAudit(trx, {
+        userId,
+        action: 'update',
+        entityType: 'books',
+        entityId: id,
+        oldValues,
+        newValues: auditValues(book, relations),
+      })
+      return { book, previousPath }
     })
   }
 

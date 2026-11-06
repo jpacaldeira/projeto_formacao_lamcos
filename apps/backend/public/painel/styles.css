@@ -14,6 +14,44 @@
   color: var(--ink);
   background: var(--canvas);
 }
+.book-summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.cover-thumb,
+.cover-placeholder {
+  width: 40px;
+  height: 56px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  object-fit: cover;
+  background: #eef1e8;
+}
+.cover-placeholder {
+  display: grid;
+  place-items: center;
+  color: #86977d;
+  font-size: 22px;
+}
+.cover-preview {
+  display: block;
+  max-width: 140px;
+  max-height: 190px;
+  margin-bottom: 12px;
+  border-radius: 6px;
+}
+.media-section {
+  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 12px;
+}
+.media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
 * {
   box-sizing: border-box;
 }

@@ -21,6 +21,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<unknown>
     }
   }
+  'drive.bookCovers.serve': {
+    methods: ["GET","HEAD"]
+    pattern: '/uploads/book-covers/*'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { '*': ParamValue[] }
+      query: {}
+      response: unknown
+      errorResponse: unknown
+      rawResponse: ExtractRawResponse<unknown>
+    }
+  }
   'panel.index': {
     methods: ["GET","HEAD"]
     pattern: '/painel'
@@ -214,6 +227,58 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/categories_controller').default['destroy']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/categories_controller').default['destroy']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/categories_controller').default['destroy']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'book_media.cover': {
+    methods: ["POST"]
+    pattern: '/api/v1/books/:id/cover'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['cover']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['cover']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['cover']>>>
+    }
+  }
+  'book_media.remove_cover': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/books/:id/cover'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['removeCover']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['removeCover']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['removeCover']>>>
+    }
+  }
+  'book_media.ebook': {
+    methods: ["POST"]
+    pattern: '/api/v1/books/:id/ebook'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['ebook']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['ebook']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['ebook']>>>
+    }
+  }
+  'book_media.remove_ebook': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/books/:id/ebook'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['removeEbook']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['removeEbook']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['removeEbook']>>>
     }
   }
   'books.index': {

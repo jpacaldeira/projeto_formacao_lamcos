@@ -3,6 +3,14 @@ import vine from '@vinejs/vine'
 export const BOOK_FORMATS = ['epub', 'pdf'] as const
 export const BOOK_STATUSES = ['draft', 'published', 'unavailable'] as const
 
+export const bookCoverValidator = vine.create({
+  cover: vine.file({ size: '2mb', extnames: ['jpg', 'jpeg', 'png', 'webp'] }),
+})
+
+export const bookEbookValidator = vine.create({
+  ebook: vine.file({ size: '20mb', extnames: ['pdf', 'epub'] }),
+})
+
 const title = () => vine.string().trim().minLength(1).maxLength(255)
 const synopsis = () => vine.string().trim().minLength(1)
 const positiveId = () => vine.number().min(1).max(2_147_483_647).withoutDecimals()

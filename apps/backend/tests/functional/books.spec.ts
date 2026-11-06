@@ -350,7 +350,7 @@ test.group('Livros | API', (group) => {
     const demoted = await client
       .patch(`${baseUrl}/${book.id}`)
       .loginAs(user)
-      .json({ status: 'draft', authorIds: [], categoryIds: [], format: null })
+      .json({ status: 'draft', authorIds: [], categoryIds: [] })
     demoted.assertStatus(200)
     assert.deepEqual(bookPayload(demoted).authorIds, [])
     assert.equal(bookPayload(demoted).status, 'draft')

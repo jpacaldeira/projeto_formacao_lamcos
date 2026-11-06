@@ -117,6 +117,63 @@
         </div>
       </form>
     </dialog>
+    <dialog id="media-dialog" aria-labelledby="media-title">
+      <div class="dialog-heading">
+        <h2 id="media-title">Arquivos do livro</h2>
+        <button
+          type="button"
+          data-close="media-dialog"
+          class="icon-button"
+          aria-label="Fechar arquivos"
+        >
+          ×
+        </button>
+      </div>
+      <p class="muted">
+        Envie os arquivos separadamente. Publicar exige capa, e-book, autor e categoria. Para
+        remover arquivos de um publicado, altere seu status antes.
+      </p>
+      <section class="media-section" aria-label="Capa do livro">
+        <h3>Capa</h3>
+        <img id="cover-preview" class="cover-preview" alt="Prévia da capa do livro" hidden />
+        <p id="cover-status" class="muted"></p>
+        <form id="cover-form">
+          <label
+            >Selecionar capa · JPG, PNG ou WebP, até 2 MB<input
+              type="file"
+              name="cover"
+              accept=".jpg,.jpeg,.png,.webp"
+              required
+          /></label>
+          <div class="media-actions">
+            <button class="primary" type="submit">Enviar / substituir capa</button
+            ><button id="remove-cover" type="button">Remover capa</button>
+          </div>
+        </form>
+      </section>
+      <section class="media-section" aria-label="Arquivo do e-book">
+        <h3>E-book</h3>
+        <p id="ebook-status" class="muted"></p>
+        <form id="ebook-form">
+          <label
+            >Selecionar e-book · PDF ou EPUB, até 20 MB<input
+              type="file"
+              name="ebook"
+              accept=".pdf,.epub"
+              required
+          /></label>
+          <div class="media-actions">
+            <button class="primary" type="submit">Enviar / substituir e-book</button
+            ><button id="remove-ebook" type="button">Remover e-book</button>
+          </div>
+        </form>
+      </section>
+      <p id="media-error" class="error" role="alert" hidden></p>
+      <p id="media-notice" class="notice" role="status" hidden></p>
+      <div class="dialog-actions">
+        <button type="button" data-close="media-dialog">Concluir</button>
+      </div>
+    </dialog>
     <dialog id="confirmation" aria-labelledby="confirmation-title">
       <h2 id="confirmation-title">Excluir registro?</h2>
       <p id="confirmation-message"></p>

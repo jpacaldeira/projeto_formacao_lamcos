@@ -43,7 +43,7 @@ A listagem aceita `page`, `perPage` (máximo 100), `search` (título/subtítulo/
 
 Um livro em `published` precisa ter capa, e-book, formato e pelo menos um autor e uma categoria. A validação considera o estado final de cada PATCH, mesmo quando o status não foi enviado. Limpar os vínculos de um publicado exige também mudar seu status para `draft` ou `unavailable`.
 
-O upload de capa/e-book é a etapa seguinte do roadmap. Como esta etapa ainda não recebe arquivos, novos livros devem ser salvos como `draft` ou `unavailable`. Tentativas de publicação incompleta retornam 422 com `BOOK_PUBLICATION_INCOMPLETE`. Os caminhos permanecem internos e não podem ser fornecidos pelo cliente.
+O upload de capa/e-book está disponível nos endpoints documentados em `07-upload-livros.md` e no botão Arquivos do painel. Cadastre como `draft` ou `unavailable`, envie os arquivos e vincule autor/categoria antes de publicar. Tentativas de publicação incompleta retornam 422 com `BOOK_PUBLICATION_INCOMPLETE`. Os caminhos permanecem internos e não podem ser fornecidos pelo cliente. A resposta inclui `coverUrl` e `hasEbook`; o e-book não tem URL pública. Com arquivo enviado, seu formato é gerenciado pelo upload.
 
 ## Exclusão e auditoria
 

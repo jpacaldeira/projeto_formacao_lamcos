@@ -11,7 +11,7 @@ const definitions = {
     singular: 'livro',
     description: 'Organize os títulos que fazem parte da sua livraria.',
     search: 'Buscar por título, subtítulo ou ISBN',
-    note: 'Capas e arquivos de e-book ainda não têm upload. Cadastre como rascunho ou indisponível; a API exige os arquivos para publicar.',
+    note: 'Cadastre o livro como rascunho e use Arquivos para enviar capa e e-book. Para publicar, vincule também ao menos um autor e uma categoria.',
   },
   authors: {
     title: 'Autores',
@@ -40,6 +40,7 @@ const state = {
   editing: null,
   deleting: null,
   busy: false,
+  media: null,
 }
 
 function message(selector, text = '') {
@@ -60,6 +61,7 @@ function resetSession() {
 
 async function api(path, { method = 'GET', body } = {}) {
   const requestToken = state.token
+  const multipart = typeof FormData !== 'undefined' && body instanceof FormData
   let response
   try {
     response = await fetch(`/api/v1/${path}`, {
@@ -67,9 +69,9 @@ async function api(path, { method = 'GET', body } = {}) {
       headers: {
         Accept: 'application/json',
         ...(requestToken ? { Authorization: `Bearer ${requestToken}` } : {}),
-        ...(body ? { 'Content-Type': 'application/json' } : {}),
+        ...(body && !multipart ? { 'Content-Type': 'application/json' } : {}),
       },
-      ...(body ? { body: JSON.stringify(body) } : {}),
+      ...(body ? { body: multipart ? body : JSON.stringify(body) } : {}),
     })
   } catch {
     throw new Error(
@@ -135,7 +137,7 @@ function setSection(section) {
 
 function rowContent(record) {
   if (state.section === 'books')
-    return `<td><strong>${escapeHtml(record.title)}</strong><small>${escapeHtml(record.subtitle || record.publisher)}</small></td><td>${escapeHtml(record.isbn || '—')}</td><td>${money.format(record.price)}${record.promoPrice !== null ? `<small>Promoção: ${money.format(record.promoPrice)}</small>` : ''}</td><td><span class="badge ${escapeHtml(record.status)}">${escapeHtml(statuses[record.status] ?? record.status)}</span></td>`
+    return `<td><div class="book-summary">${record.coverUrl ? `<img class="cover-thumb" src="${escapeHtml(record.coverUrl)}" alt="" loading="lazy" />` : '<span class="cover-placeholder" aria-hidden="true">▤</span>'}<div><strong>${escapeHtml(record.title)}</strong><small>${escapeHtml(record.subtitle || record.publisher)}</small><small>${record.hasEbook ? `E-book · ${escapeHtml(record.format?.toUpperCase())}` : 'Sem e-book'}</small></div></div></td><td>${escapeHtml(record.isbn || '—')}</td><td>${money.format(record.price)}${record.promoPrice !== null ? `<small>Promoção: ${money.format(record.promoPrice)}</small>` : ''}</td><td><span class="badge ${escapeHtml(record.status)}">${escapeHtml(statuses[record.status] ?? record.status)}</span></td>`
   if (state.section === 'authors')
     return `<td><strong>${escapeHtml(record.name)}</strong><small>#${record.id}</small></td><td>${escapeHtml(record.nationality || '—')}</td><td>${record.birthDate ? escapeHtml(record.birthDate.split('-').reverse().join('/')) : '—'}</td>`
   return `<td><strong>${escapeHtml(record.name)}</strong><small>${escapeHtml(record.slug)}</small></td><td>${record.parentId === null ? '<span class="badge">Raiz</span>' : `Subcategoria · pai #${record.parentId}`}</td><td>${record.displayOrder}</td>`
@@ -153,7 +155,7 @@ function renderList() {
       `<div class="empty"><span aria-hidden="true">▤</span><h2>${state.search ? 'Nenhum resultado encontrado' : 'Seu catálogo começa aqui'}</h2><p>${state.search ? 'Tente buscar por outro termo.' : `Use o botão acima para cadastrar ${definitions[state.section].singular === 'categoria' ? 'sua primeira categoria' : `seu primeiro ${definitions[state.section].singular}`}.`}</p></div>`
   } else {
     $('#list-region').innerHTML =
-      `<div class="table-scroll"><table><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join('')}<th scope="col" class="actions">Ações</th></tr></thead><tbody>${state.records.map((record) => `<tr>${rowContent(record)}<td class="actions"><button data-edit="${record.id}" aria-label="Editar ${escapeHtml(record.title ?? record.name)}">Editar</button><button data-delete="${record.id}" class="delete-button" aria-label="Excluir ${escapeHtml(record.title ?? record.name)}">Excluir</button></td></tr>`).join('')}</tbody></table></div>`
+      `<div class="table-scroll"><table><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join('')}<th scope="col" class="actions">Ações</th></tr></thead><tbody>${state.records.map((record) => `<tr>${rowContent(record)}<td class="actions">${state.section === 'books' ? `<button data-media="${record.id}" aria-label="Arquivos de ${escapeHtml(record.title)}">Arquivos</button>` : ''}<button data-edit="${record.id}" aria-label="Editar ${escapeHtml(record.title ?? record.name)}">Editar</button><button data-delete="${record.id}" class="delete-button" aria-label="Excluir ${escapeHtml(record.title ?? record.name)}">Excluir</button></td></tr>`).join('')}</tbody></table></div>`
   }
   const meta = state.metadata
   $('#page-info').textContent =
@@ -217,8 +219,8 @@ function field(
 function textarea(name, label, value = '', required = false) {
   return `<label class="wide">${label}${required ? ' *' : ''}<textarea name="${name}" rows="3" ${required ? 'required' : ''}>${escapeHtml(value)}</textarea></label>`
 }
-function select(name, label, options, value = '') {
-  return `<label>${label}<select name="${name}">${options.map(([id, text]) => `<option value="${escapeHtml(id)}" ${String(value ?? '') === String(id) ? 'selected' : ''}>${escapeHtml(text)}</option>`).join('')}</select></label>`
+function select(name, label, options, value = '', disabled = false) {
+  return `<label>${label}<select name="${name}" ${disabled ? 'disabled' : ''}>${options.map(([id, text]) => `<option value="${escapeHtml(id)}" ${String(value ?? '') === String(id) ? 'selected' : ''}>${escapeHtml(text)}</option>`).join('')}</select></label>`
 }
 function checks(name, label, records, selected = []) {
   return `<fieldset><legend>${label}</legend><div class="choices">${records.length ? records.map((record) => `<label><input type="checkbox" name="${name}" value="${record.id}" ${selected.includes(record.id) ? 'checked' : ''} />${escapeHtml(record.name)}</label>`).join('') : '<p class="muted">Nenhum registro disponível. Cadastre primeiro na seção correspondente.</p>'}</div></fieldset>`
@@ -273,7 +275,8 @@ async function openEditor(id = null) {
             ['epub', 'EPUB'],
             ['pdf', 'PDF'],
           ],
-          record.format
+          record.format,
+          record.hasEbook
         ) +
         field('price', 'Preço (R$)', {
           type: 'number',
@@ -291,7 +294,7 @@ async function openEditor(id = null) {
           step: '0.01',
         }) +
         select('status', 'Status *', Object.entries(statuses), record.status ?? 'draft') +
-        '<p class="footnote">Publicar exige capa e e-book, além de autor e categoria. O upload será disponibilizado em outra etapa.</p>' +
+        '<p class="footnote">Use Arquivos na lista para enviar capa/e-book após salvar. O arquivo enviado define o formato. Publicar exige ambos, autor e categoria.</p>' +
         checks('authorIds', 'Autores', authors, record.authorIds) +
         checks('categoryIds', 'Categorias', categories, record.categoryIds)
     } else if (section === 'authors') {
@@ -430,6 +433,8 @@ $('#next').addEventListener('click', () => {
 $('#create').addEventListener('click', () => openEditor())
 $('#list-region').addEventListener('click', (event) => {
   if (state.busy) return
+  const media = event.target.closest('[data-media]')
+  if (media) return openMedia(Number(media.dataset.media))
   const edit = event.target.closest('[data-edit]')
   if (edit) return openEditor(Number(edit.dataset.edit))
   const deletion = event.target.closest('[data-delete]')
@@ -490,3 +495,86 @@ $('#confirm-delete').addEventListener('click', async () => {
     $('#confirm-delete').disabled = false
   }
 })
+
+function renderMedia(record) {
+  state.media = record
+  $('#media-title').textContent = `Arquivos · ${record.title}`
+  $('#cover-preview').hidden = !record.coverUrl
+  if (record.coverUrl) $('#cover-preview').src = record.coverUrl
+  else $('#cover-preview').removeAttribute('src')
+  $('#cover-status').textContent = record.coverUrl ? 'Capa enviada.' : 'Nenhuma capa enviada.'
+  $('#ebook-status').textContent = record.hasEbook
+    ? `E-book enviado · ${record.format?.toUpperCase()}. Armazenado de forma privada.`
+    : 'Nenhum e-book enviado.'
+  $('#remove-cover').disabled = !record.coverUrl
+  $('#remove-ebook').disabled = !record.hasEbook
+  $('#cover-form').reset()
+  $('#ebook-form').reset()
+}
+
+async function openMedia(id) {
+  if (state.busy) return
+  state.busy = true
+  message('#list-error')
+  try {
+    const { data } = await api(`books/${id}`)
+    if (!state.token) return
+    renderMedia(data)
+    message('#media-error')
+    message('#media-notice')
+    $('#media-dialog').showModal()
+  } catch (error) {
+    message('#list-error', error.message)
+  } finally {
+    state.busy = false
+  }
+}
+
+async function changeMedia(kind, form = null) {
+  if (state.busy) return
+  const file = form?.querySelector('input[type="file"]').files[0]
+  if (form && !file) return
+  if (file && file.size > (kind === 'cover' ? 2 : 20) * 1024 * 1024) {
+    message('#media-error', `O arquivo excede o limite de ${kind === 'cover' ? 2 : 20} MB.`)
+    return
+  }
+  state.busy = true
+  const buttons = [...$('#media-dialog').querySelectorAll('button, input')]
+  const disabled = buttons.map((button) => button.disabled)
+  buttons.forEach((button) => {
+    button.disabled = true
+  })
+  message('#media-error')
+  message('#media-notice', form ? 'Enviando arquivo…' : 'Removendo arquivo…')
+  try {
+    const body = form ? new FormData() : undefined
+    if (body) body.append(kind, file)
+    const { data } = await api(`books/${state.media.id}/${kind}`, {
+      method: form ? 'POST' : 'DELETE',
+      body,
+    })
+    renderMedia(data)
+    message(
+      '#media-notice',
+      'Arquivos atualizados. Para publicar, edite o status do livro na lista.'
+    )
+    await loadList()
+  } catch (error) {
+    message('#media-error', error.message)
+    message('#media-notice')
+  } finally {
+    state.busy = false
+    buttons.forEach((button, index) => {
+      button.disabled = disabled[index]
+    })
+    $('#remove-cover').disabled = !state.media.coverUrl
+    $('#remove-ebook').disabled = !state.media.hasEbook
+  }
+}
+for (const kind of ['cover', 'ebook']) {
+  $(`#${kind}-form`).addEventListener('submit', (event) => {
+    event.preventDefault()
+    changeMedia(kind, event.currentTarget)
+  })
+  $(`#remove-${kind}`).addEventListener('click', () => changeMedia(kind))
+}

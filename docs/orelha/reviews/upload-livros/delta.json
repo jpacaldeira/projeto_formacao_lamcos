@@ -1,0 +1,725 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_book_media_controller",
+      "label": "book_media_controller.ts"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "label": "BookMediaController"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_cleanup",
+      "label": ".cleanup()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_cover",
+      "label": ".cover()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_ebook",
+      "label": ".ebook()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_handleerror",
+      "label": ".handleError()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_notfound",
+      "label": ".notFound()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_remove",
+      "label": ".remove()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_removecover",
+      "label": ".removeCover()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_removeebook",
+      "label": ".removeEbook()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_resource",
+      "label": ".resource()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "label": ".upload()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_disks",
+      "label": "disks"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_fileextension",
+      "label": "fileExtension()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_mediakind",
+      "label": "MediaKind"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookmediaerror",
+      "label": "BookMediaError"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookmediaerror_constructor",
+      "label": ".constructor()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookservice_replacemedia",
+      "label": ".replaceMedia()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_bookcovervalidator",
+      "label": "bookCoverValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_book_bookebookvalidator",
+      "label": "bookEbookValidator"
+    },
+    {
+      "id": "apps_backend_public_painel_app_changemedia",
+      "label": "changeMedia()"
+    },
+    {
+      "id": "apps_backend_public_painel_app_openmedia",
+      "label": "openMedia()"
+    },
+    {
+      "id": "apps_backend_public_painel_app_rendermedia",
+      "label": "renderMedia()"
+    },
+    {
+      "id": "apps_backend_tests_functional_book_media_spec",
+      "label": "book_media.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_functional_book_media_spec_diskkeys",
+      "label": "diskKeys()"
+    },
+    {
+      "id": "apps_backend_tests_functional_book_media_spec_epub",
+      "label": "epub"
+    },
+    {
+      "id": "apps_backend_tests_functional_book_media_spec_expectstatus",
+      "label": "expectStatus()"
+    },
+    {
+      "id": "apps_backend_tests_functional_book_media_spec_fixtures",
+      "label": "fixtures()"
+    },
+    {
+      "id": "apps_backend_tests_functional_book_media_spec_pdf",
+      "label": "pdf"
+    },
+    {
+      "id": "apps_backend_tests_functional_book_media_spec_png",
+      "label": "png"
+    },
+    {
+      "id": "apps_backend_tests_unit_panel_session_spec_addeventlistener",
+      "label": "addEventListener()"
+    },
+    {
+      "id": "ref_node_path",
+      "label": "ref_node_path"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_cover",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_ebook",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_remove",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_cleanup",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_remove",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_handleerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_remove",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_notfound",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_remove",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_resource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_remove",
+      "target": "apps_backend_app_services_book_service_bookservice_replacemedia",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_removecover",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_remove",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_removeebook",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_remove",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_resource",
+      "target": "apps_backend_app_services_book_service_bookservice_relationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_resource",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_cleanup",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_handleerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_notfound",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_resource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "target": "apps_backend_app_controllers_book_media_controller_fileextension",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "target": "apps_backend_app_services_book_service_bookservice_replacemedia",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_replacemedia",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_replacemedia",
+      "target": "apps_backend_app_services_book_service_assertpublishable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_replacemedia",
+      "target": "apps_backend_app_services_book_service_auditvalues",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_replacemedia",
+      "target": "apps_backend_app_services_book_service_loadrelationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_update",
+      "target": "apps_backend_app_services_book_service_bookmediaerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_changemedia",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_openmedia",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_changemedia",
+      "target": "apps_backend_public_painel_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_changemedia",
+      "target": "apps_backend_public_painel_app_loadlist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_changemedia",
+      "target": "apps_backend_public_painel_app_message",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_changemedia",
+      "target": "apps_backend_public_painel_app_rendermedia",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_openmedia",
+      "target": "apps_backend_public_painel_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_openmedia",
+      "target": "apps_backend_public_painel_app_message",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_openmedia",
+      "target": "apps_backend_public_painel_app_rendermedia",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_tests_functional_book_media_spec_diskkeys",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_tests_functional_book_media_spec_expectstatus",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_tests_functional_book_media_spec_fixtures",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_controllers_book_media_controller_disks",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_controllers_book_media_controller_fileextension",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_controllers_book_media_controller_mediakind",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_bookmediaerror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_bookcovervalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_bookebookvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_changemedia",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_openmedia",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_rendermedia",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_tests_functional_book_media_spec_diskkeys",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_tests_functional_book_media_spec_epub",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_tests_functional_book_media_spec_expectstatus",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_tests_functional_book_media_spec_fixtures",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_tests_functional_book_media_spec_pdf",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_tests_functional_book_media_spec_png",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_panel_session_spec",
+      "target": "apps_backend_tests_unit_panel_session_spec_addeventlistener",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_services_book_service_bookpublicationerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_services_book_service_bookservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_transformers_book_transformer_booktransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_validators_book_bookcovervalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_validators_book_bookebookvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_validators_book_bookidvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_services_book_service_bookmediaerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_app_models_author_author",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_app_models_category_category",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_services_book_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_transformers_book_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_validators_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "ref_adonisjs_drive",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "ref_node_crypto",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "ref_adonisjs_drive",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "apps_backend_app_controllers_book_media_controller",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_app_models_author",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_app_models_category",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "ref_adonisjs_drive",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "ref_node_crypto",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_cleanup",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_cover",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_ebook",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_handleerror",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_notfound",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_remove",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_removecover",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_removeebook",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_resource",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookmediaerror",
+      "target": "apps_backend_app_services_book_service_bookmediaerror_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice",
+      "target": "apps_backend_app_services_book_service_bookservice_replacemedia",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_resource",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_replacemedia",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "32 new nodes, 98 new edges"
+}

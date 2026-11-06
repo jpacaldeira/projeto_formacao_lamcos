@@ -4,6 +4,7 @@ import BookService, {
   BookPromoPriceError,
   BookRelationsError,
   BookPublicationError,
+  BookMediaError,
 } from '#services/book_service'
 import BookTransformer, { toBookResource } from '#transformers/book_transformer'
 import {
@@ -74,11 +75,13 @@ export default class BooksController {
     })
 
     const relations = await BookService.relationIds(books.all().map((book) => book.id))
-    const resources = books
-      .all()
-      .map((book) =>
-        toBookResource(book, relations.get(book.id) ?? { authorIds: [], categoryIds: [] })
-      )
+    const resources = await Promise.all(
+      books
+        .all()
+        .map((book) =>
+          toBookResource(book, relations.get(book.id) ?? { authorIds: [], categoryIds: [] })
+        )
+    )
     return serialize(BookTransformer.paginate(resources, books.getMeta()))
   }
 
@@ -89,7 +92,7 @@ export default class BooksController {
       const relationMap = await BookService.relationIds([book.id])
       const relations = relationMap.get(book.id)!
       return response.created(
-        await serialize(BookTransformer.transform(toBookResource(book, relations)))
+        await serialize(BookTransformer.transform(await toBookResource(book, relations)))
       )
     } catch (error) {
       return this.handleMutationError(error, response)
@@ -103,7 +106,7 @@ export default class BooksController {
 
     const relationMap = await BookService.relationIds([book.id])
     const relations = relationMap.get(book.id)!
-    return serialize(BookTransformer.transform(toBookResource(book, relations)))
+    return serialize(BookTransformer.transform(await toBookResource(book, relations)))
   }
 
   async update({ params, request, response, auth, serialize }: HttpContext) {
@@ -122,7 +125,7 @@ export default class BooksController {
       if (!book) return this.notFound(response)
       const relationMap = await BookService.relationIds([book.id])
       const relations = relationMap.get(book.id)!
-      return serialize(BookTransformer.transform(toBookResource(book, relations)))
+      return serialize(BookTransformer.transform(await toBookResource(book, relations)))
     } catch (error) {
       return this.handleMutationError(error, response)
     }
@@ -136,6 +139,9 @@ export default class BooksController {
   }
 
   private handleMutationError(error: unknown, response: HttpContext['response']) {
+    if (error instanceof BookMediaError) {
+      return response.unprocessableEntity({ code: error.code, message: error.message })
+    }
     if (error instanceof BookPublicationError) {
       return response.unprocessableEntity({
         code: error.code,

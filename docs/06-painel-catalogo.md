@@ -36,9 +36,12 @@ revoga o token anterior; ele segue a validade definida pela API.
 - Layout adaptado para telas estreitas e formulários com rótulos e foco.
 
 O painel usa os CRUDs existentes, inclusive suas permissões e auditoria.
-Não simula dados, não recebe caminhos internos de arquivos e não implementa
-upload de foto, capa ou e-book. Livros novos devem ser rascunhos ou indisponíveis.
-A API continua verificando todos os requisitos de publicação.
+O botão Arquivos nos livros permite enviar, substituir e remover capa/e-book;
+a capa aparece na lista e o formato do e-book é determinado pelo upload.
+Consulte `07-upload-livros.md` para limites e regras. Cadastre novos livros como
+rascunhos ou indisponíveis e complete os arquivos/vínculos antes de publicar.
+O painel não recebe caminhos internos, não disponibiliza download do e-book e
+mantém o gerenciamento de fotos de autores apenas pela API.
 
 ## Arquivos
 

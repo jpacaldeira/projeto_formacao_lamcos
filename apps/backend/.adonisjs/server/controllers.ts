@@ -6,6 +6,7 @@
 export const controllers = {
   AccessTokens: () => import('#controllers/access_tokens_controller'),
   Authors: () => import('#controllers/authors_controller'),
+  BookMedia: () => import('#controllers/book_media_controller'),
   Books: () => import('#controllers/books_controller'),
   Categories: () => import('#controllers/categories_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
