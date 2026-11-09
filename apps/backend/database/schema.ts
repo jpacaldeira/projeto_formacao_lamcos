@@ -211,6 +211,25 @@ export class OrderSchema extends BaseModel {
   declare userId: number
 }
 
+export class ReadingProgressSchema extends BaseModel {
+  static $columns = ['bookId', 'id', 'lastDevice', 'percentage', 'position', 'updatedAt', 'userId'] as const
+  $columns = ReadingProgressSchema.$columns
+  @column()
+  declare bookId: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare lastDevice: string
+  @column()
+  declare percentage: string
+  @column()
+  declare position: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare userId: number
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['createdAt', 'email', 'fullName', 'id', 'isActive', 'password', 'role', 'updatedAt'] as const
   $columns = UserSchema.$columns

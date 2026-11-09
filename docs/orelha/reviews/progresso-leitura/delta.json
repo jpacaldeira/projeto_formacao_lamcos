@@ -1,0 +1,621 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_reading_progress_controller",
+      "label": "reading_progress_controller.ts"
+    },
+    {
+      "id": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller",
+      "label": "ReadingProgressController"
+    },
+    {
+      "id": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller_save",
+      "label": ".save()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller_show",
+      "label": ".show()"
+    },
+    {
+      "id": "apps_backend_app_models_reading_progress",
+      "label": "models/reading_progress.ts"
+    },
+    {
+      "id": "apps_backend_app_models_reading_progress_readingprogress",
+      "label": "ReadingProgress"
+    },
+    {
+      "id": "apps_backend_app_services_reading_progress_service",
+      "label": "reading_progress_service.ts"
+    },
+    {
+      "id": "apps_backend_app_services_reading_progress_service_readingprogressservice",
+      "label": "ReadingProgressService"
+    },
+    {
+      "id": "apps_backend_app_services_reading_progress_service_readingprogressservice_save",
+      "label": ".save()"
+    },
+    {
+      "id": "apps_backend_app_services_reading_progress_service_readingprogressservice_show",
+      "label": ".show()"
+    },
+    {
+      "id": "apps_backend_app_services_reading_progress_service_requirelicense",
+      "label": "requireLicense()"
+    },
+    {
+      "id": "apps_backend_app_transformers_reading_progress_transformer",
+      "label": "reading_progress_transformer.ts"
+    },
+    {
+      "id": "apps_backend_app_transformers_reading_progress_transformer_readingprogresstransformer",
+      "label": "ReadingProgressTransformer"
+    },
+    {
+      "id": "apps_backend_app_transformers_reading_progress_transformer_readingprogresstransformer_toobject",
+      "label": ".toObject()"
+    },
+    {
+      "id": "apps_backend_app_validators_reading_progress",
+      "label": "validators/reading_progress.ts"
+    },
+    {
+      "id": "apps_backend_app_validators_reading_progress_readingprogressbookvalidator",
+      "label": "readingProgressBookValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_reading_progress_savereadingprogressvalidator",
+      "label": "saveReadingProgressValidator"
+    },
+    {
+      "id": "apps_backend_database_migrations_1794240000000_create_reading_progress_table",
+      "label": "1794240000000_create_reading_progress_table.ts"
+    },
+    {
+      "id": "apps_backend_database_migrations_1794240000000_create_reading_progress_table_down",
+      "label": "down()"
+    },
+    {
+      "id": "apps_backend_database_migrations_1794240000000_create_reading_progress_table_up",
+      "label": "up()"
+    },
+    {
+      "id": "apps_backend_database_schema_readingprogressschema",
+      "label": "ReadingProgressSchema"
+    },
+    {
+      "id": "apps_backend_tests_functional_reading_progress_spec",
+      "label": "reading_progress.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_functional_reading_progress_spec_book",
+      "label": "book()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reading_progress_spec_expectstatus",
+      "label": "expectStatus()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reading_progress_spec_grant",
+      "label": "grant()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reading_progress_spec_input",
+      "label": "input"
+    },
+    {
+      "id": "apps_backend_tests_functional_reading_progress_spec_payload",
+      "label": "payload()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reading_progress_spec_progress",
+      "label": "Progress"
+    },
+    {
+      "id": "apps_backend_tests_functional_reading_progress_spec_url",
+      "label": "url()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reading_progress_spec_user",
+      "label": "user()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller_save",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller_save",
+      "target": "apps_backend_app_services_reading_progress_service_readingprogressservice_save",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller_show",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller_show",
+      "target": "apps_backend_app_services_reading_progress_service_readingprogressservice_show",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service_readingprogressservice_save",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service_readingprogressservice_save",
+      "target": "apps_backend_app_services_reading_progress_service_requirelicense",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service_readingprogressservice_show",
+      "target": "apps_backend_app_services_reading_progress_service_requirelicense",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service_requirelicense",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_book",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_expectstatus",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_grant",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_payload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_url",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_user",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_reading_progress",
+      "target": "apps_backend_app_models_reading_progress_readingprogress",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_services_reading_progress_service_readingprogressservice",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_services_reading_progress_service_requirelicense",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_reading_progress_transformer",
+      "target": "apps_backend_app_transformers_reading_progress_transformer_readingprogresstransformer",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_reading_progress",
+      "target": "apps_backend_app_validators_reading_progress_readingprogressbookvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_reading_progress",
+      "target": "apps_backend_app_validators_reading_progress_savereadingprogressvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1794240000000_create_reading_progress_table",
+      "target": "apps_backend_database_migrations_1794240000000_create_reading_progress_table_down",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1794240000000_create_reading_progress_table",
+      "target": "apps_backend_database_migrations_1794240000000_create_reading_progress_table_up",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema",
+      "target": "apps_backend_database_schema_readingprogressschema",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_book",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_expectstatus",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_grant",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_input",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_payload",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_progress",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_url",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_tests_functional_reading_progress_spec_user",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_services_reading_progress_service_readingprogressservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_transformers_reading_progress_transformer_readingprogresstransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_validators_reading_progress_readingprogressbookvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_validators_reading_progress_savereadingprogressvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_reading_progress",
+      "target": "apps_backend_database_schema_readingprogressschema",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_models_license_license",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_models_reading_progress_readingprogress",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_validators_reading_progress_savereadingprogressvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_reading_progress_transformer",
+      "target": "apps_backend_app_models_reading_progress_readingprogress",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_app_models_license_license",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_exceptions_commerce_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_services_reading_progress_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_transformers_reading_progress_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "apps_backend_app_validators_reading_progress",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_reading_progress",
+      "target": "apps_backend_database_schema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_exceptions_commerce_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_models_license",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_models_reading_progress",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "apps_backend_app_validators_reading_progress",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "ref_luxon",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_reading_progress_transformer",
+      "target": "apps_backend_app_models_reading_progress",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_reading_progress_transformer",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_reading_progress",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1794240000000_create_reading_progress_table",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "apps_backend_app_controllers_reading_progress_controller",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_app_models_license",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "ref_luxon",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reading_progress_spec",
+      "target": "ref_node_crypto",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_reading_progress_readingprogress",
+      "target": "apps_backend_database_schema_readingprogressschema",
+      "relation": "inherits",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller",
+      "target": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller_save",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller",
+      "target": "apps_backend_app_controllers_reading_progress_controller_readingprogresscontroller_show",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service_readingprogressservice",
+      "target": "apps_backend_app_services_reading_progress_service_readingprogressservice_save",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service_readingprogressservice",
+      "target": "apps_backend_app_services_reading_progress_service_readingprogressservice_show",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_reading_progress_transformer_readingprogresstransformer",
+      "target": "apps_backend_app_transformers_reading_progress_transformer_readingprogresstransformer_toobject",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_reading_progress_service_readingprogressservice_save",
+      "target": "apps_backend_app_validators_reading_progress_savereadingprogressvalidator",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema_readingprogressschema",
+      "target": "column",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema_readingprogressschema",
+      "target": "datetime",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "30 new nodes, 82 new edges"
+}

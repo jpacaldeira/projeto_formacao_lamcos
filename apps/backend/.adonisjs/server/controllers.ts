@@ -16,4 +16,5 @@ export const controllers = {
   Orders: () => import('#controllers/orders_controller'),
   Panel: () => import('#controllers/panel_controller'),
   Profile: () => import('#controllers/profile_controller'),
+  ReadingProgress: () => import('#controllers/reading_progress_controller'),
 }

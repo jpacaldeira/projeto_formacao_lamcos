@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — progresso-leitura</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: progresso-leitura</h1>
+<p>Base <code>a32f056d4caf</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-09T16:54:18Z">2026-11-09T16:54:18Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>20</div><div class="card"><b>Grafo base</b><br>637 nós · 1277 relações</div><div class="card"><b>Grafo atual</b><br>667 nós · 1359 relações</div><div class="card"><b>Delta estrutural</b><br>30 new nodes, 82 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/data.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/index.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/schema.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/tree.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/controllers.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/routes.d.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/controllers/reading_progress_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/models/reading_progress.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/reading_progress_service.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/transformers/reading_progress_transformer.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/validators/reading_progress.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/migrations/1794240000000_create_reading_progress_table.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/schema.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/reading_progress.http</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/functional/reading_progress.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/08-pedidos-licencas-biblioteca.md</code></td></tr>
+<tr><td>adicionado</td><td><code>docs/09-progresso-leitura.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/orelha/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/README.md b/README.md
+index ebee1c6..d6b7a19 100644
+--- a/README.md
++++ b/README.md
+@@ -77,6 +77,10 @@ cortesias, reembolsos e biblioteca pessoal. O arquivo é acessado por URL assina
+ de cinco minutos junto com token e licença ativa. Os exemplos dessa etapa estão
+ em `apps/backend/commerce.http`; consulte `docs/08-pedidos-licencas-biblioteca.md`.
+ 
++O progresso de leitura pode ser consultado e salvo por livro da própria biblioteca,
++com licença ativa, posição, percentual e último dispositivo. Os exemplos estão em
++`apps/backend/reading_progress.http`; consulte `docs/09-progresso-leitura.md`.
++
+ ## Documentação
+ 
+ - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
+@@ -87,4 +91,5 @@ em `apps/backend/commerce.http`; consulte `docs/08-pedidos-licencas-biblioteca.m
+ - `docs/06-painel-catalogo.md`: painel visual em `/painel` para experimentar os três CRUDs
+ - `docs/07-upload-livros.md`: envio, substituição e remoção de capa/e-book pelo painel e API
+ - `docs/08-pedidos-licencas-biblioteca.md`: compra simulada, cortesia, reembolso, biblioteca e acesso protegido
++- `docs/09-progresso-leitura.md`: posição e percentual por leitor/livro, licença ativa e exemplos HTTP
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/.adonisjs/client/data.d.ts b/apps/backend/.adonisjs/client/data.d.ts
+index 21f0788..6ea6914 100644
+--- a/apps/backend/.adonisjs/client/data.d.ts
++++ b/apps/backend/.adonisjs/client/data.d.ts
+@@ -10,6 +10,7 @@ import type BookTransformer from &#x27;#transformers/book_transformer&#x27;
+ import type CategoryTransformer from &#x27;#transformers/category_transformer&#x27;
+ import type LicenseTransformer from &#x27;#transformers/license_transformer&#x27;
+ import type OrderTransformer from &#x27;#transformers/order_transformer&#x27;
++import type ReadingProgressTransformer from &#x27;#transformers/reading_progress_transformer&#x27;
+ import type UserTransformer from &#x27;#transformers/user_transformer&#x27;
+ 
+ export namespace Data {
+@@ -33,6 +34,10 @@ export namespace Data {
+   export namespace Order {
+     export type Variants = InferVariants&lt;OrderTransformer&gt;
+   }
++  export type ReadingProgress = InferData&lt;ReadingProgressTransformer&gt;
++  export namespace ReadingProgress {
++    export type Variants = InferVariants&lt;ReadingProgressTransformer&gt;
++  }
+   export type User = InferData&lt;UserTransformer&gt;
+   export namespace User {
+     export type Variants = InferVariants&lt;UserTransformer&gt;
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index 5c56772..36378d2 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -116,6 +116,18 @@ const routes = {
+     tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;]],
+     types: placeholder as Registry[&#x27;library.show&#x27;][&#x27;types&#x27;],
+   },
++  &#x27;reading_progress.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/progress&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;progress&quot;]],
++    types: placeholder as Registry[&#x27;reading_progress.show&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;reading_progress.save&#x27;: {
++    methods: [&quot;PUT&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/progress&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;progress&quot;]],
++    types: placeholder as Registry[&#x27;reading_progress.save&#x27;][&#x27;types&#x27;],
++  },
+   &#x27;library.access&#x27;: {
+     methods: [&quot;POST&quot;],
+     pattern: &#x27;/api/v1/library/:bookId/access&#x27;,
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 82ef5d8..0c62e64 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -242,6 +242,32 @@ export interface Registry {
+       rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
+     }
+   }
++  &#x27;reading_progress.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/progress&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/reading_progress&#x27;).readingProgressBookValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;reading_progress.save&#x27;: {
++    methods: [&quot;PUT&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/progress&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/reading_progress&#x27;).saveReadingProgressValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/reading_progress&#x27;).readingProgressBookValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/reading_progress&#x27;).saveReadingProgressValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/reading_progress&#x27;).readingProgressBookValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;save&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;save&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;save&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
+   &#x27;library.access&#x27;: {
+     methods: [&quot;POST&quot;]
+     pattern: &#x27;/api/v1/library/:bookId/access&#x27;
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index f5cec86..4d3f423 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -38,6 +38,10 @@ export interface ApiDefinition {
+     access: typeof routes[&#x27;library.access&#x27;]
+     file: typeof routes[&#x27;library.file&#x27;]
+   }
++  readingProgress: {
++    show: typeof routes[&#x27;reading_progress.show&#x27;]
++    save: typeof routes[&#x27;reading_progress.save&#x27;]
++  }
+   authors: {
+     photo: typeof routes[&#x27;authors.photo&#x27;]
+     removePhoto: typeof routes[&#x27;authors.remove_photo&#x27;]
+diff --git a/apps/backend/.adonisjs/server/controllers.ts b/apps/backend/.adonisjs/server/controllers.ts
+index 8e9d262..7dbdbd4 100644
+--- a/apps/backend/.adonisjs/server/controllers.ts
++++ b/apps/backend/.adonisjs/server/controllers.ts
+@@ -16,4 +16,5 @@ export const controllers = {
+   Orders: () =&gt; import(&#x27;#controllers/orders_controller&#x27;),
+   Panel: () =&gt; import(&#x27;#controllers/panel_controller&#x27;),
+   Profile: () =&gt; import(&#x27;#controllers/profile_controller&#x27;),
++  ReadingProgress: () =&gt; import(&#x27;#controllers/reading_progress_controller&#x27;),
+ }
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index abd1219..2228ea5 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -22,6 +22,8 @@ export type ScannedRoutes = {
+     &#x27;licenses.revoke&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;library.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;library.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;reading_progress.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;reading_progress.save&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;library.access&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;library.file&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -63,6 +65,7 @@ export type ScannedRoutes = {
+     &#x27;licenses.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;library.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;library.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;reading_progress.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;library.file&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -85,6 +88,7 @@ export type ScannedRoutes = {
+     &#x27;licenses.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;library.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;library.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;reading_progress.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;library.file&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -112,6 +116,12 @@ export type ScannedRoutes = {
+     &#x27;auth.access_tokens.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;profile.access_tokens.destroy&#x27;: { paramsTuple?: []; params?: {} }
+   }
++  PUT: {
++    &#x27;reading_progress.save&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++  }
+   DELETE: {
+     &#x27;authors.remove_photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -120,11 +130,6 @@ export type ScannedRoutes = {
+     &#x27;book_media.remove_ebook&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;books.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+   }
+-  PUT: {
+-    &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+-    &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+-    &#x27;books.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+-  }
+   PATCH: {
+     &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index 56ce01b..bc56af2 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -211,6 +211,25 @@ export class OrderSchema extends BaseModel {
+   declare userId: number
+ }
+ 
++export class ReadingProgressSchema extends BaseModel {
++  static $columns = [&#x27;bookId&#x27;, &#x27;id&#x27;, &#x27;lastDevice&#x27;, &#x27;percentage&#x27;, &#x27;position&#x27;, &#x27;updatedAt&#x27;, &#x27;userId&#x27;] as const
++  $columns = ReadingProgressSchema.$columns
++  @column()
++  declare bookId: number
++  @column({ isPrimary: true })
++  declare id: number
++  @column()
++  declare lastDevice: string
++  @column()
++  declare percentage: string
++  @column()
++  declare position: string
++  @column.dateTime({ autoCreate: true, autoUpdate: true })
++  declare updatedAt: DateTime
++  @column()
++  declare userId: number
++}
++
+ export class UserSchema extends BaseModel {
+   static $columns = [&#x27;createdAt&#x27;, &#x27;email&#x27;, &#x27;fullName&#x27;, &#x27;id&#x27;, &#x27;isActive&#x27;, &#x27;password&#x27;, &#x27;role&#x27;, &#x27;updatedAt&#x27;] as const
+   $columns = UserSchema.$columns
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index cb63f2c..762fd0b 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -30,6 +30,7 @@ router
+     const Orders = () =&gt; import(&#x27;#controllers/orders_controller&#x27;)
+     const Licenses = () =&gt; import(&#x27;#controllers/licenses_controller&#x27;)
+     const Library = () =&gt; import(&#x27;#controllers/library_controller&#x27;)
++    const ReadingProgress = () =&gt; import(&#x27;#controllers/reading_progress_controller&#x27;)
+     router
+       .group(() =&gt; {
+         const financial = middleware.role({ allow: [&#x27;reader&#x27;, &#x27;admin&#x27;, &#x27;support&#x27;] })
+@@ -47,6 +48,8 @@ router
+         router.post(&#x27;licenses/:id/revoke&#x27;, [Licenses, &#x27;revoke&#x27;]).use(admin)
+         router.get(&#x27;library&#x27;, [Library, &#x27;index&#x27;])
+         router.get(&#x27;library/:bookId&#x27;, [Library, &#x27;show&#x27;])
++        router.get(&#x27;library/:bookId/progress&#x27;, [ReadingProgress, &#x27;show&#x27;])
++        router.put(&#x27;library/:bookId/progress&#x27;, [ReadingProgress, &#x27;save&#x27;])
+         router.post(&#x27;library/:bookId/access&#x27;, [Library, &#x27;access&#x27;])
+         router.get(&#x27;library/:bookId/file&#x27;, [Library, &#x27;file&#x27;]).as(&#x27;library.file&#x27;)
+       })
+diff --git a/docs/08-pedidos-licencas-biblioteca.md b/docs/08-pedidos-licencas-biblioteca.md
+index 07881dc..0dc5886 100644
+--- a/docs/08-pedidos-licencas-biblioteca.md
++++ b/docs/08-pedidos-licencas-biblioteca.md
+@@ -129,7 +129,8 @@ Compradores continuam lendo livros indisponíveis ou excluídos logicamente.
+ Arquivo removido fisicamente fica indisponível até reposição; manter os arquivos
+ de livros vendidos é responsabilidade da gestão do catálogo/armazenamento.
+ Revogação impede novos downloads; não apaga cópias já obtidas, conforme o escopo
+-sem DRM do enunciado. Progresso/anotações continuam para a próxima etapa.
++sem DRM do enunciado. O progresso foi integrado em `docs/09-progresso-leitura.md`;
++anotações continuam para uma etapa futura.
+ 
+ ## Testar
+ 
+diff --git a/docs/orelha/README.md b/docs/orelha/README.md
+index 4e73ef0..dabac72 100644
+--- a/docs/orelha/README.md
++++ b/docs/orelha/README.md
+@@ -45,6 +45,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido
+ - O painel do catálogo tem [resultados de verificação](reviews/painel/VERIFICACAO.md) e [revisão Git/Graphify](reviews/painel/review.html).
+ - Os uploads de livros têm [resultados de verificação](reviews/upload-livros/VERIFICACAO.md) e [revisão Git/Graphify](reviews/upload-livros/review.html).
+ - Pedidos/licenças/biblioteca têm [resultados de verificação](reviews/commerce/VERIFICACAO.md) e [revisão Git/Graphify](reviews/commerce/review.html).
++- Progresso de leitura tem [resultados de verificação](reviews/progresso-leitura/VERIFICACAO.md) e [revisão Git/Graphify](reviews/progresso-leitura/review.html).
+ - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
+ - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
+ - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.
+--- /dev/null
++++ b/apps/backend/app/controllers/reading_progress_controller.ts
+@@ -0,0 +1,33 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import ReadingProgressService from &#x27;#services/reading_progress_service&#x27;
++import ReadingProgressTransformer from &#x27;#transformers/reading_progress_transformer&#x27;
++import {
++  readingProgressBookValidator,
++  saveReadingProgressValidator,
++} from &#x27;#validators/reading_progress&#x27;
++import { commerceError } from &#x27;#exceptions/commerce_error&#x27;
++
++export default class ReadingProgressController {
++  async show({ params, auth, response, serialize }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const { bookId } = await readingProgressBookValidator.validate(params)
++    try {
++      const progress = await ReadingProgressService.show(auth.getUserOrFail().id, bookId)
++      return progress ? serialize(ReadingProgressTransformer.transform(progress)) : { data: null }
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++
++  async save({ params, request, auth, response, serialize }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const { bookId } = await readingProgressBookValidator.validate(params)
++    const input = await request.validateUsing(saveReadingProgressValidator)
++    try {
++      const progress = await ReadingProgressService.save(auth.getUserOrFail().id, bookId, input)
++      return serialize(ReadingProgressTransformer.transform(progress))
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/models/reading_progress.ts
+@@ -0,0 +1,5 @@
++import { ReadingProgressSchema } from &#x27;#database/schema&#x27;
++
++export default class ReadingProgress extends ReadingProgressSchema {
++  static table = &#x27;reading_progress&#x27;
++}
+--- /dev/null
++++ b/apps/backend/app/services/reading_progress_service.ts
+@@ -0,0 +1,64 @@
++import { DateTime } from &#x27;luxon&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import type { TransactionClientContract } from &#x27;@adonisjs/lucid/types/database&#x27;
++import type { Infer } from &#x27;@vinejs/vine/types&#x27;
++import License from &#x27;#models/license&#x27;
++import ReadingProgress from &#x27;#models/reading_progress&#x27;
++import { CommerceError } from &#x27;#exceptions/commerce_error&#x27;
++import type { saveReadingProgressValidator } from &#x27;#validators/reading_progress&#x27;
++
++async function requireLicense(trx: TransactionClientContract, userId: number, bookId: number) {
++  // O lock mantém a licença válida até a transação terminar, inclusive contra revogação.
++  const license = await License.query({ client: trx })
++    .where({ userId, bookId, status: &#x27;active&#x27; })
++    .forShare()
++    .first()
++  if (!license) {
++    throw new CommerceError(
++      &#x27;LIBRARY_BOOK_NOT_FOUND&#x27;,
++      &#x27;Livro não encontrado na sua biblioteca.&#x27;,
++      404
++    )
++  }
++}
++
++export default class ReadingProgressService {
++  static async show(userId: number, bookId: number) {
++    return db.transaction(async (trx) =&gt; {
++      await requireLicense(trx, userId, bookId)
++      return ReadingProgress.query({ client: trx }).where({ userId, bookId }).first()
++    })
++  }
++
++  static async save(
++    userId: number,
++    bookId: number,
++    input: Infer&lt;typeof saveReadingProgressValidator&gt;
++  ) {
++    return db.transaction(async (trx) =&gt; {
++      // Mesma ordem do comércio: dono antes de licença. Serializa também a primeira gravação
++      // e aguarda eventual reembolso, sem bloquear o KEY SHARE das FKs de auditoria.
++      const result = await trx.rawQuery(
++        &#x27;SELECT id, is_active FROM users WHERE id = ? FOR NO KEY UPDATE&#x27;,
++        [userId]
++      )
++      const owner = result.rows[0] as { id: number; is_active: boolean } | undefined
++      if (!owner?.is_active) {
++        throw new CommerceError(&#x27;ACCOUNT_INACTIVE&#x27;, &#x27;Esta conta está inativa.&#x27;, 403)
++      }
++      await requireLicense(trx, userId, bookId)
++      // Sem filtrar books.status/deleted_at nem exigir arquivo em disco: a licença
++      // preserva o direito de leitura, mesmo se o catálogo ou o armazenamento mudar.
++      return ReadingProgress.updateOrCreate(
++        { userId, bookId },
++        {
++          position: input.position,
++          percentage: input.percentage.toFixed(2),
++          lastDevice: input.lastDevice,
++          updatedAt: DateTime.utc(),
++        },
++        { client: trx }
++      )
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/transformers/reading_progress_transformer.ts
+@@ -0,0 +1,16 @@
++import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
++import type ReadingProgress from &#x27;#models/reading_progress&#x27;
++
++export default class ReadingProgressTransformer extends BaseTransformer&lt;ReadingProgress&gt; {
++  toObject() {
++    return {
++      id: this.resource.id,
++      userId: this.resource.userId,
++      bookId: this.resource.bookId,
++      position: this.resource.position,
++      percentage: Number(this.resource.percentage),
++      lastDevice: this.resource.lastDevice,
++      updatedAt: this.resource.updatedAt.toUTC().toISO(),
++    }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/validators/reading_progress.ts
+@@ -0,0 +1,11 @@
++import vine from &#x27;@vinejs/vine&#x27;
++
++export const readingProgressBookValidator = vine.create({
++  bookId: vine.number().min(1).max(2_147_483_647).withoutDecimals(),
++})
++
++export const saveReadingProgressValidator = vine.create({
++  position: vine.string().trim().minLength(1).maxLength(2048),
++  percentage: vine.number({ strict: true }).min(0).max(100).decimal([0, 2]),
++  lastDevice: vine.string().trim().minLength(1).maxLength(50),
++})
+--- /dev/null
++++ b/apps/backend/database/migrations/1794240000000_create_reading_progress_table.ts
+@@ -0,0 +1,24 @@
++import { BaseSchema } from &#x27;@adonisjs/lucid/schema&#x27;
++
++export default class extends BaseSchema {
++  protected tableName = &#x27;reading_progress&#x27;
++
++  async up() {
++    this.schema.createTable(this.tableName, (table) =&gt; {
++      table.increments(&#x27;id&#x27;)
++      table.integer(&#x27;book_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;books&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table.integer(&#x27;user_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;users&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table.text(&#x27;position&#x27;).notNullable()
++      table.decimal(&#x27;percentage&#x27;, 8, 2).notNullable()
++      table.string(&#x27;last_device&#x27;, 50).notNullable()
++      table.timestamp(&#x27;updated_at&#x27;, { useTz: true, precision: 3 }).notNullable()
++      table.unique([&#x27;book_id&#x27;, &#x27;user_id&#x27;])
++      table.index([&#x27;book_id&#x27;])
++      table.check(&#x27;percentage &gt;= 0 AND percentage &lt;= 100&#x27;, [], &#x27;reading_progress_percentage_range&#x27;)
++    })
++  }
++
++  async down() {
++    this.schema.dropTableIfExists(this.tableName)
++  }
++}
+--- /dev/null
++++ b/apps/backend/reading_progress.http
+@@ -0,0 +1,57 @@
++@baseUrl = http://127.0.0.1:3333
++@readerToken = COLE_DATA_TOKEN_DO_LEITOR
++@otherReaderToken = COLE_TOKEN_DE_OUTRO_LEITOR
++@bookId = 1
++
++### Login: copiar data.token para readerToken
++POST {{baseUrl}}/api/v1/auth/login
++Content-Type: application/json
++
++{&quot;email&quot;:&quot;reader@livraria.test&quot;,&quot;password&quot;:&quot;DevAutores123!&quot;}
++
++### Escolher um livro da própria biblioteca (compra aprovada ou cortesia)
++GET {{baseUrl}}/api/v1/library
++Authorization: Bearer {{readerToken}}
++
++### Consultar: 200 com data:null antes de salvar pela primeira vez
++GET {{baseUrl}}/api/v1/library/{{bookId}}/progress
++Authorization: Bearer {{readerToken}}
++
++### Salvar: cria ou atualiza o mesmo registro; resposta 200
++PUT {{baseUrl}}/api/v1/library/{{bookId}}/progress
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;position&quot;:&quot;12&quot;,&quot;percentage&quot;:40,&quot;lastDevice&quot;:&quot;web&quot;}
++
++### Continuar em outro dispositivo: mesmo id, posição e percentual novos
++PUT {{baseUrl}}/api/v1/library/{{bookId}}/progress
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;position&quot;:&quot;15&quot;,&quot;percentage&quot;:50,&quot;lastDevice&quot;:&quot;mobile&quot;}
++
++### Voltar para reler também é permitido
++PUT {{baseUrl}}/api/v1/library/{{bookId}}/progress
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;position&quot;:&quot;3&quot;,&quot;percentage&quot;:10,&quot;lastDevice&quot;:&quot;web&quot;}
++
++### Percentual fora da faixa: 422 sem alterar registro
++PUT {{baseUrl}}/api/v1/library/{{bookId}}/progress
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;position&quot;:&quot;3&quot;,&quot;percentage&quot;:101,&quot;lastDevice&quot;:&quot;web&quot;}
++
++### Sem token: 401
++GET {{baseUrl}}/api/v1/library/{{bookId}}/progress
++
++### Outro leitor: 404 sem licença; com licença própria vê somente o próprio progresso
++GET {{baseUrl}}/api/v1/library/{{bookId}}/progress
++Authorization: Bearer {{otherReaderToken}}
++
++### Após reembolso/revogação via commerce.http: o mesmo token passa a receber 404
++GET {{baseUrl}}/api/v1/library/{{bookId}}/progress
++Authorization: Bearer {{readerToken}}
+--- /dev/null
++++ b/apps/backend/tests/functional/reading_progress.spec.ts
+@@ -0,0 +1,356 @@
++import { randomUUID } from &#x27;node:crypto&#x27;
++import { DateTime } from &#x27;luxon&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import User from &#x27;#models/user&#x27;
++import Book from &#x27;#models/book&#x27;
++import License from &#x27;#models/license&#x27;
++
++type Progress = {
++  id: number
++  userId: number
++  bookId: number
++  position: string
++  percentage: number
++  lastDevice: string
++  updatedAt: string
++}
++const url = (bookId: number | string): string =&gt; `/api/v1/library/${bookId}/progress`
++const input = { position: &#x27;12&#x27;, percentage: 40.25, lastDevice: &#x27;web&#x27; }
++function payload(response: { body(): unknown }) {
++  return (response.body() as { data: Progress | null }).data
++}
++async function expectStatus(
++  request: PromiseLike&lt;{ assertStatus(status: number): void }&gt;,
++  status: number
++) {
++  const response = await request
++  response.assertStatus(status)
++}
++async function user(role: User[&#x27;role&#x27;] = &#x27;reader&#x27;, isActive = true) {
++  return User.create({
++    fullName: &#x27;Leitor de teste&#x27;,
++    email: `${randomUUID()}@livraria.test`,
++    password: &#x27;SenhaTeste123!&#x27;,
++    role,
++    isActive,
++  })
++}
++async function book() {
++  return Book.create({
++    title: `Livro ${randomUUID()}`,
++    synopsis: &#x27;Sinopse de teste&#x27;,
++    publisher: &#x27;Editora&#x27;,
++    publicationYear: 2026,
++    pageCount: 30,
++    language: &#x27;pt-BR&#x27;,
++    price: &#x27;20.00&#x27;,
++    status: &#x27;published&#x27;,
++    format: &#x27;pdf&#x27;,
++  })
++}
++async function grant(reader: User, title: Book) {
++  return License.create({
++    userId: reader.id,
++    bookId: title.id,
++    origin: &#x27;courtesy&#x27;,
++    orderId: null,
++    status: &#x27;active&#x27;,
++    grantedAt: DateTime.utc(),
++    revokedAt: null,
++    accessVersion: 1,
++  })
++}
++
++test.group(&#x27;Progresso de leitura | API&#x27;, (group) =&gt; {
++  group.each.setup(() =&gt; testUtils.db().truncate())
++
++  test(&#x27;exige autenticação, conta ativa e parâmetros válidos&#x27;, async ({ client }) =&gt; {
++    const title = await book()
++    await expectStatus(client.get(url(title.id)), 401)
++    await expectStatus(client.put(url(title.id)).json(input), 401)
++    const inactive = await user(&#x27;reader&#x27;, false)
++    await grant(inactive, title)
++    await expectStatus(client.get(url(title.id)).loginAs(inactive), 403)
++    await expectStatus(client.put(url(title.id)).loginAs(inactive).json(input), 403)
++    const reader = await user()
++    for (const id of [&#x27;0&#x27;, &#x27;-1&#x27;, &#x27;abc&#x27;, &#x27;1.5&#x27;, &#x27;2147483648&#x27;]) {
++      await expectStatus(client.get(url(id)).loginAs(reader), 422)
++      await expectStatus(client.put(url(id)).loginAs(reader).json(input), 422)
++    }
++  })
++
++  test(&#x27;consulta vazio, salva e atualiza o mesmo registro inclusive ao voltar na leitura&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    const empty = await client.get(url(title.id)).loginAs(reader)
++    empty.assertStatus(200)
++    assert.isNull(payload(empty))
++    const created = await client.put(url(title.id)).loginAs(reader).json(input)
++    created.assertStatus(200)
++    const first = payload(created)!
++    assert.equal(first.userId, reader.id)
++    assert.equal(first.bookId, title.id)
++    assert.equal(first.percentage, 40.25)
++    assert.isTrue(DateTime.fromISO(first.updatedAt).isValid)
++    const changed = await client.put(url(title.id)).loginAs(reader).json({
++      position: &#x27;  3  &#x27;,
++      percentage: 10,
++      lastDevice: &#x27;  mobile  &#x27;,
++      updatedAt: &#x27;2999-01-01&#x27;,
++    })
++    changed.assertStatus(200)
++    const second = payload(changed)!
++    assert.equal(second.id, first.id)
++    assert.equal(second.position, &#x27;3&#x27;)
++    assert.equal(second.lastDevice, &#x27;mobile&#x27;)
++    assert.equal(second.percentage, 10)
++    assert.isBelow(DateTime.fromISO(second.updatedAt).year, 2999)
++    const read = await client.get(url(title.id)).loginAs(reader)
++    read.assertStatus(200)
++    assert.deepEqual(payload(read), second)
++    assert.lengthOf(await db.from(&#x27;reading_progress&#x27;), 1)
++  })
++
++  test(&#x27;dono vem do token; ninguém consulta ou altera progresso alheio&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const alice = await user()
++    const bob = await user()
++    const admin = await user(&#x27;admin&#x27;)
++    const title = await book()
++    const otherBook = await book()
++    await grant(alice, title)
++    const saved = await client.put(url(title.id)).loginAs(alice).json(input)
++    saved.assertStatus(200)
++    for (const actor of [bob, admin]) {
++      await expectStatus(client.get(url(title.id)).loginAs(actor).qs({ userId: alice.id }), 404)
++      await expectStatus(
++        client
++          .put(url(title.id))
++          .loginAs(actor)
++          .json({ ...input, userId: alice.id }),
++        404
++      )
++    }
++    await expectStatus(client.get(url(otherBook.id)).loginAs(alice), 404)
++    await expectStatus(client.get(url(2147483647)).loginAs(alice), 404)
++    await grant(bob, title)
++    const empty = await client.get(url(title.id)).loginAs(bob).qs({ userId: alice.id })
++    empty.assertStatus(200)
++    assert.isNull(payload(empty))
++    const own = await client
++      .put(url(title.id))
++      .loginAs(bob)
++      .json({
++        ...input,
++        position: &#x27;5&#x27;,
++        userId: alice.id,
++        bookId: otherBook.id,
++        id: payload(saved)!.id,
++      })
++    own.assertStatus(200)
++    assert.equal(payload(own)!.userId, bob.id)
++    assert.equal(payload(own)!.bookId, title.id)
++    const untouched = await client.get(url(title.id)).loginAs(alice)
++    assert.deepEqual(payload(untouched), payload(saved))
++    assert.lengthOf(await db.from(&#x27;reading_progress&#x27;), 2)
++  })
++
++  test(&#x27;valida corpo completo e limites sem modificar o progresso anterior&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    const saved = await client.put(url(title.id)).loginAs(reader).json(input)
++    saved.assertStatus(200)
++    const invalid: object[] = [
++      {},
++      { position: &#x27;1&#x27;, percentage: 1 },
++      ...[-0.01, 100.01, 1.234, &#x27;50&#x27;, null, true].map((percentage) =&gt; ({ ...input, percentage })),
++      ...[&#x27;&#x27;, &#x27;  &#x27;, &#x27;x&#x27;.repeat(2049), 12, null].map((position) =&gt; ({ ...input, position })),
++      ...[&#x27;&#x27;, &#x27;  &#x27;, &#x27;x&#x27;.repeat(51), null].map((lastDevice) =&gt; ({ ...input, lastDevice })),
++    ]
++    for (const body of invalid) {
++      await expectStatus(client.put(url(title.id)).loginAs(reader).json(body), 422)
++    }
++    const read = await client.get(url(title.id)).loginAs(reader)
++    assert.deepEqual(payload(read), payload(saved))
++  })
++
++  test(&#x27;aceita extremos e localização EPUB; licença mantém acesso sem arquivo e com exclusão lógica&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    for (const status of [&#x27;unavailable&#x27;, &#x27;published&#x27;] as const) {
++      title.merge({ status, deletedAt: status === &#x27;published&#x27; ? DateTime.utc() : null })
++      await title.save()
++      const response = await client
++        .put(url(title.id))
++        .loginAs(reader)
++        .json({
++          position: &#x27;epubcfi(/6/2[chapter1]!/4/2/1:0)&#x27;,
++          percentage: status === &#x27;unavailable&#x27; ? 0 : 100,
++          lastDevice: &#x27;x&#x27;.repeat(50),
++        })
++      response.assertStatus(200)
++      assert.equal(payload(response)!.percentage, status === &#x27;unavailable&#x27; ? 0 : 100)
++      await expectStatus(client.get(url(title.id)).loginAs(reader), 200)
++    }
++    await title.refresh()
++    assert.isNull(title.ebookPath)
++  })
++
++  test(&#x27;revogação bloqueia leitura e escrita; reativação recupera o progresso&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    const license = await grant(reader, title)
++    const saved = await client.put(url(title.id)).loginAs(reader).json(input)
++    saved.assertStatus(200)
++    license.merge({ status: &#x27;revoked&#x27;, revokedAt: DateTime.utc(), accessVersion: 2 })
++    await license.save()
++    await expectStatus(client.get(url(title.id)).loginAs(reader), 404)
++    await expectStatus(
++      client
++        .put(url(title.id))
++        .loginAs(reader)
++        .json({ ...input, percentage: 99 }),
++      404
++    )
++    license.merge({ status: &#x27;active&#x27;, revokedAt: null, accessVersion: 3 })
++    await license.save()
++    const restored = await client.get(url(title.id)).loginAs(reader)
++    restored.assertStatus(200)
++    assert.deepEqual(payload(restored), payload(saved))
++  })
++
++  test(&#x27;perfis internos também precisam de licença própria e não recebem acesso global&#x27;, async ({
++    client,
++  }) =&gt; {
++    const title = await book()
++    for (const role of [&#x27;admin&#x27;, &#x27;editor&#x27;, &#x27;support&#x27;] as const) {
++      const actor = await user(role)
++      await expectStatus(client.put(url(title.id)).loginAs(actor).json(input), 404)
++      await grant(actor, title)
++      await expectStatus(client.put(url(title.id)).loginAs(actor).json(input), 200)
++      await expectStatus(client.get(url(title.id)).loginAs(actor), 200)
++    }
++  })
++
++  test(&#x27;salvamentos iniciais concorrentes não duplicam nem misturam campos&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    const responses = await Promise.all(
++      [0, 1, 2, 3, 4, 5].map((index) =&gt;
++        client
++          .put(url(title.id))
++          .loginAs(reader)
++          .json({
++            position: String(index + 1),
++            percentage: index + 1,
++            lastDevice: `device-${index + 1}`,
++          })
++      )
++    )
++    responses.forEach((response) =&gt; response.assertStatus(200))
++    assert.lengthOf(await db.from(&#x27;reading_progress&#x27;), 1)
++    const read = await client.get(url(title.id)).loginAs(reader)
++    const final = payload(read)!
++    assert.equal(final.position, String(final.percentage))
++    assert.equal(final.lastDevice, `device-${final.percentage}`)
++    assert.include(
++      responses.map((response) =&gt; payload(response)!.updatedAt),
++      final.updatedAt
++    )
++  })
++
++  test(&#x27;aguarda revogação concorrente e recusa gravar após ela confirmar&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    const license = await grant(reader, title)
++    const held = await db.transaction()
++    await held.rawQuery(&#x27;SELECT id FROM users WHERE id = ? FOR NO KEY UPDATE&#x27;, [reader.id])
++    await held.from(&#x27;licenses&#x27;).where(&#x27;id&#x27;, license.id).update({
++      status: &#x27;revoked&#x27;,
++      revoked_at: new Date(),
++      access_version: 2,
++    })
++    const writing = client
++      .put(url(title.id))
++      .loginAs(reader)
++      .json(input)
++      .then((response) =&gt; response)
++    try {
++      let waiting = false
++      for (let attempt = 0; attempt &lt; 80 &amp;&amp; !waiting; attempt++) {
++        const result = await db.rawQuery(
++          &quot;SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = &#x27;Lock&#x27; AND (query LIKE &#x27;%FROM users%&#x27; OR query LIKE &#x27;%licenses%&#x27;)) AS waiting&quot;
++        )
++        waiting = result.rows[0].waiting
++        if (!waiting) await new Promise((resolve) =&gt; setTimeout(resolve, 25))
++      }
++      assert.isTrue(waiting, &#x27;salvamento deve aguardar a revogação em andamento&#x27;)
++      await held.commit()
++      await expectStatus(writing, 404)
++      assert.isEmpty(await db.from(&#x27;reading_progress&#x27;))
++    } finally {
++      if (!held.isCompleted) await held.rollback()
++      await writing
++    }
++  })
++
++  test(&#x27;banco também garante faixa do percentual, unicidade e integridade das referências&#x27;, async ({
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    const row = {
++      user_id: reader.id,
++      book_id: title.id,
++      position: &#x27;1&#x27;,
++      percentage: 0,
++      last_device: &#x27;web&#x27;,
++      updated_at: new Date(),
++    }
++    for (const percentage of [-1, 101]) {
++      await assert.rejects(
++        () =&gt; db.table(&#x27;reading_progress&#x27;).insert({ ...row, percentage }),
++        /reading_progress_percentage_range/
++      )
++    }
++    await assert.rejects(
++      () =&gt; db.table(&#x27;reading_progress&#x27;).insert({ ...row, book_id: 2147483647 }),
++      /foreign key constraint/
++    )
++    await db.table(&#x27;reading_progress&#x27;).insert(row)
++    await assert.rejects(
++      () =&gt; db.table(&#x27;reading_progress&#x27;).insert(row),
++      /reading_progress_book_id_user_id_unique/
++    )
++    await assert.rejects(
++      () =&gt; db.from(&#x27;books&#x27;).where(&#x27;id&#x27;, title.id).delete(),
++      /foreign key constraint/
++    )
++  })
++})
+--- /dev/null
++++ b/docs/09-progresso-leitura.md
+@@ -0,0 +1,131 @@
++# Progresso de leitura
++
++A API salva a posição e o percentual de leitura de um livro para o usuário
++autenticado. Um par livro/usuário possui somente um registro. O painel atual
++continua sendo administrativo; esta etapa não inclui uma tela de leitura.
++
++## Preparar no Codespaces
++
++Depois que esta etapa estiver commitada e disponível na sua branch, pare a API
++com `Ctrl+C`, atualize o checkout e, no backend, execute:
++
++```bash
++cd /workspaces/projeto_formacao_lamcos/apps/backend
++node ./ace.js migration:run
++npm run dev
++```
++
++A migration `1794240000000_create_reading_progress_table.ts` adiciona somente
++`reading_progress`. Não recrie o banco nem reverta migrations existentes. O comando
++também gera `ReadingProgressSchema` em `database/schema.ts`. Não há dependências
++novas, alteração no `.env` ou necessidade de rodar o seeder novamente.
++
++## Contrato
++
++| Método | Rota | Comportamento |
++|---|---|---|
++| GET | `/api/v1/library/:bookId/progress` | Consulta somente o próprio progresso |
++| PUT | `/api/v1/library/:bookId/progress` | Cria ou substitui a posição, percentual e dispositivo do próprio progresso |
++
++Ambos exigem `Authorization: Bearer TOKEN`, conta ativa e licença própria ativa
++para o livro. Administrador, editor e atendimento também precisam de licença
++própria; não há uma consulta global de progressos.
++
++Antes do primeiro salvamento, GET retorna `200 {&quot;data&quot;:null}`. PUT retorna 200
++tanto ao criar quanto ao atualizar. As respostas do recurso contêm:
++
++```json
++{
++  &quot;data&quot;: {
++    &quot;id&quot;: 1,
++    &quot;userId&quot;: 4,
++    &quot;bookId&quot;: 2,
++    &quot;position&quot;: &quot;12&quot;,
++    &quot;percentage&quot;: 40,
++    &quot;lastDevice&quot;: &quot;web&quot;,
++    &quot;updatedAt&quot;: &quot;2026-11-09T16:00:00.123Z&quot;
++  }
++}
++```
++
++O corpo completo de PUT possui três campos obrigatórios:
++
++```json
++{&quot;position&quot;:&quot;12&quot;,&quot;percentage&quot;:40,&quot;lastDevice&quot;:&quot;web&quot;}
++```
++
++- `position`: texto de 1 a 2048 caracteres depois de remover espaços nas pontas.
++  Pode representar uma página (`&quot;12&quot;`) ou CFI de EPUB
++  (`&quot;epubcfi(/6/2[chapter1]!/4/2/1:0)&quot;`). É uma localização opaca: a API armazena
++  o texto, sem verificar se a página/CFI existe no arquivo. Essa interpretação
++  pertence à integração com o leitor visual futuro.
++- `percentage`: número JSON de 0 a 100, inclusive, com até duas casas decimais.
++  `&quot;40&quot;`, como string, não é aceito. Retornar de 50 para 10 é permitido para reler.
++- `lastDevice`: texto de 1 a 50 caracteres depois de aparar espaços. Exemplos:
++  `web`, `mobile`, `tablet`. Não há uma lista fechada nem identificação confiável
++  do dispositivo; é somente a informação fornecida pelo cliente.
++
++Usuário vem do token e livro vem da rota. Enviar `userId`, `bookId`, `id` ou
++`updatedAt` no corpo não troca a identidade, o livro nem o horário do registro.
++GET e PUT enviam `Cache-Control: private, no-store`.
++
++## Última gravação e acesso
++
++A última gravação processada pelo servidor prevalece (*last write wins*), sem
++priorizar o maior percentual. As operações de salvamento do mesmo usuário são
++serializadas na mesma ordem de locks usada em pedidos/licenças. Após aguardar uma
++revogação concorrente, a gravação revalida a licença antes de salvar. A unicidade
++do banco também impede dois progressos para o mesmo par livro/usuário.
++
++`updatedAt` é gerado no servidor e serializado em UTC. A coluna guarda
++milissegundos, em vez da precisão de segundos do diagrama. O cliente não escolhe
++esse horário. Não há sincronização offline por data do aparelho: um envio antigo
++que chegar depois pode substituir a posição mais recente, conforme essa regra.
++O leitor futuro deve evitar envios simultâneos desnecessários e agrupar o
++salvamento de posição, percentual e dispositivo em um único PUT.
++
++Sem licença ativa, ambos retornam `404 LIBRARY_BOOK_NOT_FOUND`, mesmo se o livro
++existir ou houver progresso antigo. Revogação/reembolso bloqueia leitura e escrita
++sem apagar o registro. Reativar a licença permite recuperar o progresso anterior.
++Livro indisponível/excluído logicamente continua acessível para quem mantém licença.
++A existência física do e-book não é exigida para consultar/salvar a posição.
++
++Sem token: 401. Conta inativa: 403. Parâmetro/corpo inválido: 422, sem alteração
++parcial. Não existe DELETE; para reiniciar, envie posição inicial e percentual 0.
++O progresso é pessoal e não gera um log de auditoria administrativa a cada gravação.
++
++## Arquivos e fluxo
++
++1. `start/routes.ts`: registra as duas rotas no grupo autenticado da biblioteca.
++2. `app/validators/reading_progress.ts`: valida ID, posição, percentual e dispositivo.
++3. `app/controllers/reading_progress_controller.ts`: usa a identidade autenticada,
++   chama o serviço e formata erros/respostas.
++4. `app/services/reading_progress_service.ts`: verifica licença e, em transação,
++   cria/atualiza o registro com bloqueios para concorrência.
++5. `app/models/reading_progress.ts`: herda o schema gerado e fixa o nome singular
++   `reading_progress`, evitando a pluralização automática do Lucid.
++6. `app/transformers/reading_progress_transformer.ts`: retorna percentual numérico
++   e data UTC, sem depender da representação decimal do PostgreSQL.
++7. `database/migrations/1794240000000_create_reading_progress_table.ts`: campos do
++   diagrama, FKs RESTRICT, índice de livro, unique composto e CHECK 0–100.
++
++## Testar manualmente
++
++Use `apps/backend/reading_progress.http` com a extensão REST Client ou copie as
++requisições para seu cliente HTTP. Escolha o `bookId` da própria biblioteca após
++uma compra aprovada ou cortesia (exemplos em `commerce.http`).
++
++1. Consulte antes do primeiro salvamento: 200 e `data:null`.
++2. Salve posição `&quot;12&quot;`, percentual 40 e dispositivo `web`: 200.
++3. Consulte novamente e confirme os campos. Atualize para outra posição e
++   `mobile`; o `id` deve permanecer igual. Experimente diminuir o percentual.
++4. Envie percentual 101: 422. Consulte e confirme que nada foi alterado.
++5. Sem token: 401. Outro leitor sem licença: 404. Com licença própria, esse leitor
++   consulta o próprio registro ou `null`, nunca o de outra pessoa.
++6. Revogue a cortesia ou reembolse a compra: GET e PUT recebem 404. Uma nova
++   licença ativa permite recuperar o registro anterior.
++
++Os testes automatizados estão em `tests/functional/reading_progress.spec.ts`.
++Eles exigem banco de testes separado e vazio; não execute a suíte no banco de
++desenvolvimento. Veja a evidência e as limitações da etapa em
++`docs/orelha/reviews/progresso-leitura/VERIFICACAO.md`.
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

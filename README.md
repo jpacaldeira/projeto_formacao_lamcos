@@ -77,6 +77,10 @@ cortesias, reembolsos e biblioteca pessoal. O arquivo é acessado por URL assina
 de cinco minutos junto com token e licença ativa. Os exemplos dessa etapa estão
 em `apps/backend/commerce.http`; consulte `docs/08-pedidos-licencas-biblioteca.md`.
 
+O progresso de leitura pode ser consultado e salvo por livro da própria biblioteca,
+com licença ativa, posição, percentual e último dispositivo. Os exemplos estão em
+`apps/backend/reading_progress.http`; consulte `docs/09-progresso-leitura.md`.
+
 ## Documentação
 
 - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
@@ -87,4 +91,5 @@ em `apps/backend/commerce.http`; consulte `docs/08-pedidos-licencas-biblioteca.m
 - `docs/06-painel-catalogo.md`: painel visual em `/painel` para experimentar os três CRUDs
 - `docs/07-upload-livros.md`: envio, substituição e remoção de capa/e-book pelo painel e API
 - `docs/08-pedidos-licencas-biblioteca.md`: compra simulada, cortesia, reembolso, biblioteca e acesso protegido
+- `docs/09-progresso-leitura.md`: posição e percentual por leitor/livro, licença ativa e exemplos HTTP
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

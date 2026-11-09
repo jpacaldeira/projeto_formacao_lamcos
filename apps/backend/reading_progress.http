@@ -1,0 +1,57 @@
+@baseUrl = http://127.0.0.1:3333
+@readerToken = COLE_DATA_TOKEN_DO_LEITOR
+@otherReaderToken = COLE_TOKEN_DE_OUTRO_LEITOR
+@bookId = 1
+
+### Login: copiar data.token para readerToken
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email":"reader@livraria.test","password":"DevAutores123!"}
+
+### Escolher um livro da própria biblioteca (compra aprovada ou cortesia)
+GET {{baseUrl}}/api/v1/library
+Authorization: Bearer {{readerToken}}
+
+### Consultar: 200 com data:null antes de salvar pela primeira vez
+GET {{baseUrl}}/api/v1/library/{{bookId}}/progress
+Authorization: Bearer {{readerToken}}
+
+### Salvar: cria ou atualiza o mesmo registro; resposta 200
+PUT {{baseUrl}}/api/v1/library/{{bookId}}/progress
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"position":"12","percentage":40,"lastDevice":"web"}
+
+### Continuar em outro dispositivo: mesmo id, posição e percentual novos
+PUT {{baseUrl}}/api/v1/library/{{bookId}}/progress
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"position":"15","percentage":50,"lastDevice":"mobile"}
+
+### Voltar para reler também é permitido
+PUT {{baseUrl}}/api/v1/library/{{bookId}}/progress
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"position":"3","percentage":10,"lastDevice":"web"}
+
+### Percentual fora da faixa: 422 sem alterar registro
+PUT {{baseUrl}}/api/v1/library/{{bookId}}/progress
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"position":"3","percentage":101,"lastDevice":"web"}
+
+### Sem token: 401
+GET {{baseUrl}}/api/v1/library/{{bookId}}/progress
+
+### Outro leitor: 404 sem licença; com licença própria vê somente o próprio progresso
+GET {{baseUrl}}/api/v1/library/{{bookId}}/progress
+Authorization: Bearer {{otherReaderToken}}
+
+### Após reembolso/revogação via commerce.http: o mesmo token passa a receber 404
+GET {{baseUrl}}/api/v1/library/{{bookId}}/progress
+Authorization: Bearer {{readerToken}}

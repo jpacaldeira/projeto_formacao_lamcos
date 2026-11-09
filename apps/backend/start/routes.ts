@@ -30,6 +30,7 @@ router
     const Orders = () => import('#controllers/orders_controller')
     const Licenses = () => import('#controllers/licenses_controller')
     const Library = () => import('#controllers/library_controller')
+    const ReadingProgress = () => import('#controllers/reading_progress_controller')
     router
       .group(() => {
         const financial = middleware.role({ allow: ['reader', 'admin', 'support'] })
@@ -47,6 +48,8 @@ router
         router.post('licenses/:id/revoke', [Licenses, 'revoke']).use(admin)
         router.get('library', [Library, 'index'])
         router.get('library/:bookId', [Library, 'show'])
+        router.get('library/:bookId/progress', [ReadingProgress, 'show'])
+        router.put('library/:bookId/progress', [ReadingProgress, 'save'])
         router.post('library/:bookId/access', [Library, 'access'])
         router.get('library/:bookId/file', [Library, 'file']).as('library.file')
       })

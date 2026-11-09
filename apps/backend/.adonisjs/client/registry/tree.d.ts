@@ -38,6 +38,10 @@ export interface ApiDefinition {
     access: typeof routes['library.access']
     file: typeof routes['library.file']
   }
+  readingProgress: {
+    show: typeof routes['reading_progress.show']
+    save: typeof routes['reading_progress.save']
+  }
   authors: {
     photo: typeof routes['authors.photo']
     removePhoto: typeof routes['authors.remove_photo']

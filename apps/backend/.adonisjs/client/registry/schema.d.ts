@@ -242,6 +242,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/library_controller').default['show']>>>
     }
   }
+  'reading_progress.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/library/:bookId/progress'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/reading_progress').readingProgressBookValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reading_progress_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reading_progress_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reading_progress_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'reading_progress.save': {
+    methods: ["PUT"]
+    pattern: '/api/v1/library/:bookId/progress'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/reading_progress').saveReadingProgressValidator)>|InferInput<(typeof import('#validators/reading_progress').readingProgressBookValidator)>>
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/reading_progress').saveReadingProgressValidator)>|InferInput<(typeof import('#validators/reading_progress').readingProgressBookValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reading_progress_controller').default['save']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reading_progress_controller').default['save']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reading_progress_controller').default['save']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'library.access': {
     methods: ["POST"]
     pattern: '/api/v1/library/:bookId/access'

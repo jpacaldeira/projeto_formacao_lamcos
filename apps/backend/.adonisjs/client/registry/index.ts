@@ -116,6 +116,18 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"]],
     types: placeholder as Registry['library.show']['types'],
   },
+  'reading_progress.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/library/:bookId/progress',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"progress"]],
+    types: placeholder as Registry['reading_progress.show']['types'],
+  },
+  'reading_progress.save': {
+    methods: ["PUT"],
+    pattern: '/api/v1/library/:bookId/progress',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"progress"]],
+    types: placeholder as Registry['reading_progress.save']['types'],
+  },
   'library.access': {
     methods: ["POST"],
     pattern: '/api/v1/library/:bookId/access',
