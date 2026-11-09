@@ -38,6 +38,12 @@ const routes = {
     tokens: [[0,"painel"],[0,"app.js"]],
     types: placeholder as Registry['panel.script']['types'],
   },
+  'reviews.public_index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/catalog/books/:id/reviews',
+    tokens: [[0,"api"],[0,"v1"],[0,"catalog"],[0,"books"],[1,"id"],[0,"reviews"]],
+    types: placeholder as Registry['reviews.public_index']['types'],
+  },
   'catalog.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/catalog/books',
@@ -49,6 +55,48 @@ const routes = {
     pattern: '/api/v1/catalog/books/:id',
     tokens: [[0,"api"],[0,"v1"],[0,"catalog"],[0,"books"],[1,"id"]],
     types: placeholder as Registry['catalog.show']['types'],
+  },
+  'reviews.own': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/library/:bookId/review',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"review"]],
+    types: placeholder as Registry['reviews.own']['types'],
+  },
+  'reviews.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/library/:bookId/review',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"review"]],
+    types: placeholder as Registry['reviews.store']['types'],
+  },
+  'reviews.update': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/library/:bookId/review',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"review"]],
+    types: placeholder as Registry['reviews.update']['types'],
+  },
+  'reviews.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/library/:bookId/review',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"review"]],
+    types: placeholder as Registry['reviews.destroy']['types'],
+  },
+  'reviews.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/reviews',
+    tokens: [[0,"api"],[0,"v1"],[0,"reviews"]],
+    types: placeholder as Registry['reviews.index']['types'],
+  },
+  'reviews.hide': {
+    methods: ["POST"],
+    pattern: '/api/v1/reviews/:id/hide',
+    tokens: [[0,"api"],[0,"v1"],[0,"reviews"],[1,"id"],[0,"hide"]],
+    types: placeholder as Registry['reviews.hide']['types'],
+  },
+  'reviews.restore': {
+    methods: ["POST"],
+    pattern: '/api/v1/reviews/:id/restore',
+    tokens: [[0,"api"],[0,"v1"],[0,"reviews"],[1,"id"],[0,"restore"]],
+    types: placeholder as Registry['reviews.restore']['types'],
   },
   'orders.index': {
     methods: ["GET","HEAD"],

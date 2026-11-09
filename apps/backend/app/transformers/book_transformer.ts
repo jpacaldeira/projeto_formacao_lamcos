@@ -23,6 +23,7 @@ export interface BookResource {
   status: Book['status']
   coverUrl: string | null
   hasEbook: boolean
+  averageRating: number | null
   authorIds: number[]
   categoryIds: number[]
   createdAt: string
@@ -46,6 +47,7 @@ export async function toBookResource(book: Book, relations: BookRelations): Prom
     status: book.status,
     coverUrl: book.coverPath ? await drive.use('bookCovers').getUrl(book.coverPath) : null,
     hasEbook: Boolean(book.ebookPath),
+    averageRating: book.averageRating ? Number(book.averageRating) : null,
     authorIds: relations.authorIds,
     categoryIds: relations.categoryIds,
     createdAt: book.createdAt.toISO() ?? book.createdAt.toString(),

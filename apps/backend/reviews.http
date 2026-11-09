@@ -1,0 +1,75 @@
+@baseUrl = http://127.0.0.1:3333
+@readerToken = COLE_TOKEN_DO_LEITOR
+@supportToken = COLE_TOKEN_DO_ATENDIMENTO
+@bookId = 1
+@reviewId = 1
+
+### Login leitor: copiar data.token
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email":"reader@livraria.test","password":"DevAutores123!"}
+
+### Login atendimento: copiar data.token para supportToken
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email":"support@livraria.test","password":"DevAutores123!"}
+
+### Escolher livro da biblioteca com licença ativa
+GET {{baseUrl}}/api/v1/library
+Authorization: Bearer {{readerToken}}
+
+### Avaliação própria: 200, data:null antes de criar
+GET {{baseUrl}}/api/v1/library/{{bookId}}/review
+Authorization: Bearer {{readerToken}}
+
+### Criar: 201; copiar data.id para reviewId; repetir retorna409
+POST {{baseUrl}}/api/v1/library/{{bookId}}/review
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"rating":5,"comment":"Gostei bastante da leitura."}
+
+### Público: somente avaliações visíveis, em livros publicados
+GET {{baseUrl}}/api/v1/catalog/books/{{bookId}}/reviews?perPage=10
+
+### Conferir averageRating na representação do livro
+GET {{baseUrl}}/api/v1/catalog/books/{{bookId}}
+
+### Editar própria avaliação: 200; campo omitido é preservado
+PATCH {{baseUrl}}/api/v1/library/{{bookId}}/review
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"rating":4,"comment":null}
+
+### Nota inválida: 422
+PATCH {{baseUrl}}/api/v1/library/{{bookId}}/review
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"rating":6}
+
+### Listagem administrativa (leitor/editor recebem403)
+GET {{baseUrl}}/api/v1/reviews?bookId={{bookId}}&moderationStatus=visible&perPage=10
+Authorization: Bearer {{supportToken}}
+
+### Ocultar com motivo: 200; média recalculada e moderação auditada
+POST {{baseUrl}}/api/v1/reviews/{{reviewId}}/hide
+Authorization: Bearer {{supportToken}}
+Content-Type: application/json
+
+{"reason":"Comentário inadequado para publicação."}
+
+### Autor ainda vê a própria oculta; editar não a torna visível
+GET {{baseUrl}}/api/v1/library/{{bookId}}/review
+Authorization: Bearer {{readerToken}}
+
+### Restaurar visibilidade: 200, média recalculada e auditoria registrada
+POST {{baseUrl}}/api/v1/reviews/{{reviewId}}/restore
+Authorization: Bearer {{supportToken}}
+
+### Autor exclui: 204; permitido mesmo após perder licença; staff não exclui
+DELETE {{baseUrl}}/api/v1/library/{{bookId}}/review
+Authorization: Bearer {{readerToken}}

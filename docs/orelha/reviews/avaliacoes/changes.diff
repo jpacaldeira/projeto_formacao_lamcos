@@ -1,0 +1,1349 @@
+diff --git a/README.md b/README.md
+index fb8b57a..7e95306 100644
+--- a/README.md
++++ b/README.md
+@@ -85,6 +85,9 @@ Marcações privadas incluem marcadores, destaques e notas, com licença ativa e
+ vários registros por livro/leitor. Os exemplos estão em `apps/backend/annotations.http`;
+ consulte `docs/10-anotacoes.md`.
+ 
++Avaliações incluem nota, comentário, moderação auditada e média das avaliações
++visíveis. Exemplos em `apps/backend/reviews.http`; guia em `docs/11-avaliacoes.md`.
++
+ ## Documentação
+ 
+ - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
+@@ -97,4 +100,5 @@ consulte `docs/10-anotacoes.md`.
+ - `docs/08-pedidos-licencas-biblioteca.md`: compra simulada, cortesia, reembolso, biblioteca e acesso protegido
+ - `docs/09-progresso-leitura.md`: posição e percentual por leitor/livro, licença ativa e exemplos HTTP
+ - `docs/10-anotacoes.md`: marcadores, destaques, notas e privacidade por leitor
++- `docs/11-avaliacoes.md`: avaliações próprias, moderação e nota média dos livros
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/.adonisjs/client/data.d.ts b/apps/backend/.adonisjs/client/data.d.ts
+index 287ff12..9f99b13 100644
+--- a/apps/backend/.adonisjs/client/data.d.ts
++++ b/apps/backend/.adonisjs/client/data.d.ts
+@@ -12,6 +12,7 @@ import type CategoryTransformer from '#transformers/category_transformer'
+ import type LicenseTransformer from '#transformers/license_transformer'
+ import type OrderTransformer from '#transformers/order_transformer'
+ import type ReadingProgressTransformer from '#transformers/reading_progress_transformer'
++import type ReviewTransformer from '#transformers/review_transformer'
+ import type UserTransformer from '#transformers/user_transformer'
+ 
+ export namespace Data {
+@@ -43,6 +44,10 @@ export namespace Data {
+   export namespace ReadingProgress {
+     export type Variants = InferVariants<ReadingProgressTransformer>
+   }
++  export type Review = InferData<ReviewTransformer>
++  export namespace Review {
++    export type Variants = InferVariants<ReviewTransformer>
++  }
+   export type User = InferData<UserTransformer>
+   export namespace User {
+     export type Variants = InferVariants<UserTransformer>
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index 20ff0a9..fb8f494 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -38,6 +38,12 @@ const routes = {
+     tokens: [[0,"painel"],[0,"app.js"]],
+     types: placeholder as Registry['panel.script']['types'],
+   },
++  'reviews.public_index': {
++    methods: ["GET","HEAD"],
++    pattern: '/api/v1/catalog/books/:id/reviews',
++    tokens: [[0,"api"],[0,"v1"],[0,"catalog"],[0,"books"],[1,"id"],[0,"reviews"]],
++    types: placeholder as Registry['reviews.public_index']['types'],
++  },
+   'catalog.index': {
+     methods: ["GET","HEAD"],
+     pattern: '/api/v1/catalog/books',
+@@ -50,6 +56,48 @@ const routes = {
+     tokens: [[0,"api"],[0,"v1"],[0,"catalog"],[0,"books"],[1,"id"]],
+     types: placeholder as Registry['catalog.show']['types'],
+   },
++  'reviews.own': {
++    methods: ["GET","HEAD"],
++    pattern: '/api/v1/library/:bookId/review',
++    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"review"]],
++    types: placeholder as Registry['reviews.own']['types'],
++  },
++  'reviews.store': {
++    methods: ["POST"],
++    pattern: '/api/v1/library/:bookId/review',
++    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"review"]],
++    types: placeholder as Registry['reviews.store']['types'],
++  },
++  'reviews.update': {
++    methods: ["PATCH"],
++    pattern: '/api/v1/library/:bookId/review',
++    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"review"]],
++    types: placeholder as Registry['reviews.update']['types'],
++  },
++  'reviews.destroy': {
++    methods: ["DELETE"],
++    pattern: '/api/v1/library/:bookId/review',
++    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"review"]],
++    types: placeholder as Registry['reviews.destroy']['types'],
++  },
++  'reviews.index': {
++    methods: ["GET","HEAD"],
++    pattern: '/api/v1/reviews',
++    tokens: [[0,"api"],[0,"v1"],[0,"reviews"]],
++    types: placeholder as Registry['reviews.index']['types'],
++  },
++  'reviews.hide': {
++    methods: ["POST"],
++    pattern: '/api/v1/reviews/:id/hide',
++    tokens: [[0,"api"],[0,"v1"],[0,"reviews"],[1,"id"],[0,"hide"]],
++    types: placeholder as Registry['reviews.hide']['types'],
++  },
++  'reviews.restore': {
++    methods: ["POST"],
++    pattern: '/api/v1/reviews/:id/restore',
++    tokens: [[0,"api"],[0,"v1"],[0,"reviews"],[1,"id"],[0,"restore"]],
++    types: placeholder as Registry['reviews.restore']['types'],
++  },
+   'orders.index': {
+     methods: ["GET","HEAD"],
+     pattern: '/api/v1/orders',
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 5ef55df..5024fa7 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -73,6 +73,19 @@ export interface Registry {
+       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
+     }
+   }
++  'reviews.public_index': {
++    methods: ["GET","HEAD"]
++    pattern: '/api/v1/catalog/books/:id/reviews'
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQueryForGet<InferInput<(typeof import('#validators/review').reviewPageValidator)>|InferInput<(typeof import('#validators/review').reviewIdValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['publicIndex']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['publicIndex']>>> | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['publicIndex']>>> | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
+   'catalog.index': {
+     methods: ["GET","HEAD"]
+     pattern: '/api/v1/catalog/books'
+@@ -99,6 +112,97 @@ export interface Registry {
+       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+     }
+   }
++  'reviews.own': {
++    methods: ["GET","HEAD"]
++    pattern: '/api/v1/library/:bookId/review'
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: ExtractQueryForGet<InferInput<(typeof import('#validators/review').reviewBookValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['own']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['own']>>> | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['own']>>> | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  'reviews.store': {
++    methods: ["POST"]
++    pattern: '/api/v1/library/:bookId/review'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/review').createReviewValidator)>>
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: ExtractQuery<InferInput<(typeof import('#validators/review').createReviewValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['store']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  'reviews.update': {
++    methods: ["PATCH"]
++    pattern: '/api/v1/library/:bookId/review'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/review').updateReviewValidator)>>
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: ExtractQuery<InferInput<(typeof import('#validators/review').updateReviewValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['update']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  'reviews.destroy': {
++    methods: ["DELETE"]
++    pattern: '/api/v1/library/:bookId/review'
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: {}
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['destroy']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['destroy']>>>
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['destroy']>>>
++    }
++  }
++  'reviews.index': {
++    methods: ["GET","HEAD"]
++    pattern: '/api/v1/reviews'
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: ExtractQueryForGet<InferInput<(typeof import('#validators/review').listReviewsValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['index']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  'reviews.hide': {
++    methods: ["POST"]
++    pattern: '/api/v1/reviews/:id/hide'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/review').hideReviewValidator)>>
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery<InferInput<(typeof import('#validators/review').hideReviewValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['hide']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['hide']>>> | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['hide']>>> | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  'reviews.restore': {
++    methods: ["POST"]
++    pattern: '/api/v1/reviews/:id/restore'
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: {}
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['restore']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['restore']>>>
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['restore']>>>
++    }
++  }
+   'orders.index': {
+     methods: ["GET","HEAD"]
+     pattern: '/api/v1/orders'
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index 0738bf7..429541b 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -15,6 +15,16 @@ export interface ApiDefinition {
+     styles: typeof routes['panel.styles']
+     script: typeof routes['panel.script']
+   }
++  reviews: {
++    publicIndex: typeof routes['reviews.public_index']
++    own: typeof routes['reviews.own']
++    store: typeof routes['reviews.store']
++    update: typeof routes['reviews.update']
++    destroy: typeof routes['reviews.destroy']
++    index: typeof routes['reviews.index']
++    hide: typeof routes['reviews.hide']
++    restore: typeof routes['reviews.restore']
++  }
+   catalog: {
+     index: typeof routes['catalog.index']
+     show: typeof routes['catalog.show']
+diff --git a/apps/backend/.adonisjs/server/controllers.ts b/apps/backend/.adonisjs/server/controllers.ts
+index e9d3219..55533fe 100644
+--- a/apps/backend/.adonisjs/server/controllers.ts
++++ b/apps/backend/.adonisjs/server/controllers.ts
+@@ -18,4 +18,5 @@ export const controllers = {
+   Panel: () => import('#controllers/panel_controller'),
+   Profile: () => import('#controllers/profile_controller'),
+   ReadingProgress: () => import('#controllers/reading_progress_controller'),
++  Reviews: () => import('#controllers/reviews_controller'),
+ }
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 27eb6fd..0c7b356 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -9,8 +9,16 @@ export type ScannedRoutes = {
+     'panel.index': { paramsTuple?: []; params?: {} }
+     'panel.styles': { paramsTuple?: []; params?: {} }
+     'panel.script': { paramsTuple?: []; params?: {} }
++    'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'catalog.index': { paramsTuple?: []; params?: {} }
+     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'reviews.own': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
++    'reviews.store': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
++    'reviews.update': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
++    'reviews.destroy': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
++    'reviews.index': { paramsTuple?: []; params?: {} }
++    'reviews.hide': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'reviews.restore': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'orders.index': { paramsTuple?: []; params?: {} }
+     'orders.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'orders.store': { paramsTuple?: []; params?: {} }
+@@ -64,8 +72,11 @@ export type ScannedRoutes = {
+     'panel.index': { paramsTuple?: []; params?: {} }
+     'panel.styles': { paramsTuple?: []; params?: {} }
+     'panel.script': { paramsTuple?: []; params?: {} }
++    'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'catalog.index': { paramsTuple?: []; params?: {} }
+     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'reviews.own': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
++    'reviews.index': { paramsTuple?: []; params?: {} }
+     'orders.index': { paramsTuple?: []; params?: {} }
+     'orders.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'licenses.index': { paramsTuple?: []; params?: {} }
+@@ -89,8 +100,11 @@ export type ScannedRoutes = {
+     'panel.index': { paramsTuple?: []; params?: {} }
+     'panel.styles': { paramsTuple?: []; params?: {} }
+     'panel.script': { paramsTuple?: []; params?: {} }
++    'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'catalog.index': { paramsTuple?: []; params?: {} }
+     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'reviews.own': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
++    'reviews.index': { paramsTuple?: []; params?: {} }
+     'orders.index': { paramsTuple?: []; params?: {} }
+     'orders.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'licenses.index': { paramsTuple?: []; params?: {} }
+@@ -109,6 +123,9 @@ export type ScannedRoutes = {
+     'profile.profile.show': { paramsTuple?: []; params?: {} }
+   }
+   POST: {
++    'reviews.store': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
++    'reviews.hide': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'reviews.restore': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'orders.store': { paramsTuple?: []; params?: {} }
+     'orders.simulate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'orders.cancel': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+@@ -127,20 +144,15 @@ export type ScannedRoutes = {
+     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
+     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
+   }
+-  PUT: {
+-    'reading_progress.save': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+-    'annotations.update': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
+-    'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+-    'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+-    'books.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+-  }
+   PATCH: {
++    'reviews.update': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+     'annotations.partial_update': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
+     'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+   }
+   DELETE: {
++    'reviews.destroy': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+     'annotations.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
+     'authors.remove_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'authors.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+@@ -149,6 +161,13 @@ export type ScannedRoutes = {
+     'book_media.remove_ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+   }
++  PUT: {
++    'reading_progress.save': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
++    'annotations.update': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
++    'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'books.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++  }
+ }
+ declare module '@adonisjs/core/types/http' {
+   export interface RoutesList extends ScannedRoutes {}
+diff --git a/apps/backend/app/transformers/book_transformer.ts b/apps/backend/app/transformers/book_transformer.ts
+index 9063123..9fb1058 100644
+--- a/apps/backend/app/transformers/book_transformer.ts
++++ b/apps/backend/app/transformers/book_transformer.ts
+@@ -23,6 +23,7 @@ export interface BookResource {
+   status: Book['status']
+   coverUrl: string | null
+   hasEbook: boolean
++  averageRating: number | null
+   authorIds: number[]
+   categoryIds: number[]
+   createdAt: string
+@@ -46,6 +47,7 @@ export async function toBookResource(book: Book, relations: BookRelations): Prom
+     status: book.status,
+     coverUrl: book.coverPath ? await drive.use('bookCovers').getUrl(book.coverPath) : null,
+     hasEbook: Boolean(book.ebookPath),
++    averageRating: book.averageRating ? Number(book.averageRating) : null,
+     authorIds: relations.authorIds,
+     categoryIds: relations.categoryIds,
+     createdAt: book.createdAt.toISO() ?? book.createdAt.toString(),
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index ae4a2c0..76a1af5 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -257,6 +257,29 @@ export class ReadingProgressSchema extends BaseModel {
+   declare userId: number
+ }
+ 
++export class ReviewSchema extends BaseModel {
++  static $columns = ['bookId', 'comment', 'createdAt', 'hiddenReason', 'id', 'moderationStatus', 'rating', 'updatedAt', 'userId'] as const
++  $columns = ReviewSchema.$columns
++  @column()
++  declare bookId: number
++  @column()
++  declare comment: string | null
++  @column.dateTime({ autoCreate: true })
++  declare createdAt: DateTime
++  @column()
++  declare hiddenReason: string | null
++  @column({ isPrimary: true })
++  declare id: number
++  @column()
++  declare moderationStatus: 'visible' | 'hidden'
++  @column()
++  declare rating: number
++  @column.dateTime({ autoCreate: true, autoUpdate: true })
++  declare updatedAt: DateTime
++  @column()
++  declare userId: number
++}
++
+ export class UserSchema extends BaseModel {
+   static $columns = ['createdAt', 'email', 'fullName', 'id', 'isActive', 'password', 'role', 'updatedAt'] as const
+   $columns = UserSchema.$columns
+diff --git a/apps/backend/database/schema_rules.ts b/apps/backend/database/schema_rules.ts
+index f05846f..e89d2c9 100644
+--- a/apps/backend/database/schema_rules.ts
++++ b/apps/backend/database/schema_rules.ts
+@@ -2,6 +2,11 @@ import { type SchemaRules } from '@adonisjs/lucid/types/schema_generator'
+ 
+ export default {
+   tables: {
++    reviews: {
++      columns: {
++        moderation_status: { decorators: [{ name: '@column' }], tsType: "'visible' | 'hidden'" },
++      },
++    },
+     annotations: {
+       columns: {
+         type: { decorators: [{ name: '@column' }], tsType: "'bookmark' | 'highlight'" },
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 3e5feec..244a4f4 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -24,6 +24,8 @@ router.get('/painel/app.js', [Panel, 'script'])
+ router
+   .group(() => {
+     const Catalog = () => import('#controllers/catalog_controller')
++    const Reviews = () => import('#controllers/reviews_controller')
++    router.get('catalog/books/:id/reviews', [Reviews, 'publicIndex'])
+     router.get('catalog/books', [Catalog, 'index'])
+     router.get('catalog/books/:id', [Catalog, 'show'])
+ 
+@@ -38,6 +40,14 @@ router
+         const checkout = middleware.role({ allow: ['reader', 'admin'] })
+         const staff = middleware.role({ allow: ['admin', 'support'] })
+         const admin = middleware.role({ allow: ['admin'] })
++        const reader = middleware.role({ allow: ['reader'] })
++        router.get('library/:bookId/review', [Reviews, 'own']).use(reader)
++        router.post('library/:bookId/review', [Reviews, 'store']).use(reader)
++        router.patch('library/:bookId/review', [Reviews, 'update']).use(reader)
++        router.delete('library/:bookId/review', [Reviews, 'destroy']).use(reader)
++        router.get('reviews', [Reviews, 'index']).use(staff)
++        router.post('reviews/:id/hide', [Reviews, 'hide']).use(staff)
++        router.post('reviews/:id/restore', [Reviews, 'restore']).use(staff)
+         router.get('orders', [Orders, 'index']).use(financial)
+         router.get('orders/:id', [Orders, 'show']).use(financial)
+         router.post('orders', [Orders, 'store']).use(checkout)
+diff --git a/apps/backend/tests/functional/books.spec.ts b/apps/backend/tests/functional/books.spec.ts
+index 682cf64..efde5a2 100644
+--- a/apps/backend/tests/functional/books.spec.ts
++++ b/apps/backend/tests/functional/books.spec.ts
+@@ -155,8 +155,8 @@ test.group('Livros | API', (group) => {
+       })
+     response.assertStatus(201)
+     const result = bookPayload(response)
+-    for (const field of ['coverPath', 'ebookPath', 'averageRating', 'deletedAt'])
+-      assert.notProperty(result, field)
++    for (const field of ['coverPath', 'ebookPath', 'deletedAt']) assert.notProperty(result, field)
++    assert.isNull(result.averageRating)
+     assert.notEqual(result.id, 99999)
+     const book = await Book.findOrFail(result.id)
+     assert.isNull(book.coverPath)
+diff --git a/docs/orelha/README.md b/docs/orelha/README.md
+index b69dde3..2841aba 100644
+--- a/docs/orelha/README.md
++++ b/docs/orelha/README.md
+@@ -47,6 +47,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido
+ - Pedidos/licenças/biblioteca têm [resultados de verificação](reviews/commerce/VERIFICACAO.md) e [revisão Git/Graphify](reviews/commerce/review.html).
+ - Progresso de leitura tem [resultados de verificação](reviews/progresso-leitura/VERIFICACAO.md) e [revisão Git/Graphify](reviews/progresso-leitura/review.html).
+ - Marcações e anotações têm [resultados de verificação](reviews/anotacoes/VERIFICACAO.md) e [revisão Git/Graphify](reviews/anotacoes/review.html).
++- Avaliações têm [resultados de verificação](reviews/avaliacoes/VERIFICACAO.md) e [revisão Git/Graphify](reviews/avaliacoes/review.html).
+ - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
+ - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
+ - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.
+--- /dev/null
++++ b/apps/backend/app/controllers/reviews_controller.ts
+@@ -0,0 +1,103 @@
++import type { HttpContext } from '@adonisjs/core/http'
++import Book from '#models/book'
++import Review from '#models/review'
++import ReviewService from '#services/review_service'
++import ReviewTransformer, { PublicReviewTransformer } from '#transformers/review_transformer'
++import { commerceError } from '#exceptions/commerce_error'
++import {
++  reviewBookValidator,
++  reviewIdValidator,
++  createReviewValidator,
++  updateReviewValidator,
++  reviewPageValidator,
++  listReviewsValidator,
++  hideReviewValidator,
++} from '#validators/review'
++
++export default class ReviewsController {
++  async publicIndex({ params, request, response, serialize }: HttpContext) {
++    const { id } = await reviewIdValidator.validate(params)
++    const filters = await request.validateUsing(reviewPageValidator)
++    const book = await Book.query()
++      .where({ id, status: 'published' })
++      .whereNull('deleted_at')
++      .first()
++    if (!book)
++      return response.notFound({ code: 'BOOK_NOT_FOUND', message: 'Livro não encontrado.' })
++    const reviews = await Review.query()
++      .where({ bookId: id, moderationStatus: 'visible' })
++      .orderBy('id', 'desc')
++      .paginate(filters.page ?? 1, filters.perPage ?? 20)
++    reviews.baseUrl(`/api/v1/catalog/books/${id}/reviews`)
++    reviews.queryString({ perPage: filters.perPage ?? 20 })
++    return serialize(PublicReviewTransformer.paginate(reviews.all(), reviews.getMeta()))
++  }
++  async index({ request, response, serialize }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
++    const filters = await request.validateUsing(listReviewsValidator)
++    const query = Review.query().orderBy('id', 'desc')
++    if (filters.bookId) query.where('bookId', filters.bookId)
++    if (filters.moderationStatus) query.where('moderationStatus', filters.moderationStatus)
++    const reviews = await query.paginate(filters.page ?? 1, filters.perPage ?? 20)
++    reviews.baseUrl('/api/v1/reviews')
++    const qs = { ...filters }
++    delete qs.page
++    reviews.queryString({ ...qs, perPage: filters.perPage ?? 20 })
++    return serialize(ReviewTransformer.paginate(reviews.all(), reviews.getMeta()))
++  }
++  async own({ auth, params, response, serialize }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
++    const { bookId } = await reviewBookValidator.validate(params)
++    const review = await ReviewService.own(auth.getUserOrFail(), bookId)
++    return review ? serialize(ReviewTransformer.transform(review)) : { data: null }
++  }
++  async store(ctx: HttpContext) {
++    const input = await ctx.request.validateUsing(createReviewValidator)
++    return this.write(ctx, 'create', input)
++  }
++  async update(ctx: HttpContext) {
++    const input = await ctx.request.validateUsing(updateReviewValidator)
++    if (Object.keys(input).length === 0)
++      return ctx.response.unprocessableEntity({
++        code: 'EMPTY_REVIEW_UPDATE',
++        message: 'Envie nota ou comentário.',
++      })
++    return this.write(ctx, 'update', input)
++  }
++  async destroy(ctx: HttpContext) {
++    return this.write(ctx, 'delete')
++  }
++  private async write(
++    ctx: HttpContext,
++    action: 'create' | 'update' | 'delete',
++    input = {} as { rating?: number; comment?: string | null }
++  ) {
++    ctx.response.header('Cache-Control', 'private, no-store')
++    const { bookId } = await reviewBookValidator.validate(ctx.params)
++    try {
++      const review = await ReviewService.write(ctx.auth.getUserOrFail(), bookId, action, input)
++      if (action === 'delete') return ctx.response.noContent()
++      const result = await ctx.serialize(ReviewTransformer.transform(review))
++      return action === 'create' ? ctx.response.created(result) : result
++    } catch (error) {
++      return commerceError(ctx.response, error)
++    }
++  }
++  async hide(ctx: HttpContext) {
++    const { reason } = await ctx.request.validateUsing(hideReviewValidator)
++    return this.moderate(ctx, reason)
++  }
++  async restore(ctx: HttpContext) {
++    return this.moderate(ctx, null)
++  }
++  private async moderate(ctx: HttpContext, reason: string | null) {
++    ctx.response.header('Cache-Control', 'private, no-store')
++    const { id } = await reviewIdValidator.validate(ctx.params)
++    try {
++      const review = await ReviewService.moderate(ctx.auth.getUserOrFail(), id, reason)
++      return ctx.serialize(ReviewTransformer.transform(review))
++    } catch (error) {
++      return commerceError(ctx.response, error)
++    }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/models/review.ts
+@@ -0,0 +1,2 @@
++import { ReviewSchema } from '#database/schema'
++export default class Review extends ReviewSchema {}
+--- /dev/null
++++ b/apps/backend/app/services/review_service.ts
+@@ -0,0 +1,130 @@
++import { DateTime } from 'luxon'
++import db from '@adonisjs/lucid/services/db'
++import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
++import type { Infer } from '@vinejs/vine/types'
++import type User from '#models/user'
++import Book from '#models/book'
++import Review from '#models/review'
++import License from '#models/license'
++import { CommerceError } from '#exceptions/commerce_error'
++import { recordAudit } from '#services/audit_service'
++import { createReviewValidator, type updateReviewValidator } from '#validators/review'
++type Actor = Pick<User, 'id' | 'role'>
++function role(actor: Actor, allowed: User['role'][]) {
++  if (!allowed.includes(actor.role))
++    throw new CommerceError(
++      'ROLE_ACCESS_DENIED',
++      'Seu perfil não pode realizar esta operação.',
++      403
++    )
++}
++function missing(): never {
++  throw new CommerceError('REVIEW_NOT_FOUND', 'Avaliação não encontrada.', 404)
++}
++async function lockBook(trx: TransactionClientContract, bookId: number) {
++  const book = await Book.query({ client: trx }).where('id', bookId).forUpdate().first()
++  if (!book) throw new CommerceError('BOOK_NOT_FOUND', 'Livro não encontrado.', 404)
++  return book
++}
++async function recalculate(trx: TransactionClientContract, book: Book) {
++  const result = await trx.rawQuery(
++    "SELECT round(avg(rating)::numeric, 2) AS average FROM reviews WHERE book_id = ? AND moderation_status = 'visible'",
++    [book.id]
++  )
++  book.averageRating = result.rows[0].average
++  await book.save()
++}
++export default class ReviewService {
++  static async own(actor: Actor, bookId: number) {
++    role(actor, ['reader'])
++    return Review.query().where({ userId: actor.id, bookId }).first()
++  }
++  static async write(
++    actor: Actor,
++    bookId: number,
++    action: 'create' | 'update' | 'delete',
++    input: Infer<typeof updateReviewValidator> = {}
++  ) {
++    role(actor, ['reader'])
++    return db.transaction(async (trx) => {
++      const owner = await trx.rawQuery(
++        'SELECT is_active FROM users WHERE id = ? FOR NO KEY UPDATE',
++        [actor.id]
++      )
++      if (!owner.rows[0]?.is_active)
++        throw new CommerceError('ACCOUNT_INACTIVE', 'Esta conta está inativa.', 403)
++      const book = await lockBook(trx, bookId)
++      if (action !== 'delete') {
++        const license = await License.query({ client: trx })
++          .where({ userId: actor.id, bookId, status: 'active' })
++          .forShare()
++          .first()
++        if (!license)
++          throw new CommerceError(
++            'LIBRARY_BOOK_NOT_FOUND',
++            'Livro não encontrado na sua biblioteca.',
++            404
++          )
++      }
++      let review = await Review.query({ client: trx })
++        .where({ userId: actor.id, bookId })
++        .forUpdate()
++        .first()
++      if (action === 'create') {
++        if (review)
++          throw new CommerceError(
++            'REVIEW_ALREADY_EXISTS',
++            'Você já avaliou este livro. Edite a avaliação existente.'
++          )
++        const values = await createReviewValidator.validate(input)
++        review = await Review.create(
++          {
++            userId: actor.id,
++            bookId,
++            rating: values.rating,
++            comment: values.comment ?? null,
++            moderationStatus: 'visible',
++            hiddenReason: null,
++          },
++          { client: trx }
++        )
++      } else {
++        if (!review) return missing()
++        if (action === 'delete') await review.delete()
++        else {
++          review.merge({ ...input, updatedAt: DateTime.utc() })
++          await review.save()
++        }
++      }
++      await recalculate(trx, book)
++      return review
++    })
++  }
++  static async moderate(actor: Actor, id: number, reason: string | null) {
++    role(actor, ['admin', 'support'])
++    const candidate = await Review.find(id)
++    if (!candidate) return missing()
++    return db.transaction(async (trx) => {
++      const book = await lockBook(trx, candidate.bookId)
++      const review = await Review.query({ client: trx }).where('id', id).forUpdate().first()
++      if (!review) return missing()
++      const oldValues = review.toJSON()
++      review.merge({
++        moderationStatus: reason === null ? 'visible' : 'hidden',
++        hiddenReason: reason,
++        updatedAt: DateTime.utc(),
++      })
++      await review.save()
++      await recalculate(trx, book)
++      await recordAudit(trx, {
++        userId: actor.id,
++        action: 'update',
++        entityType: 'reviews',
++        entityId: id,
++        oldValues,
++        newValues: review.toJSON(),
++      })
++      return review
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/transformers/review_transformer.ts
+@@ -0,0 +1,24 @@
++import { BaseTransformer } from '@adonisjs/core/transformers'
++import type Review from '#models/review'
++export class PublicReviewTransformer extends BaseTransformer<Review> {
++  toObject() {
++    return {
++      id: this.resource.id,
++      rating: this.resource.rating,
++      comment: this.resource.comment,
++      createdAt: this.resource.createdAt.toUTC().toISO(),
++      updatedAt: this.resource.updatedAt.toUTC().toISO(),
++    }
++  }
++}
++export default class ReviewTransformer extends PublicReviewTransformer {
++  toObject() {
++    return {
++      ...super.toObject(),
++      bookId: this.resource.bookId,
++      userId: this.resource.userId,
++      moderationStatus: this.resource.moderationStatus,
++      hiddenReason: this.resource.hiddenReason,
++    }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/validators/review.ts
+@@ -0,0 +1,26 @@
++import vine from '@vinejs/vine'
++const id = () => vine.number().min(1).max(2_147_483_647).withoutDecimals()
++const rating = () => vine.number({ strict: true }).min(1).max(5).withoutDecimals()
++const comment = () => vine.string().trim().maxLength(1000).nullable().optional()
++const pagination = () => ({
++  page: id().optional(),
++  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
++})
++export const reviewBookValidator = vine.create({ bookId: id() })
++export const reviewIdValidator = vine.create({ id: id() })
++export const createReviewValidator = vine.create({ rating: rating(), comment: comment() })
++export const updateReviewValidator = vine.create({
++  rating: rating()
++    .optional()
++    .requiredWhen((field) => field.value !== undefined),
++  comment: comment(),
++})
++export const reviewPageValidator = vine.create(pagination())
++export const listReviewsValidator = vine.create({
++  ...pagination(),
++  bookId: id().optional(),
++  moderationStatus: vine.enum(['visible', 'hidden']).optional(),
++})
++export const hideReviewValidator = vine.create({
++  reason: vine.string().trim().minLength(1).maxLength(2000),
++})
+--- /dev/null
++++ b/apps/backend/database/migrations/1794254400000_create_reviews_table.ts
+@@ -0,0 +1,32 @@
++import { BaseSchema } from '@adonisjs/lucid/schema'
++
++export default class extends BaseSchema {
++  async up() {
++    this.schema.createTable('reviews', (table) => {
++      table.increments('id')
++      table.integer('book_id').notNullable().references('id').inTable('books').onDelete('RESTRICT')
++      table.integer('user_id').notNullable().references('id').inTable('users').onDelete('RESTRICT')
++      table.smallint('rating').notNullable()
++      table.check('rating BETWEEN 1 AND 5', [], 'reviews_rating_range')
++      table.string('comment', 1000).nullable()
++      table
++        .string('moderation_status', 255)
++        .notNullable()
++        .defaultTo('visible')
++        .checkIn(['visible', 'hidden'])
++      table.text('hidden_reason').nullable()
++      table.check(
++        "(moderation_status = 'visible' AND hidden_reason IS NULL) OR (moderation_status = 'hidden' AND hidden_reason IS NOT NULL AND length(trim(hidden_reason)) > 0)",
++        [],
++        'reviews_hidden_reason_check'
++      )
++      table.timestamp('created_at', { useTz: true, precision: 3 }).notNullable()
++      table.timestamp('updated_at', { useTz: true, precision: 3 }).notNullable()
++      table.unique(['book_id', 'user_id'])
++      table.index(['book_id'])
++    })
++  }
++  async down() {
++    this.schema.dropTableIfExists('reviews')
++  }
++}
+--- /dev/null
++++ b/apps/backend/reviews.http
+@@ -0,0 +1,75 @@
++@baseUrl = http://127.0.0.1:3333
++@readerToken = COLE_TOKEN_DO_LEITOR
++@supportToken = COLE_TOKEN_DO_ATENDIMENTO
++@bookId = 1
++@reviewId = 1
++
++### Login leitor: copiar data.token
++POST {{baseUrl}}/api/v1/auth/login
++Content-Type: application/json
++
++{"email":"reader@livraria.test","password":"DevAutores123!"}
++
++### Login atendimento: copiar data.token para supportToken
++POST {{baseUrl}}/api/v1/auth/login
++Content-Type: application/json
++
++{"email":"support@livraria.test","password":"DevAutores123!"}
++
++### Escolher livro da biblioteca com licença ativa
++GET {{baseUrl}}/api/v1/library
++Authorization: Bearer {{readerToken}}
++
++### Avaliação própria: 200, data:null antes de criar
++GET {{baseUrl}}/api/v1/library/{{bookId}}/review
++Authorization: Bearer {{readerToken}}
++
++### Criar: 201; copiar data.id para reviewId; repetir retorna409
++POST {{baseUrl}}/api/v1/library/{{bookId}}/review
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{"rating":5,"comment":"Gostei bastante da leitura."}
++
++### Público: somente avaliações visíveis, em livros publicados
++GET {{baseUrl}}/api/v1/catalog/books/{{bookId}}/reviews?perPage=10
++
++### Conferir averageRating na representação do livro
++GET {{baseUrl}}/api/v1/catalog/books/{{bookId}}
++
++### Editar própria avaliação: 200; campo omitido é preservado
++PATCH {{baseUrl}}/api/v1/library/{{bookId}}/review
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{"rating":4,"comment":null}
++
++### Nota inválida: 422
++PATCH {{baseUrl}}/api/v1/library/{{bookId}}/review
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{"rating":6}
++
++### Listagem administrativa (leitor/editor recebem403)
++GET {{baseUrl}}/api/v1/reviews?bookId={{bookId}}&moderationStatus=visible&perPage=10
++Authorization: Bearer {{supportToken}}
++
++### Ocultar com motivo: 200; média recalculada e moderação auditada
++POST {{baseUrl}}/api/v1/reviews/{{reviewId}}/hide
++Authorization: Bearer {{supportToken}}
++Content-Type: application/json
++
++{"reason":"Comentário inadequado para publicação."}
++
++### Autor ainda vê a própria oculta; editar não a torna visível
++GET {{baseUrl}}/api/v1/library/{{bookId}}/review
++Authorization: Bearer {{readerToken}}
++
++### Restaurar visibilidade: 200, média recalculada e auditoria registrada
++POST {{baseUrl}}/api/v1/reviews/{{reviewId}}/restore
++Authorization: Bearer {{supportToken}}
++
++### Autor exclui: 204; permitido mesmo após perder licença; staff não exclui
++DELETE {{baseUrl}}/api/v1/library/{{bookId}}/review
++Authorization: Bearer {{readerToken}}
+--- /dev/null
++++ b/apps/backend/tests/functional/reviews.spec.ts
+@@ -0,0 +1,327 @@
++import { randomUUID } from 'node:crypto'
++import { DateTime } from 'luxon'
++import { test } from '@japa/runner'
++import testUtils from '@adonisjs/core/services/test_utils'
++import db from '@adonisjs/lucid/services/db'
++import User from '#models/user'
++import Book from '#models/book'
++import License from '#models/license'
++
++const own = (id: number): string => `/api/v1/library/${id}/review`
++const publicUrl = (id: number): string => `/api/v1/catalog/books/${id}/reviews`
++type ReviewBody = {
++  data: {
++    id: number
++    rating: number
++    comment: string | null
++    moderationStatus: string
++    userId: number
++    hiddenReason: string | null
++  }
++}
++function data(response: { body(): unknown }) {
++  return (response.body() as ReviewBody).data
++}
++async function status(request: PromiseLike<{ assertStatus(value: number): void }>, value: number) {
++  const response = await request
++  response.assertStatus(value)
++}
++async function user(role: User['role'] = 'reader') {
++  return User.create({
++    fullName: 'Teste de avaliações',
++    email: `${randomUUID()}@livraria.test`,
++    password: 'SenhaTeste123!',
++    role,
++    isActive: true,
++  })
++}
++async function book() {
++  return Book.create({
++    title: randomUUID(),
++    synopsis: 'Sinopse',
++    publisher: 'Editora',
++    publicationYear: 2026,
++    pageCount: 30,
++    language: 'pt-BR',
++    price: '20.00',
++    status: 'published',
++    format: 'pdf',
++  })
++}
++async function grant(reader: User, title: Book) {
++  return License.create({
++    userId: reader.id,
++    bookId: title.id,
++    origin: 'courtesy',
++    orderId: null,
++    status: 'active',
++    grantedAt: DateTime.utc(),
++    revokedAt: null,
++    accessVersion: 1,
++  })
++}
++async function average(title: Book) {
++  await title.refresh()
++  return title.averageRating === null ? null : Number(title.averageRating)
++}
++
++test.group('Avaliações | API', (group) => {
++  group.each.setup(() => testUtils.db().truncate())
++
++  test('CRUD próprio, nota média e unicidade por leitor/livro', async ({ client, assert }) => {
++    const reader = await user()
++    const other = await user()
++    const title = await book()
++    await grant(reader, title)
++    await grant(other, title)
++    const empty = await client.get(own(title.id)).loginAs(reader)
++    empty.assertStatus(200)
++    assert.isNull(data(empty))
++    const created = await client
++      .post(own(title.id))
++      .loginAs(reader)
++      .json({ rating: 5, comment: '  Ótimo  ', userId: other.id, moderationStatus: 'hidden' })
++    created.assertStatus(201)
++    assert.equal(data(created).userId, reader.id)
++    assert.equal(data(created).comment, 'Ótimo')
++    assert.equal(data(created).moderationStatus, 'visible')
++    assert.equal(await average(title), 5)
++    await status(client.post(own(title.id)).loginAs(reader).json({ rating: 1 }), 409)
++    await status(client.post(own(title.id)).loginAs(other).json({ rating: 2 }), 201)
++    assert.equal(await average(title), 3.5)
++    const changed = await client
++      .patch(own(title.id))
++      .loginAs(reader)
++      .json({ rating: 3, comment: null })
++    changed.assertStatus(200)
++    assert.isNull(data(changed).comment)
++    assert.equal(await average(title), 2.5)
++    await status(client.delete(own(title.id)).loginAs(reader), 204)
++    assert.equal(await average(title), 2)
++    await status(client.delete(own(title.id)).loginAs(other), 204)
++    assert.isNull(await average(title))
++    assert.isEmpty(await db.from('reviews'))
++  })
++
++  test('moderação com motivo auditada, oculta não reaparece ao editar e média exclui ocultas', async ({
++    client,
++    assert,
++  }) => {
++    const reader = await user()
++    const support = await user('support')
++    const admin = await user('admin')
++    const title = await book()
++    await grant(reader, title)
++    const created = await client
++      .post(own(title.id))
++      .loginAs(reader)
++      .json({ rating: 4, comment: 'Comentário' })
++    created.assertStatus(201)
++    const id = data(created).id
++    await status(
++      client.post(`/api/v1/reviews/${id}/hide`).loginAs(reader).json({ reason: 'teste' }),
++      403
++    )
++    await status(
++      client.post(`/api/v1/reviews/${id}/hide`).loginAs(support).json({ reason: ' ' }),
++      422
++    )
++    await status(
++      client.post(`/api/v1/reviews/${id}/hide`).loginAs(support).json({ reason: 'Inadequado' }),
++      200
++    )
++    assert.isNull(await average(title))
++    const hidden = await client.get(publicUrl(title.id))
++    hidden.assertStatus(200)
++    assert.isEmpty((hidden.body() as { data: unknown[] }).data)
++    const edited = await client
++      .patch(own(title.id))
++      .loginAs(reader)
++      .json({ comment: 'Editado', moderationStatus: 'visible', hiddenReason: null })
++    edited.assertStatus(200)
++    assert.equal(data(edited).moderationStatus, 'hidden')
++    assert.isNull(await average(title))
++    await status(client.post(`/api/v1/reviews/${id}/restore`).loginAs(admin), 200)
++    assert.equal(await average(title), 4)
++    const visible = await client.get(publicUrl(title.id))
++    visible.assertStatus(200)
++    const publicData = (visible.body() as { data: Record<string, unknown>[] }).data
++    assert.lengthOf(publicData, 1)
++    assert.notProperty(publicData[0], 'userId')
++    assert.notProperty(publicData[0], 'hiddenReason')
++    assert.lengthOf(await db.from('audit_logs').where('entity_type', 'reviews'), 2)
++    for (const actor of [reader, await user('editor')])
++      await status(client.get('/api/v1/reviews').loginAs(actor), 403)
++  })
++
++  test('licença e perfil controlam escrita; após revogação autor pode consultar e remover', async ({
++    client,
++    assert,
++  }) => {
++    const reader = await user()
++    const title = await book()
++    await status(client.post(own(title.id)).json({ rating: 3 }), 401)
++    await status(client.post(own(title.id)).loginAs(reader).json({ rating: 3 }), 404)
++    for (const role of ['admin', 'editor', 'support'] as const) {
++      const actor = await user(role)
++      await grant(actor, title)
++      await status(client.post(own(title.id)).loginAs(actor).json({ rating: 3 }), 403)
++    }
++    const license = await grant(reader, title)
++    title.merge({ status: 'unavailable', deletedAt: DateTime.utc() })
++    await title.save()
++    await status(client.post(own(title.id)).loginAs(reader).json({ rating: 3 }), 201)
++    await status(client.get(publicUrl(title.id)), 404)
++    license.merge({ status: 'revoked', revokedAt: DateTime.utc(), accessVersion: 2 })
++    await license.save()
++    await status(client.patch(own(title.id)).loginAs(reader).json({ rating: 1 }), 404)
++    const read = await client.get(own(title.id)).loginAs(reader)
++    read.assertStatus(200)
++    assert.equal(data(read).rating, 3)
++    await status(client.delete(own(title.id)).loginAs(reader), 204)
++    await status(client.delete(own(title.id)).loginAs(reader), 404)
++  })
++
++  test('validação e isolamento impedem payload inválido e alteração de avaliação alheia', async ({
++    client,
++    assert,
++  }) => {
++    const reader = await user()
++    const bob = await user()
++    const title = await book()
++    await grant(reader, title)
++    await grant(bob, title)
++    for (const rating of [0, 6, 2.5, '3', null])
++      await status(client.post(own(title.id)).loginAs(reader).json({ rating }), 422)
++    await status(
++      client
++        .post(own(title.id))
++        .loginAs(reader)
++        .json({ rating: 5, comment: 'x'.repeat(1001) }),
++      422
++    )
++    await status(
++      client
++        .post(own(title.id))
++        .loginAs(reader)
++        .json({ rating: 5, comment: 'x'.repeat(1000) }),
++      201
++    )
++    await status(client.patch(own(title.id)).loginAs(reader).json({}), 422)
++    await status(client.patch(own(title.id)).loginAs(reader).json({ rating: null }), 422)
++    await status(
++      client.patch(own(title.id)).loginAs(bob).json({ rating: 1, userId: reader.id }),
++      404
++    )
++    await status(client.delete(own(title.id)).loginAs(bob).qs({ userId: reader.id }), 404)
++    const missing = await client.get(own(title.id)).loginAs(bob)
++    missing.assertStatus(200)
++    assert.isNull(data(missing))
++    assert.equal(await average(title), 5)
++  })
++  test('concorrência impede duplicata e mantém média coerente com as avaliações visíveis', async ({
++    client,
++    assert,
++  }) => {
++    const alice = await user()
++    const bob = await user()
++    const support = await user('support')
++    const title = await book()
++    await grant(alice, title)
++    await grant(bob, title)
++    const responses = await Promise.all(
++      [4, 5].map((rating) => client.post(own(title.id)).loginAs(alice).json({ rating }))
++    )
++    assert.deepEqual(responses.map((response) => response.status()).sort(), [201, 409])
++    const existing = await db.from('reviews').where('book_id', title.id).first()
++    const concurrent = await Promise.all([
++      client.post(own(title.id)).loginAs(bob).json({ rating: 2 }),
++      client
++        .post(`/api/v1/reviews/${existing.id}/hide`)
++        .loginAs(support)
++        .json({ reason: 'Moderação' }),
++    ])
++    concurrent[0].assertStatus(201)
++    concurrent[1].assertStatus(200)
++    assert.equal(await average(title), 2)
++    const catalog = await client.get(`/api/v1/catalog/books/${title.id}`)
++    catalog.assertStatus(200)
++    assert.equal((catalog.body() as { data: { averageRating: number } }).data.averageRating, 2)
++  })
++
++  test('falha de auditoria reverte moderação e média atomicamente', async ({ client, assert }) => {
++    const reader = await user()
++    const support = await user('support')
++    const title = await book()
++    await grant(reader, title)
++    const created = await client.post(own(title.id)).loginAs(reader).json({ rating: 4 })
++    created.assertStatus(201)
++    const id = data(created).id
++    await db.rawQuery(
++      "ALTER TABLE audit_logs ADD CONSTRAINT review_audit_failure CHECK (entity_type <> 'reviews') NOT VALID"
++    )
++    try {
++      await status(
++        client
++          .post(`/api/v1/reviews/${id}/hide`)
++          .loginAs(support)
++          .json({ reason: 'Teste rollback' }),
++        500
++      )
++      assert.equal(await average(title), 4)
++      const stored = await db.from('reviews').where('id', id).first()
++      assert.equal(stored.moderation_status, 'visible')
++      assert.isEmpty(await db.from('audit_logs'))
++    } finally {
++      await db.rawQuery('ALTER TABLE audit_logs DROP CONSTRAINT review_audit_failure')
++    }
++  })
++
++  test('paginação pública e administrativa preserva filtros e banco garante nota/unique', async ({
++    client,
++    assert,
++  }) => {
++    const title = await book()
++    const staff = await user('admin')
++    for (const rating of [2, 3, 5]) {
++      const reader = await user()
++      await grant(reader, title)
++      await status(client.post(own(title.id)).loginAs(reader).json({ rating }), 201)
++    }
++    const first = await client.get(publicUrl(title.id)).qs({ perPage: 1 })
++    first.assertStatus(200)
++    const next = await client.get(
++      (first.body() as { metadata: { nextPageUrl: string } }).metadata.nextPageUrl
++    )
++    next.assertStatus(200)
++    assert.equal(
++      (next.body() as { metadata: { total: number; perPage: number } }).metadata.total,
++      3
++    )
++    const staffPage = await client
++      .get('/api/v1/reviews')
++      .loginAs(staff)
++      .qs({ bookId: title.id, moderationStatus: 'visible', perPage: 1 })
++    staffPage.assertStatus(200)
++    const nextStaff = await client
++      .get((staffPage.body() as { metadata: { nextPageUrl: string } }).metadata.nextPageUrl)
++      .loginAs(staff)
++    nextStaff.assertStatus(200)
++    assert.equal((nextStaff.body() as { metadata: { total: number } }).metadata.total, 3)
++    const row = await db.from('reviews').where('book_id', title.id).first()
++    await assert.rejects(
++      () => db.from('reviews').where('id', row.id).update({ rating: 0 }),
++      /reviews_rating_range/
++    )
++    await assert.rejects(
++      () => db.from('reviews').where('id', row.id).update({ moderation_status: 'hidden' }),
++      /reviews_hidden_reason_check/
++    )
++    const duplicate = { ...row }
++    delete duplicate.id
++    await assert.rejects(
++      () => db.table('reviews').insert(duplicate),
++      /reviews_book_id_user_id_unique/
++    )
++  })
++})
+--- /dev/null
++++ b/docs/11-avaliacoes.md
+@@ -0,0 +1,124 @@
++# Avaliações e moderação
++
++Cada leitor pode avaliar um livro com nota de 1 a 5 e comentário opcional de até
++1.000 caracteres. Existe uma avaliação por usuário/livro, editável e removível pelo
++autor. Atendimento e administrador podem ocultar com motivo e restaurar a
++visibilidade, sem editar nota/comentário nem excluir registros de leitores.
++
++## Preparação
++
++Após esta etapa ser enviada à branch e recebida no Codespaces, pare a API com
++`Ctrl+C` e execute:
++
++```bash
++cd /workspaces/projeto_formacao_lamcos/apps/backend
++node ./ace.js migration:run
++npm run dev
++```
++
++A migration `1794254400000_create_reviews_table.ts` cria `reviews`. O schema é
++gerado pelo Lucid; `schema_rules.ts` preserva `moderationStatus` como
++`'visible' | 'hidden'`. Não há dependência ou configuração de ambiente nova.
++Não recrie o banco nem reverta migrations de desenvolvimento.
++
++## Rotas
++
++Prefixo `/api/v1`:
++
++| Método | Rota | Acesso/resultado |
++|---|---|---|
++| GET | `catalog/books/:id/reviews` | Público, visíveis do livro publicado/não excluído |
++| GET | `library/:bookId/review` | Reader, avaliação própria ou `data:null` |
++| POST | `library/:bookId/review` | Reader + licença ativa, criação201 |
++| PATCH | `library/:bookId/review` | Reader + licença ativa, edição200 |
++| DELETE | `library/:bookId/review` | Reader, exclui a própria,204 |
++| GET | `reviews` | Admin/support, listagem administrativa |
++| POST | `reviews/:id/hide` | Admin/support, motivo obrigatório |
++| POST | `reviews/:id/restore` | Admin/support, restaura visibilidade |
++
++As rotas próprias e administrativas exigem token e conta ativa. Conforme o
++enunciado, somente o perfil reader cadastra/edita avaliações. Perfis internos não
++recebem essa capacidade por possuir uma licença. A moderação permite administrar
++as avaliações, mas não escrever em nome do leitor.
++
++Criação: `{"rating":5,"comment":"Boa leitura"}`. `rating` é número JSON inteiro,
++não string; comentário é aparado, nullable e opcional. PATCH aceita um ou ambos
++os campos. `comment:null` limpa; omitido preserva. Corpo vazio/sem campos
++reconhecidos retorna422 `EMPTY_REVIEW_UPDATE`.
++
++Identidade e livro vêm do token/rota, datas do servidor. Enviar `userId`, `bookId`,
++`moderationStatus`, `hiddenReason`, `id` ou datas no corpo não altera esses campos.
++POST duplicado retorna409 `REVIEW_ALREADY_EXISTS`, mesmo se a avaliação estiver
++oculta; deve-se editar ou excluir a existente. Exclusão física retorna204 e nova
++tentativa404. Outro leitor opera somente sobre a própria avaliação, nunca sobre a
++do primeiro usuário.
++
++Criar/editar exige licença ativa, mas permite livro indisponível/excluído
++logicamente ou arquivo temporariamente ausente. Depois de perder a licença, o
++autor ainda pode consultar e remover a avaliação anterior; não pode editar nem
++criar outra sem reativar a licença. Essa decisão preserva a possibilidade de
++retirar o próprio comentário. Revogação não remove avaliações existentes da média.
++
++## Moderação, média e privacidade
++
++Ocultar recebe `{"reason":"Motivo da ocultação"}`, aparado,1 a2000 caracteres.
++Restaurar não precisa de corpo. Ambas retornam200 com a avaliação e registram
++ação `update` em `audit_logs`, incluindo estados anterior e posterior. Uma
++avaliação oculta continua oculta se o autor editar: apenas a moderação restaura.
++Repetir moderação registra outra ação, inclusive ao atualizar o motivo.
++
++`books.average_rating` já existia; agora é recalculado como média aritmética das
++avaliações **visíveis**, com duas casas decimais. Retorna `null` quando nenhuma é
++visível, distinguindo ausência de nota de uma nota zero (que não é permitida).
++Representações da API de livros passam a incluir `averageRating` numérico/null,
++incluindo catálogo, biblioteca e gestão. Ex.: notas5 e2 resultam em3,50; ocultar
++a nota5 deixa média2; remover a última visível resulta emnull.
++
++Criação, edição, exclusão, ocultação e restauração recalculam a média na mesma
++transação. O lock do livro serializa as mutações de avaliações daquele título.
++Fluxo pessoal: dono `FOR NO KEY UPDATE` → livro `FOR UPDATE` → licença `FOR SHARE`
++(quando exigida) → avaliação `FOR UPDATE`. Moderação: livro → avaliação → auditoria.
++Uma falha de auditoria reverte moderação e média juntas. A ordem é compatível com
++os locks de pedidos/licenças e não bloqueia o KEY SHARE das FKs da auditoria.
++
++A listagem pública retorna apenas `id`, `rating`, `comment`, `createdAt` e
++`updatedAt`. Não retorna ID/email/nome do leitor, motivo de ocultação ou avaliações
++ocultas. Livro fora do catálogo público retorna404. O autor e o staff veem a
++representação completa, com usuário/livro/status/motivo. Respostas autenticadas
++usam `Cache-Control: private, no-store`. O frontend futuro deve renderizar os
++comentários como texto seguro.
++
++Listagens são paginadas (`page`, `perPage`, padrão20/máximo100), ordenadas por ID
++decrescente. Staff pode filtrar por `bookId` e `moderationStatus`. Links de
++paginação preservam filtros. Datas em UTC com milissegundos. Não há telas nesta
++etapa: testar pela API.
++
++## Arquivos alterados
++
++No backend: migration `database/migrations/1794254400000_create_reviews_table.ts`,
++`database/schema.ts` gerado, `database/schema_rules.ts`, `app/models/review.ts`,
++`app/validators/review.ts`, `app/services/review_service.ts`,
++`app/controllers/reviews_controller.ts`, `app/transformers/review_transformer.ts`,
++`app/transformers/book_transformer.ts`, `start/routes.ts` e registros/tipos gerados
++em `.adonisjs/`. Exemplos em `reviews.http`; testes em
++`tests/functional/reviews.spec.ts`. Guias/índices e revisão Orelha completam a etapa.
++
++## Testar manualmente
++
++Use `apps/backend/reviews.http`, com tokens de leitor e atendimento e um livro
++licenciado. Não versione tokens reais.
++
++1. GET próprio:200 com null antes da primeira avaliação. POST nota5:201; repetir409.
++2. PATCH nota4/comentário e conferir `averageRating` no livro. Nota6 ou comentário
++   de1001 caracteres:422 sem alteração.
++3. Outro leitor com licença cria nota2: média3. Sem licença, criação/edição404.
++4. Atendimento oculta a primeira com motivo:200 e média2; listagem pública só
++   contém a segunda. Leitor/editor na moderação:403. Sem motivo:422.
++5. Autor edita a avaliação oculta: continua oculta. Atendimento restaura: aparece
++   novamente e média recalculada.
++6. Autor exclui:204. Mesmo após revogação, pode consultar/remover sua avaliação.
++   A última avaliação visível excluída deixa média null.
++
++O banco tem CHECK nota1..5, enum/status/motivo coerentes, unique composto e FKs
++RESTRICT. Os testes usam banco isolado, nunca o banco de desenvolvimento. Evidência
++da etapa em `docs/orelha/reviews/avaliacoes/VERIFICACAO.md`.

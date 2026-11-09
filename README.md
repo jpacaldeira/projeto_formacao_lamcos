@@ -85,6 +85,9 @@ Marcações privadas incluem marcadores, destaques e notas, com licença ativa e
 vários registros por livro/leitor. Os exemplos estão em `apps/backend/annotations.http`;
 consulte `docs/10-anotacoes.md`.
 
+Avaliações incluem nota, comentário, moderação auditada e média das avaliações
+visíveis. Exemplos em `apps/backend/reviews.http`; guia em `docs/11-avaliacoes.md`.
+
 ## Documentação
 
 - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
@@ -97,4 +100,5 @@ consulte `docs/10-anotacoes.md`.
 - `docs/08-pedidos-licencas-biblioteca.md`: compra simulada, cortesia, reembolso, biblioteca e acesso protegido
 - `docs/09-progresso-leitura.md`: posição e percentual por leitor/livro, licença ativa e exemplos HTTP
 - `docs/10-anotacoes.md`: marcadores, destaques, notas e privacidade por leitor
+- `docs/11-avaliacoes.md`: avaliações próprias, moderação e nota média dos livros
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

@@ -1,0 +1,1087 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_reviews_controller",
+      "label": "reviews_controller.ts"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "label": "ReviewsController"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_destroy",
+      "label": ".destroy()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_hide",
+      "label": ".hide()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_index",
+      "label": ".index()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_moderate",
+      "label": ".moderate()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_own",
+      "label": ".own()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_publicindex",
+      "label": ".publicIndex()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_restore",
+      "label": ".restore()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_store",
+      "label": ".store()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_update",
+      "label": ".update()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reviews_controller_reviewscontroller_write",
+      "label": ".write()"
+    },
+    {
+      "id": "apps_backend_app_models_review",
+      "label": "models/review.ts"
+    },
+    {
+      "id": "apps_backend_app_models_review_review",
+      "label": "Review"
+    },
+    {
+      "id": "apps_backend_app_services_review_service",
+      "label": "review_service.ts"
+    },
+    {
+      "id": "apps_backend_app_services_review_service_actor",
+      "label": "Actor"
+    },
+    {
+      "id": "apps_backend_app_services_review_service_lockbook",
+      "label": "lockBook()"
+    },
+    {
+      "id": "apps_backend_app_services_review_service_missing",
+      "label": "missing()"
+    },
+    {
+      "id": "apps_backend_app_services_review_service_recalculate",
+      "label": "recalculate()"
+    },
+    {
+      "id": "apps_backend_app_services_review_service_reviewservice",
+      "label": "ReviewService"
+    },
+    {
+      "id": "apps_backend_app_services_review_service_reviewservice_moderate",
+      "label": ".moderate()"
+    },
+    {
+      "id": "apps_backend_app_services_review_service_reviewservice_own",
+      "label": ".own()"
+    },
+    {
+      "id": "apps_backend_app_services_review_service_reviewservice_write",
+      "label": ".write()"
+    },
+    {
+      "id": "apps_backend_app_services_review_service_role",
+      "label": "role()"
+    },
+    {
+      "id": "apps_backend_app_transformers_review_transformer",
+      "label": "review_transformer.ts"
+    },
+    {
+      "id": "apps_backend_app_transformers_review_transformer_publicreviewtransformer",
+      "label": "PublicReviewTransformer"
+    },
+    {
+      "id": "apps_backend_app_transformers_review_transformer_publicreviewtransformer_toobject",
+      "label": ".toObject()"
+    },
+    {
+      "id": "apps_backend_app_transformers_review_transformer_reviewtransformer",
+      "label": "ReviewTransformer"
+    },
+    {
+      "id": "apps_backend_app_transformers_review_transformer_reviewtransformer_toobject",
+      "label": ".toObject()"
+    },
+    {
+      "id": "apps_backend_app_validators_review",
+      "label": "validators/review.ts"
+    },
+    {
+      "id": "apps_backend_app_validators_review_comment",
+      "label": "comment()"
+    },
+    {
+      "id": "apps_backend_app_validators_review_createreviewvalidator",
+      "label": "createReviewValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_review_hidereviewvalidator",
+      "label": "hideReviewValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_review_id",
+      "label": "id()"
+    },
+    {
+      "id": "apps_backend_app_validators_review_listreviewsvalidator",
+      "label": "listReviewsValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_review_pagination",
+      "label": "pagination()"
+    },
+    {
+      "id": "apps_backend_app_validators_review_rating",
+      "label": "rating()"
+    },
+    {
+      "id": "apps_backend_app_validators_review_reviewbookvalidator",
+      "label": "reviewBookValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_review_reviewidvalidator",
+      "label": "reviewIdValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_review_reviewpagevalidator",
+      "label": "reviewPageValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_review_updatereviewvalidator",
+      "label": "updateReviewValidator"
+    },
+    {
+      "id": "apps_backend_database_migrations_1794254400000_create_reviews_table",
+      "label": "1794254400000_create_reviews_table.ts"
+    },
+    {
+      "id": "apps_backend_database_migrations_1794254400000_create_reviews_table_down",
+      "label": "down()"
+    },
+    {
+      "id": "apps_backend_database_migrations_1794254400000_create_reviews_table_up",
+      "label": "up()"
+    },
+    {
+      "id": "apps_backend_database_schema_reviewschema",
+      "label": "ReviewSchema"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec",
+      "label": "reviews.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_average",
+      "label": "average()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_book",
+      "label": "book()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_data",
+      "label": "data()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_grant",
+      "label": "grant()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_own",
+      "label": "own()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_publicurl",
+      "label": "publicUrl()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_reviewbody",
+      "label": "ReviewBody"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_status",
+      "label": "status()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_user",
+      "label": "user()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_destroy",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_write",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_hide",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_moderate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_moderate",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_moderate",
+      "target": "apps_backend_app_services_review_service_reviewservice_moderate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_own",
+      "target": "apps_backend_app_services_review_service_reviewservice_own",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_restore",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_moderate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_store",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_write",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_update",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_write",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_write",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller_write",
+      "target": "apps_backend_app_services_review_service_reviewservice_write",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_lockbook",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_missing",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_moderate",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_moderate",
+      "target": "apps_backend_app_services_review_service_lockbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_moderate",
+      "target": "apps_backend_app_services_review_service_missing",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_moderate",
+      "target": "apps_backend_app_services_review_service_recalculate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_moderate",
+      "target": "apps_backend_app_services_review_service_role",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_own",
+      "target": "apps_backend_app_services_review_service_role",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_write",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_write",
+      "target": "apps_backend_app_services_review_service_lockbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_write",
+      "target": "apps_backend_app_services_review_service_missing",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_write",
+      "target": "apps_backend_app_services_review_service_recalculate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_write",
+      "target": "apps_backend_app_services_review_service_role",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_role",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_average",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_book",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_data",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_grant",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_own",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_publicurl",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_user",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_review",
+      "target": "apps_backend_app_models_review_review",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_services_review_service_actor",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_services_review_service_lockbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_services_review_service_missing",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_services_review_service_recalculate",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_services_review_service_reviewservice",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_services_review_service_role",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer",
+      "target": "apps_backend_app_transformers_review_transformer_publicreviewtransformer",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer",
+      "target": "apps_backend_app_transformers_review_transformer_reviewtransformer",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_comment",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_createreviewvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_hidereviewvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_id",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_listreviewsvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_pagination",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_rating",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_reviewbookvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_reviewidvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_reviewpagevalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "apps_backend_app_validators_review_updatereviewvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1794254400000_create_reviews_table",
+      "target": "apps_backend_database_migrations_1794254400000_create_reviews_table_down",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1794254400000_create_reviews_table",
+      "target": "apps_backend_database_migrations_1794254400000_create_reviews_table_up",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema",
+      "target": "apps_backend_database_schema_reviewschema",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_average",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_book",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_data",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_grant",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_own",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_publicurl",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_reviewbody",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_status",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_user",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_models_review_review",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_services_review_service_reviewservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_transformers_review_transformer_publicreviewtransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_transformers_review_transformer_reviewtransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_validators_review_createreviewvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_validators_review_hidereviewvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_validators_review_listreviewsvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_validators_review_reviewbookvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_validators_review_reviewidvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_validators_review_reviewpagevalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_validators_review_updatereviewvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_review",
+      "target": "apps_backend_database_schema_reviewschema",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_models_license_license",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_models_review_review",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_validators_review_createreviewvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_validators_review_updatereviewvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer",
+      "target": "apps_backend_app_models_review_review",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_app_models_license_license",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_exceptions_commerce_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_models_review",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_services_review_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_transformers_review_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "apps_backend_app_validators_review",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_review",
+      "target": "apps_backend_database_schema",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_exceptions_commerce_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_models_license",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_models_review",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_services_audit_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "apps_backend_app_validators_review",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "ref_luxon",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer",
+      "target": "apps_backend_app_models_review",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_review",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1794254400000_create_reviews_table",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "apps_backend_app_controllers_reviews_controller",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_app_models_license",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "ref_luxon",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "ref_node_crypto",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_review_review",
+      "target": "apps_backend_database_schema_reviewschema",
+      "relation": "inherits",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer_reviewtransformer",
+      "target": "apps_backend_app_transformers_review_transformer_publicreviewtransformer",
+      "relation": "inherits",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_destroy",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_hide",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_index",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_moderate",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_own",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_publicindex",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_restore",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_store",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_update",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reviews_controller_reviewscontroller",
+      "target": "apps_backend_app_controllers_reviews_controller_reviewscontroller_write",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice",
+      "target": "apps_backend_app_services_review_service_reviewservice_moderate",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice",
+      "target": "apps_backend_app_services_review_service_reviewservice_own",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice",
+      "target": "apps_backend_app_services_review_service_reviewservice_write",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer_publicreviewtransformer",
+      "target": "apps_backend_app_transformers_review_transformer_publicreviewtransformer_toobject",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer_reviewtransformer",
+      "target": "apps_backend_app_transformers_review_transformer_reviewtransformer_toobject",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_review_service_reviewservice_write",
+      "target": "apps_backend_app_validators_review_updatereviewvalidator",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema_reviewschema",
+      "target": "column",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_schema_reviewschema",
+      "target": "datetime",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "55 new nodes, 143 new edges"
+}

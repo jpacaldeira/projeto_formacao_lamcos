@@ -12,6 +12,7 @@ import type CategoryTransformer from '#transformers/category_transformer'
 import type LicenseTransformer from '#transformers/license_transformer'
 import type OrderTransformer from '#transformers/order_transformer'
 import type ReadingProgressTransformer from '#transformers/reading_progress_transformer'
+import type ReviewTransformer from '#transformers/review_transformer'
 import type UserTransformer from '#transformers/user_transformer'
 
 export namespace Data {
@@ -42,6 +43,10 @@ export namespace Data {
   export type ReadingProgress = InferData<ReadingProgressTransformer>
   export namespace ReadingProgress {
     export type Variants = InferVariants<ReadingProgressTransformer>
+  }
+  export type Review = InferData<ReviewTransformer>
+  export namespace Review {
+    export type Variants = InferVariants<ReviewTransformer>
   }
   export type User = InferData<UserTransformer>
   export namespace User {

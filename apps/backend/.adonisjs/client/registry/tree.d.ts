@@ -15,6 +15,16 @@ export interface ApiDefinition {
     styles: typeof routes['panel.styles']
     script: typeof routes['panel.script']
   }
+  reviews: {
+    publicIndex: typeof routes['reviews.public_index']
+    own: typeof routes['reviews.own']
+    store: typeof routes['reviews.store']
+    update: typeof routes['reviews.update']
+    destroy: typeof routes['reviews.destroy']
+    index: typeof routes['reviews.index']
+    hide: typeof routes['reviews.hide']
+    restore: typeof routes['reviews.restore']
+  }
   catalog: {
     index: typeof routes['catalog.index']
     show: typeof routes['catalog.show']

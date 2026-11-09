@@ -257,6 +257,29 @@ export class ReadingProgressSchema extends BaseModel {
   declare userId: number
 }
 
+export class ReviewSchema extends BaseModel {
+  static $columns = ['bookId', 'comment', 'createdAt', 'hiddenReason', 'id', 'moderationStatus', 'rating', 'updatedAt', 'userId'] as const
+  $columns = ReviewSchema.$columns
+  @column()
+  declare bookId: number
+  @column()
+  declare comment: string | null
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare hiddenReason: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare moderationStatus: 'visible' | 'hidden'
+  @column()
+  declare rating: number
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare userId: number
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['createdAt', 'email', 'fullName', 'id', 'isActive', 'password', 'role', 'updatedAt'] as const
   $columns = UserSchema.$columns

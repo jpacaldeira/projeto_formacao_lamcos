@@ -24,6 +24,8 @@ router.get('/painel/app.js', [Panel, 'script'])
 router
   .group(() => {
     const Catalog = () => import('#controllers/catalog_controller')
+    const Reviews = () => import('#controllers/reviews_controller')
+    router.get('catalog/books/:id/reviews', [Reviews, 'publicIndex'])
     router.get('catalog/books', [Catalog, 'index'])
     router.get('catalog/books/:id', [Catalog, 'show'])
 
@@ -38,6 +40,14 @@ router
         const checkout = middleware.role({ allow: ['reader', 'admin'] })
         const staff = middleware.role({ allow: ['admin', 'support'] })
         const admin = middleware.role({ allow: ['admin'] })
+        const reader = middleware.role({ allow: ['reader'] })
+        router.get('library/:bookId/review', [Reviews, 'own']).use(reader)
+        router.post('library/:bookId/review', [Reviews, 'store']).use(reader)
+        router.patch('library/:bookId/review', [Reviews, 'update']).use(reader)
+        router.delete('library/:bookId/review', [Reviews, 'destroy']).use(reader)
+        router.get('reviews', [Reviews, 'index']).use(staff)
+        router.post('reviews/:id/hide', [Reviews, 'hide']).use(staff)
+        router.post('reviews/:id/restore', [Reviews, 'restore']).use(staff)
         router.get('orders', [Orders, 'index']).use(financial)
         router.get('orders/:id', [Orders, 'show']).use(financial)
         router.post('orders', [Orders, 'store']).use(checkout)

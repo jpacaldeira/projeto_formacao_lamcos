@@ -73,6 +73,19 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
     }
   }
+  'reviews.public_index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/catalog/books/:id/reviews'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/review').reviewPageValidator)>|InferInput<(typeof import('#validators/review').reviewIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['publicIndex']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['publicIndex']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['publicIndex']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'catalog.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/catalog/books'
@@ -97,6 +110,97 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'reviews.own': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/library/:bookId/review'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/review').reviewBookValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['own']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['own']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['own']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'reviews.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/library/:bookId/review'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/review').createReviewValidator)>>
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/review').createReviewValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'reviews.update': {
+    methods: ["PATCH"]
+    pattern: '/api/v1/library/:bookId/review'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/review').updateReviewValidator)>>
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/review').updateReviewValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'reviews.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/library/:bookId/review'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['destroy']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['destroy']>>>
+    }
+  }
+  'reviews.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/reviews'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/review').listReviewsValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'reviews.hide': {
+    methods: ["POST"]
+    pattern: '/api/v1/reviews/:id/hide'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/review').hideReviewValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/review').hideReviewValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['hide']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['hide']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['hide']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'reviews.restore': {
+    methods: ["POST"]
+    pattern: '/api/v1/reviews/:id/restore'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['restore']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['restore']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['restore']>>>
     }
   }
   'orders.index': {
