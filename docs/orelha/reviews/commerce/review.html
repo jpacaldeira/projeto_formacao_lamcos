@@ -1,0 +1,2540 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — commerce</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: commerce</h1>
+<p>Base <code>788c20a84e7e</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-06T18:49:15Z">2026-11-06T18:49:15Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>31</div><div class="card"><b>Grafo base</b><br>536 nós · 959 relações</div><div class="card"><b>Grafo atual</b><br>637 nós · 1277 relações</div><div class="card"><b>Delta estrutural</b><br>101 new nodes, 318 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/data.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/index.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/schema.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/tree.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/controllers.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/routes.d.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/controllers/catalog_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/controllers/library_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/controllers/licenses_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/controllers/orders_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/exceptions/commerce_error.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/middleware/role_middleware.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/models/license.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/models/order.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/models/order_item.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/commerce_service.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/library_service.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/transformers/license_transformer.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/transformers/order_transformer.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/validators/commerce.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/commerce.http</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/migrations/1794070800000_create_orders_and_licenses_tables.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/schema.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/schema_rules.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/kernel.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/functional/commerce.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/07-upload-livros.md</code></td></tr>
+<tr><td>adicionado</td><td><code>docs/08-pedidos-licencas-biblioteca.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/orelha/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/README.md b/README.md
+index 3dbd212..ebee1c6 100644
+--- a/README.md
++++ b/README.md
+@@ -72,6 +72,11 @@ O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto op
+ 
+ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
+ 
++A API também inclui loja pública, pedidos com pagamento simulado, licenças,
++cortesias, reembolsos e biblioteca pessoal. O arquivo é acessado por URL assinada
++de cinco minutos junto com token e licença ativa. Os exemplos dessa etapa estão
++em `apps/backend/commerce.http`; consulte `docs/08-pedidos-licencas-biblioteca.md`.
++
+ ## Documentação
+ 
+ - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
+@@ -81,4 +86,5 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
+ - `docs/05-crud-livros.md`: cadastro de livros, vínculos, publicação, exclusão lógica e testes
+ - `docs/06-painel-catalogo.md`: painel visual em `/painel` para experimentar os três CRUDs
+ - `docs/07-upload-livros.md`: envio, substituição e remoção de capa/e-book pelo painel e API
++- `docs/08-pedidos-licencas-biblioteca.md`: compra simulada, cortesia, reembolso, biblioteca e acesso protegido
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/.adonisjs/client/data.d.ts b/apps/backend/.adonisjs/client/data.d.ts
+index b29cc65..21f0788 100644
+--- a/apps/backend/.adonisjs/client/data.d.ts
++++ b/apps/backend/.adonisjs/client/data.d.ts
+@@ -8,6 +8,8 @@ import type { InferData, InferVariants } from &#x27;@adonisjs/core/types/transformers
+ import type AuthorTransformer from &#x27;#transformers/author_transformer&#x27;
+ import type BookTransformer from &#x27;#transformers/book_transformer&#x27;
+ import type CategoryTransformer from &#x27;#transformers/category_transformer&#x27;
++import type LicenseTransformer from &#x27;#transformers/license_transformer&#x27;
++import type OrderTransformer from &#x27;#transformers/order_transformer&#x27;
+ import type UserTransformer from &#x27;#transformers/user_transformer&#x27;
+ 
+ export namespace Data {
+@@ -23,6 +25,14 @@ export namespace Data {
+   export namespace Category {
+     export type Variants = InferVariants&lt;CategoryTransformer&gt;
+   }
++  export type License = InferData&lt;LicenseTransformer&gt;
++  export namespace License {
++    export type Variants = InferVariants&lt;LicenseTransformer&gt;
++  }
++  export type Order = InferData&lt;OrderTransformer&gt;
++  export namespace Order {
++    export type Variants = InferVariants&lt;OrderTransformer&gt;
++  }
+   export type User = InferData&lt;UserTransformer&gt;
+   export namespace User {
+     export type Variants = InferVariants&lt;UserTransformer&gt;
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index bf00ea4..5c56772 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -38,6 +38,96 @@ const routes = {
+     tokens: [[0,&quot;painel&quot;],[0,&quot;app.js&quot;]],
+     types: placeholder as Registry[&#x27;panel.script&#x27;][&#x27;types&#x27;],
+   },
++  &#x27;catalog.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/catalog/books&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;catalog&quot;],[0,&quot;books&quot;]],
++    types: placeholder as Registry[&#x27;catalog.index&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;catalog.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/catalog/books/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;catalog&quot;],[0,&quot;books&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;catalog.show&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;orders.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/orders&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;orders&quot;]],
++    types: placeholder as Registry[&#x27;orders.index&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;orders.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/orders/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;orders&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;orders.show&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;orders.store&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/orders&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;orders&quot;]],
++    types: placeholder as Registry[&#x27;orders.store&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;orders.simulate&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/orders/:id/simulate-payment&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;orders&quot;],[1,&quot;id&quot;],[0,&quot;simulate-payment&quot;]],
++    types: placeholder as Registry[&#x27;orders.simulate&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;orders.cancel&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/orders/:id/cancel&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;orders&quot;],[1,&quot;id&quot;],[0,&quot;cancel&quot;]],
++    types: placeholder as Registry[&#x27;orders.cancel&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;orders.refund&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/orders/:id/refund&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;orders&quot;],[1,&quot;id&quot;],[0,&quot;refund&quot;]],
++    types: placeholder as Registry[&#x27;orders.refund&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;licenses.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/licenses&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;licenses&quot;]],
++    types: placeholder as Registry[&#x27;licenses.index&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;licenses.courtesy&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/licenses/courtesy&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;licenses&quot;],[0,&quot;courtesy&quot;]],
++    types: placeholder as Registry[&#x27;licenses.courtesy&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;licenses.revoke&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/licenses/:id/revoke&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;licenses&quot;],[1,&quot;id&quot;],[0,&quot;revoke&quot;]],
++    types: placeholder as Registry[&#x27;licenses.revoke&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;library.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/library&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;]],
++    types: placeholder as Registry[&#x27;library.index&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;library.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/library/:bookId&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;]],
++    types: placeholder as Registry[&#x27;library.show&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;library.access&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/access&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;access&quot;]],
++    types: placeholder as Registry[&#x27;library.access&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;library.file&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/file&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;file&quot;]],
++    types: placeholder as Registry[&#x27;library.file&#x27;][&#x27;types&#x27;],
++  },
+   &#x27;authors.photo&#x27;: {
+     methods: [&quot;POST&quot;],
+     pattern: &#x27;/api/v1/authors/:id/photo&#x27;,
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 918e173..82ef5d8 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -73,6 +73,201 @@ export interface Registry {
+       rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/panel_controller&#x27;).default[&#x27;script&#x27;]&gt;&gt;&gt;
+     }
+   }
++  &#x27;catalog.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/catalog/books&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).catalogValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;catalog.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/catalog/books/:id&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;orders.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/orders&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).listOrdersValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;orders.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/orders/:id&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;orders.store&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/orders&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).createOrderValidator)&gt;&gt;
++      paramsTuple: []
++      params: {}
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).createOrderValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;orders.simulate&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/orders/:id/simulate-payment&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).simulatePaymentValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).simulatePaymentValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;simulate&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;simulate&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;simulate&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;orders.cancel&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/orders/:id/cancel&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;cancel&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;cancel&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;cancel&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;orders.refund&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/orders/:id/refund&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).refundValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).refundValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;refund&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;refund&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;refund&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;licenses.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/licenses&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).listLicensesValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;licenses.courtesy&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/licenses/courtesy&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).courtesyValidator)&gt;&gt;
++      paramsTuple: []
++      params: {}
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).courtesyValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;courtesy&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;courtesy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;courtesy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;licenses.revoke&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/licenses/:id/revoke&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;revoke&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;revoke&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;revoke&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;library.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/library&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++    }
++  }
++  &#x27;library.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/library/:bookId&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++    }
++  }
++  &#x27;library.access&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/access&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;access&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;access&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;access&#x27;]&gt;&gt;&gt;
++    }
++  }
++  &#x27;library.file&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/file&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;file&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;file&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/library_controller&#x27;).default[&#x27;file&#x27;]&gt;&gt;&gt;
++    }
++  }
+   &#x27;authors.photo&#x27;: {
+     methods: [&quot;POST&quot;]
+     pattern: &#x27;/api/v1/authors/:id/photo&#x27;
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index 396ad81..f5cec86 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -15,6 +15,29 @@ export interface ApiDefinition {
+     styles: typeof routes[&#x27;panel.styles&#x27;]
+     script: typeof routes[&#x27;panel.script&#x27;]
+   }
++  catalog: {
++    index: typeof routes[&#x27;catalog.index&#x27;]
++    show: typeof routes[&#x27;catalog.show&#x27;]
++  }
++  orders: {
++    index: typeof routes[&#x27;orders.index&#x27;]
++    show: typeof routes[&#x27;orders.show&#x27;]
++    store: typeof routes[&#x27;orders.store&#x27;]
++    simulate: typeof routes[&#x27;orders.simulate&#x27;]
++    cancel: typeof routes[&#x27;orders.cancel&#x27;]
++    refund: typeof routes[&#x27;orders.refund&#x27;]
++  }
++  licenses: {
++    index: typeof routes[&#x27;licenses.index&#x27;]
++    courtesy: typeof routes[&#x27;licenses.courtesy&#x27;]
++    revoke: typeof routes[&#x27;licenses.revoke&#x27;]
++  }
++  library: {
++    index: typeof routes[&#x27;library.index&#x27;]
++    show: typeof routes[&#x27;library.show&#x27;]
++    access: typeof routes[&#x27;library.access&#x27;]
++    file: typeof routes[&#x27;library.file&#x27;]
++  }
+   authors: {
+     photo: typeof routes[&#x27;authors.photo&#x27;]
+     removePhoto: typeof routes[&#x27;authors.remove_photo&#x27;]
+diff --git a/apps/backend/.adonisjs/server/controllers.ts b/apps/backend/.adonisjs/server/controllers.ts
+index ca7428c..8e9d262 100644
+--- a/apps/backend/.adonisjs/server/controllers.ts
++++ b/apps/backend/.adonisjs/server/controllers.ts
+@@ -8,8 +8,12 @@ export const controllers = {
+   Authors: () =&gt; import(&#x27;#controllers/authors_controller&#x27;),
+   BookMedia: () =&gt; import(&#x27;#controllers/book_media_controller&#x27;),
+   Books: () =&gt; import(&#x27;#controllers/books_controller&#x27;),
++  Catalog: () =&gt; import(&#x27;#controllers/catalog_controller&#x27;),
+   Categories: () =&gt; import(&#x27;#controllers/categories_controller&#x27;),
++  Library: () =&gt; import(&#x27;#controllers/library_controller&#x27;),
++  Licenses: () =&gt; import(&#x27;#controllers/licenses_controller&#x27;),
+   NewAccount: () =&gt; import(&#x27;#controllers/new_account_controller&#x27;),
++  Orders: () =&gt; import(&#x27;#controllers/orders_controller&#x27;),
+   Panel: () =&gt; import(&#x27;#controllers/panel_controller&#x27;),
+   Profile: () =&gt; import(&#x27;#controllers/profile_controller&#x27;),
+ }
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index bfeaf83..abd1219 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -9,6 +9,21 @@ export type ScannedRoutes = {
+     &#x27;panel.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;panel.styles&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;panel.script&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;catalog.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;catalog.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;orders.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;orders.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;orders.store&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;orders.simulate&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;orders.cancel&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;orders.refund&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;licenses.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;licenses.courtesy&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;licenses.revoke&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;library.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;library.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;library.access&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;library.file&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.remove_photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
+@@ -41,6 +56,14 @@ export type ScannedRoutes = {
+     &#x27;panel.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;panel.styles&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;panel.script&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;catalog.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;catalog.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;orders.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;orders.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;licenses.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;library.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;library.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;library.file&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.index&#x27;: { paramsTuple?: []; params?: {} }
+@@ -55,6 +78,14 @@ export type ScannedRoutes = {
+     &#x27;panel.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;panel.styles&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;panel.script&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;catalog.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;catalog.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;orders.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;orders.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;licenses.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;library.index&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;library.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;library.file&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.index&#x27;: { paramsTuple?: []; params?: {} }
+@@ -64,6 +95,13 @@ export type ScannedRoutes = {
+     &#x27;profile.profile.show&#x27;: { paramsTuple?: []; params?: {} }
+   }
+   POST: {
++    &#x27;orders.store&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;orders.simulate&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;orders.cancel&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;orders.refund&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;licenses.courtesy&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;licenses.revoke&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;library.access&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;categories.store&#x27;: { paramsTuple?: []; params?: {} }
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index abc4e5e..56ce01b 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -152,6 +152,65 @@ export class CategoryBookSchema extends BaseModel {
+   declare categoryId: number
+ }
+ 
++export class LicenseSchema extends BaseModel {
++  static $columns = [&#x27;accessVersion&#x27;, &#x27;bookId&#x27;, &#x27;grantedAt&#x27;, &#x27;id&#x27;, &#x27;orderId&#x27;, &#x27;origin&#x27;, &#x27;revokedAt&#x27;, &#x27;status&#x27;, &#x27;userId&#x27;] as const
++  $columns = LicenseSchema.$columns
++  @column()
++  declare accessVersion: number
++  @column()
++  declare bookId: number
++  @column.dateTime()
++  declare grantedAt: DateTime
++  @column({ isPrimary: true })
++  declare id: number
++  @column()
++  declare orderId: number | null
++  @column()
++  declare origin: &#x27;purchase&#x27; | &#x27;courtesy&#x27;
++  @column.dateTime()
++  declare revokedAt: DateTime | null
++  @column()
++  declare status: &#x27;active&#x27; | &#x27;revoked&#x27;
++  @column()
++  declare userId: number
++}
++
++export class OrderItemSchema extends BaseModel {
++  static $columns = [&#x27;bookId&#x27;, &#x27;id&#x27;, &#x27;orderId&#x27;, &#x27;unitPrice&#x27;] as const
++  $columns = OrderItemSchema.$columns
++  @column()
++  declare bookId: number
++  @column({ isPrimary: true })
++  declare id: number
++  @column()
++  declare orderId: number
++  @column()
++  declare unitPrice: string
++}
++
++export class OrderSchema extends BaseModel {
++  static $columns = [&#x27;createdAt&#x27;, &#x27;id&#x27;, &#x27;orderNumber&#x27;, &#x27;paymentMethod&#x27;, &#x27;refundReason&#x27;, &#x27;status&#x27;, &#x27;totalAmount&#x27;, &#x27;updatedAt&#x27;, &#x27;userId&#x27;] as const
++  $columns = OrderSchema.$columns
++  @column.dateTime({ autoCreate: true })
++  declare createdAt: DateTime
++  @column({ isPrimary: true })
++  declare id: number
++  @column()
++  declare orderNumber: string
++  @column()
++  declare paymentMethod: &#x27;card&#x27; | &#x27;pix&#x27;
++  @column()
++  declare refundReason: string | null
++  @column()
++  declare status: &#x27;pending&#x27; | &#x27;paid&#x27; | &#x27;refused&#x27; | &#x27;cancelled&#x27; | &#x27;refunded&#x27;
++  @column()
++  declare totalAmount: string
++  @column.dateTime({ autoCreate: true, autoUpdate: true })
++  declare updatedAt: DateTime
++  @column()
++  declare userId: number
++}
++
+ export class UserSchema extends BaseModel {
+   static $columns = [&#x27;createdAt&#x27;, &#x27;email&#x27;, &#x27;fullName&#x27;, &#x27;id&#x27;, &#x27;isActive&#x27;, &#x27;password&#x27;, &#x27;role&#x27;, &#x27;updatedAt&#x27;] as const
+   $columns = UserSchema.$columns
+diff --git a/apps/backend/database/schema_rules.ts b/apps/backend/database/schema_rules.ts
+index c13bcf5..6e2c121 100644
+--- a/apps/backend/database/schema_rules.ts
++++ b/apps/backend/database/schema_rules.ts
+@@ -2,6 +2,21 @@ import { type SchemaRules } from &#x27;@adonisjs/lucid/types/schema_generator&#x27;
+ 
+ export default {
+   tables: {
++    orders: {
++      columns: {
++        status: {
++          decorators: [{ name: &#x27;@column&#x27; }],
++          tsType: &quot;&#x27;pending&#x27; | &#x27;paid&#x27; | &#x27;refused&#x27; | &#x27;cancelled&#x27; | &#x27;refunded&#x27;&quot;,
++        },
++        payment_method: { decorators: [{ name: &#x27;@column&#x27; }], tsType: &quot;&#x27;card&#x27; | &#x27;pix&#x27;&quot; },
++      },
++    },
++    licenses: {
++      columns: {
++        status: { decorators: [{ name: &#x27;@column&#x27; }], tsType: &quot;&#x27;active&#x27; | &#x27;revoked&#x27;&quot; },
++        origin: { decorators: [{ name: &#x27;@column&#x27; }], tsType: &quot;&#x27;purchase&#x27; | &#x27;courtesy&#x27;&quot; },
++      },
++    },
+     books: {
+       columns: {
+         status: {
+diff --git a/apps/backend/start/kernel.ts b/apps/backend/start/kernel.ts
+index bf67e13..6e68ca8 100644
+--- a/apps/backend/start/kernel.ts
++++ b/apps/backend/start/kernel.ts
+@@ -47,4 +47,5 @@ router.use([
+ export const middleware = router.named({
+   auth: () =&gt; import(&#x27;#middleware/auth_middleware&#x27;),
+   catalog: () =&gt; import(&#x27;#middleware/catalog_middleware&#x27;),
++  role: () =&gt; import(&#x27;#middleware/role_middleware&#x27;),
+ })
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 63fdbb2..cb63f2c 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -23,6 +23,35 @@ router.get(&#x27;/painel/app.js&#x27;, [Panel, &#x27;script&#x27;])
+ 
+ router
+   .group(() =&gt; {
++    const Catalog = () =&gt; import(&#x27;#controllers/catalog_controller&#x27;)
++    router.get(&#x27;catalog/books&#x27;, [Catalog, &#x27;index&#x27;])
++    router.get(&#x27;catalog/books/:id&#x27;, [Catalog, &#x27;show&#x27;])
++
++    const Orders = () =&gt; import(&#x27;#controllers/orders_controller&#x27;)
++    const Licenses = () =&gt; import(&#x27;#controllers/licenses_controller&#x27;)
++    const Library = () =&gt; import(&#x27;#controllers/library_controller&#x27;)
++    router
++      .group(() =&gt; {
++        const financial = middleware.role({ allow: [&#x27;reader&#x27;, &#x27;admin&#x27;, &#x27;support&#x27;] })
++        const checkout = middleware.role({ allow: [&#x27;reader&#x27;, &#x27;admin&#x27;] })
++        const staff = middleware.role({ allow: [&#x27;admin&#x27;, &#x27;support&#x27;] })
++        const admin = middleware.role({ allow: [&#x27;admin&#x27;] })
++        router.get(&#x27;orders&#x27;, [Orders, &#x27;index&#x27;]).use(financial)
++        router.get(&#x27;orders/:id&#x27;, [Orders, &#x27;show&#x27;]).use(financial)
++        router.post(&#x27;orders&#x27;, [Orders, &#x27;store&#x27;]).use(checkout)
++        router.post(&#x27;orders/:id/simulate-payment&#x27;, [Orders, &#x27;simulate&#x27;]).use(checkout)
++        router.post(&#x27;orders/:id/cancel&#x27;, [Orders, &#x27;cancel&#x27;]).use(financial)
++        router.post(&#x27;orders/:id/refund&#x27;, [Orders, &#x27;refund&#x27;]).use(staff)
++        router.get(&#x27;licenses&#x27;, [Licenses, &#x27;index&#x27;]).use(staff)
++        router.post(&#x27;licenses/courtesy&#x27;, [Licenses, &#x27;courtesy&#x27;]).use(admin)
++        router.post(&#x27;licenses/:id/revoke&#x27;, [Licenses, &#x27;revoke&#x27;]).use(admin)
++        router.get(&#x27;library&#x27;, [Library, &#x27;index&#x27;])
++        router.get(&#x27;library/:bookId&#x27;, [Library, &#x27;show&#x27;])
++        router.post(&#x27;library/:bookId/access&#x27;, [Library, &#x27;access&#x27;])
++        router.get(&#x27;library/:bookId/file&#x27;, [Library, &#x27;file&#x27;]).as(&#x27;library.file&#x27;)
++      })
++      .use(middleware.auth())
++
+     router
+       .group(() =&gt; {
+         router.post(&#x27;authors/:id/photo&#x27;, [controllers.Authors, &#x27;photo&#x27;])
+diff --git a/docs/07-upload-livros.md b/docs/07-upload-livros.md
+index 4585771..50a59bd 100644
+--- a/docs/07-upload-livros.md
++++ b/docs/07-upload-livros.md
+@@ -54,9 +54,9 @@ O navegador define o boundary multipart, sem `Content-Type` manual no JavaScript
+ ## Armazenamento e consistência
+ 
+ - Drive `bookCovers`: `storage/book-covers`, com URL pública `/uploads/book-covers`.
+-- Drive `ebooks`: `storage/ebooks`, privado e sem rota de arquivos. Acesso do leitor
+-  com licença/URL assinada será definido na etapa de biblioteca; não há download
+-  de e-books neste painel.
++- Drive `ebooks`: `storage/ebooks`, privado e sem rota pública do Drive. A API de
++  biblioteca oferece acesso com token/licença e URL assinada, conforme
++  `08-pedidos-licencas-biblioteca.md`; o painel administrativo não tem download.
+ - Nomes gerados com UUID e extensão validada; nomes/caminhos fornecidos pelo cliente
+   não são usados como destino. As pastas `storage` ficam fora do Git.
+ - Livro e auditoria são alterados na mesma transação, com lock de linha. Em falha,
+diff --git a/docs/orelha/README.md b/docs/orelha/README.md
+index 1434149..4e73ef0 100644
+--- a/docs/orelha/README.md
++++ b/docs/orelha/README.md
+@@ -44,6 +44,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido
+ - A integração de livros tem [resultados de verificação](reviews/livros/VERIFICACAO.md) e [revisão Git/Graphify](reviews/livros/review.html).
+ - O painel do catálogo tem [resultados de verificação](reviews/painel/VERIFICACAO.md) e [revisão Git/Graphify](reviews/painel/review.html).
+ - Os uploads de livros têm [resultados de verificação](reviews/upload-livros/VERIFICACAO.md) e [revisão Git/Graphify](reviews/upload-livros/review.html).
++- Pedidos/licenças/biblioteca têm [resultados de verificação](reviews/commerce/VERIFICACAO.md) e [revisão Git/Graphify](reviews/commerce/review.html).
+ - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
+ - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
+ - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.
+--- /dev/null
++++ b/apps/backend/app/controllers/catalog_controller.ts
+@@ -0,0 +1,73 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import Book from &#x27;#models/book&#x27;
++import BookService from &#x27;#services/book_service&#x27;
++import BookTransformer, { toBookResource } from &#x27;#transformers/book_transformer&#x27;
++import { catalogValidator, commerceIdValidator } from &#x27;#validators/commerce&#x27;
++
++export default class CatalogController {
++  async index({ request, response, serialize }: HttpContext) {
++    const filters = await request.validateUsing(catalogValidator)
++    if (
++      filters.minPrice !== undefined &amp;&amp;
++      filters.maxPrice !== undefined &amp;&amp;
++      filters.minPrice &gt; filters.maxPrice
++    )
++      return response.unprocessableEntity({
++        code: &#x27;INVALID_PRICE_RANGE&#x27;,
++        message: &#x27;O preço mínimo deve ser menor ou igual ao máximo.&#x27;,
++      })
++    const query = Book.query()
++      .where(&#x27;status&#x27;, &#x27;published&#x27;)
++      .whereNull(&#x27;deleted_at&#x27;)
++      .orderBy(&#x27;title&#x27;)
++      .orderBy(&#x27;id&#x27;)
++    if (filters.search) {
++      const escaped = `%${filters.search.replace(/[\\%_]/g, &#x27;\\$&amp;&#x27;)}%`
++      query.where((builder) =&gt;
++        builder
++          .whereILike(&#x27;title&#x27;, escaped)
++          .orWhereILike(&#x27;subtitle&#x27;, escaped)
++          .orWhereRaw(
++            &#x27;EXISTS (SELECT 1 FROM author_book ab JOIN authors a ON a.id = ab.author_id WHERE ab.book_id = books.id AND a.name ILIKE ?)&#x27;,
++            [escaped]
++          )
++      )
++    }
++    if (filters.authorId)
++      query.whereRaw(
++        &#x27;EXISTS (SELECT 1 FROM author_book ab WHERE ab.book_id = books.id AND ab.author_id = ?)&#x27;,
++        [filters.authorId]
++      )
++    if (filters.categoryId)
++      query.whereRaw(
++        &#x27;EXISTS (SELECT 1 FROM category_book cb WHERE cb.book_id = books.id AND cb.category_id = ?)&#x27;,
++        [filters.categoryId]
++      )
++    if (filters.minPrice !== undefined)
++      query.whereRaw(&#x27;COALESCE(promo_price, price) &gt;= ?&#x27;, [filters.minPrice])
++    if (filters.maxPrice !== undefined)
++      query.whereRaw(&#x27;COALESCE(promo_price, price) &lt;= ?&#x27;, [filters.maxPrice])
++    const books = await query.paginate(filters.page ?? 1, filters.perPage ?? 20)
++    books.baseUrl(&#x27;/api/v1/catalog/books&#x27;)
++    const queryFilters = { ...filters }
++    delete queryFilters.page
++    books.queryString({ ...queryFilters, perPage: filters.perPage ?? 20 })
++    const relations = await BookService.relationIds(books.all().map((book) =&gt; book.id))
++    const resources = await Promise.all(
++      books.all().map((book) =&gt; toBookResource(book, relations.get(book.id)!))
++    )
++    return serialize(BookTransformer.paginate(resources, books.getMeta()))
++  }
++  async show({ params, response, serialize }: HttpContext) {
++    const { id } = await commerceIdValidator.validate(params)
++    const book = await Book.query()
++      .where(&#x27;id&#x27;, id)
++      .where(&#x27;status&#x27;, &#x27;published&#x27;)
++      .whereNull(&#x27;deleted_at&#x27;)
++      .first()
++    if (!book)
++      return response.notFound({ code: &#x27;BOOK_NOT_FOUND&#x27;, message: &#x27;Livro não encontrado.&#x27; })
++    const relations = await BookService.relationIds([id])
++    return serialize(BookTransformer.transform(await toBookResource(book, relations.get(id)!)))
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/controllers/library_controller.ts
+@@ -0,0 +1,149 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
++import drive from &#x27;@adonisjs/drive/services/main&#x27;
++import License from &#x27;#models/license&#x27;
++import Book from &#x27;#models/book&#x27;
++import BookService from &#x27;#services/book_service&#x27;
++import LibraryService, { fileVersion, EBOOK_SIGNATURE_PURPOSE } from &#x27;#services/library_service&#x27;
++import { licenseResource } from &#x27;#transformers/license_transformer&#x27;
++import { toBookResource } from &#x27;#transformers/book_transformer&#x27;
++import { bookAccessValidator, listLibraryValidator } from &#x27;#validators/commerce&#x27;
++import { CommerceError, commerceError } from &#x27;#exceptions/commerce_error&#x27;
++
++async function resources(licenses: License[]) {
++  const books = licenses.length
++    ? await Book.query().whereIn(
++        &#x27;id&#x27;,
++        licenses.map((license) =&gt; license.bookId)
++      )
++    : []
++  const relations = await BookService.relationIds(books.map((book) =&gt; book.id))
++  return Promise.all(
++    licenses.map(async (license) =&gt; {
++      const book = books.find((candidate) =&gt; candidate.id === license.bookId)!
++      return {
++        ...licenseResource(license),
++        book: await toBookResource(book, relations.get(book.id)!),
++      }
++    })
++  )
++}
++class LibraryTransformer extends BaseTransformer&lt;Awaited&lt;ReturnType&lt;typeof resources&gt;&gt;[number]&gt; {
++  toObject() {
++    return this.resource
++  }
++}
++function byteRange(header: string, total: number) {
++  const match = /^bytes=(\d*)-(\d*)$/.exec(header)
++  if (!match || (!match[1] &amp;&amp; !match[2]) || total &lt; 1) return null
++  const left = match[1] ? Number(match[1]) : null
++  const right = match[2] ? Number(match[2]) : null
++  if (
++    (left !== null &amp;&amp; !Number.isSafeInteger(left)) ||
++    (right !== null &amp;&amp; !Number.isSafeInteger(right))
++  )
++    return null
++  const start = left ?? Math.max(0, total - (right ?? 0))
++  const end = left === null ? total - 1 : Math.min(right ?? total - 1, total - 1)
++  if (start &gt;= total || start &gt; end || (left === null &amp;&amp; !right)) return null
++  return { start, end }
++}
++
++export default class LibraryController {
++  async index({ auth, request, serialize }: HttpContext) {
++    const { page = 1, perPage = 20 } = await request.validateUsing(listLibraryValidator)
++    const licenses = await License.query()
++      .where(&#x27;user_id&#x27;, auth.getUserOrFail().id)
++      .where(&#x27;status&#x27;, &#x27;active&#x27;)
++      .orderBy(&#x27;id&#x27;, &#x27;desc&#x27;)
++      .paginate(page, perPage)
++    licenses.baseUrl(&#x27;/api/v1/library&#x27;)
++    licenses.queryString({ perPage })
++    return serialize(
++      LibraryTransformer.paginate(await resources(licenses.all()), licenses.getMeta())
++    )
++  }
++  async show({ auth, params, response, serialize }: HttpContext) {
++    const { bookId } = await bookAccessValidator.validate(params)
++    const license = await License.query()
++      .where({ userId: auth.getUserOrFail().id, bookId, status: &#x27;active&#x27; })
++      .first()
++    if (!license)
++      return response.notFound({
++        code: &#x27;LIBRARY_BOOK_NOT_FOUND&#x27;,
++        message: &#x27;Livro não encontrado na sua biblioteca.&#x27;,
++      })
++    const result = await resources([license])
++    return serialize(LibraryTransformer.transform(result[0]))
++  }
++  async access({ auth, params, response }: HttpContext) {
++    const { bookId } = await bookAccessValidator.validate(params)
++    try {
++      return { data: await LibraryService.signedAccess(auth.getUserOrFail().id, bookId) }
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++  async file({ auth, params, request, response }: HttpContext) {
++    response
++      .header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++      .header(&#x27;X-Content-Type-Options&#x27;, &#x27;nosniff&#x27;)
++    if (
++      !request.hasValidSignature(EBOOK_SIGNATURE_PURPOSE) ||
++      String(request.input(&#x27;userId&#x27;)) !== String(auth.getUserOrFail().id)
++    )
++      return this.denied(response)
++    const { bookId } = await bookAccessValidator.validate(params)
++    let access
++    try {
++      access = await LibraryService.access(auth.getUserOrFail().id, bookId)
++    } catch (error) {
++      if (error instanceof CommerceError) return this.denied(response)
++      throw error
++    }
++    const { license, book } = access
++    if (
++      String(request.input(&#x27;licenseId&#x27;)) !== String(license.id) ||
++      String(request.input(&#x27;accessVersion&#x27;)) !== String(license.accessVersion) ||
++      request.input(&#x27;fileVersion&#x27;) !== fileVersion(book.ebookPath!)
++    )
++      return this.denied(response)
++    const disk = drive.use(&#x27;ebooks&#x27;)
++    try {
++      const metadata = await disk.getMetaData(book.ebookPath!)
++      const total = metadata.contentLength
++      const header = request.header(&#x27;range&#x27;)
++      const range = header ? byteRange(header, total) : undefined
++      response.header(&#x27;Accept-Ranges&#x27;, &#x27;bytes&#x27;)
++      if (range === null)
++        return response.status(416).header(&#x27;Content-Range&#x27;, `bytes */${total}`).send(&#x27;&#x27;)
++      const stream =
++        request.method() === &#x27;HEAD&#x27;
++          ? null
++          : await disk.getStream(book.ebookPath!, range ? { range } : undefined)
++      response.header(
++        &#x27;Content-Type&#x27;,
++        book.format === &#x27;pdf&#x27; ? &#x27;application/pdf&#x27; : &#x27;application/epub+zip&#x27;
++      )
++      response.header(
++        &#x27;Content-Disposition&#x27;,
++        `attachment; filename=&quot;livro-${book.id}.${book.format}&quot;`
++      )
++      response.header(&#x27;Content-Length&#x27;, String(range ? range.end - range.start + 1 : total))
++      if (range)
++        response.status(206).header(&#x27;Content-Range&#x27;, `bytes ${range.start}-${range.end}/${total}`)
++      return stream ? response.stream(stream) : response.send(null)
++    } catch {
++      return response.notFound({
++        code: &#x27;EBOOK_UNAVAILABLE&#x27;,
++        message: &#x27;O arquivo do livro está indisponível.&#x27;,
++      })
++    }
++  }
++  private denied(response: HttpContext[&#x27;response&#x27;]) {
++    return response.forbidden({
++      code: &#x27;EBOOK_ACCESS_DENIED&#x27;,
++      message: &#x27;Link inválido, expirado ou licença indisponível.&#x27;,
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/controllers/licenses_controller.ts
+@@ -0,0 +1,47 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import License from &#x27;#models/license&#x27;
++import CommerceService from &#x27;#services/commerce_service&#x27;
++import LicenseTransformer, { licenseResource } from &#x27;#transformers/license_transformer&#x27;
++import { commerceIdValidator, courtesyValidator, listLicensesValidator } from &#x27;#validators/commerce&#x27;
++import { commerceError } from &#x27;#exceptions/commerce_error&#x27;
++
++export default class LicensesController {
++  async index({ request, serialize }: HttpContext) {
++    const filters = await request.validateUsing(listLicensesValidator)
++    const query = License.query().orderBy(&#x27;id&#x27;, &#x27;desc&#x27;)
++    if (filters.userId) query.where(&#x27;user_id&#x27;, filters.userId)
++    if (filters.bookId) query.where(&#x27;book_id&#x27;, filters.bookId)
++    if (filters.status) query.where(&#x27;status&#x27;, filters.status)
++    const licenses = await query.paginate(filters.page ?? 1, filters.perPage ?? 20)
++    licenses.baseUrl(&#x27;/api/v1/licenses&#x27;)
++    licenses.queryString({
++      perPage: filters.perPage ?? 20,
++      ...(filters.userId ? { userId: filters.userId } : {}),
++      ...(filters.bookId ? { bookId: filters.bookId } : {}),
++      ...(filters.status ? { status: filters.status } : {}),
++    })
++    return serialize(
++      LicenseTransformer.paginate(licenses.all().map(licenseResource), licenses.getMeta())
++    )
++  }
++  async courtesy({ request, response, auth, serialize }: HttpContext) {
++    const { userId, bookId } = await request.validateUsing(courtesyValidator)
++    try {
++      const license = await CommerceService.courtesy(auth.getUserOrFail(), userId, bookId)
++      return response.created(
++        await serialize(LicenseTransformer.transform(licenseResource(license)))
++      )
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++  async revoke({ params, response, auth, serialize }: HttpContext) {
++    const { id } = await commerceIdValidator.validate(params)
++    try {
++      const license = await CommerceService.revokeCourtesy(auth.getUserOrFail(), id)
++      return serialize(LicenseTransformer.transform(licenseResource(license)))
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/controllers/orders_controller.ts
+@@ -0,0 +1,90 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import Order from &#x27;#models/order&#x27;
++import CommerceService from &#x27;#services/commerce_service&#x27;
++import OrderTransformer, { orderResources } from &#x27;#transformers/order_transformer&#x27;
++import {
++  commerceIdValidator,
++  createOrderValidator,
++  listOrdersValidator,
++  refundValidator,
++  simulatePaymentValidator,
++} from &#x27;#validators/commerce&#x27;
++import { commerceError } from &#x27;#exceptions/commerce_error&#x27;
++
++export default class OrdersController {
++  async index({ request, auth, serialize }: HttpContext) {
++    const filters = await request.validateUsing(listOrdersValidator)
++    const actor = auth.getUserOrFail()
++    const query = Order.query().orderBy(&#x27;id&#x27;, &#x27;desc&#x27;)
++    if (actor.role === &#x27;reader&#x27;) query.where(&#x27;user_id&#x27;, actor.id)
++    else if (filters.userId) query.where(&#x27;user_id&#x27;, filters.userId)
++    if (filters.status) query.where(&#x27;status&#x27;, filters.status)
++    const orders = await query.paginate(filters.page ?? 1, filters.perPage ?? 20)
++    orders.baseUrl(&#x27;/api/v1/orders&#x27;)
++    orders.queryString({
++      perPage: filters.perPage ?? 20,
++      ...(filters.status ? { status: filters.status } : {}),
++      ...(actor.role !== &#x27;reader&#x27; &amp;&amp; filters.userId ? { userId: filters.userId } : {}),
++    })
++    return serialize(
++      OrderTransformer.paginate(await orderResources(orders.all()), orders.getMeta())
++    )
++  }
++  async show({ params, auth, response, serialize }: HttpContext) {
++    const { id } = await commerceIdValidator.validate(params)
++    const actor = auth.getUserOrFail()
++    const query = Order.query().where(&#x27;id&#x27;, id)
++    if (actor.role === &#x27;reader&#x27;) query.where(&#x27;user_id&#x27;, actor.id)
++    const order = await query.first()
++    if (!order)
++      return response.notFound({ code: &#x27;ORDER_NOT_FOUND&#x27;, message: &#x27;Pedido não encontrado.&#x27; })
++    const resources = await orderResources([order])
++    return serialize(OrderTransformer.transform(resources[0]))
++  }
++  async store({ request, auth, response, serialize }: HttpContext) {
++    const input = await request.validateUsing(createOrderValidator)
++    try {
++      const order = await CommerceService.create(auth.getUserOrFail(), input)
++      const resources = await orderResources([order])
++      return response.created(await serialize(OrderTransformer.transform(resources[0])))
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++  async simulate(ctx: HttpContext) {
++    const { id } = await commerceIdValidator.validate(ctx.params)
++    const { outcome } = await ctx.request.validateUsing(simulatePaymentValidator)
++    try {
++      return await this.resource(
++        ctx,
++        await CommerceService.simulate(ctx.auth.getUserOrFail(), id, outcome)
++      )
++    } catch (error) {
++      return commerceError(ctx.response, error)
++    }
++  }
++  async cancel(ctx: HttpContext) {
++    const { id } = await commerceIdValidator.validate(ctx.params)
++    try {
++      return await this.resource(ctx, await CommerceService.cancel(ctx.auth.getUserOrFail(), id))
++    } catch (error) {
++      return commerceError(ctx.response, error)
++    }
++  }
++  async refund(ctx: HttpContext) {
++    const { id } = await commerceIdValidator.validate(ctx.params)
++    const { reason } = await ctx.request.validateUsing(refundValidator)
++    try {
++      return await this.resource(
++        ctx,
++        await CommerceService.refund(ctx.auth.getUserOrFail(), id, reason)
++      )
++    } catch (error) {
++      return commerceError(ctx.response, error)
++    }
++  }
++  private async resource(ctx: HttpContext, order: Order) {
++    const resources = await orderResources([order])
++    return ctx.serialize(OrderTransformer.transform(resources[0]))
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/exceptions/commerce_error.ts
+@@ -0,0 +1,22 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++
++export class CommerceError extends Error {
++  constructor(
++    readonly code: string,
++    message: string,
++    readonly status: 403 | 404 | 409 | 422 = 409
++  ) {
++    super(message)
++    this.name = &#x27;CommerceError&#x27;
++  }
++}
++export function commerceError(response: HttpContext[&#x27;response&#x27;], error: unknown) {
++  if (error instanceof CommerceError) {
++    const payload = { code: error.code, message: error.message }
++    if (error.status === 403) return response.forbidden(payload)
++    if (error.status === 404) return response.notFound(payload)
++    if (error.status === 422) return response.unprocessableEntity(payload)
++    return response.conflict(payload)
++  }
++  throw error
++}
+--- /dev/null
++++ b/apps/backend/app/middleware/role_middleware.ts
+@@ -0,0 +1,15 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import type { NextFn } from &#x27;@adonisjs/core/types/http&#x27;
++import type User from &#x27;#models/user&#x27;
++
++export default class RoleMiddleware {
++  async handle({ auth, response }: HttpContext, next: NextFn, options: { allow: User[&#x27;role&#x27;][] }) {
++    if (!options.allow.includes(auth.getUserOrFail().role)) {
++      return response.forbidden({
++        code: &#x27;ROLE_ACCESS_DENIED&#x27;,
++        message: &#x27;Seu perfil não pode realizar esta operação.&#x27;,
++      })
++    }
++    return next()
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/models/license.ts
+@@ -0,0 +1,2 @@
++import { LicenseSchema } from &#x27;#database/schema&#x27;
++export default class License extends LicenseSchema {}
+--- /dev/null
++++ b/apps/backend/app/models/order.ts
+@@ -0,0 +1,2 @@
++import { OrderSchema } from &#x27;#database/schema&#x27;
++export default class Order extends OrderSchema {}
+--- /dev/null
++++ b/apps/backend/app/models/order_item.ts
+@@ -0,0 +1,2 @@
++import { OrderItemSchema } from &#x27;#database/schema&#x27;
++export default class OrderItem extends OrderItemSchema {}
+--- /dev/null
++++ b/apps/backend/app/services/commerce_service.ts
+@@ -0,0 +1,308 @@
++import { randomUUID } from &#x27;node:crypto&#x27;
++import { DateTime } from &#x27;luxon&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import drive from &#x27;@adonisjs/drive/services/main&#x27;
++import type { TransactionClientContract } from &#x27;@adonisjs/lucid/types/database&#x27;
++import type User from &#x27;#models/user&#x27;
++import Book from &#x27;#models/book&#x27;
++import Order from &#x27;#models/order&#x27;
++import OrderItem from &#x27;#models/order_item&#x27;
++import License from &#x27;#models/license&#x27;
++import { CommerceError } from &#x27;#exceptions/commerce_error&#x27;
++import { recordAudit } from &#x27;#services/audit_service&#x27;
++
++export type CommerceActor = Pick&lt;User, &#x27;id&#x27; | &#x27;role&#x27;&gt;
++type Trx = TransactionClientContract
++function requireRole(actor: CommerceActor, roles: User[&#x27;role&#x27;][]) {
++  if (!roles.includes(actor.role))
++    throw new CommerceError(
++      &#x27;ROLE_ACCESS_DENIED&#x27;,
++      &#x27;Seu perfil não pode realizar esta operação.&#x27;,
++      403
++    )
++}
++function orderMissing(): never {
++  throw new CommerceError(&#x27;ORDER_NOT_FOUND&#x27;, &#x27;Pedido não encontrado.&#x27;, 404)
++}
++function cents(value: string) {
++  const [whole, fraction = &#x27;&#x27;] = value.split(&#x27;.&#x27;)
++  return Number(whole) * 100 + Number(fraction.padEnd(2, &#x27;0&#x27;))
++}
++function decimal(value: number) {
++  return `${Math.floor(value / 100)}.${String(value % 100).padStart(2, &#x27;0&#x27;)}`
++}
++
++async function lockUser(trx: Trx, userId: number, active = true) {
++  // Serializa mutações do dono sem bloquear o KEY SHARE das FKs de auditoria.
++  // Nenhum destes fluxos altera a chave primária de users.
++  const result = await trx.rawQuery(
++    &#x27;SELECT id, is_active FROM users WHERE id = ? FOR NO KEY UPDATE&#x27;,
++    [userId]
++  )
++  const owner = result.rows[0] as { id: number; is_active: boolean } | undefined
++  if (!owner || (active &amp;&amp; !owner.is_active))
++    throw new CommerceError(&#x27;USER_UNAVAILABLE&#x27;, &#x27;Usuário inexistente ou inativo.&#x27;)
++  return owner
++}
++async function purchasable(trx: Trx, bookIds: number[]) {
++  const books = await Book.query({ client: trx }).whereIn(&#x27;id&#x27;, bookIds).orderBy(&#x27;id&#x27;).forUpdate()
++  if (books.length !== bookIds.length)
++    throw new CommerceError(&#x27;BOOK_UNAVAILABLE&#x27;, &#x27;Um livro não está disponível para aquisição.&#x27;)
++  for (const book of books) {
++    if (
++      book.deletedAt ||
++      book.status !== &#x27;published&#x27; ||
++      !book.coverPath ||
++      !book.ebookPath ||
++      !book.format ||
++      !(await drive.use(&#x27;ebooks&#x27;).exists(book.ebookPath))
++    ) {
++      throw new CommerceError(&#x27;BOOK_UNAVAILABLE&#x27;, &#x27;Um livro não está disponível para aquisição.&#x27;)
++    }
++  }
++  return books
++}
++async function assertNotOwned(trx: Trx, userId: number, bookIds: number[]) {
++  const owned = await License.query({ client: trx })
++    .where(&#x27;user_id&#x27;, userId)
++    .whereIn(&#x27;book_id&#x27;, bookIds)
++    .where(&#x27;status&#x27;, &#x27;active&#x27;)
++    .first()
++  if (owned)
++    throw new CommerceError(
++      &#x27;BOOK_ALREADY_OWNED&#x27;,
++      &#x27;O usuário já possui licença ativa para um dos livros.&#x27;
++    )
++}
++async function grant(
++  trx: Trx,
++  userId: number,
++  bookId: number,
++  origin: License[&#x27;origin&#x27;],
++  orderId: number | null,
++  actorId: number
++) {
++  let license = await License.query({ client: trx }).where({ userId, bookId }).forUpdate().first()
++  const oldValues = license?.toJSON() ?? null
++  const values = {
++    userId,
++    bookId,
++    origin,
++    orderId,
++    status: &#x27;active&#x27; as const,
++    grantedAt: DateTime.utc(),
++    revokedAt: null,
++  }
++  if (license) {
++    license.merge({ ...values, accessVersion: license.accessVersion + 1 })
++    await license.save()
++  } else license = await License.create({ ...values, accessVersion: 1 }, { client: trx })
++  await recordAudit(trx, {
++    userId: actorId,
++    action: oldValues ? &#x27;update&#x27; : &#x27;create&#x27;,
++    entityType: &#x27;licenses&#x27;,
++    entityId: license.id,
++    oldValues,
++    newValues: license.toJSON(),
++  })
++  return license
++}
++async function revoke(trx: Trx, license: License, actorId: number) {
++  if (license.status === &#x27;revoked&#x27;) return license
++  const oldValues = license.toJSON()
++  license.merge({
++    status: &#x27;revoked&#x27;,
++    revokedAt: DateTime.utc(),
++    accessVersion: license.accessVersion + 1,
++  })
++  await license.save()
++  await recordAudit(trx, {
++    userId: actorId,
++    action: &#x27;update&#x27;,
++    entityType: &#x27;licenses&#x27;,
++    entityId: license.id,
++    oldValues,
++    newValues: license.toJSON(),
++  })
++  return license
++}
++async function auditOrder(
++  trx: Trx,
++  order: Order,
++  actorId: number,
++  oldValues: Record&lt;string, unknown&gt; | null
++) {
++  const items = await OrderItem.query({ client: trx }).where(&#x27;order_id&#x27;, order.id).orderBy(&#x27;id&#x27;)
++  await recordAudit(trx, {
++    userId: actorId,
++    action: oldValues ? &#x27;update&#x27; : &#x27;create&#x27;,
++    entityType: &#x27;orders&#x27;,
++    entityId: order.id,
++    oldValues,
++    newValues: { ...order.toJSON(), items: items.map((item) =&gt; item.toJSON()) },
++  })
++}
++
++export default class CommerceService {
++  static async create(
++    actor: CommerceActor,
++    input: { bookIds: number[]; paymentMethod: Order[&#x27;paymentMethod&#x27;] }
++  ) {
++    requireRole(actor, [&#x27;reader&#x27;, &#x27;admin&#x27;])
++    return db.transaction(async (trx) =&gt; {
++      await lockUser(trx, actor.id)
++      const books = await purchasable(trx, input.bookIds)
++      await assertNotOwned(trx, actor.id, input.bookIds)
++      const items = books.map((book) =&gt; ({
++        bookId: book.id,
++        unitPrice: decimal(cents(book.promoPrice ?? book.price)),
++      }))
++      const total = items.reduce((sum, item) =&gt; sum + cents(item.unitPrice), 0)
++      if (total &gt; 99_999_999)
++        throw new CommerceError(
++          &#x27;ORDER_TOTAL_TOO_LARGE&#x27;,
++          &#x27;O total excede o limite de 999999,99.&#x27;,
++          422
++        )
++      const order = await Order.create(
++        {
++          orderNumber: `ORD-${randomUUID().replaceAll(&#x27;-&#x27;, &#x27;&#x27;).slice(0, 24)}`,
++          userId: actor.id,
++          status: &#x27;pending&#x27;,
++          paymentMethod: input.paymentMethod,
++          totalAmount: decimal(total),
++          refundReason: null,
++        },
++        { client: trx }
++      )
++      await OrderItem.createMany(
++        items.map((item) =&gt; ({ ...item, orderId: order.id })),
++        { client: trx }
++      )
++      await auditOrder(trx, order, actor.id, null)
++      return order
++    })
++  }
++
++  private static async mutateOrder(
++    actor: CommerceActor,
++    id: number,
++    own: boolean,
++    operation: (trx: Trx, order: Order) =&gt; Promise&lt;Order&gt;
++  ) {
++    const reference = await Order.find(id)
++    if (
++      !reference ||
++      (own &amp;&amp; reference.userId !== actor.id) ||
++      (actor.role === &#x27;reader&#x27; &amp;&amp; reference.userId !== actor.id)
++    )
++      orderMissing()
++    return db.transaction(async (trx) =&gt; {
++      await lockUser(trx, reference.userId, own)
++      const order = await Order.query({ client: trx }).where(&#x27;id&#x27;, id).forUpdate().firstOrFail()
++      return operation(trx, order)
++    })
++  }
++
++  static async simulate(actor: CommerceActor, id: number, outcome: &#x27;approved&#x27; | &#x27;refused&#x27;) {
++    requireRole(actor, [&#x27;reader&#x27;, &#x27;admin&#x27;])
++    return this.mutateOrder(actor, id, true, async (trx, order) =&gt; {
++      const target = outcome === &#x27;approved&#x27; ? &#x27;paid&#x27; : &#x27;refused&#x27;
++      if (order.status === target) return order
++      if (order.status !== &#x27;pending&#x27;)
++        throw new CommerceError(
++          &#x27;INVALID_ORDER_TRANSITION&#x27;,
++          &#x27;Somente pedidos pendentes podem ser confirmados.&#x27;
++        )
++      const oldValues = order.toJSON()
++      if (target === &#x27;paid&#x27;) {
++        const items = await OrderItem.query({ client: trx })
++          .where(&#x27;order_id&#x27;, id)
++          .orderBy(&#x27;book_id&#x27;)
++        if (!items.length)
++          throw new CommerceError(&#x27;EMPTY_ORDER&#x27;, &#x27;Pedido sem itens não pode ser aprovado.&#x27;)
++        await purchasable(
++          trx,
++          items.map((item) =&gt; item.bookId)
++        )
++        await assertNotOwned(
++          trx,
++          order.userId,
++          items.map((item) =&gt; item.bookId)
++        )
++        for (const item of items)
++          await grant(trx, order.userId, item.bookId, &#x27;purchase&#x27;, id, actor.id)
++      }
++      order.status = target
++      await order.save()
++      await auditOrder(trx, order, actor.id, oldValues)
++      return order
++    })
++  }
++
++  static async cancel(actor: CommerceActor, id: number) {
++    requireRole(actor, [&#x27;reader&#x27;, &#x27;admin&#x27;, &#x27;support&#x27;])
++    return this.mutateOrder(actor, id, false, async (trx, order) =&gt; {
++      if (order.status === &#x27;cancelled&#x27;) return order
++      if (order.status !== &#x27;pending&#x27;)
++        throw new CommerceError(
++          &#x27;INVALID_ORDER_TRANSITION&#x27;,
++          &#x27;Somente pedidos pendentes podem ser cancelados.&#x27;
++        )
++      const oldValues = order.toJSON()
++      order.status = &#x27;cancelled&#x27;
++      await order.save()
++      await auditOrder(trx, order, actor.id, oldValues)
++      return order
++    })
++  }
++
++  static async refund(actor: CommerceActor, id: number, reason: string) {
++    requireRole(actor, [&#x27;admin&#x27;, &#x27;support&#x27;])
++    return this.mutateOrder(actor, id, false, async (trx, order) =&gt; {
++      if (order.status === &#x27;refunded&#x27;) return order
++      if (order.status !== &#x27;paid&#x27;)
++        throw new CommerceError(
++          &#x27;INVALID_ORDER_TRANSITION&#x27;,
++          &#x27;Somente pedidos pagos podem ser reembolsados.&#x27;
++        )
++      const oldValues = order.toJSON()
++      const licenses = await License.query({ client: trx })
++        .where(&#x27;order_id&#x27;, id)
++        .where(&#x27;origin&#x27;, &#x27;purchase&#x27;)
++        .orderBy(&#x27;id&#x27;)
++        .forUpdate()
++      for (const license of licenses) await revoke(trx, license, actor.id)
++      order.merge({ status: &#x27;refunded&#x27;, refundReason: reason })
++      await order.save()
++      await auditOrder(trx, order, actor.id, oldValues)
++      return order
++    })
++  }
++
++  static async courtesy(actor: CommerceActor, userId: number, bookId: number) {
++    requireRole(actor, [&#x27;admin&#x27;])
++    return db.transaction(async (trx) =&gt; {
++      await lockUser(trx, userId)
++      await purchasable(trx, [bookId])
++      await assertNotOwned(trx, userId, [bookId])
++      return grant(trx, userId, bookId, &#x27;courtesy&#x27;, null, actor.id)
++    })
++  }
++
++  static async revokeCourtesy(actor: CommerceActor, id: number) {
++    requireRole(actor, [&#x27;admin&#x27;])
++    const reference = await License.find(id)
++    if (!reference) throw new CommerceError(&#x27;LICENSE_NOT_FOUND&#x27;, &#x27;Licença não encontrada.&#x27;, 404)
++    return db.transaction(async (trx) =&gt; {
++      await lockUser(trx, reference.userId, false)
++      const license = await License.query({ client: trx }).where(&#x27;id&#x27;, id).forUpdate().firstOrFail()
++      if (license.origin !== &#x27;courtesy&#x27;)
++        throw new CommerceError(
++          &#x27;PURCHASE_LICENSE_REQUIRES_REFUND&#x27;,
++          &#x27;Licenças de compra são revogadas pelo reembolso do pedido.&#x27;
++        )
++      return revoke(trx, license, actor.id)
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/services/library_service.ts
+@@ -0,0 +1,46 @@
++import { createHash } from &#x27;node:crypto&#x27;
++import License from &#x27;#models/license&#x27;
++import Book from &#x27;#models/book&#x27;
++import drive from &#x27;@adonisjs/drive/services/main&#x27;
++import router from &#x27;@adonisjs/core/services/router&#x27;
++import { CommerceError } from &#x27;#exceptions/commerce_error&#x27;
++
++export const EBOOK_SIGNATURE_PURPOSE = &#x27;licensed-ebook&#x27;
++export function fileVersion(path: string) {
++  return createHash(&#x27;sha256&#x27;).update(path).digest(&#x27;hex&#x27;)
++}
++
++export default class LibraryService {
++  static async access(userId: number, bookId: number) {
++    const license = await License.query().where({ userId, bookId, status: &#x27;active&#x27; }).first()
++    if (!license)
++      throw new CommerceError(
++        &#x27;LIBRARY_BOOK_NOT_FOUND&#x27;,
++        &#x27;Livro não encontrado na sua biblioteca.&#x27;,
++        404
++      )
++    // Não filtrar status/deleted_at: a compra preserva o direito de leitura.
++    const book = await Book.findOrFail(bookId)
++    if (!book.ebookPath || !book.format || !(await drive.use(&#x27;ebooks&#x27;).exists(book.ebookPath)))
++      throw new CommerceError(&#x27;EBOOK_UNAVAILABLE&#x27;, &#x27;O arquivo do livro está indisponível.&#x27;, 404)
++    return { license, book }
++  }
++  static async signedAccess(userId: number, bookId: number) {
++    const { license, book } = await this.access(userId, bookId)
++    const url = router.urlBuilder.signedUrlFor(
++      &#x27;library.file&#x27;,
++      { bookId },
++      {
++        expiresIn: &#x27;5min&#x27;,
++        purpose: EBOOK_SIGNATURE_PURPOSE,
++        qs: {
++          userId,
++          licenseId: license.id,
++          accessVersion: license.accessVersion,
++          fileVersion: fileVersion(book.ebookPath!),
++        },
++      }
++    )
++    return { url, expiresIn: 300 }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/transformers/license_transformer.ts
+@@ -0,0 +1,22 @@
++import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
++import type License from &#x27;#models/license&#x27;
++
++export function licenseResource(license: License) {
++  return {
++    id: license.id,
++    userId: license.userId,
++    bookId: license.bookId,
++    origin: license.origin,
++    orderId: license.orderId,
++    status: license.status,
++    grantedAt: license.grantedAt.toISO(),
++    revokedAt: license.revokedAt?.toISO() ?? null,
++  }
++}
++export default class LicenseTransformer extends BaseTransformer&lt;
++  ReturnType&lt;typeof licenseResource&gt;
++&gt; {
++  toObject() {
++    return this.resource
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/transformers/order_transformer.ts
+@@ -0,0 +1,34 @@
++import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
++import type Order from &#x27;#models/order&#x27;
++import OrderItem from &#x27;#models/order_item&#x27;
++
++export async function orderResources(orders: Order[]) {
++  const items = orders.length
++    ? await OrderItem.query()
++        .whereIn(
++          &#x27;order_id&#x27;,
++          orders.map((order) =&gt; order.id)
++        )
++        .orderBy(&#x27;id&#x27;)
++    : []
++  return orders.map((order) =&gt; ({
++    id: order.id,
++    orderNumber: order.orderNumber,
++    userId: order.userId,
++    status: order.status,
++    paymentMethod: order.paymentMethod,
++    totalAmount: Number(order.totalAmount),
++    refundReason: order.refundReason,
++    createdAt: order.createdAt.toISO(),
++    updatedAt: order.updatedAt.toISO(),
++    items: items
++      .filter((item) =&gt; item.orderId === order.id)
++      .map((item) =&gt; ({ id: item.id, bookId: item.bookId, unitPrice: Number(item.unitPrice) })),
++  }))
++}
++type OrderResource = Awaited&lt;ReturnType&lt;typeof orderResources&gt;&gt;[number]
++export default class OrderTransformer extends BaseTransformer&lt;OrderResource&gt; {
++  toObject() {
++    return this.resource
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/validators/commerce.ts
+@@ -0,0 +1,42 @@
++import vine from &#x27;@vinejs/vine&#x27;
++
++const id = () =&gt; vine.number().min(1).max(2_147_483_647).withoutDecimals()
++const pagination = () =&gt; ({
++  page: id().optional(),
++  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
++})
++export const commerceIdValidator = vine.create({ id: id() })
++export const bookAccessValidator = vine.create({ bookId: id() })
++export const createOrderValidator = vine.create({
++  bookIds: vine
++    .array(vine.number({ strict: true }).min(1).max(2_147_483_647).withoutDecimals())
++    .minLength(1)
++    .maxLength(100)
++    .distinct(),
++  paymentMethod: vine.enum([&#x27;card&#x27;, &#x27;pix&#x27;]),
++})
++export const simulatePaymentValidator = vine.create({ outcome: vine.enum([&#x27;approved&#x27;, &#x27;refused&#x27;]) })
++export const refundValidator = vine.create({
++  reason: vine.string().trim().minLength(1).maxLength(2000),
++})
++export const courtesyValidator = vine.create({ userId: id(), bookId: id() })
++export const listOrdersValidator = vine.create({
++  ...pagination(),
++  userId: id().optional(),
++  status: vine.enum([&#x27;pending&#x27;, &#x27;paid&#x27;, &#x27;refused&#x27;, &#x27;cancelled&#x27;, &#x27;refunded&#x27;]).optional(),
++})
++export const listLicensesValidator = vine.create({
++  ...pagination(),
++  userId: id().optional(),
++  bookId: id().optional(),
++  status: vine.enum([&#x27;active&#x27;, &#x27;revoked&#x27;]).optional(),
++})
++export const listLibraryValidator = vine.create(pagination())
++export const catalogValidator = vine.create({
++  ...pagination(),
++  search: vine.string().trim().maxLength(255).optional(),
++  authorId: id().optional(),
++  categoryId: id().optional(),
++  minPrice: vine.number().min(0).max(999999.99).decimal([0, 2]).optional(),
++  maxPrice: vine.number().min(0).max(999999.99).decimal([0, 2]).optional(),
++})
+--- /dev/null
++++ b/apps/backend/commerce.http
+@@ -0,0 +1,86 @@
++@baseUrl = http://127.0.0.1:3333
++@readerToken = COLE_O_TOKEN_DO_LEITOR
++@adminToken = COLE_O_TOKEN_DO_ADMIN
++@supportToken = COLE_O_TOKEN_DO_ATENDIMENTO
++@bookId = 1
++@readerId = 1
++@orderId = 1
++@licenseId = 1
++
++### Login de desenvolvimento (execute o seeder antes, se necessário)
++POST {{baseUrl}}/api/v1/auth/login
++Content-Type: application/json
++
++{&quot;email&quot;:&quot;reader@livraria.test&quot;,&quot;password&quot;:&quot;DevAutores123!&quot;}
++
++### Loja pública: somente livros publicados
++GET {{baseUrl}}/api/v1/catalog/books?perPage=20&amp;maxPrice=100
++
++### Pedido: IDs reais de livros publicados, sem informar preços ou usuário
++POST {{baseUrl}}/api/v1/orders
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;bookIds&quot;:[{{bookId}}],&quot;paymentMethod&quot;:&quot;pix&quot;}
++
++### Simular aprovação: guardar o data.id da criação em orderId
++POST {{baseUrl}}/api/v1/orders/{{orderId}}/simulate-payment
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;outcome&quot;:&quot;approved&quot;}
++
++### Simular recusa (use outro pedido ainda pendente)
++POST {{baseUrl}}/api/v1/orders/{{orderId}}/simulate-payment
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;outcome&quot;:&quot;refused&quot;}
++
++### Meus pedidos
++GET {{baseUrl}}/api/v1/orders
++Authorization: Bearer {{readerToken}}
++
++### Cancelar outro pedido pendente
++POST {{baseUrl}}/api/v1/orders/{{orderId}}/cancel
++Authorization: Bearer {{readerToken}}
++
++### Biblioteca: livros liberados após aprovação/cortesia
++GET {{baseUrl}}/api/v1/library
++Authorization: Bearer {{readerToken}}
++
++### Gerar link de 5 minutos: copiar data.url para a chamada de download
++POST {{baseUrl}}/api/v1/library/{{bookId}}/access
++Authorization: Bearer {{readerToken}}
++
++### O download também exige token; substituir o valor pela URL retornada acima
++@signedPath = COLE_DATA_URL_AQUI
++GET {{baseUrl}}{{signedPath}}
++Authorization: Bearer {{readerToken}}
++Range: bytes=0-99
++
++### Atendimento/admin consulta pedidos
++GET {{baseUrl}}/api/v1/orders?userId={{readerId}}
++Authorization: Bearer {{supportToken}}
++
++### Reembolso integral: pedido pago; revoga as licenças correspondentes
++POST {{baseUrl}}/api/v1/orders/{{orderId}}/refund
++Authorization: Bearer {{supportToken}}
++Content-Type: application/json
++
++{&quot;reason&quot;:&quot;Reembolso de demonstração&quot;}
++
++### Admin concede cortesia (usuário sem licença ativa para esse livro)
++POST {{baseUrl}}/api/v1/licenses/courtesy
++Authorization: Bearer {{adminToken}}
++Content-Type: application/json
++
++{&quot;userId&quot;:{{readerId}},&quot;bookId&quot;:{{bookId}}}
++
++### Licenças: somente atendimento/admin
++GET {{baseUrl}}/api/v1/licenses?userId={{readerId}}
++Authorization: Bearer {{supportToken}}
++
++### Revogar cortesia: somente admin
++POST {{baseUrl}}/api/v1/licenses/{{licenseId}}/revoke
++Authorization: Bearer {{adminToken}}
+--- /dev/null
++++ b/apps/backend/database/migrations/1794070800000_create_orders_and_licenses_tables.ts
+@@ -0,0 +1,70 @@
++import { BaseSchema } from &#x27;@adonisjs/lucid/schema&#x27;
++
++export default class extends BaseSchema {
++  async up() {
++    this.schema.createTable(&#x27;orders&#x27;, (table) =&gt; {
++      table.increments(&#x27;id&#x27;)
++      table.string(&#x27;order_number&#x27;, 30).notNullable().unique()
++      table.integer(&#x27;user_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;users&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table
++        .string(&#x27;status&#x27;, 255)
++        .notNullable()
++        .checkIn([&#x27;pending&#x27;, &#x27;paid&#x27;, &#x27;refused&#x27;, &#x27;cancelled&#x27;, &#x27;refunded&#x27;])
++      table.string(&#x27;payment_method&#x27;, 255).notNullable().checkIn([&#x27;card&#x27;, &#x27;pix&#x27;])
++      table.decimal(&#x27;total_amount&#x27;, 8, 2).notNullable()
++      table.check(&#x27;total_amount &gt;= 0&#x27;, [], &#x27;orders_total_nonnegative&#x27;)
++      table.text(&#x27;refund_reason&#x27;).nullable()
++      table.timestamp(&#x27;created_at&#x27;, { useTz: true, precision: 0 }).notNullable()
++      table.timestamp(&#x27;updated_at&#x27;, { useTz: true, precision: 0 }).notNullable()
++      table.index([&#x27;user_id&#x27;, &#x27;created_at&#x27;])
++      table.check(
++        &quot;status &lt;&gt; &#x27;refunded&#x27; OR (refund_reason IS NOT NULL AND length(trim(refund_reason)) &gt; 0)&quot;,
++        [],
++        &#x27;orders_refund_reason_check&#x27;
++      )
++    })
++    this.schema.createTable(&#x27;order_items&#x27;, (table) =&gt; {
++      table.increments(&#x27;id&#x27;)
++      table.integer(&#x27;book_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;books&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table
++        .integer(&#x27;order_id&#x27;)
++        .notNullable()
++        .references(&#x27;id&#x27;)
++        .inTable(&#x27;orders&#x27;)
++        .onDelete(&#x27;RESTRICT&#x27;)
++      table.decimal(&#x27;unit_price&#x27;, 8, 2).notNullable()
++      table.check(&#x27;unit_price &gt;= 0&#x27;, [], &#x27;order_items_price_check&#x27;)
++      table.unique([&#x27;book_id&#x27;, &#x27;order_id&#x27;])
++      table.index([&#x27;book_id&#x27;])
++    })
++    this.schema.createTable(&#x27;licenses&#x27;, (table) =&gt; {
++      table.increments(&#x27;id&#x27;)
++      table.integer(&#x27;book_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;books&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table.integer(&#x27;user_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;users&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table.string(&#x27;origin&#x27;, 255).notNullable().checkIn([&#x27;purchase&#x27;, &#x27;courtesy&#x27;])
++      table.integer(&#x27;order_id&#x27;).nullable().references(&#x27;id&#x27;).inTable(&#x27;orders&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table.string(&#x27;status&#x27;, 255).notNullable().checkIn([&#x27;active&#x27;, &#x27;revoked&#x27;])
++      table.timestamp(&#x27;granted_at&#x27;, { useTz: true, precision: 0 }).notNullable()
++      table.timestamp(&#x27;revoked_at&#x27;, { useTz: true, precision: 0 }).nullable()
++      table.integer(&#x27;access_version&#x27;).notNullable().defaultTo(1)
++      table.check(&#x27;access_version &gt; 0&#x27;, [], &#x27;licenses_version_check&#x27;)
++      table.check(
++        &quot;(status = &#x27;active&#x27; AND revoked_at IS NULL) OR (status = &#x27;revoked&#x27; AND revoked_at IS NOT NULL)&quot;,
++        [],
++        &#x27;licenses_revocation_check&#x27;
++      )
++      table.check(
++        &quot;(origin = &#x27;purchase&#x27; AND order_id IS NOT NULL) OR (origin = &#x27;courtesy&#x27; AND order_id IS NULL)&quot;,
++        [],
++        &#x27;licenses_origin_order_consistency&#x27;
++      )
++      table.unique([&#x27;book_id&#x27;, &#x27;user_id&#x27;])
++      table.index([&#x27;order_id&#x27;])
++    })
++  }
++  async down() {
++    this.schema.dropTableIfExists(&#x27;licenses&#x27;)
++    this.schema.dropTableIfExists(&#x27;order_items&#x27;)
++    this.schema.dropTableIfExists(&#x27;orders&#x27;)
++  }
++}
+--- /dev/null
++++ b/apps/backend/tests/functional/commerce.spec.ts
+@@ -0,0 +1,625 @@
++import { randomUUID } from &#x27;node:crypto&#x27;
++import { DateTime } from &#x27;luxon&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import drive from &#x27;@adonisjs/drive/services/main&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import User from &#x27;#models/user&#x27;
++import Book from &#x27;#models/book&#x27;
++import Author from &#x27;#models/author&#x27;
++import Category from &#x27;#models/category&#x27;
++import router from &#x27;@adonisjs/core/services/router&#x27;
++import { EBOOK_SIGNATURE_PURPOSE } from &#x27;#services/library_service&#x27;
++import CommerceService from &#x27;#services/commerce_service&#x27;
++
++function entityId(response: { body: () =&gt; unknown }) {
++  const payload = response.body() as { data: { id: number } }
++  if (!Number.isSafeInteger(payload.data.id))
++    throw new Error(&#x27;A resposta deve conter data.id numérico.&#x27;)
++  return payload.data.id
++}
++
++async function user(role: User[&#x27;role&#x27;] = &#x27;reader&#x27;) {
++  return User.create({
++    fullName: &#x27;Teste de compra&#x27;,
++    email: `${randomUUID()}@livraria.test`,
++    password: &#x27;SenhaTeste123!&#x27;,
++    role,
++    isActive: true,
++  })
++}
++async function book(price = &#x27;29.90&#x27;, promoPrice: string | null = null) {
++  const ebookPath = `${randomUUID()}.pdf`
++  await drive.use(&#x27;ebooks&#x27;).put(ebookPath, &#x27;%PDF-1.4\nconteudo sintetico de teste\n%%EOF&#x27;)
++  const record = await Book.create({
++    title: `Livro ${randomUUID()}`,
++    synopsis: &#x27;Sinopse&#x27;,
++    publisher: &#x27;Editora&#x27;,
++    publicationYear: 2026,
++    pageCount: 30,
++    language: &#x27;pt-BR&#x27;,
++    price,
++    promoPrice,
++    status: &#x27;published&#x27;,
++    coverPath: &#x27;capa.png&#x27;,
++    ebookPath,
++    format: &#x27;pdf&#x27;,
++  })
++  const author = await Author.create({ name: &#x27;Autor de teste&#x27; })
++  const category = await Category.create({
++    name: randomUUID(),
++    slug: randomUUID(),
++    displayOrder: 0,
++  })
++  await db.table(&#x27;author_book&#x27;).insert({ author_id: author.id, book_id: record.id })
++  await db.table(&#x27;category_book&#x27;).insert({ category_id: category.id, book_id: record.id })
++  return record
++}
++
++test.group(&#x27;Compra e biblioteca | API&#x27;, (group) =&gt; {
++  group.each.setup(() =&gt; testUtils.db().truncate())
++  group.each.setup(() =&gt; {
++    const disk = drive.fake(&#x27;ebooks&#x27;)
++    return () =&gt; disk[Symbol.dispose]()
++  })
++
++  test(&#x27;lock do dono é compatível com leitura de FK de auditoria concorrente&#x27;, async ({
++    assert,
++  }) =&gt; {
++    const admin = await user(&#x27;admin&#x27;)
++    const title = await book()
++    const held = await db.transaction()
++    await held.rawQuery(&#x27;SELECT id FROM users WHERE id = ? FOR KEY SHARE&#x27;, [admin.id])
++    let completed = false
++    let timeout: ReturnType&lt;typeof setTimeout&gt; | undefined
++    const writing = CommerceService.create(admin, {
++      bookIds: [title.id],
++      paymentMethod: &#x27;pix&#x27;,
++    }).then((result) =&gt; {
++      completed = true
++      return result
++    })
++    try {
++      await Promise.race([
++        writing,
++        new Promise((resolve) =&gt; {
++          timeout = setTimeout(resolve, 1500)
++        }),
++      ])
++      assert.isTrue(
++        completed,
++        &#x27;FK de auditoria não deve bloquear uma mutação que não altera a PK do dono&#x27;
++      )
++    } finally {
++      if (timeout) clearTimeout(timeout)
++      await held.rollback()
++      await writing
++    }
++  })
++
++  test(&#x27;links de paginação do catálogo preservam filtros e tamanho de página&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    await book(&#x27;10.00&#x27;)
++    await book(&#x27;10.50&#x27;)
++    await book(&#x27;50.00&#x27;)
++    const page = await client.get(&#x27;/api/v1/catalog/books&#x27;).qs({ maxPrice: 11, perPage: 1 })
++    page.assertStatus(200)
++    const next = await client.get(page.body().metadata.nextPageUrl!)
++    next.assertStatus(200)
++    const nextBody = next.body() as {
++      data: unknown[]
++      metadata: { total: number; perPage: number }
++    }
++    assert.equal(nextBody.metadata.total, 2)
++    assert.equal(nextBody.metadata.perPage, 1)
++    assert.lengthOf(nextBody.data, 1)
++  })
++
++  test(&#x27;aprovações concorrentes não concedem duas licenças para o mesmo livro&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    const first = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;pix&#x27; })
++    const second = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;card&#x27; })
++    first.assertStatus(201)
++    second.assertStatus(201)
++    const responses = await Promise.all(
++      [first, second].map((order) =&gt;
++        client
++          .post(`/api/v1/orders/${entityId(order)}/simulate-payment`)
++          .loginAs(reader)
++          .json({ outcome: &#x27;approved&#x27; })
++      )
++    )
++    assert.deepEqual(responses.map((response) =&gt; response.status()).sort(), [200, 409])
++    assert.lengthOf(await db.from(&#x27;licenses&#x27;).where(&#x27;user_id&#x27;, reader.id), 1)
++    assert.lengthOf(await db.from(&#x27;orders&#x27;).where({ user_id: reader.id, status: &#x27;paid&#x27; }), 1)
++  })
++
++  test(&#x27;repetições concorrentes do mesmo pagamento são idempotentes&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    const order = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;pix&#x27; })
++    order.assertStatus(201)
++    const id = entityId(order)
++    const responses = await Promise.all(
++      [1, 2].map(() =&gt;
++        client
++          .post(`/api/v1/orders/${id}/simulate-payment`)
++          .loginAs(reader)
++          .json({ outcome: &#x27;approved&#x27; })
++      )
++    )
++    responses.forEach((response) =&gt; response.assertStatus(200))
++    assert.lengthOf(await db.from(&#x27;licenses&#x27;).where(&#x27;user_id&#x27;, reader.id), 1)
++    assert.lengthOf(await db.from(&#x27;audit_logs&#x27;).where({ entity_type: &#x27;orders&#x27;, entity_id: id }), 2)
++    assert.lengthOf(await db.from(&#x27;audit_logs&#x27;).where(&#x27;entity_type&#x27;, &#x27;licenses&#x27;), 1)
++  })
++
++  test(&#x27;falha na auditoria de concessão reverte pagamento e todas as licenças&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const titles = [await book(), await book()]
++    const order = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: titles.map((title) =&gt; title.id), paymentMethod: &#x27;pix&#x27; })
++    order.assertStatus(201)
++    const id = entityId(order)
++    await db.rawQuery(
++      &quot;ALTER TABLE audit_logs ADD CONSTRAINT test_license_failure CHECK (entity_type &lt;&gt; &#x27;licenses&#x27;) NOT VALID&quot;
++    )
++    try {
++      const response = await client
++        .post(`/api/v1/orders/${id}/simulate-payment`)
++        .loginAs(reader)
++        .json({ outcome: &#x27;approved&#x27; })
++      response.assertStatus(500)
++      const stored = await db.from(&#x27;orders&#x27;).where(&#x27;id&#x27;, id).first()
++      assert.equal(stored.status, &#x27;pending&#x27;)
++      assert.isEmpty(await db.from(&#x27;licenses&#x27;))
++      assert.lengthOf(await db.from(&#x27;audit_logs&#x27;), 1)
++    } finally {
++      await db.rawQuery(&#x27;ALTER TABLE audit_logs DROP CONSTRAINT test_license_failure&#x27;)
++    }
++  })
++
++  test(&#x27;falha de auditoria do reembolso preserva pedido pago e licença ativa&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const [reader, support] = await Promise.all([user(), user(&#x27;support&#x27;)])
++    const title = await book()
++    const order = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;pix&#x27; })
++    order.assertStatus(201)
++    const id = entityId(order)
++    const paid = await client
++      .post(`/api/v1/orders/${id}/simulate-payment`)
++      .loginAs(reader)
++      .json({ outcome: &#x27;approved&#x27; })
++    paid.assertStatus(200)
++    await db.rawQuery(
++      &quot;ALTER TABLE audit_logs ADD CONSTRAINT test_refund_failure CHECK (NOT (entity_type = &#x27;orders&#x27; AND new_values-&gt;&gt;&#x27;status&#x27; = &#x27;refunded&#x27;)) NOT VALID&quot;
++    )
++    try {
++      const response = await client
++        .post(`/api/v1/orders/${id}/refund`)
++        .loginAs(support)
++        .json({ reason: &#x27;Teste de rollback&#x27; })
++      response.assertStatus(500)
++      const stored = await db.from(&#x27;orders&#x27;).where(&#x27;id&#x27;, id).first()
++      const license = await db.from(&#x27;licenses&#x27;).where(&#x27;order_id&#x27;, id).first()
++      assert.equal(stored.status, &#x27;paid&#x27;)
++      assert.equal(license.status, &#x27;active&#x27;)
++      assert.isNull(license.revoked_at)
++    } finally {
++      await db.rawQuery(&#x27;ALTER TABLE audit_logs DROP CONSTRAINT test_refund_failure&#x27;)
++    }
++  })
++
++  test(&#x27;link expirado/adulterado, arquivo substituído e nova concessão invalidam URLs anteriores&#x27;, async ({
++    client,
++  }) =&gt; {
++    const [reader, admin, editor] = await Promise.all([user(), user(&#x27;admin&#x27;), user(&#x27;editor&#x27;)])
++    const title = await book()
++    const grant = await client
++      .post(&#x27;/api/v1/licenses/courtesy&#x27;)
++      .loginAs(admin)
++      .json({ userId: reader.id, bookId: title.id })
++    grant.assertStatus(201)
++    const access = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
++    access.assertStatus(200)
++    const url = access.body().data.url
++    const parsed = new URL(url, &#x27;http://localhost&#x27;)
++    const qs = Object.fromEntries(parsed.searchParams)
++    delete qs.signature
++    const expiredUrl = router.urlBuilder.signedUrlFor(
++      &#x27;library.file&#x27;,
++      { bookId: title.id },
++      { purpose: EBOOK_SIGNATURE_PURPOSE, expiresIn: -1, qs }
++    )
++    const expired = await client.get(expiredUrl).loginAs(reader)
++    expired.assertStatus(403)
++    parsed.searchParams.set(&#x27;accessVersion&#x27;, &#x27;999&#x27;)
++    const changed = await client.get(`${parsed.pathname}${parsed.search}`).loginAs(reader)
++    changed.assertStatus(403)
++    const replaced = await client
++      .post(`/api/v1/books/${title.id}/ebook`)
++      .loginAs(editor)
++      .file(&#x27;ebook&#x27;, Buffer.from(&#x27;%PDF-1.4\nnovo arquivo\n%%EOF&#x27;), { filename: &#x27;novo.pdf&#x27; })
++    replaced.assertStatus(200)
++    const oldFile = await client.get(url).loginAs(reader)
++    oldFile.assertStatus(403)
++    const currentAccess = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
++    currentAccess.assertStatus(200)
++    const currentUrl = currentAccess.body().data.url
++    const revoked = await client.post(`/api/v1/licenses/${entityId(grant)}/revoke`).loginAs(admin)
++    revoked.assertStatus(200)
++    const grantedAgain = await client
++      .post(&#x27;/api/v1/licenses/courtesy&#x27;)
++      .loginAs(admin)
++      .json({ userId: reader.id, bookId: title.id })
++    grantedAgain.assertStatus(201)
++    const oldGrant = await client.get(currentUrl).loginAs(reader)
++    oldGrant.assertStatus(403)
++    const newAccess = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
++    newAccess.assertStatus(200)
++    const readable = await client.get(newAccess.body().data.url).loginAs(reader)
++    readable.assertStatus(200)
++    await reader.merge({ isActive: false }).save()
++    const inactive = await client.get(newAccess.body().data.url).loginAs(reader)
++    inactive.assertStatus(403)
++  })
++
++  test(&#x27;recompra após reembolso preserva nova concessão se reembolso antigo for repetido&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const [reader, support] = await Promise.all([user(), user(&#x27;support&#x27;)])
++    const title = await book()
++    const buy = async () =&gt; {
++      const response = await client
++        .post(&#x27;/api/v1/orders&#x27;)
++        .loginAs(reader)
++        .json({ bookIds: [title.id], paymentMethod: &#x27;card&#x27; })
++      response.assertStatus(201)
++      const id = entityId(response)
++      const approved = await client
++        .post(`/api/v1/orders/${id}/simulate-payment`)
++        .loginAs(reader)
++        .json({ outcome: &#x27;approved&#x27; })
++      approved.assertStatus(200)
++      return id
++    }
++    const firstId = await buy()
++    const refunded = await client
++      .post(`/api/v1/orders/${firstId}/refund`)
++      .loginAs(support)
++      .json({ reason: &#x27;Primeira compra&#x27; })
++    refunded.assertStatus(200)
++    const secondId = await buy()
++    const repeated = await client
++      .post(`/api/v1/orders/${firstId}/refund`)
++      .loginAs(support)
++      .json({ reason: &#x27;Repetição&#x27; })
++    repeated.assertStatus(200)
++    const licenses = await db.from(&#x27;licenses&#x27;).where(&#x27;user_id&#x27;, reader.id)
++    assert.lengthOf(licenses, 1)
++    assert.equal(licenses[0].status, &#x27;active&#x27;)
++    assert.equal(licenses[0].order_id, secondId)
++  })
++
++  test(&#x27;catálogo público filtra preço promocional e oculta rascunhos e exclusões&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const promo = await book(&#x27;50.00&#x27;, &#x27;10.00&#x27;)
++    const normal = await book(&#x27;30.00&#x27;)
++    const hidden = await book(&#x27;5.00&#x27;)
++    await hidden.merge({ status: &#x27;draft&#x27; }).save()
++    const filtered = await client.get(&#x27;/api/v1/catalog/books&#x27;).qs({ minPrice: 9, maxPrice: 11 })
++    filtered.assertStatus(200)
++    assert.deepEqual(
++      filtered.body().data.map((item) =&gt; item.id),
++      [promo.id]
++    )
++    assert.notProperty(filtered.body().data[0], &#x27;ebookPath&#x27;)
++    const search = await client.get(&#x27;/api/v1/catalog/books&#x27;).qs({ search: &#x27;Autor de teste&#x27; })
++    search.assertStatus(200)
++    assert.lengthOf(search.body().data, 2)
++    await normal.merge({ deletedAt: DateTime.utc() }).save()
++    const invisible = await client.get(`/api/v1/catalog/books/${normal.id}`)
++    invisible.assertStatus(404)
++  })
++
++  test(&#x27;total zero é válido e total acima da precisão do banco é rejeitado&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const free = await book(&#x27;0.00&#x27;)
++    const zero = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: [free.id], paymentMethod: &#x27;pix&#x27; })
++    zero.assertStatus(201)
++    zero.assertBodyContains({ data: { totalAmount: 0 } })
++    const high = [await book(&#x27;999999.99&#x27;), await book(&#x27;999999.99&#x27;)]
++    const tooLarge = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: high.map((item) =&gt; item.id), paymentMethod: &#x27;pix&#x27; })
++    tooLarge.assertStatus(422)
++    assert.lengthOf(await db.from(&#x27;orders&#x27;), 1)
++  })
++
++  test(&#x27;compra com snapshot, aprovação idempotente e biblioteca imediata&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const first = await book(&#x27;29.90&#x27;, &#x27;19.90&#x27;)
++    const second = await book(&#x27;0.20&#x27;)
++    const created = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({
++        bookIds: [first.id, second.id],
++        paymentMethod: &#x27;pix&#x27;,
++        totalAmount: 0.01,
++        userId: 999,
++        status: &#x27;paid&#x27;,
++      })
++    created.assertStatus(201)
++    created.assertBodyContains({
++      data: { userId: reader.id, status: &#x27;pending&#x27;, totalAmount: 20.1 },
++    })
++    const id = entityId(created)
++    await first.merge({ price: &#x27;99.90&#x27;, promoPrice: null }).save()
++    const approved = await client
++      .post(`/api/v1/orders/${id}/simulate-payment`)
++      .loginAs(reader)
++      .json({ outcome: &#x27;approved&#x27; })
++    approved.assertStatus(200)
++    approved.assertBodyContains({ data: { status: &#x27;paid&#x27;, totalAmount: 20.1 } })
++    const retry = await client
++      .post(`/api/v1/orders/${id}/simulate-payment`)
++      .loginAs(reader)
++      .json({ outcome: &#x27;approved&#x27; })
++    retry.assertStatus(200)
++    assert.lengthOf(await db.from(&#x27;licenses&#x27;).where(&#x27;user_id&#x27;, reader.id), 2)
++    const library = await client.get(&#x27;/api/v1/library&#x27;).loginAs(reader)
++    library.assertStatus(200)
++    assert.lengthOf(library.body().data, 2)
++    const duplicate = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: [first.id], paymentMethod: &#x27;card&#x27; })
++    duplicate.assertStatus(409)
++    const immutable = await client
++      .patch(`/api/v1/orders/${id}`)
++      .loginAs(reader)
++      .json({ totalAmount: 0 })
++    immutable.assertStatus(404)
++  })
++
++  test(&#x27;leitor isolado e editor sem acesso financeiro; atendimento não cria nem confirma&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const [one, other, editor, support] = await Promise.all([
++      user(),
++      user(),
++      user(&#x27;editor&#x27;),
++      user(&#x27;support&#x27;),
++    ])
++    const title = await book()
++    const created = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(one)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;card&#x27; })
++    created.assertStatus(201)
++    const id = entityId(created)
++    const denied = await client.get(`/api/v1/orders/${id}`).loginAs(other)
++    denied.assertStatus(404)
++    const list = await client.get(&#x27;/api/v1/orders&#x27;).loginAs(other).qs({ userId: one.id })
++    list.assertStatus(200)
++    assert.isEmpty(list.body().data)
++    const editorOrders = await client.get(&#x27;/api/v1/orders&#x27;).loginAs(editor)
++    editorOrders.assertStatus(403)
++    const supportCreate = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(support)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;pix&#x27; })
++    supportCreate.assertStatus(403)
++    const supportPay = await client
++      .post(`/api/v1/orders/${id}/simulate-payment`)
++      .loginAs(support)
++      .json({ outcome: &#x27;approved&#x27; })
++    supportPay.assertStatus(403)
++    const supportRead = await client.get(`/api/v1/orders/${id}`).loginAs(support)
++    supportRead.assertStatus(200)
++    const noToken = await client.get(&#x27;/api/v1/orders&#x27;)
++    noToken.assertStatus(401)
++  })
++
++  test(&#x27;recusa/cancelamento não criam licenças e transições inválidas são bloqueadas&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    const create = () =&gt;
++      client
++        .post(&#x27;/api/v1/orders&#x27;)
++        .loginAs(reader)
++        .json({ bookIds: [title.id], paymentMethod: &#x27;card&#x27; })
++    const refused = await create()
++    refused.assertStatus(201)
++    const id = entityId(refused)
++    const simulation = await client
++      .post(`/api/v1/orders/${id}/simulate-payment`)
++      .loginAs(reader)
++      .json({ outcome: &#x27;refused&#x27; })
++    simulation.assertStatus(200)
++    simulation.assertBodyContains({ data: { status: &#x27;refused&#x27; } })
++    const invalid = await client
++      .post(`/api/v1/orders/${id}/simulate-payment`)
++      .loginAs(reader)
++      .json({ outcome: &#x27;approved&#x27; })
++    invalid.assertStatus(409)
++    const pending = await create()
++    pending.assertStatus(201)
++    const cancelled = await client
++      .post(`/api/v1/orders/${entityId(pending)}/cancel`)
++      .loginAs(reader)
++    cancelled.assertStatus(200)
++    cancelled.assertBodyContains({ data: { status: &#x27;cancelled&#x27; } })
++    assert.isEmpty(await db.from(&#x27;licenses&#x27;))
++  })
++
++  test(&#x27;entrada inválida e livros retirados da loja não geram compra&#x27;, async ({ client }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    for (const payload of [
++      { bookIds: [], paymentMethod: &#x27;pix&#x27; },
++      { bookIds: [title.id, title.id], paymentMethod: &#x27;pix&#x27; },
++      { bookIds: [String(title.id)], paymentMethod: &#x27;pix&#x27; },
++      { bookIds: [title.id], paymentMethod: &#x27;cash&#x27; },
++    ]) {
++      const invalid = await client.post(&#x27;/api/v1/orders&#x27;).loginAs(reader).json(payload)
++      invalid.assertStatus(422)
++    }
++    const pending = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;pix&#x27; })
++    pending.assertStatus(201)
++    await title.merge({ status: &#x27;unavailable&#x27; }).save()
++    const purchase = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;pix&#x27; })
++    purchase.assertStatus(409)
++    const confirmation = await client
++      .post(`/api/v1/orders/${entityId(pending)}/simulate-payment`)
++      .loginAs(reader)
++      .json({ outcome: &#x27;approved&#x27; })
++    confirmation.assertStatus(409)
++    const catalog = await client.get(&#x27;/api/v1/catalog/books&#x27;)
++    catalog.assertStatus(200)
++    catalog.assertBodyContains({ data: [] })
++  })
++
++  test(&#x27;cortesia só admin, reembolso revoga e recompra reutiliza licença&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const [reader, admin, support] = await Promise.all([user(), user(&#x27;admin&#x27;), user(&#x27;support&#x27;)])
++    const title = await book()
++    const courtesyDenied = await client
++      .post(&#x27;/api/v1/licenses/courtesy&#x27;)
++      .loginAs(support)
++      .json({ userId: reader.id, bookId: title.id })
++    courtesyDenied.assertStatus(403)
++    const courtesy = await client
++      .post(&#x27;/api/v1/licenses/courtesy&#x27;)
++      .loginAs(admin)
++      .json({ userId: reader.id, bookId: title.id })
++    courtesy.assertStatus(201)
++    const licenseId = entityId(courtesy)
++    const revoked = await client.post(`/api/v1/licenses/${licenseId}/revoke`).loginAs(admin)
++    revoked.assertStatus(200)
++    const created = await client
++      .post(&#x27;/api/v1/orders&#x27;)
++      .loginAs(reader)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;pix&#x27; })
++    created.assertStatus(201)
++    const id = entityId(created)
++    const payment = await client
++      .post(`/api/v1/orders/${id}/simulate-payment`)
++      .loginAs(reader)
++      .json({ outcome: &#x27;approved&#x27; })
++    payment.assertStatus(200)
++    assert.lengthOf(await db.from(&#x27;licenses&#x27;).where(&#x27;user_id&#x27;, reader.id), 1)
++    const denied = await client
++      .post(`/api/v1/orders/${id}/refund`)
++      .loginAs(reader)
++      .json({ reason: &#x27;Teste&#x27; })
++    denied.assertStatus(403)
++    const refunded = await client
++      .post(`/api/v1/orders/${id}/refund`)
++      .loginAs(support)
++      .json({ reason: &#x27;Reembolso de teste&#x27; })
++    refunded.assertStatus(200)
++    refunded.assertBodyContains({
++      data: { status: &#x27;refunded&#x27;, refundReason: &#x27;Reembolso de teste&#x27; },
++    })
++    const license = await db.from(&#x27;licenses&#x27;).where(&#x27;id&#x27;, licenseId).first()
++    assert.equal(license.status, &#x27;revoked&#x27;)
++    const library = await client.get(&#x27;/api/v1/library&#x27;).loginAs(reader)
++    assert.isEmpty(library.body().data)
++  })
++
++  test(&#x27;acesso assinado exige token/licença, suporta Range e respeita revogação&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const [reader, admin, other] = await Promise.all([user(), user(&#x27;admin&#x27;), user()])
++    const title = await book()
++    const grant = await client
++      .post(&#x27;/api/v1/licenses/courtesy&#x27;)
++      .loginAs(admin)
++      .json({ userId: reader.id, bookId: title.id })
++    grant.assertStatus(201)
++    const access = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
++    access.assertStatus(200)
++    const url = access.body().data.url
++    assert.notInclude(url, title.ebookPath!)
++    const unsigned = await client.get(`/api/v1/library/${title.id}/file`).loginAs(reader)
++    unsigned.assertStatus(403)
++    const noToken = await client.get(url)
++    noToken.assertStatus(401)
++    const copied = await client.get(url).loginAs(other)
++    copied.assertStatus(403)
++    const file = await client.get(url).loginAs(reader).header(&#x27;Range&#x27;, &#x27;bytes=0-4&#x27;)
++    file.assertStatus(206)
++    file.assertHeader(&#x27;content-type&#x27;, &#x27;application/pdf&#x27;)
++    file.assertHeader(&#x27;content-length&#x27;, &#x27;5&#x27;)
++    const invalidRange = await client.get(url).loginAs(reader).header(&#x27;Range&#x27;, &#x27;bytes=99999-&#x27;)
++    invalidRange.assertStatus(416)
++    await title.merge({ status: &#x27;unavailable&#x27; }).save()
++    const kept = await client.get(url).loginAs(reader)
++    kept.assertStatus(200)
++    const editor = await user(&#x27;editor&#x27;)
++    const deleted = await client.delete(`/api/v1/books/${title.id}`).loginAs(editor)
++    deleted.assertStatus(204)
++    const afterDelete = await client.get(url).loginAs(reader)
++    afterDelete.assertStatus(200)
++    const revoked = await client.post(`/api/v1/licenses/${entityId(grant)}/revoke`).loginAs(admin)
++    revoked.assertStatus(200)
++    const blocked = await client.get(url).loginAs(reader)
++    blocked.assertStatus(403)
++  })
++})
+--- /dev/null
++++ b/docs/08-pedidos-licencas-biblioteca.md
+@@ -0,0 +1,150 @@
++# Pedidos, licenças e biblioteca
++
++Esta etapa fecha a API de aquisição/acesso para permitir implementar progresso e
++anotações depois. O usuário escolheu exemplos HTTP e documentação; o painel atual
++continua sendo o catálogo administrativo. As novas interfaces serão desenvolvidas
++separadamente. Não é preciso alterar o `.env` nem instalar pacotes novos.
++
++## Preparar o banco de desenvolvimento
++
++Após receber os arquivos, executar no backend do Codespace, com PostgreSQL rodando:
++
++```bash
++cd /workspaces/projeto_formacao_lamcos/apps/backend
++node ./ace.js migration:run
++node ./ace.js db:seed
++npm run dev
++```
++
++A nova migration `1794070800000_create_orders_and_licenses_tables.ts` cria `orders`,
++`order_items` e `licenses`. Não apaga dados existentes. Os schemas/modelos usam
++Lucid; `database/schema_rules.ts` preserva os enums ao gerar `database/schema.ts`.
++
++O seeder preserva usuários/senhas existentes. Os usuários demonstrativos são
++`reader@livraria.test`, `admin@livraria.test` e `support@livraria.test`, com senha
++inicial `DevAutores123!`, quando criados pelo seeder. O login retorna `data.token`
++e `data.user.id`. Cada pessoa usa seu próprio token.
++
++Antes da compra, cadastre/publique um livro pelo painel existente: capa e e-book,
++autor e categoria são necessários. Os IDs dos exemplos são placeholders; substitua
++pelos retornados pela sua API. As três novas tabelas começam vazias.
++
++## Rotas e permissões
++
++| Método | Rota `/api/v1/...` | Acesso e função |
++|---|---|---|
++| GET | `catalog/books` | Público; publicados, busca por título/autor, categoria/autor e preço |
++| GET | `catalog/books/:id` | Público; detalhe de livro disponível na loja |
++| POST | `orders` | Leitor/admin; criar pedido próprio pendente |
++| GET | `orders` | Leitor: próprios; atendimento/admin: todos |
++| GET | `orders/:id` | Mesmo isolamento da listagem |
++| POST | `orders/:id/simulate-payment` | Leitor/admin; confirmar somente pedido próprio |
++| POST | `orders/:id/cancel` | Dono leitor ou atendimento/admin; somente pendente |
++| POST | `orders/:id/refund` | Atendimento/admin; reembolso integral de pago, com motivo |
++| GET | `licenses` | Atendimento/admin; consultar licenças e status |
++| POST | `licenses/courtesy` | Admin; conceder cortesia a usuário ativo |
++| POST | `licenses/:id/revoke` | Admin; revogar cortesia |
++| GET | `library` | Autenticado; somente licenças próprias ativas e seus livros |
++| GET | `library/:bookId` | Autenticado; livro da própria biblioteca |
++| POST | `library/:bookId/access` | Emitir URL assinada de cinco minutos para o arquivo |
++| GET/HEAD | `library/:bookId/file` | Token do dono + assinatura válida + licença/versões atuais |
++
++Editor não acessa pedidos nem a consulta global de licenças. Um usuário interno que
++receba uma cortesia pode acessar sua própria biblioteca; isso não concede acesso
++financeiro ou a bibliotecas alheias. Mesmo administradores precisam de licença
++própria para usar o endpoint de leitura. Usuários inativos são barrados pelo auth.
++Atendimento/admin podem reembolsar/cancelar pedidos de usuários inativos, preservando
++histórico. Uma tentativa de consultar pedido de outro leitor retorna 404.
++
++Listagens retornam `data` e `metadata`, com `page` e `perPage` (máximo100).
++Pedidos aceitam `status` e, para atendimento/admin, `userId`; leitor não pode
++trocar o dono com esse filtro. Licenças aceitam `userId`, `bookId` e `status`.
++Loja aceita `search`, `authorId`, `categoryId`, `minPrice` e `maxPrice` (preço efetivo,
++considerando promoção). Filtros são preservados nos links de paginação.
++
++## Pedido e simulação
++
++Criar: `{&quot;bookIds&quot;:[1,2],&quot;paymentMethod&quot;:&quot;pix&quot;}` ou `card`. Até100 IDs numéricos
++distintos, ao menos um. Não há quantidades: uma licença de cada livro por usuário.
++Usuário, status, preços, total e número do pedido são calculados no servidor.
++Valores informados pelo cliente para esses campos não alteram o pedido.
++
++Somente livros publicados, não excluídos, com arquivo disponível podem ser
++adquiridos. Preço promocional é usado quando presente; o snapshot fica em
++`order_items.unit_price`. Soma feita em centavos inteiros, até999999,99; total
++zero é aceito. Alterações posteriores do catálogo não mudam os itens do pedido.
++
++Simular: `{&quot;outcome&quot;:&quot;approved&quot;}` ou `{&quot;outcome&quot;:&quot;refused&quot;}`. Esses valores
++são deliberadamente controlados pelo teste, sem gateway, número de cartão, CVV,
++chave Pix ou qualquer cobrança. `approved` muda pending para paid e concede todas
++as licenças na mesma transação; `refused` muda para refused e não libera livros.
++Recusa/cancelamento são terminais; crie novo pedido para tentar outra compra.
++
++Repetir o mesmo resultado de pagamento ou um cancelamento já efetuado retorna o
++estado atual sem duplicar efeitos. Pedidos pagos não possuem edição/DELETE;
++a operação especial de reembolso é a exceção prevista no enunciado.
++
++Não é permitido comprar livro com licença ativa, inclusive cortesia. A condição
++é verificada na criação e na aprovação. Dois pedidos pendentes podem conter o
++mesmo livro; se um for pago primeiro, a aprovação do outro retorna409 e ele
++continua pendente, podendo ser cancelado.
++
++## Cortesia, reembolso e histórico
++
++Cortesia recebe `userId` e `bookId`. Reembolso recebe `reason` não vazio, até2000
++caracteres; nenhum prazo máximo foi acrescentado porque o enunciado não define.
++Reembolso é integral: revoga as licenças ainda ligadas ao pedido. Licenças de
++compra não são revogadas individualmente pela rota de cortesia.
++
++O par usuário/livro é único mesmo após revogação. Uma compra/cortesia posterior
++reativa a linha, atualiza origem/pedido e incrementa `access_version`. Mudanças
++ficam registradas em auditoria. Pedidos antigos e itens permanecem preservados.
++Um reembolso antigo repetido não revoga uma nova concessão de outro pedido.
++
++`licenses.access_version` é o único campo técnico adicional ao diagrama recebido.
++Ele invalida os links antigos mesmo quando a mesma licença é reativada em seguida.
++FKs usam RESTRICT; CHECKs limitam enums, preços, origem/pedido e datas de revogação.
++Os índices do SQL para pedidos/itens/licenças foram mantidos.
++
++Operações são serializadas por usuário com `FOR NO KEY UPDATE`, compatível com
++as leituras de FK da auditoria. Livros são bloqueados em ordem crescente. Alteração
++de pedido/licenças e auditoria confirmam ou revertem juntas.
++
++## Acesso ao arquivo
++
++`POST library/:bookId/access` retorna `data.url` relativo à API e `expiresIn:300`.
++Monte o endereço com a mesma origem/base da API; não substitua o host pelo caminho
++interno do arquivo. O GET também exige `Authorization: Bearer SEU_TOKEN`.
++Copiar somente o link para uma janela do navegador não envia esse header e retorna
++401; o frontend deve buscá-lo com token, podendo usar Blob/renderizador próprio.
++
++A assinatura contém dono, licença, versão de concessão e hash da versão do arquivo,
++sem expor a chave/caminho privado. Expiração, revogação, inativação ou troca do e-book
++impedem novos acessos com o link antigo. Cada GET/HEAD, inclusive Range, revalida o
++estado atual. `Range: bytes=0-99`, intervalos abertos e sufixos são suportados; um
++intervalo inválido/múltiplo recebe416. Resposta usa `private, no-store`, `nosniff` e
++Content-Disposition attachment. Nenhuma rota pública do Drive foi ativada.
++
++Compradores continuam lendo livros indisponíveis ou excluídos logicamente.
++Arquivo removido fisicamente fica indisponível até reposição; manter os arquivos
++de livros vendidos é responsabilidade da gestão do catálogo/armazenamento.
++Revogação impede novos downloads; não apaga cópias já obtidas, conforme o escopo
++sem DRM do enunciado. Progresso/anotações continuam para a próxima etapa.
++
++## Testar
++
++O fluxo passa por `start/routes.ts`, middleware `auth`/`role`, controllers e
++`validators/commerce.ts`. `CommerceService` concentra as transações de pedidos e
++licenças; `LibraryService` resolve o acesso e assina URLs. Os transformers de
++pedidos/licenças e a representação da biblioteca controlam os campos retornados.
++`CatalogController` expõe somente a consulta pública dos livros publicados.
++Os models `Order`, `OrderItem` e `License` herdam os schemas gerados pelo Lucid.
++
++Use `apps/backend/commerce.http`: login, catálogo, pedido, aprovação/recusa,
++biblioteca, URL de acesso, cancelamento, cortesia e reembolso. Preencha tokens e
++IDs retornados. Confirme que outro leitor não acessa o pedido e que o reembolso
++remove o livro da biblioteca e bloqueia o link anterior.
++
++A suíte usa e limpa banco de testes; nunca rode contra `livraria` de desenvolvimento.
++Configure um banco separado conforme `docs/05-crud-livros.md`. Nesta implementação
++as verificações foram executadas em PostgreSQL descartável, sem usar seu `.env`.
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

@@ -1,0 +1,86 @@
+@baseUrl = http://127.0.0.1:3333
+@readerToken = COLE_O_TOKEN_DO_LEITOR
+@adminToken = COLE_O_TOKEN_DO_ADMIN
+@supportToken = COLE_O_TOKEN_DO_ATENDIMENTO
+@bookId = 1
+@readerId = 1
+@orderId = 1
+@licenseId = 1
+
+### Login de desenvolvimento (execute o seeder antes, se necessário)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email":"reader@livraria.test","password":"DevAutores123!"}
+
+### Loja pública: somente livros publicados
+GET {{baseUrl}}/api/v1/catalog/books?perPage=20&maxPrice=100
+
+### Pedido: IDs reais de livros publicados, sem informar preços ou usuário
+POST {{baseUrl}}/api/v1/orders
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"bookIds":[{{bookId}}],"paymentMethod":"pix"}
+
+### Simular aprovação: guardar o data.id da criação em orderId
+POST {{baseUrl}}/api/v1/orders/{{orderId}}/simulate-payment
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"outcome":"approved"}
+
+### Simular recusa (use outro pedido ainda pendente)
+POST {{baseUrl}}/api/v1/orders/{{orderId}}/simulate-payment
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"outcome":"refused"}
+
+### Meus pedidos
+GET {{baseUrl}}/api/v1/orders
+Authorization: Bearer {{readerToken}}
+
+### Cancelar outro pedido pendente
+POST {{baseUrl}}/api/v1/orders/{{orderId}}/cancel
+Authorization: Bearer {{readerToken}}
+
+### Biblioteca: livros liberados após aprovação/cortesia
+GET {{baseUrl}}/api/v1/library
+Authorization: Bearer {{readerToken}}
+
+### Gerar link de 5 minutos: copiar data.url para a chamada de download
+POST {{baseUrl}}/api/v1/library/{{bookId}}/access
+Authorization: Bearer {{readerToken}}
+
+### O download também exige token; substituir o valor pela URL retornada acima
+@signedPath = COLE_DATA_URL_AQUI
+GET {{baseUrl}}{{signedPath}}
+Authorization: Bearer {{readerToken}}
+Range: bytes=0-99
+
+### Atendimento/admin consulta pedidos
+GET {{baseUrl}}/api/v1/orders?userId={{readerId}}
+Authorization: Bearer {{supportToken}}
+
+### Reembolso integral: pedido pago; revoga as licenças correspondentes
+POST {{baseUrl}}/api/v1/orders/{{orderId}}/refund
+Authorization: Bearer {{supportToken}}
+Content-Type: application/json
+
+{"reason":"Reembolso de demonstração"}
+
+### Admin concede cortesia (usuário sem licença ativa para esse livro)
+POST {{baseUrl}}/api/v1/licenses/courtesy
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{"userId":{{readerId}},"bookId":{{bookId}}}
+
+### Licenças: somente atendimento/admin
+GET {{baseUrl}}/api/v1/licenses?userId={{readerId}}
+Authorization: Bearer {{supportToken}}
+
+### Revogar cortesia: somente admin
+POST {{baseUrl}}/api/v1/licenses/{{licenseId}}/revoke
+Authorization: Bearer {{adminToken}}

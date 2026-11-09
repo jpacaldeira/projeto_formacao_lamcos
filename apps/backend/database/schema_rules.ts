@@ -2,6 +2,21 @@ import { type SchemaRules } from '@adonisjs/lucid/types/schema_generator'
 
 export default {
   tables: {
+    orders: {
+      columns: {
+        status: {
+          decorators: [{ name: '@column' }],
+          tsType: "'pending' | 'paid' | 'refused' | 'cancelled' | 'refunded'",
+        },
+        payment_method: { decorators: [{ name: '@column' }], tsType: "'card' | 'pix'" },
+      },
+    },
+    licenses: {
+      columns: {
+        status: { decorators: [{ name: '@column' }], tsType: "'active' | 'revoked'" },
+        origin: { decorators: [{ name: '@column' }], tsType: "'purchase' | 'courtesy'" },
+      },
+    },
     books: {
       columns: {
         status: {

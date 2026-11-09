@@ -8,6 +8,8 @@ import type { InferData, InferVariants } from '@adonisjs/core/types/transformers
 import type AuthorTransformer from '#transformers/author_transformer'
 import type BookTransformer from '#transformers/book_transformer'
 import type CategoryTransformer from '#transformers/category_transformer'
+import type LicenseTransformer from '#transformers/license_transformer'
+import type OrderTransformer from '#transformers/order_transformer'
 import type UserTransformer from '#transformers/user_transformer'
 
 export namespace Data {
@@ -22,6 +24,14 @@ export namespace Data {
   export type Category = InferData<CategoryTransformer>
   export namespace Category {
     export type Variants = InferVariants<CategoryTransformer>
+  }
+  export type License = InferData<LicenseTransformer>
+  export namespace License {
+    export type Variants = InferVariants<LicenseTransformer>
+  }
+  export type Order = InferData<OrderTransformer>
+  export namespace Order {
+    export type Variants = InferVariants<OrderTransformer>
   }
   export type User = InferData<UserTransformer>
   export namespace User {

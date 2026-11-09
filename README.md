@@ -72,6 +72,11 @@ O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto op
 
 Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
 
+A API também inclui loja pública, pedidos com pagamento simulado, licenças,
+cortesias, reembolsos e biblioteca pessoal. O arquivo é acessado por URL assinada
+de cinco minutos junto com token e licença ativa. Os exemplos dessa etapa estão
+em `apps/backend/commerce.http`; consulte `docs/08-pedidos-licencas-biblioteca.md`.
+
 ## Documentação
 
 - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
@@ -81,4 +86,5 @@ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-et
 - `docs/05-crud-livros.md`: cadastro de livros, vínculos, publicação, exclusão lógica e testes
 - `docs/06-painel-catalogo.md`: painel visual em `/painel` para experimentar os três CRUDs
 - `docs/07-upload-livros.md`: envio, substituição e remoção de capa/e-book pelo painel e API
+- `docs/08-pedidos-licencas-biblioteca.md`: compra simulada, cortesia, reembolso, biblioteca e acesso protegido
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

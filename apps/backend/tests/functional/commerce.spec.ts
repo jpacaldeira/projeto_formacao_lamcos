@@ -1,0 +1,625 @@
+import { randomUUID } from 'node:crypto'
+import { DateTime } from 'luxon'
+import { test } from '@japa/runner'
+import testUtils from '@adonisjs/core/services/test_utils'
+import drive from '@adonisjs/drive/services/main'
+import db from '@adonisjs/lucid/services/db'
+import User from '#models/user'
+import Book from '#models/book'
+import Author from '#models/author'
+import Category from '#models/category'
+import router from '@adonisjs/core/services/router'
+import { EBOOK_SIGNATURE_PURPOSE } from '#services/library_service'
+import CommerceService from '#services/commerce_service'
+
+function entityId(response: { body: () => unknown }) {
+  const payload = response.body() as { data: { id: number } }
+  if (!Number.isSafeInteger(payload.data.id))
+    throw new Error('A resposta deve conter data.id numérico.')
+  return payload.data.id
+}
+
+async function user(role: User['role'] = 'reader') {
+  return User.create({
+    fullName: 'Teste de compra',
+    email: `${randomUUID()}@livraria.test`,
+    password: 'SenhaTeste123!',
+    role,
+    isActive: true,
+  })
+}
+async function book(price = '29.90', promoPrice: string | null = null) {
+  const ebookPath = `${randomUUID()}.pdf`
+  await drive.use('ebooks').put(ebookPath, '%PDF-1.4\nconteudo sintetico de teste\n%%EOF')
+  const record = await Book.create({
+    title: `Livro ${randomUUID()}`,
+    synopsis: 'Sinopse',
+    publisher: 'Editora',
+    publicationYear: 2026,
+    pageCount: 30,
+    language: 'pt-BR',
+    price,
+    promoPrice,
+    status: 'published',
+    coverPath: 'capa.png',
+    ebookPath,
+    format: 'pdf',
+  })
+  const author = await Author.create({ name: 'Autor de teste' })
+  const category = await Category.create({
+    name: randomUUID(),
+    slug: randomUUID(),
+    displayOrder: 0,
+  })
+  await db.table('author_book').insert({ author_id: author.id, book_id: record.id })
+  await db.table('category_book').insert({ category_id: category.id, book_id: record.id })
+  return record
+}
+
+test.group('Compra e biblioteca | API', (group) => {
+  group.each.setup(() => testUtils.db().truncate())
+  group.each.setup(() => {
+    const disk = drive.fake('ebooks')
+    return () => disk[Symbol.dispose]()
+  })
+
+  test('lock do dono é compatível com leitura de FK de auditoria concorrente', async ({
+    assert,
+  }) => {
+    const admin = await user('admin')
+    const title = await book()
+    const held = await db.transaction()
+    await held.rawQuery('SELECT id FROM users WHERE id = ? FOR KEY SHARE', [admin.id])
+    let completed = false
+    let timeout: ReturnType<typeof setTimeout> | undefined
+    const writing = CommerceService.create(admin, {
+      bookIds: [title.id],
+      paymentMethod: 'pix',
+    }).then((result) => {
+      completed = true
+      return result
+    })
+    try {
+      await Promise.race([
+        writing,
+        new Promise((resolve) => {
+          timeout = setTimeout(resolve, 1500)
+        }),
+      ])
+      assert.isTrue(
+        completed,
+        'FK de auditoria não deve bloquear uma mutação que não altera a PK do dono'
+      )
+    } finally {
+      if (timeout) clearTimeout(timeout)
+      await held.rollback()
+      await writing
+    }
+  })
+
+  test('links de paginação do catálogo preservam filtros e tamanho de página', async ({
+    client,
+    assert,
+  }) => {
+    await book('10.00')
+    await book('10.50')
+    await book('50.00')
+    const page = await client.get('/api/v1/catalog/books').qs({ maxPrice: 11, perPage: 1 })
+    page.assertStatus(200)
+    const next = await client.get(page.body().metadata.nextPageUrl!)
+    next.assertStatus(200)
+    const nextBody = next.body() as {
+      data: unknown[]
+      metadata: { total: number; perPage: number }
+    }
+    assert.equal(nextBody.metadata.total, 2)
+    assert.equal(nextBody.metadata.perPage, 1)
+    assert.lengthOf(nextBody.data, 1)
+  })
+
+  test('aprovações concorrentes não concedem duas licenças para o mesmo livro', async ({
+    client,
+    assert,
+  }) => {
+    const reader = await user()
+    const title = await book()
+    const first = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: [title.id], paymentMethod: 'pix' })
+    const second = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: [title.id], paymentMethod: 'card' })
+    first.assertStatus(201)
+    second.assertStatus(201)
+    const responses = await Promise.all(
+      [first, second].map((order) =>
+        client
+          .post(`/api/v1/orders/${entityId(order)}/simulate-payment`)
+          .loginAs(reader)
+          .json({ outcome: 'approved' })
+      )
+    )
+    assert.deepEqual(responses.map((response) => response.status()).sort(), [200, 409])
+    assert.lengthOf(await db.from('licenses').where('user_id', reader.id), 1)
+    assert.lengthOf(await db.from('orders').where({ user_id: reader.id, status: 'paid' }), 1)
+  })
+
+  test('repetições concorrentes do mesmo pagamento são idempotentes', async ({
+    client,
+    assert,
+  }) => {
+    const reader = await user()
+    const title = await book()
+    const order = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: [title.id], paymentMethod: 'pix' })
+    order.assertStatus(201)
+    const id = entityId(order)
+    const responses = await Promise.all(
+      [1, 2].map(() =>
+        client
+          .post(`/api/v1/orders/${id}/simulate-payment`)
+          .loginAs(reader)
+          .json({ outcome: 'approved' })
+      )
+    )
+    responses.forEach((response) => response.assertStatus(200))
+    assert.lengthOf(await db.from('licenses').where('user_id', reader.id), 1)
+    assert.lengthOf(await db.from('audit_logs').where({ entity_type: 'orders', entity_id: id }), 2)
+    assert.lengthOf(await db.from('audit_logs').where('entity_type', 'licenses'), 1)
+  })
+
+  test('falha na auditoria de concessão reverte pagamento e todas as licenças', async ({
+    client,
+    assert,
+  }) => {
+    const reader = await user()
+    const titles = [await book(), await book()]
+    const order = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: titles.map((title) => title.id), paymentMethod: 'pix' })
+    order.assertStatus(201)
+    const id = entityId(order)
+    await db.rawQuery(
+      "ALTER TABLE audit_logs ADD CONSTRAINT test_license_failure CHECK (entity_type <> 'licenses') NOT VALID"
+    )
+    try {
+      const response = await client
+        .post(`/api/v1/orders/${id}/simulate-payment`)
+        .loginAs(reader)
+        .json({ outcome: 'approved' })
+      response.assertStatus(500)
+      const stored = await db.from('orders').where('id', id).first()
+      assert.equal(stored.status, 'pending')
+      assert.isEmpty(await db.from('licenses'))
+      assert.lengthOf(await db.from('audit_logs'), 1)
+    } finally {
+      await db.rawQuery('ALTER TABLE audit_logs DROP CONSTRAINT test_license_failure')
+    }
+  })
+
+  test('falha de auditoria do reembolso preserva pedido pago e licença ativa', async ({
+    client,
+    assert,
+  }) => {
+    const [reader, support] = await Promise.all([user(), user('support')])
+    const title = await book()
+    const order = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: [title.id], paymentMethod: 'pix' })
+    order.assertStatus(201)
+    const id = entityId(order)
+    const paid = await client
+      .post(`/api/v1/orders/${id}/simulate-payment`)
+      .loginAs(reader)
+      .json({ outcome: 'approved' })
+    paid.assertStatus(200)
+    await db.rawQuery(
+      "ALTER TABLE audit_logs ADD CONSTRAINT test_refund_failure CHECK (NOT (entity_type = 'orders' AND new_values->>'status' = 'refunded')) NOT VALID"
+    )
+    try {
+      const response = await client
+        .post(`/api/v1/orders/${id}/refund`)
+        .loginAs(support)
+        .json({ reason: 'Teste de rollback' })
+      response.assertStatus(500)
+      const stored = await db.from('orders').where('id', id).first()
+      const license = await db.from('licenses').where('order_id', id).first()
+      assert.equal(stored.status, 'paid')
+      assert.equal(license.status, 'active')
+      assert.isNull(license.revoked_at)
+    } finally {
+      await db.rawQuery('ALTER TABLE audit_logs DROP CONSTRAINT test_refund_failure')
+    }
+  })
+
+  test('link expirado/adulterado, arquivo substituído e nova concessão invalidam URLs anteriores', async ({
+    client,
+  }) => {
+    const [reader, admin, editor] = await Promise.all([user(), user('admin'), user('editor')])
+    const title = await book()
+    const grant = await client
+      .post('/api/v1/licenses/courtesy')
+      .loginAs(admin)
+      .json({ userId: reader.id, bookId: title.id })
+    grant.assertStatus(201)
+    const access = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
+    access.assertStatus(200)
+    const url = access.body().data.url
+    const parsed = new URL(url, 'http://localhost')
+    const qs = Object.fromEntries(parsed.searchParams)
+    delete qs.signature
+    const expiredUrl = router.urlBuilder.signedUrlFor(
+      'library.file',
+      { bookId: title.id },
+      { purpose: EBOOK_SIGNATURE_PURPOSE, expiresIn: -1, qs }
+    )
+    const expired = await client.get(expiredUrl).loginAs(reader)
+    expired.assertStatus(403)
+    parsed.searchParams.set('accessVersion', '999')
+    const changed = await client.get(`${parsed.pathname}${parsed.search}`).loginAs(reader)
+    changed.assertStatus(403)
+    const replaced = await client
+      .post(`/api/v1/books/${title.id}/ebook`)
+      .loginAs(editor)
+      .file('ebook', Buffer.from('%PDF-1.4\nnovo arquivo\n%%EOF'), { filename: 'novo.pdf' })
+    replaced.assertStatus(200)
+    const oldFile = await client.get(url).loginAs(reader)
+    oldFile.assertStatus(403)
+    const currentAccess = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
+    currentAccess.assertStatus(200)
+    const currentUrl = currentAccess.body().data.url
+    const revoked = await client.post(`/api/v1/licenses/${entityId(grant)}/revoke`).loginAs(admin)
+    revoked.assertStatus(200)
+    const grantedAgain = await client
+      .post('/api/v1/licenses/courtesy')
+      .loginAs(admin)
+      .json({ userId: reader.id, bookId: title.id })
+    grantedAgain.assertStatus(201)
+    const oldGrant = await client.get(currentUrl).loginAs(reader)
+    oldGrant.assertStatus(403)
+    const newAccess = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
+    newAccess.assertStatus(200)
+    const readable = await client.get(newAccess.body().data.url).loginAs(reader)
+    readable.assertStatus(200)
+    await reader.merge({ isActive: false }).save()
+    const inactive = await client.get(newAccess.body().data.url).loginAs(reader)
+    inactive.assertStatus(403)
+  })
+
+  test('recompra após reembolso preserva nova concessão se reembolso antigo for repetido', async ({
+    client,
+    assert,
+  }) => {
+    const [reader, support] = await Promise.all([user(), user('support')])
+    const title = await book()
+    const buy = async () => {
+      const response = await client
+        .post('/api/v1/orders')
+        .loginAs(reader)
+        .json({ bookIds: [title.id], paymentMethod: 'card' })
+      response.assertStatus(201)
+      const id = entityId(response)
+      const approved = await client
+        .post(`/api/v1/orders/${id}/simulate-payment`)
+        .loginAs(reader)
+        .json({ outcome: 'approved' })
+      approved.assertStatus(200)
+      return id
+    }
+    const firstId = await buy()
+    const refunded = await client
+      .post(`/api/v1/orders/${firstId}/refund`)
+      .loginAs(support)
+      .json({ reason: 'Primeira compra' })
+    refunded.assertStatus(200)
+    const secondId = await buy()
+    const repeated = await client
+      .post(`/api/v1/orders/${firstId}/refund`)
+      .loginAs(support)
+      .json({ reason: 'Repetição' })
+    repeated.assertStatus(200)
+    const licenses = await db.from('licenses').where('user_id', reader.id)
+    assert.lengthOf(licenses, 1)
+    assert.equal(licenses[0].status, 'active')
+    assert.equal(licenses[0].order_id, secondId)
+  })
+
+  test('catálogo público filtra preço promocional e oculta rascunhos e exclusões', async ({
+    client,
+    assert,
+  }) => {
+    const promo = await book('50.00', '10.00')
+    const normal = await book('30.00')
+    const hidden = await book('5.00')
+    await hidden.merge({ status: 'draft' }).save()
+    const filtered = await client.get('/api/v1/catalog/books').qs({ minPrice: 9, maxPrice: 11 })
+    filtered.assertStatus(200)
+    assert.deepEqual(
+      filtered.body().data.map((item) => item.id),
+      [promo.id]
+    )
+    assert.notProperty(filtered.body().data[0], 'ebookPath')
+    const search = await client.get('/api/v1/catalog/books').qs({ search: 'Autor de teste' })
+    search.assertStatus(200)
+    assert.lengthOf(search.body().data, 2)
+    await normal.merge({ deletedAt: DateTime.utc() }).save()
+    const invisible = await client.get(`/api/v1/catalog/books/${normal.id}`)
+    invisible.assertStatus(404)
+  })
+
+  test('total zero é válido e total acima da precisão do banco é rejeitado', async ({
+    client,
+    assert,
+  }) => {
+    const reader = await user()
+    const free = await book('0.00')
+    const zero = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: [free.id], paymentMethod: 'pix' })
+    zero.assertStatus(201)
+    zero.assertBodyContains({ data: { totalAmount: 0 } })
+    const high = [await book('999999.99'), await book('999999.99')]
+    const tooLarge = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: high.map((item) => item.id), paymentMethod: 'pix' })
+    tooLarge.assertStatus(422)
+    assert.lengthOf(await db.from('orders'), 1)
+  })
+
+  test('compra com snapshot, aprovação idempotente e biblioteca imediata', async ({
+    client,
+    assert,
+  }) => {
+    const reader = await user()
+    const first = await book('29.90', '19.90')
+    const second = await book('0.20')
+    const created = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({
+        bookIds: [first.id, second.id],
+        paymentMethod: 'pix',
+        totalAmount: 0.01,
+        userId: 999,
+        status: 'paid',
+      })
+    created.assertStatus(201)
+    created.assertBodyContains({
+      data: { userId: reader.id, status: 'pending', totalAmount: 20.1 },
+    })
+    const id = entityId(created)
+    await first.merge({ price: '99.90', promoPrice: null }).save()
+    const approved = await client
+      .post(`/api/v1/orders/${id}/simulate-payment`)
+      .loginAs(reader)
+      .json({ outcome: 'approved' })
+    approved.assertStatus(200)
+    approved.assertBodyContains({ data: { status: 'paid', totalAmount: 20.1 } })
+    const retry = await client
+      .post(`/api/v1/orders/${id}/simulate-payment`)
+      .loginAs(reader)
+      .json({ outcome: 'approved' })
+    retry.assertStatus(200)
+    assert.lengthOf(await db.from('licenses').where('user_id', reader.id), 2)
+    const library = await client.get('/api/v1/library').loginAs(reader)
+    library.assertStatus(200)
+    assert.lengthOf(library.body().data, 2)
+    const duplicate = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: [first.id], paymentMethod: 'card' })
+    duplicate.assertStatus(409)
+    const immutable = await client
+      .patch(`/api/v1/orders/${id}`)
+      .loginAs(reader)
+      .json({ totalAmount: 0 })
+    immutable.assertStatus(404)
+  })
+
+  test('leitor isolado e editor sem acesso financeiro; atendimento não cria nem confirma', async ({
+    client,
+    assert,
+  }) => {
+    const [one, other, editor, support] = await Promise.all([
+      user(),
+      user(),
+      user('editor'),
+      user('support'),
+    ])
+    const title = await book()
+    const created = await client
+      .post('/api/v1/orders')
+      .loginAs(one)
+      .json({ bookIds: [title.id], paymentMethod: 'card' })
+    created.assertStatus(201)
+    const id = entityId(created)
+    const denied = await client.get(`/api/v1/orders/${id}`).loginAs(other)
+    denied.assertStatus(404)
+    const list = await client.get('/api/v1/orders').loginAs(other).qs({ userId: one.id })
+    list.assertStatus(200)
+    assert.isEmpty(list.body().data)
+    const editorOrders = await client.get('/api/v1/orders').loginAs(editor)
+    editorOrders.assertStatus(403)
+    const supportCreate = await client
+      .post('/api/v1/orders')
+      .loginAs(support)
+      .json({ bookIds: [title.id], paymentMethod: 'pix' })
+    supportCreate.assertStatus(403)
+    const supportPay = await client
+      .post(`/api/v1/orders/${id}/simulate-payment`)
+      .loginAs(support)
+      .json({ outcome: 'approved' })
+    supportPay.assertStatus(403)
+    const supportRead = await client.get(`/api/v1/orders/${id}`).loginAs(support)
+    supportRead.assertStatus(200)
+    const noToken = await client.get('/api/v1/orders')
+    noToken.assertStatus(401)
+  })
+
+  test('recusa/cancelamento não criam licenças e transições inválidas são bloqueadas', async ({
+    client,
+    assert,
+  }) => {
+    const reader = await user()
+    const title = await book()
+    const create = () =>
+      client
+        .post('/api/v1/orders')
+        .loginAs(reader)
+        .json({ bookIds: [title.id], paymentMethod: 'card' })
+    const refused = await create()
+    refused.assertStatus(201)
+    const id = entityId(refused)
+    const simulation = await client
+      .post(`/api/v1/orders/${id}/simulate-payment`)
+      .loginAs(reader)
+      .json({ outcome: 'refused' })
+    simulation.assertStatus(200)
+    simulation.assertBodyContains({ data: { status: 'refused' } })
+    const invalid = await client
+      .post(`/api/v1/orders/${id}/simulate-payment`)
+      .loginAs(reader)
+      .json({ outcome: 'approved' })
+    invalid.assertStatus(409)
+    const pending = await create()
+    pending.assertStatus(201)
+    const cancelled = await client
+      .post(`/api/v1/orders/${entityId(pending)}/cancel`)
+      .loginAs(reader)
+    cancelled.assertStatus(200)
+    cancelled.assertBodyContains({ data: { status: 'cancelled' } })
+    assert.isEmpty(await db.from('licenses'))
+  })
+
+  test('entrada inválida e livros retirados da loja não geram compra', async ({ client }) => {
+    const reader = await user()
+    const title = await book()
+    for (const payload of [
+      { bookIds: [], paymentMethod: 'pix' },
+      { bookIds: [title.id, title.id], paymentMethod: 'pix' },
+      { bookIds: [String(title.id)], paymentMethod: 'pix' },
+      { bookIds: [title.id], paymentMethod: 'cash' },
+    ]) {
+      const invalid = await client.post('/api/v1/orders').loginAs(reader).json(payload)
+      invalid.assertStatus(422)
+    }
+    const pending = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: [title.id], paymentMethod: 'pix' })
+    pending.assertStatus(201)
+    await title.merge({ status: 'unavailable' }).save()
+    const purchase = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: [title.id], paymentMethod: 'pix' })
+    purchase.assertStatus(409)
+    const confirmation = await client
+      .post(`/api/v1/orders/${entityId(pending)}/simulate-payment`)
+      .loginAs(reader)
+      .json({ outcome: 'approved' })
+    confirmation.assertStatus(409)
+    const catalog = await client.get('/api/v1/catalog/books')
+    catalog.assertStatus(200)
+    catalog.assertBodyContains({ data: [] })
+  })
+
+  test('cortesia só admin, reembolso revoga e recompra reutiliza licença', async ({
+    client,
+    assert,
+  }) => {
+    const [reader, admin, support] = await Promise.all([user(), user('admin'), user('support')])
+    const title = await book()
+    const courtesyDenied = await client
+      .post('/api/v1/licenses/courtesy')
+      .loginAs(support)
+      .json({ userId: reader.id, bookId: title.id })
+    courtesyDenied.assertStatus(403)
+    const courtesy = await client
+      .post('/api/v1/licenses/courtesy')
+      .loginAs(admin)
+      .json({ userId: reader.id, bookId: title.id })
+    courtesy.assertStatus(201)
+    const licenseId = entityId(courtesy)
+    const revoked = await client.post(`/api/v1/licenses/${licenseId}/revoke`).loginAs(admin)
+    revoked.assertStatus(200)
+    const created = await client
+      .post('/api/v1/orders')
+      .loginAs(reader)
+      .json({ bookIds: [title.id], paymentMethod: 'pix' })
+    created.assertStatus(201)
+    const id = entityId(created)
+    const payment = await client
+      .post(`/api/v1/orders/${id}/simulate-payment`)
+      .loginAs(reader)
+      .json({ outcome: 'approved' })
+    payment.assertStatus(200)
+    assert.lengthOf(await db.from('licenses').where('user_id', reader.id), 1)
+    const denied = await client
+      .post(`/api/v1/orders/${id}/refund`)
+      .loginAs(reader)
+      .json({ reason: 'Teste' })
+    denied.assertStatus(403)
+    const refunded = await client
+      .post(`/api/v1/orders/${id}/refund`)
+      .loginAs(support)
+      .json({ reason: 'Reembolso de teste' })
+    refunded.assertStatus(200)
+    refunded.assertBodyContains({
+      data: { status: 'refunded', refundReason: 'Reembolso de teste' },
+    })
+    const license = await db.from('licenses').where('id', licenseId).first()
+    assert.equal(license.status, 'revoked')
+    const library = await client.get('/api/v1/library').loginAs(reader)
+    assert.isEmpty(library.body().data)
+  })
+
+  test('acesso assinado exige token/licença, suporta Range e respeita revogação', async ({
+    client,
+    assert,
+  }) => {
+    const [reader, admin, other] = await Promise.all([user(), user('admin'), user()])
+    const title = await book()
+    const grant = await client
+      .post('/api/v1/licenses/courtesy')
+      .loginAs(admin)
+      .json({ userId: reader.id, bookId: title.id })
+    grant.assertStatus(201)
+    const access = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
+    access.assertStatus(200)
+    const url = access.body().data.url
+    assert.notInclude(url, title.ebookPath!)
+    const unsigned = await client.get(`/api/v1/library/${title.id}/file`).loginAs(reader)
+    unsigned.assertStatus(403)
+    const noToken = await client.get(url)
+    noToken.assertStatus(401)
+    const copied = await client.get(url).loginAs(other)
+    copied.assertStatus(403)
+    const file = await client.get(url).loginAs(reader).header('Range', 'bytes=0-4')
+    file.assertStatus(206)
+    file.assertHeader('content-type', 'application/pdf')
+    file.assertHeader('content-length', '5')
+    const invalidRange = await client.get(url).loginAs(reader).header('Range', 'bytes=99999-')
+    invalidRange.assertStatus(416)
+    await title.merge({ status: 'unavailable' }).save()
+    const kept = await client.get(url).loginAs(reader)
+    kept.assertStatus(200)
+    const editor = await user('editor')
+    const deleted = await client.delete(`/api/v1/books/${title.id}`).loginAs(editor)
+    deleted.assertStatus(204)
+    const afterDelete = await client.get(url).loginAs(reader)
+    afterDelete.assertStatus(200)
+    const revoked = await client.post(`/api/v1/licenses/${entityId(grant)}/revoke`).loginAs(admin)
+    revoked.assertStatus(200)
+    const blocked = await client.get(url).loginAs(reader)
+    blocked.assertStatus(403)
+  })
+})

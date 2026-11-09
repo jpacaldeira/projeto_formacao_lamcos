@@ -23,6 +23,35 @@ router.get('/painel/app.js', [Panel, 'script'])
 
 router
   .group(() => {
+    const Catalog = () => import('#controllers/catalog_controller')
+    router.get('catalog/books', [Catalog, 'index'])
+    router.get('catalog/books/:id', [Catalog, 'show'])
+
+    const Orders = () => import('#controllers/orders_controller')
+    const Licenses = () => import('#controllers/licenses_controller')
+    const Library = () => import('#controllers/library_controller')
+    router
+      .group(() => {
+        const financial = middleware.role({ allow: ['reader', 'admin', 'support'] })
+        const checkout = middleware.role({ allow: ['reader', 'admin'] })
+        const staff = middleware.role({ allow: ['admin', 'support'] })
+        const admin = middleware.role({ allow: ['admin'] })
+        router.get('orders', [Orders, 'index']).use(financial)
+        router.get('orders/:id', [Orders, 'show']).use(financial)
+        router.post('orders', [Orders, 'store']).use(checkout)
+        router.post('orders/:id/simulate-payment', [Orders, 'simulate']).use(checkout)
+        router.post('orders/:id/cancel', [Orders, 'cancel']).use(financial)
+        router.post('orders/:id/refund', [Orders, 'refund']).use(staff)
+        router.get('licenses', [Licenses, 'index']).use(staff)
+        router.post('licenses/courtesy', [Licenses, 'courtesy']).use(admin)
+        router.post('licenses/:id/revoke', [Licenses, 'revoke']).use(admin)
+        router.get('library', [Library, 'index'])
+        router.get('library/:bookId', [Library, 'show'])
+        router.post('library/:bookId/access', [Library, 'access'])
+        router.get('library/:bookId/file', [Library, 'file']).as('library.file')
+      })
+      .use(middleware.auth())
+
     router
       .group(() => {
         router.post('authors/:id/photo', [controllers.Authors, 'photo'])

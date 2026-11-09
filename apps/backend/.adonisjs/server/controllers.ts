@@ -8,8 +8,12 @@ export const controllers = {
   Authors: () => import('#controllers/authors_controller'),
   BookMedia: () => import('#controllers/book_media_controller'),
   Books: () => import('#controllers/books_controller'),
+  Catalog: () => import('#controllers/catalog_controller'),
   Categories: () => import('#controllers/categories_controller'),
+  Library: () => import('#controllers/library_controller'),
+  Licenses: () => import('#controllers/licenses_controller'),
   NewAccount: () => import('#controllers/new_account_controller'),
+  Orders: () => import('#controllers/orders_controller'),
   Panel: () => import('#controllers/panel_controller'),
   Profile: () => import('#controllers/profile_controller'),
 }

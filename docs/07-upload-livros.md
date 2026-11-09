@@ -54,9 +54,9 @@ O navegador define o boundary multipart, sem `Content-Type` manual no JavaScript
 ## Armazenamento e consistência
 
 - Drive `bookCovers`: `storage/book-covers`, com URL pública `/uploads/book-covers`.
-- Drive `ebooks`: `storage/ebooks`, privado e sem rota de arquivos. Acesso do leitor
-  com licença/URL assinada será definido na etapa de biblioteca; não há download
-  de e-books neste painel.
+- Drive `ebooks`: `storage/ebooks`, privado e sem rota pública do Drive. A API de
+  biblioteca oferece acesso com token/licença e URL assinada, conforme
+  `08-pedidos-licencas-biblioteca.md`; o painel administrativo não tem download.
 - Nomes gerados com UUID e extensão validada; nomes/caminhos fornecidos pelo cliente
   não são usados como destino. As pastas `storage` ficam fora do Git.
 - Livro e auditoria são alterados na mesma transação, com lock de linha. Em falha,

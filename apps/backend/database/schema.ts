@@ -152,6 +152,65 @@ export class CategoryBookSchema extends BaseModel {
   declare categoryId: number
 }
 
+export class LicenseSchema extends BaseModel {
+  static $columns = ['accessVersion', 'bookId', 'grantedAt', 'id', 'orderId', 'origin', 'revokedAt', 'status', 'userId'] as const
+  $columns = LicenseSchema.$columns
+  @column()
+  declare accessVersion: number
+  @column()
+  declare bookId: number
+  @column.dateTime()
+  declare grantedAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare orderId: number | null
+  @column()
+  declare origin: 'purchase' | 'courtesy'
+  @column.dateTime()
+  declare revokedAt: DateTime | null
+  @column()
+  declare status: 'active' | 'revoked'
+  @column()
+  declare userId: number
+}
+
+export class OrderItemSchema extends BaseModel {
+  static $columns = ['bookId', 'id', 'orderId', 'unitPrice'] as const
+  $columns = OrderItemSchema.$columns
+  @column()
+  declare bookId: number
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare orderId: number
+  @column()
+  declare unitPrice: string
+}
+
+export class OrderSchema extends BaseModel {
+  static $columns = ['createdAt', 'id', 'orderNumber', 'paymentMethod', 'refundReason', 'status', 'totalAmount', 'updatedAt', 'userId'] as const
+  $columns = OrderSchema.$columns
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare orderNumber: string
+  @column()
+  declare paymentMethod: 'card' | 'pix'
+  @column()
+  declare refundReason: string | null
+  @column()
+  declare status: 'pending' | 'paid' | 'refused' | 'cancelled' | 'refunded'
+  @column()
+  declare totalAmount: string
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare userId: number
+}
+
 export class UserSchema extends BaseModel {
   static $columns = ['createdAt', 'email', 'fullName', 'id', 'isActive', 'password', 'role', 'updatedAt'] as const
   $columns = UserSchema.$columns

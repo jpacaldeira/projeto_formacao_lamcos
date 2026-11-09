@@ -15,6 +15,29 @@ export interface ApiDefinition {
     styles: typeof routes['panel.styles']
     script: typeof routes['panel.script']
   }
+  catalog: {
+    index: typeof routes['catalog.index']
+    show: typeof routes['catalog.show']
+  }
+  orders: {
+    index: typeof routes['orders.index']
+    show: typeof routes['orders.show']
+    store: typeof routes['orders.store']
+    simulate: typeof routes['orders.simulate']
+    cancel: typeof routes['orders.cancel']
+    refund: typeof routes['orders.refund']
+  }
+  licenses: {
+    index: typeof routes['licenses.index']
+    courtesy: typeof routes['licenses.courtesy']
+    revoke: typeof routes['licenses.revoke']
+  }
+  library: {
+    index: typeof routes['library.index']
+    show: typeof routes['library.show']
+    access: typeof routes['library.access']
+    file: typeof routes['library.file']
+  }
   authors: {
     photo: typeof routes['authors.photo']
     removePhoto: typeof routes['authors.remove_photo']

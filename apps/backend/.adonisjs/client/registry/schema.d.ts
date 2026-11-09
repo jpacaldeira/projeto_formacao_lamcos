@@ -73,6 +73,201 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
     }
   }
+  'catalog.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/catalog/books'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/commerce').catalogValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'catalog.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/catalog/books/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'orders.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/orders'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/commerce').listOrdersValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'orders.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/orders/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'orders.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/orders'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/commerce').createOrderValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/commerce').createOrderValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'orders.simulate': {
+    methods: ["POST"]
+    pattern: '/api/v1/orders/:id/simulate-payment'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/commerce').simulatePaymentValidator)>|InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/commerce').simulatePaymentValidator)>|InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['simulate']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['simulate']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['simulate']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'orders.cancel': {
+    methods: ["POST"]
+    pattern: '/api/v1/orders/:id/cancel'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['cancel']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['cancel']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['cancel']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'orders.refund': {
+    methods: ["POST"]
+    pattern: '/api/v1/orders/:id/refund'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/commerce').refundValidator)>|InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/commerce').refundValidator)>|InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['refund']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['refund']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/orders_controller').default['refund']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'licenses.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/licenses'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/commerce').listLicensesValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/licenses_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/licenses_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/licenses_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'licenses.courtesy': {
+    methods: ["POST"]
+    pattern: '/api/v1/licenses/courtesy'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/commerce').courtesyValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/commerce').courtesyValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/licenses_controller').default['courtesy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/licenses_controller').default['courtesy']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/licenses_controller').default['courtesy']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'licenses.revoke': {
+    methods: ["POST"]
+    pattern: '/api/v1/licenses/:id/revoke'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/licenses_controller').default['revoke']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/licenses_controller').default['revoke']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/licenses_controller').default['revoke']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'library.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/library'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/library_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/library_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/library_controller').default['index']>>>
+    }
+  }
+  'library.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/library/:bookId'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/library_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/library_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/library_controller').default['show']>>>
+    }
+  }
+  'library.access': {
+    methods: ["POST"]
+    pattern: '/api/v1/library/:bookId/access'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/library_controller').default['access']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/library_controller').default['access']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/library_controller').default['access']>>>
+    }
+  }
+  'library.file': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/library/:bookId/file'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/library_controller').default['file']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/library_controller').default['file']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/library_controller').default['file']>>>
+    }
+  }
   'authors.photo': {
     methods: ["POST"]
     pattern: '/api/v1/authors/:id/photo'

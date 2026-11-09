@@ -9,6 +9,21 @@ export type ScannedRoutes = {
     'panel.index': { paramsTuple?: []; params?: {} }
     'panel.styles': { paramsTuple?: []; params?: {} }
     'panel.script': { paramsTuple?: []; params?: {} }
+    'catalog.index': { paramsTuple?: []; params?: {} }
+    'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'orders.index': { paramsTuple?: []; params?: {} }
+    'orders.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'orders.store': { paramsTuple?: []; params?: {} }
+    'orders.simulate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'orders.cancel': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'orders.refund': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'licenses.index': { paramsTuple?: []; params?: {} }
+    'licenses.courtesy': { paramsTuple?: []; params?: {} }
+    'licenses.revoke': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'library.index': { paramsTuple?: []; params?: {} }
+    'library.show': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'library.access': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'library.file': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.remove_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.index': { paramsTuple?: []; params?: {} }
@@ -41,6 +56,14 @@ export type ScannedRoutes = {
     'panel.index': { paramsTuple?: []; params?: {} }
     'panel.styles': { paramsTuple?: []; params?: {} }
     'panel.script': { paramsTuple?: []; params?: {} }
+    'catalog.index': { paramsTuple?: []; params?: {} }
+    'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'orders.index': { paramsTuple?: []; params?: {} }
+    'orders.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'licenses.index': { paramsTuple?: []; params?: {} }
+    'library.index': { paramsTuple?: []; params?: {} }
+    'library.show': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'library.file': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'authors.index': { paramsTuple?: []; params?: {} }
     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.index': { paramsTuple?: []; params?: {} }
@@ -55,6 +78,14 @@ export type ScannedRoutes = {
     'panel.index': { paramsTuple?: []; params?: {} }
     'panel.styles': { paramsTuple?: []; params?: {} }
     'panel.script': { paramsTuple?: []; params?: {} }
+    'catalog.index': { paramsTuple?: []; params?: {} }
+    'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'orders.index': { paramsTuple?: []; params?: {} }
+    'orders.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'licenses.index': { paramsTuple?: []; params?: {} }
+    'library.index': { paramsTuple?: []; params?: {} }
+    'library.show': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'library.file': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'authors.index': { paramsTuple?: []; params?: {} }
     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.index': { paramsTuple?: []; params?: {} }
@@ -64,6 +95,13 @@ export type ScannedRoutes = {
     'profile.profile.show': { paramsTuple?: []; params?: {} }
   }
   POST: {
+    'orders.store': { paramsTuple?: []; params?: {} }
+    'orders.simulate': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'orders.cancel': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'orders.refund': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'licenses.courtesy': { paramsTuple?: []; params?: {} }
+    'licenses.revoke': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'library.access': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.store': { paramsTuple?: []; params?: {} }
     'categories.store': { paramsTuple?: []; params?: {} }
