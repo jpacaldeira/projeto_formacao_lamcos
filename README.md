@@ -101,4 +101,5 @@ visíveis. Exemplos em `apps/backend/reviews.http`; guia em `docs/11-avaliacoes.
 - `docs/09-progresso-leitura.md`: posição e percentual por leitor/livro, licença ativa e exemplos HTTP
 - `docs/10-anotacoes.md`: marcadores, destaques, notas e privacidade por leitor
 - `docs/11-avaliacoes.md`: avaliações próprias, moderação e nota média dos livros
+- `docs/12-interface-leitor.md`: interface simples em `/leitor` para testar compra, biblioteca e leitura
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

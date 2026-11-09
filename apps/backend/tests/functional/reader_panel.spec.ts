@@ -1,0 +1,28 @@
+import { test } from '@japa/runner'
+
+test('Leitor | entrega página e assets sem expor os recursos pessoais', async ({
+  client,
+  assert,
+}) => {
+  const page = await client.get('/leitor')
+  page.assertStatus(200)
+  assert.include(page.header('content-type'), 'text/html')
+  assert.include(page.text(), 'id="signup-form"')
+  assert.include(page.text(), 'id="workspace" hidden')
+  const script = await client.get('/leitor/app.js')
+  script.assertStatus(200)
+  assert.include(script.header('content-type'), 'javascript')
+  const styles = await client.get('/leitor/styles.css')
+  styles.assertStatus(200)
+  assert.include(styles.header('content-type'), 'text/css')
+  for (const path of [
+    'library',
+    'orders',
+    'library/1/progress',
+    'library/1/annotations',
+    'library/1/review',
+  ]) {
+    const personal = await client.get(`/api/v1/${path}`)
+    personal.assertStatus(401)
+  }
+})

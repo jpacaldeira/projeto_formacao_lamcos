@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Orelha · Área do leitor</title>
+    <link rel="stylesheet" href="/leitor/styles.css" />
+    <script src="/leitor/app.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <a href="/leitor" class="brand">Orelha <span>Área do leitor</span></a
+      ><a href="/painel">Painel de gestão</a>
+    </header>
+    <main>
+      <p id="notice" role="status" aria-live="polite" hidden></p>
+      <section id="login-view" class="auth">
+        <h1>Suas próximas leituras</h1>
+        <p>Entre para explorar os livros e testar sua biblioteca.</p>
+        <form id="login-form">
+          <h2>Entrar</h2>
+          <label>E-mail<input name="email" type="email" autocomplete="username" required /></label>
+          <label
+            >Senha<input name="password" type="password" autocomplete="current-password" required
+          /></label>
+          <button>Entrar</button>
+        </form>
+        <details>
+          <summary>Criar uma conta de leitor</summary>
+          <form id="signup-form">
+            <label
+              >Nome<input name="fullName" autocomplete="name" maxlength="255" required
+            /></label>
+            <label>E-mail<input name="email" type="email" autocomplete="email" required /></label>
+            <label
+              >Senha<input
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            /></label>
+            <label
+              >Confirmar senha<input
+                name="passwordConfirmation"
+                type="password"
+                autocomplete="new-password"
+                minlength="8"
+                required
+            /></label>
+            <button>Criar conta</button>
+          </form>
+        </details>
+        <p class="muted">A sessão fica apenas nesta aba. Ao atualizar a página, entre novamente.</p>
+      </section>
+      <section id="workspace" hidden>
+        <div class="toolbar">
+          <p id="greeting"></p>
+          <button type="button" id="logout" class="secondary">Sair</button>
+        </div>
+        <nav aria-label="Área do leitor">
+          <button type="button" data-section="catalog" aria-current="page">Catálogo</button>
+          <button type="button" data-section="orders">Meus pedidos</button>
+          <button type="button" data-section="library">Minha biblioteca</button>
+        </nav>
+        <section id="listing">
+          <h1 id="section-title">Catálogo</h1>
+          <form id="search-form" class="toolbar">
+            <label
+              >Buscar por título ou autor<input
+                name="search"
+                type="search"
+                maxlength="255" /></label
+            ><button>Buscar</button>
+          </form>
+          <div id="records" class="grid"></div>
+          <div class="toolbar">
+            <button type="button" id="previous" class="secondary">Anterior</button
+            ><span id="page-label"></span
+            ><button type="button" id="next" class="secondary">Próxima</button>
+          </div>
+        </section>
+        <section id="book-detail" tabindex="-1" hidden></section>
+      </section>
+    </main>
+  </body>
+</html>

@@ -15,6 +15,11 @@ export interface ApiDefinition {
     styles: typeof routes['panel.styles']
     script: typeof routes['panel.script']
   }
+  readerPanel: {
+    index: typeof routes['reader_panel.index']
+    styles: typeof routes['reader_panel.styles']
+    script: typeof routes['reader_panel.script']
+  }
   reviews: {
     publicIndex: typeof routes['reviews.public_index']
     own: typeof routes['reviews.own']

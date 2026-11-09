@@ -21,6 +21,11 @@ router.get('/painel', [Panel, 'index'])
 router.get('/painel/styles.css', [Panel, 'styles'])
 router.get('/painel/app.js', [Panel, 'script'])
 
+const ReaderPanel = () => import('#controllers/reader_panel_controller')
+router.get('/leitor', [ReaderPanel, 'index'])
+router.get('/leitor/styles.css', [ReaderPanel, 'styles'])
+router.get('/leitor/app.js', [ReaderPanel, 'script'])
+
 router
   .group(() => {
     const Catalog = () => import('#controllers/catalog_controller')

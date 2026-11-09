@@ -38,6 +38,24 @@ const routes = {
     tokens: [[0,"painel"],[0,"app.js"]],
     types: placeholder as Registry['panel.script']['types'],
   },
+  'reader_panel.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/leitor',
+    tokens: [[0,"leitor"]],
+    types: placeholder as Registry['reader_panel.index']['types'],
+  },
+  'reader_panel.styles': {
+    methods: ["GET","HEAD"],
+    pattern: '/leitor/styles.css',
+    tokens: [[0,"leitor"],[0,"styles.css"]],
+    types: placeholder as Registry['reader_panel.styles']['types'],
+  },
+  'reader_panel.script': {
+    methods: ["GET","HEAD"],
+    pattern: '/leitor/app.js',
+    tokens: [[0,"leitor"],[0,"app.js"]],
+    types: placeholder as Registry['reader_panel.script']['types'],
+  },
   'reviews.public_index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/catalog/books/:id/reviews',

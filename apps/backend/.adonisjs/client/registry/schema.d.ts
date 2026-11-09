@@ -73,6 +73,45 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/panel_controller').default['script']>>>
     }
   }
+  'reader_panel.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/leitor'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['index']>>>
+    }
+  }
+  'reader_panel.styles': {
+    methods: ["GET","HEAD"]
+    pattern: '/leitor/styles.css'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['styles']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['styles']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['styles']>>>
+    }
+  }
+  'reader_panel.script': {
+    methods: ["GET","HEAD"]
+    pattern: '/leitor/app.js'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['script']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['script']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['script']>>>
+    }
+  }
   'reviews.public_index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/catalog/books/:id/reviews'

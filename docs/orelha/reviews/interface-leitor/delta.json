@@ -1,0 +1,617 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_reader_panel_controller",
+      "label": "reader_panel_controller.ts"
+    },
+    {
+      "id": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller",
+      "label": "ReaderPanelController"
+    },
+    {
+      "id": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_asset",
+      "label": ".asset()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_index",
+      "label": ".index()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_script",
+      "label": ".script()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_styles",
+      "label": ".styles()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app",
+      "label": "leitor/app.js"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_annotationform",
+      "label": "annotationForm()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_api",
+      "label": "api()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_bookcard",
+      "label": "bookCard()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_downloadbook",
+      "label": "downloadBook()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_escapehtml",
+      "label": "escapeHtml()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_highlightfields",
+      "label": "highlightFields()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_loadannotations",
+      "label": "loadAnnotations()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_loadbook",
+      "label": "loadBook()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_loadlist",
+      "label": "loadList()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_loadpublicreviews",
+      "label": "loadPublicReviews()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_money",
+      "label": "money()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_notice",
+      "label": "notice()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_resetsession",
+      "label": "resetSession()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_run",
+      "label": "run()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_safeimage",
+      "label": "safeImage()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_signin",
+      "label": "signIn()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_state",
+      "label": "state"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_statuses",
+      "label": "statuses"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_updatepager",
+      "label": "updatePager()"
+    },
+    {
+      "id": "apps_backend_start_routes_readerpanel",
+      "label": "ReaderPanel()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reader_panel_spec",
+      "label": "functional/reader_panel.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_unit_reader_panel_spec",
+      "label": "unit/reader_panel.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_unit_reader_panel_spec_constructor",
+      "label": "constructor()"
+    },
+    {
+      "id": "apps_backend_tests_unit_reader_panel_spec_harness",
+      "label": "harness()"
+    },
+    {
+      "id": "apps_backend_tests_unit_reader_panel_spec_preventdefault",
+      "label": "preventDefault()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_index",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_asset",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_script",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_asset",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_styles",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_asset",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_downloadbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_highlightfields",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_loadannotations",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_loadbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_loadlist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_loadpublicreviews",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_notice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_resetsession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_run",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_signin",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_api",
+      "target": "apps_backend_public_leitor_app_resetsession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_bookcard",
+      "target": "apps_backend_public_leitor_app_escapehtml",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_bookcard",
+      "target": "apps_backend_public_leitor_app_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_bookcard",
+      "target": "apps_backend_public_leitor_app_safeimage",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_downloadbook",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_downloadbook",
+      "target": "apps_backend_public_leitor_app_notice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_downloadbook",
+      "target": "apps_backend_public_leitor_app_resetsession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadannotations",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadannotations",
+      "target": "apps_backend_public_leitor_app_escapehtml",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadbook",
+      "target": "apps_backend_public_leitor_app_annotationform",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadbook",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadbook",
+      "target": "apps_backend_public_leitor_app_escapehtml",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadbook",
+      "target": "apps_backend_public_leitor_app_highlightfields",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadbook",
+      "target": "apps_backend_public_leitor_app_loadannotations",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadbook",
+      "target": "apps_backend_public_leitor_app_loadpublicreviews",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadbook",
+      "target": "apps_backend_public_leitor_app_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadlist",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadlist",
+      "target": "apps_backend_public_leitor_app_bookcard",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadlist",
+      "target": "apps_backend_public_leitor_app_escapehtml",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadlist",
+      "target": "apps_backend_public_leitor_app_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadlist",
+      "target": "apps_backend_public_leitor_app_updatepager",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadpublicreviews",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_loadpublicreviews",
+      "target": "apps_backend_public_leitor_app_escapehtml",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_run",
+      "target": "apps_backend_public_leitor_app_notice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_run",
+      "target": "apps_backend_public_leitor_app_updatepager",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_safeimage",
+      "target": "apps_backend_public_leitor_app_escapehtml",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_signin",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_signin",
+      "target": "apps_backend_public_leitor_app_loadlist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_signin",
+      "target": "apps_backend_public_leitor_app_resetsession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "apps_backend_tests_unit_reader_panel_spec_harness",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_annotationform",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_bookcard",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_downloadbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_escapehtml",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_highlightfields",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_loadannotations",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_loadbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_loadlist",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_loadpublicreviews",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_money",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_notice",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_resetsession",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_run",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_safeimage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_signin",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_state",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_statuses",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_updatepager",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "apps_backend_start_routes_readerpanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "apps_backend_tests_unit_reader_panel_spec_constructor",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "apps_backend_tests_unit_reader_panel_spec_harness",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "apps_backend_tests_unit_reader_panel_spec_preventdefault",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes_readerpanel",
+      "target": "apps_backend_app_controllers_reader_panel_controller",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reader_panel_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "ref_node_vm",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_asset",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_index",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_script",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_styles",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "apps_backend_start_routes_readerpanel",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "32 new nodes, 80 new edges"
+}

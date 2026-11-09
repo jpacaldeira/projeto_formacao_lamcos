@@ -1,0 +1,469 @@
+const $ = (selector) => document.querySelector(selector)
+const escapeHtml = (value) =>
+  String(value ?? '').replace(
+    /[&<>"']/g,
+    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]
+  )
+const money = (value) =>
+  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value)
+const state = {
+  token: null,
+  version: 0,
+  busy: false,
+  section: 'catalog',
+  page: 1,
+  lastPage: 1,
+  search: '',
+  book: null,
+  annotations: [],
+  annotationPage: 1,
+  annotationLastPage: 1,
+  reviewPage: 1,
+  reviewLastPage: 1,
+}
+const statuses = {
+  pending: 'Pendente',
+  paid: 'Pago',
+  refused: 'Recusado',
+  cancelled: 'Cancelado',
+  refunded: 'Reembolsado',
+}
+
+function notice(text = '', error = false) {
+  $('#notice').textContent = text
+  $('#notice').hidden = !text
+  $('#notice').classList.toggle('error', error)
+}
+
+function resetSession() {
+  state.token = null
+  state.version++
+  state.book = null
+  state.annotations = []
+  $('#workspace').hidden = true
+  $('#login-view').hidden = false
+  $('#book-detail').innerHTML = ''
+  $('#records').innerHTML = ''
+  $('#greeting').textContent = ''
+  $('#login-form').reset()
+  $('#signup-form').reset()
+}
+
+async function api(path, { method = 'GET', body } = {}) {
+  const version = state.version
+  const token = state.token
+  let response
+  try {
+    response = await fetch(`/api/v1/${path}`, {
+      method,
+      redirect: 'error',
+      cache: 'no-store',
+      headers: {
+        Accept: 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(body ? { body: JSON.stringify(body) } : {}),
+    })
+  } catch {
+    throw new Error('Não foi possível acessar a API. Confira a conexão e tente novamente.')
+  }
+  const payload = response.status === 204 ? null : await response.json().catch(() => null)
+  if (version !== state.version) throw new Error('A sessão mudou. Tente novamente.')
+  if (!response.ok) {
+    if (response.status === 401 && token) resetSession()
+    const details = payload?.errors
+      ?.map((item) => `${item.field || 'Dados'}: ${item.message}`)
+      .join(' · ')
+    const error = new Error(
+      details || payload?.message || `Não foi possível concluir (HTTP ${response.status}).`
+    )
+    error.status = response.status
+    throw error
+  }
+  return payload
+}
+
+function updatePager() {
+  $('#previous').disabled = state.busy || state.page <= 1
+  $('#next').disabled = state.busy || state.page >= state.lastPage
+  $('#page-label').textContent = `Página ${state.page} de ${state.lastPage}`
+}
+
+async function run(action) {
+  if (state.busy) return
+  state.busy = true
+  notice()
+  $('#workspace').setAttribute('aria-busy', 'true')
+  document.querySelectorAll('button').forEach((button) => {
+    button.disabled = true
+  })
+  try {
+    await action()
+  } catch (error) {
+    notice(error.message, true)
+  } finally {
+    state.busy = false
+    $('#workspace').setAttribute('aria-busy', 'false')
+    document.querySelectorAll('button').forEach((button) => {
+      button.disabled = false
+    })
+    updatePager()
+  }
+}
+
+function safeImage(url) {
+  try {
+    const parsed = new URL(url, location.origin)
+    return ['http:', 'https:'].includes(parsed.protocol) ? escapeHtml(parsed.href) : ''
+  } catch {
+    return ''
+  }
+}
+
+function bookCard(book, library = false) {
+  const image = book.coverUrl ? safeImage(book.coverUrl) : ''
+  return `<article>${image ? `<img class="cover" src="${image}" alt="" loading="lazy" />` : '<div class="cover" aria-hidden="true"></div>'}
+    <h2>${escapeHtml(book.title)}</h2><p class="muted">${escapeHtml(book.subtitle || book.publisher)}</p>
+    <p>${library ? 'Na sua biblioteca' : money(book.promoPrice ?? book.price)}</p><small>Média: ${book.averageRating === null ? 'sem avaliações' : escapeHtml(book.averageRating) + ' / 5'}</small>
+    <button type="button" data-action="book" data-id="${book.id}">${library ? 'Abrir livro' : 'Ver detalhes'}</button></article>`
+}
+
+async function loadList({
+  section = state.section,
+  page = state.page,
+  search = state.search,
+} = {}) {
+  const path =
+    section === 'catalog' ? 'catalog/books' : section === 'library' ? 'library' : 'orders'
+  const query = new URLSearchParams({ page, perPage: 12 })
+  if (section === 'catalog' && search) query.set('search', search)
+  const result = await api(`${path}?${query}`)
+  state.section = section
+  state.page = page
+  state.search = search
+  state.lastPage = Math.max(1, result.metadata?.lastPage ?? 1)
+  $('#book-detail').hidden = true
+  $('#listing').hidden = false
+  state.book = null
+  $('#section-title').textContent = {
+    catalog: 'Catálogo',
+    library: 'Minha biblioteca',
+    orders: 'Meus pedidos',
+  }[state.section]
+  $('#search-form').hidden = state.section !== 'catalog'
+  document.querySelectorAll('[data-section]').forEach((button) => {
+    if (button.dataset.section === state.section) button.setAttribute('aria-current', 'page')
+    else button.removeAttribute('aria-current')
+  })
+  $('#records').innerHTML = result.data.length
+    ? result.data
+        .map((row) => {
+          if (state.section !== 'orders')
+            return bookCard(
+              state.section === 'library' ? row.book : row,
+              state.section === 'library'
+            )
+          return `<article><h2>Pedido ${escapeHtml(row.orderNumber)}</h2><p>${escapeHtml(statuses[row.status] || row.status)} · ${money(row.totalAmount)}</p>
+      <p>Livros: ${row.items.map((item) => `#${item.bookId} (${money(item.unitPrice)})`).join(', ')}</p>
+      <small>${escapeHtml(row.paymentMethod)} · ${escapeHtml(row.createdAt)}</small>
+      ${row.status === 'pending' ? `<div class="actions"><button data-action="approve" data-id="${row.id}">Simular aprovação</button><button class="secondary" data-action="refuse" data-id="${row.id}">Simular recusa</button><button class="secondary" data-action="cancel" data-id="${row.id}">Cancelar pedido</button></div>` : ''}</article>`
+        })
+        .join('')
+    : '<p>Nenhum registro encontrado.</p>'
+  updatePager()
+}
+
+function annotationForm() {
+  return `<form id="annotation-form"><h2 id="annotation-title">Nova marcação</h2><input name="id" type="hidden" />
+    <label>Tipo<select name="type"><option value="bookmark">Marcador</option><option value="highlight">Destaque</option></select></label>
+    <label>Posição inicial<input name="startPosition" maxlength="2048" required placeholder="Ex.: página 12" /></label>
+    <div id="highlight-fields" hidden><label>Posição final<input name="endPosition" maxlength="2048" /></label><label>Texto destacado<textarea name="highlightedText" maxlength="10000"></textarea></label></div>
+    <label>Nota (opcional)<textarea name="note" maxlength="2000"></textarea></label><label>Cor<input name="color" type="color" value="#f4d35e" required /></label>
+    <div class="actions"><button>Salvar marcação</button><button type="button" class="secondary" data-action="reset-annotation">Limpar formulário</button></div></form>`
+}
+
+function highlightFields() {
+  const highlight = $('#annotation-form').elements.type.value === 'highlight'
+  $('#highlight-fields').hidden = !highlight
+  $('#annotation-form').elements.endPosition.required = highlight
+  $('#annotation-form').elements.highlightedText.required = highlight
+}
+
+async function loadAnnotations(page = 1) {
+  const result = await api(`library/${state.book.id}/annotations?page=${page}&perPage=10`)
+  state.annotations = result.data
+  state.annotationPage = page
+  state.annotationLastPage = result.metadata?.lastPage ?? 1
+  $('#annotations').innerHTML = result.data.length
+    ? result.data
+        .map(
+          (
+            item
+          ) => `<article><h3>${item.type === 'highlight' ? 'Destaque' : 'Marcador'} #${item.id}</h3>
+    <p>Posição: ${escapeHtml(item.startPosition)}${item.endPosition ? ' até ' + escapeHtml(item.endPosition) : ''} · Cor: ${escapeHtml(item.color)}</p>
+    <p class="text">${escapeHtml(item.highlightedText)}</p><p class="text">${escapeHtml(item.note)}</p><div class="actions"><button data-action="edit-annotation" data-id="${item.id}">Editar</button><button class="danger" data-action="delete-annotation" data-id="${item.id}">Excluir</button></div></article>`
+        )
+        .join('')
+    : '<p>Nenhuma marcação salva.</p>'
+  $('#annotation-pagination').innerHTML =
+    `<span>Página ${page} de ${Math.max(1, state.annotationLastPage)}</span>${page > 1 ? '<button data-action="annotations-previous">Anterior</button>' : ''}${page < state.annotationLastPage ? '<button data-action="annotations-next">Próxima</button>' : ''}`
+}
+
+async function loadPublicReviews(page = 1) {
+  try {
+    const result = await api(`catalog/books/${state.book.id}/reviews?page=${page}&perPage=10`)
+    state.reviewPage = page
+    state.reviewLastPage = result.metadata?.lastPage ?? 1
+    $('#public-reviews').innerHTML = result.data.length
+      ? result.data
+          .map(
+            (item) =>
+              `<article><strong>${escapeHtml(item.rating)} / 5</strong><p class="text">${escapeHtml(item.comment || 'Sem comentário.')}</p></article>`
+          )
+          .join('')
+      : '<p>Ainda não há avaliações públicas.</p>'
+    $('#review-pagination').innerHTML =
+      `<span>Página ${page} de ${Math.max(1, state.reviewLastPage)}</span>${page > 1 ? '<button data-action="reviews-previous">Anterior</button>' : ''}${page < state.reviewLastPage ? '<button data-action="reviews-next">Próxima</button>' : ''}`
+  } catch (error) {
+    if (error.status !== 404) throw error
+    $('#public-reviews').textContent =
+      'As avaliações públicas não estão disponíveis para este livro.'
+    $('#review-pagination').innerHTML = ''
+  }
+}
+
+async function loadBook(id) {
+  const library = state.section === 'library'
+  const result = await api(library ? `library/${id}` : `catalog/books/${id}`)
+  const book = library ? result.data.book : result.data
+  let progress = null
+  let review = null
+  if (library) {
+    progress = (await api(`library/${id}/progress`)).data
+    review = (await api(`library/${id}/review`)).data
+  }
+  state.book = book
+  $('#book-detail').innerHTML =
+    `<button type="button" data-action="back" class="secondary">← Voltar</button><h1>${escapeHtml(book.title)}</h1>
+    <p class="text">${escapeHtml(book.synopsis)}</p><p>${book.pageCount} páginas · ${escapeHtml(book.language)} · ${escapeHtml(book.format?.toUpperCase())}</p><p>Média: ${book.averageRating === null ? 'sem avaliações' : escapeHtml(book.averageRating) + ' / 5'}</p>
+    ${
+      library
+        ? `<button data-action="download">Baixar e-book</button><p class="muted">As posições são informadas manualmente para testar. O arquivo é baixado separadamente.</p>
+    <div class="columns"><div><form id="progress-form"><h2>Progresso de leitura</h2><label>Posição atual<input name="position" maxlength="2048" value="${escapeHtml(progress?.position)}" required /></label><label>Percentual (0 a 100)<input name="percentage" type="number" min="0" max="100" step="0.01" value="${escapeHtml(progress?.percentage ?? 0)}" required /></label><label>Dispositivo<input name="lastDevice" maxlength="50" value="${escapeHtml(progress?.lastDevice || 'web')}" required /></label><button>Salvar progresso</button></form>
+    <form id="review-form" data-existing="${Boolean(review)}"><h2>Minha avaliação</h2>${review?.moderationStatus === 'hidden' ? '<p>Esta avaliação está oculta pela moderação. Editar não a torna pública.</p>' : ''}<label>Nota (1 a 5)<input name="rating" type="number" min="1" max="5" step="1" value="${escapeHtml(review?.rating ?? 5)}" required /></label><label>Comentário (opcional)<textarea name="comment" maxlength="1000">${escapeHtml(review?.comment)}</textarea></label><div class="actions"><button>Salvar avaliação</button>${review ? '<button type="button" class="danger" data-action="delete-review">Excluir avaliação</button>' : ''}</div></form></div>
+    <div>${annotationForm()}<h2>Minhas marcações</h2><div id="annotations" class="stack"></div><div id="annotation-pagination" class="actions"></div></div></div>`
+        : `<form id="purchase-form"><h2>${money(book.promoPrice ?? book.price)}</h2><label>Forma de pagamento<select name="paymentMethod"><option value="pix">Pix</option><option value="card">Cartão (simulado)</option></select></label><button>Criar pedido deste livro</button><small>Depois, aprove ou recuse o pagamento em Meus pedidos. Não há cobrança real.</small></form>`
+    }
+    <h2>Avaliações públicas</h2><div id="public-reviews" class="stack"></div><div id="review-pagination" class="actions"></div>`
+  $('#listing').hidden = true
+  $('#book-detail').hidden = false
+  if (library) {
+    highlightFields()
+    await loadAnnotations()
+  }
+  await loadPublicReviews()
+  $('#book-detail').focus()
+}
+
+async function downloadBook() {
+  const book = state.book
+  const version = state.version
+  const signed = await api(`library/${book.id}/access`, { method: 'POST' })
+  const url = new URL(signed.data.url, location.origin)
+  if (url.origin !== location.origin || url.pathname !== `/api/v1/library/${book.id}/file`)
+    throw new Error('A API retornou um endereço de download inesperado.')
+  const response = await fetch(url.href, {
+    headers: { Authorization: `Bearer ${state.token}` },
+    redirect: 'error',
+    cache: 'no-store',
+  })
+  if (response.status === 401 && version === state.version) resetSession()
+  if (!response.ok) throw new Error(`Não foi possível baixar o livro (HTTP ${response.status}).`)
+  const blob = await response.blob()
+  if (version !== state.version) throw new Error('A sessão mudou. Tente novamente.')
+  const objectUrl = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = objectUrl
+  anchor.download = `livro-${book.id}.${book.format}`
+  document.body.append(anchor)
+  anchor.click()
+  anchor.remove()
+  setTimeout(() => URL.revokeObjectURL(objectUrl), 60000)
+  notice('Download iniciado.')
+}
+
+async function signIn(form, signup) {
+  const body = Object.fromEntries(new FormData(form))
+  const result = await api(signup ? 'auth/signup' : 'auth/login', { method: 'POST', body })
+  state.token = result.data.token
+  state.version++
+  let user
+  try {
+    user = (await api('account/profile')).data
+    if (user.role !== 'reader') {
+      await api('account/logout', { method: 'POST' })
+      throw new Error('Entre com uma conta de leitor. Contas de gestão usam o painel de gestão.')
+    }
+  } catch (error) {
+    resetSession()
+    throw error
+  }
+  form.reset()
+  $('#greeting').textContent = `Olá, ${user.fullName || user.email}`
+  $('#login-view').hidden = true
+  $('#workspace').hidden = false
+  state.section = 'catalog'
+  state.page = 1
+  state.search = ''
+  $('#search-form').reset()
+  await loadList()
+}
+
+document.addEventListener('submit', (event) => {
+  event.preventDefault()
+  const form = event.target
+  const formId = form.getAttribute('id')
+  run(async () => {
+    const data = Object.fromEntries(new FormData(form))
+    if (formId === 'login-form' || formId === 'signup-form')
+      return signIn(form, formId === 'signup-form')
+    if (formId === 'search-form') {
+      return loadList({ search: data.search.trim(), page: 1 })
+    }
+    const id = state.book.id
+    if (formId === 'purchase-form') {
+      await api('orders', {
+        method: 'POST',
+        body: { bookIds: [id], paymentMethod: data.paymentMethod },
+      })
+      await loadList({ section: 'orders', page: 1 })
+      notice('Pedido criado. Simule o pagamento abaixo.')
+      return
+    }
+    if (formId === 'progress-form')
+      await api(`library/${id}/progress`, {
+        method: 'PUT',
+        body: {
+          position: data.position,
+          percentage: Number(data.percentage),
+          lastDevice: data.lastDevice,
+        },
+      })
+    if (formId === 'review-form')
+      await api(`library/${id}/review`, {
+        method: form.dataset.existing === 'true' ? 'PATCH' : 'POST',
+        body: { rating: Number(data.rating), comment: data.comment.trim() || null },
+      })
+    if (formId === 'annotation-form')
+      await api(`library/${id}/annotations${data.id ? '/' + data.id : ''}`, {
+        method: data.id ? 'PATCH' : 'POST',
+        body: {
+          type: data.type,
+          startPosition: data.startPosition,
+          color: data.color,
+          note: data.note.trim() || null,
+          endPosition: data.type === 'highlight' ? data.endPosition : null,
+          highlightedText: data.type === 'highlight' ? data.highlightedText : null,
+        },
+      })
+    await loadBook(id)
+    notice('Dados salvos.')
+  })
+})
+
+document.addEventListener('change', (event) => {
+  if (event.target.closest('#annotation-form') && event.target.name === 'type') highlightFields()
+})
+
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('button')
+  if (
+    !button ||
+    (button.type === 'submit' && !button.dataset.action && !button.dataset.section && !button.id)
+  )
+    return
+  if (
+    button.dataset.action ||
+    button.dataset.section ||
+    ['logout', 'previous', 'next'].includes(button.id)
+  ) {
+    event.preventDefault()
+    run(async () => {
+      if (button.id === 'logout') {
+        try {
+          await api('account/logout', { method: 'POST' })
+        } finally {
+          resetSession()
+        }
+        notice('Você saiu da conta.')
+        return
+      }
+      if (button.dataset.section) {
+        return loadList({ section: button.dataset.section, page: 1 })
+      }
+      if (button.id === 'previous' || button.id === 'next') {
+        return loadList({ page: state.page + (button.id === 'next' ? 1 : -1) })
+      }
+      const { action, id } = button.dataset
+      if (action === 'book') return loadBook(Number(id))
+      if (action === 'back') return loadList()
+      if (action === 'download') return downloadBook()
+      if (['approve', 'refuse', 'cancel'].includes(action)) {
+        await api(`orders/${id}/${action === 'cancel' ? 'cancel' : 'simulate-payment'}`, {
+          method: 'POST',
+          ...(action === 'cancel'
+            ? {}
+            : { body: { outcome: action === 'approve' ? 'approved' : 'refused' } }),
+        })
+        await loadList()
+        notice(
+          action === 'approve'
+            ? 'Pagamento aprovado. O livro está na Minha biblioteca.'
+            : 'Pedido atualizado.'
+        )
+        return
+      }
+      if (action === 'edit-annotation') {
+        const item = state.annotations.find((row) => row.id === Number(id))
+        if (!item) throw new Error('Marcação não encontrada. Atualize a página.')
+        const form = $('#annotation-form')
+        for (const key of [
+          'id',
+          'type',
+          'startPosition',
+          'endPosition',
+          'highlightedText',
+          'note',
+          'color',
+        ])
+          form.elements[key].value = item[key] ?? ''
+        $('#annotation-title').textContent = `Editar marcação #${item.id}`
+        highlightFields()
+        form.elements.startPosition.focus()
+        return
+      }
+      if (action === 'reset-annotation') {
+        $('#annotation-form').reset()
+        $('#annotation-form').elements.id.value = ''
+        $('#annotation-title').textContent = 'Nova marcação'
+        highlightFields()
+        return
+      }
+      if (action === 'delete-annotation' || action === 'delete-review') {
+        if (!confirm('Excluir este registro definitivamente?')) return
+        await api(
+          `library/${state.book.id}/${action === 'delete-review' ? 'review' : 'annotations/' + id}`,
+          { method: 'DELETE' }
+        )
+        await loadBook(state.book.id)
+        notice('Registro excluído.')
+        return
+      }
+      if (action === 'annotations-next' || action === 'annotations-previous')
+        return loadAnnotations(state.annotationPage + (action.endsWith('next') ? 1 : -1))
+      if (action === 'reviews-next' || action === 'reviews-previous')
+        return loadPublicReviews(state.reviewPage + (action.endsWith('next') ? 1 : -1))
+    })
+  }
+})
