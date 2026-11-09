@@ -7,6 +7,33 @@
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 import { DateTime } from 'luxon'
 
+export class AnnotationSchema extends BaseModel {
+  static $columns = ['bookId', 'color', 'createdAt', 'endPosition', 'highlightedText', 'id', 'note', 'startPosition', 'type', 'updatedAt', 'userId'] as const
+  $columns = AnnotationSchema.$columns
+  @column()
+  declare bookId: number
+  @column()
+  declare color: string
+  @column.dateTime({ autoCreate: true })
+  declare createdAt: DateTime
+  @column()
+  declare endPosition: string | null
+  @column()
+  declare highlightedText: string | null
+  @column({ isPrimary: true })
+  declare id: number
+  @column()
+  declare note: string | null
+  @column()
+  declare startPosition: string
+  @column()
+  declare type: 'bookmark' | 'highlight'
+  @column.dateTime({ autoCreate: true, autoUpdate: true })
+  declare updatedAt: DateTime
+  @column()
+  declare userId: number
+}
+
 export class AuditLogSchema extends BaseModel {
   static $columns = ['action', 'createdAt', 'entityId', 'entityType', 'id', 'newValues', 'oldValues', 'userId'] as const
   $columns = AuditLogSchema.$columns

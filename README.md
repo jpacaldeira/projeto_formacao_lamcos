@@ -81,6 +81,10 @@ O progresso de leitura pode ser consultado e salvo por livro da própria bibliot
 com licença ativa, posição, percentual e último dispositivo. Os exemplos estão em
 `apps/backend/reading_progress.http`; consulte `docs/09-progresso-leitura.md`.
 
+Marcações privadas incluem marcadores, destaques e notas, com licença ativa e
+vários registros por livro/leitor. Os exemplos estão em `apps/backend/annotations.http`;
+consulte `docs/10-anotacoes.md`.
+
 ## Documentação
 
 - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
@@ -92,4 +96,5 @@ com licença ativa, posição, percentual e último dispositivo. Os exemplos est
 - `docs/07-upload-livros.md`: envio, substituição e remoção de capa/e-book pelo painel e API
 - `docs/08-pedidos-licencas-biblioteca.md`: compra simulada, cortesia, reembolso, biblioteca e acesso protegido
 - `docs/09-progresso-leitura.md`: posição e percentual por leitor/livro, licença ativa e exemplos HTTP
+- `docs/10-anotacoes.md`: marcadores, destaques, notas e privacidade por leitor
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

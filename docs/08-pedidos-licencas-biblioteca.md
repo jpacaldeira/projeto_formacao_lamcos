@@ -130,7 +130,7 @@ Arquivo removido fisicamente fica indisponível até reposição; manter os arqu
 de livros vendidos é responsabilidade da gestão do catálogo/armazenamento.
 Revogação impede novos downloads; não apaga cópias já obtidas, conforme o escopo
 sem DRM do enunciado. O progresso foi integrado em `docs/09-progresso-leitura.md`;
-anotações continuam para uma etapa futura.
+marcações e anotações foram integradas em `docs/10-anotacoes.md`.
 
 ## Testar
 

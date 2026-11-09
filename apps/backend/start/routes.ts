@@ -31,6 +31,7 @@ router
     const Licenses = () => import('#controllers/licenses_controller')
     const Library = () => import('#controllers/library_controller')
     const ReadingProgress = () => import('#controllers/reading_progress_controller')
+    const Annotations = () => import('#controllers/annotations_controller')
     router
       .group(() => {
         const financial = middleware.role({ allow: ['reader', 'admin', 'support'] })
@@ -50,6 +51,14 @@ router
         router.get('library/:bookId', [Library, 'show'])
         router.get('library/:bookId/progress', [ReadingProgress, 'show'])
         router.put('library/:bookId/progress', [ReadingProgress, 'save'])
+        router.get('library/:bookId/annotations', [Annotations, 'index'])
+        router.post('library/:bookId/annotations', [Annotations, 'store'])
+        router.get('library/:bookId/annotations/:id', [Annotations, 'show'])
+        router.put('library/:bookId/annotations/:id', [Annotations, 'update'])
+        router
+          .patch('library/:bookId/annotations/:id', [Annotations, 'update'])
+          .as('annotations.partial_update')
+        router.delete('library/:bookId/annotations/:id', [Annotations, 'destroy'])
         router.post('library/:bookId/access', [Library, 'access'])
         router.get('library/:bookId/file', [Library, 'file']).as('library.file')
       })

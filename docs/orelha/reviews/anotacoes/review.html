@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — anotacoes</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: anotacoes</h1>
+<p>Base <code>65afd9099e06</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-09T17:28:18Z">2026-11-09T17:28:18Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>21</div><div class="card"><b>Grafo base</b><br>667 nós · 1359 relações</div><div class="card"><b>Grafo atual</b><br>715 nós · 1483 relações</div><div class="card"><b>Delta estrutural</b><br>48 new nodes, 124 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/data.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/index.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/schema.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/tree.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/controllers.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/routes.d.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/annotations.http</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/controllers/annotations_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/models/annotation.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/annotation_service.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/transformers/annotation_transformer.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/validators/annotation.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/migrations/1794250800000_create_annotations_table.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/schema.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/schema_rules.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/functional/annotations.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/08-pedidos-licencas-biblioteca.md</code></td></tr>
+<tr><td>adicionado</td><td><code>docs/10-anotacoes.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/orelha/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/README.md b/README.md
+index d6b7a19..fb8b57a 100644
+--- a/README.md
++++ b/README.md
+@@ -81,6 +81,10 @@ O progresso de leitura pode ser consultado e salvo por livro da própria bibliot
+ com licença ativa, posição, percentual e último dispositivo. Os exemplos estão em
+ `apps/backend/reading_progress.http`; consulte `docs/09-progresso-leitura.md`.
+ 
++Marcações privadas incluem marcadores, destaques e notas, com licença ativa e
++vários registros por livro/leitor. Os exemplos estão em `apps/backend/annotations.http`;
++consulte `docs/10-anotacoes.md`.
++
+ ## Documentação
+ 
+ - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
+@@ -92,4 +96,5 @@ com licença ativa, posição, percentual e último dispositivo. Os exemplos est
+ - `docs/07-upload-livros.md`: envio, substituição e remoção de capa/e-book pelo painel e API
+ - `docs/08-pedidos-licencas-biblioteca.md`: compra simulada, cortesia, reembolso, biblioteca e acesso protegido
+ - `docs/09-progresso-leitura.md`: posição e percentual por leitor/livro, licença ativa e exemplos HTTP
++- `docs/10-anotacoes.md`: marcadores, destaques, notas e privacidade por leitor
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/.adonisjs/client/data.d.ts b/apps/backend/.adonisjs/client/data.d.ts
+index 6ea6914..287ff12 100644
+--- a/apps/backend/.adonisjs/client/data.d.ts
++++ b/apps/backend/.adonisjs/client/data.d.ts
+@@ -5,6 +5,7 @@
+ 
+ /// &lt;reference path=&quot;./manifest.d.ts&quot; /&gt;
+ import type { InferData, InferVariants } from &#x27;@adonisjs/core/types/transformers&#x27;
++import type AnnotationTransformer from &#x27;#transformers/annotation_transformer&#x27;
+ import type AuthorTransformer from &#x27;#transformers/author_transformer&#x27;
+ import type BookTransformer from &#x27;#transformers/book_transformer&#x27;
+ import type CategoryTransformer from &#x27;#transformers/category_transformer&#x27;
+@@ -14,6 +15,10 @@ import type ReadingProgressTransformer from &#x27;#transformers/reading_progress_tran
+ import type UserTransformer from &#x27;#transformers/user_transformer&#x27;
+ 
+ export namespace Data {
++  export type Annotation = InferData&lt;AnnotationTransformer&gt;
++  export namespace Annotation {
++    export type Variants = InferVariants&lt;AnnotationTransformer&gt;
++  }
+   export type Author = InferData&lt;AuthorTransformer&gt;
+   export namespace Author {
+     export type Variants = InferVariants&lt;AuthorTransformer&gt;
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index 36378d2..20ff0a9 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -128,6 +128,42 @@ const routes = {
+     tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;progress&quot;]],
+     types: placeholder as Registry[&#x27;reading_progress.save&#x27;][&#x27;types&#x27;],
+   },
++  &#x27;annotations.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/annotations&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;annotations&quot;]],
++    types: placeholder as Registry[&#x27;annotations.index&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;annotations.store&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/annotations&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;annotations&quot;]],
++    types: placeholder as Registry[&#x27;annotations.store&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;annotations.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/annotations/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;annotations&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;annotations.show&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;annotations.update&#x27;: {
++    methods: [&quot;PUT&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/annotations/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;annotations&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;annotations.update&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;annotations.partial_update&#x27;: {
++    methods: [&quot;PATCH&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/annotations/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;annotations&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;annotations.partial_update&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;annotations.destroy&#x27;: {
++    methods: [&quot;DELETE&quot;],
++    pattern: &#x27;/api/v1/library/:bookId/annotations/:id&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;library&quot;],[1,&quot;bookId&quot;],[0,&quot;annotations&quot;],[1,&quot;id&quot;]],
++    types: placeholder as Registry[&#x27;annotations.destroy&#x27;][&#x27;types&#x27;],
++  },
+   &#x27;library.access&#x27;: {
+     methods: [&quot;POST&quot;],
+     pattern: &#x27;/api/v1/library/:bookId/access&#x27;,
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 0c62e64..5ef55df 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -268,6 +268,84 @@ export interface Registry {
+       rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;save&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+     }
+   }
++  &#x27;annotations.index&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/annotations&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).listAnnotationsValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationBookValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;annotations.store&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/annotations&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).createAnnotationValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationBookValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { bookId: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).createAnnotationValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationBookValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;annotations.show&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/annotations/:id&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue, ParamValue]
++      params: { bookId: ParamValue; id: ParamValue }
++      query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;annotations.update&#x27;: {
++    methods: [&quot;PUT&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/annotations/:id&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).updateAnnotationValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue, ParamValue]
++      params: { bookId: ParamValue; id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).updateAnnotationValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;annotations.partial_update&#x27;: {
++    methods: [&quot;PATCH&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/annotations/:id&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).updateAnnotationValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue, ParamValue]
++      params: { bookId: ParamValue; id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).updateAnnotationValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
++  &#x27;annotations.destroy&#x27;: {
++    methods: [&quot;DELETE&quot;]
++    pattern: &#x27;/api/v1/library/:bookId/annotations/:id&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
++      paramsTuple: [ParamValue, ParamValue]
++      params: { bookId: ParamValue; id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++    }
++  }
+   &#x27;library.access&#x27;: {
+     methods: [&quot;POST&quot;]
+     pattern: &#x27;/api/v1/library/:bookId/access&#x27;
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index 4d3f423..0738bf7 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -42,6 +42,14 @@ export interface ApiDefinition {
+     show: typeof routes[&#x27;reading_progress.show&#x27;]
+     save: typeof routes[&#x27;reading_progress.save&#x27;]
+   }
++  annotations: {
++    index: typeof routes[&#x27;annotations.index&#x27;]
++    store: typeof routes[&#x27;annotations.store&#x27;]
++    show: typeof routes[&#x27;annotations.show&#x27;]
++    update: typeof routes[&#x27;annotations.update&#x27;]
++    partialUpdate: typeof routes[&#x27;annotations.partial_update&#x27;]
++    destroy: typeof routes[&#x27;annotations.destroy&#x27;]
++  }
+   authors: {
+     photo: typeof routes[&#x27;authors.photo&#x27;]
+     removePhoto: typeof routes[&#x27;authors.remove_photo&#x27;]
+diff --git a/apps/backend/.adonisjs/server/controllers.ts b/apps/backend/.adonisjs/server/controllers.ts
+index 7dbdbd4..e9d3219 100644
+--- a/apps/backend/.adonisjs/server/controllers.ts
++++ b/apps/backend/.adonisjs/server/controllers.ts
+@@ -5,6 +5,7 @@
+ 
+ export const controllers = {
+   AccessTokens: () =&gt; import(&#x27;#controllers/access_tokens_controller&#x27;),
++  Annotations: () =&gt; import(&#x27;#controllers/annotations_controller&#x27;),
+   Authors: () =&gt; import(&#x27;#controllers/authors_controller&#x27;),
+   BookMedia: () =&gt; import(&#x27;#controllers/book_media_controller&#x27;),
+   Books: () =&gt; import(&#x27;#controllers/books_controller&#x27;),
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 2228ea5..27eb6fd 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -24,6 +24,12 @@ export type ScannedRoutes = {
+     &#x27;library.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;reading_progress.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;reading_progress.save&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;annotations.index&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;annotations.store&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;annotations.show&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;bookId&#x27;: ParamValue,&#x27;id&#x27;: ParamValue} }
++    &#x27;annotations.update&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;bookId&#x27;: ParamValue,&#x27;id&#x27;: ParamValue} }
++    &#x27;annotations.partial_update&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;bookId&#x27;: ParamValue,&#x27;id&#x27;: ParamValue} }
++    &#x27;annotations.destroy&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;bookId&#x27;: ParamValue,&#x27;id&#x27;: ParamValue} }
+     &#x27;library.access&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;library.file&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -66,6 +72,8 @@ export type ScannedRoutes = {
+     &#x27;library.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;library.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;reading_progress.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;annotations.index&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;annotations.show&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;bookId&#x27;: ParamValue,&#x27;id&#x27;: ParamValue} }
+     &#x27;library.file&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -89,6 +97,8 @@ export type ScannedRoutes = {
+     &#x27;library.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;library.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;reading_progress.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;annotations.index&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;annotations.show&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;bookId&#x27;: ParamValue,&#x27;id&#x27;: ParamValue} }
+     &#x27;library.file&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -105,6 +115,7 @@ export type ScannedRoutes = {
+     &#x27;orders.refund&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;licenses.courtesy&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;licenses.revoke&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;annotations.store&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;library.access&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
+     &#x27;authors.photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.store&#x27;: { paramsTuple?: []; params?: {} }
+@@ -118,11 +129,19 @@ export type ScannedRoutes = {
+   }
+   PUT: {
+     &#x27;reading_progress.save&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;bookId&#x27;: ParamValue} }
++    &#x27;annotations.update&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;bookId&#x27;: ParamValue,&#x27;id&#x27;: ParamValue} }
++    &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++  }
++  PATCH: {
++    &#x27;annotations.partial_update&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;bookId&#x27;: ParamValue,&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;books.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+   }
+   DELETE: {
++    &#x27;annotations.destroy&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;bookId&#x27;: ParamValue,&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.remove_photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -130,11 +149,6 @@ export type ScannedRoutes = {
+     &#x27;book_media.remove_ebook&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;books.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+   }
+-  PATCH: {
+-    &#x27;authors.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+-    &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+-    &#x27;books.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+-  }
+ }
+ declare module &#x27;@adonisjs/core/types/http&#x27; {
+   export interface RoutesList extends ScannedRoutes {}
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index bc56af2..ae4a2c0 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -7,6 +7,33 @@
+ import { BaseModel, column } from &#x27;@adonisjs/lucid/orm&#x27;
+ import { DateTime } from &#x27;luxon&#x27;
+ 
++export class AnnotationSchema extends BaseModel {
++  static $columns = [&#x27;bookId&#x27;, &#x27;color&#x27;, &#x27;createdAt&#x27;, &#x27;endPosition&#x27;, &#x27;highlightedText&#x27;, &#x27;id&#x27;, &#x27;note&#x27;, &#x27;startPosition&#x27;, &#x27;type&#x27;, &#x27;updatedAt&#x27;, &#x27;userId&#x27;] as const
++  $columns = AnnotationSchema.$columns
++  @column()
++  declare bookId: number
++  @column()
++  declare color: string
++  @column.dateTime({ autoCreate: true })
++  declare createdAt: DateTime
++  @column()
++  declare endPosition: string | null
++  @column()
++  declare highlightedText: string | null
++  @column({ isPrimary: true })
++  declare id: number
++  @column()
++  declare note: string | null
++  @column()
++  declare startPosition: string
++  @column()
++  declare type: &#x27;bookmark&#x27; | &#x27;highlight&#x27;
++  @column.dateTime({ autoCreate: true, autoUpdate: true })
++  declare updatedAt: DateTime
++  @column()
++  declare userId: number
++}
++
+ export class AuditLogSchema extends BaseModel {
+   static $columns = [&#x27;action&#x27;, &#x27;createdAt&#x27;, &#x27;entityId&#x27;, &#x27;entityType&#x27;, &#x27;id&#x27;, &#x27;newValues&#x27;, &#x27;oldValues&#x27;, &#x27;userId&#x27;] as const
+   $columns = AuditLogSchema.$columns
+diff --git a/apps/backend/database/schema_rules.ts b/apps/backend/database/schema_rules.ts
+index 6e2c121..f05846f 100644
+--- a/apps/backend/database/schema_rules.ts
++++ b/apps/backend/database/schema_rules.ts
+@@ -2,6 +2,11 @@ import { type SchemaRules } from &#x27;@adonisjs/lucid/types/schema_generator&#x27;
+ 
+ export default {
+   tables: {
++    annotations: {
++      columns: {
++        type: { decorators: [{ name: &#x27;@column&#x27; }], tsType: &quot;&#x27;bookmark&#x27; | &#x27;highlight&#x27;&quot; },
++      },
++    },
+     orders: {
+       columns: {
+         status: {
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 762fd0b..3e5feec 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -31,6 +31,7 @@ router
+     const Licenses = () =&gt; import(&#x27;#controllers/licenses_controller&#x27;)
+     const Library = () =&gt; import(&#x27;#controllers/library_controller&#x27;)
+     const ReadingProgress = () =&gt; import(&#x27;#controllers/reading_progress_controller&#x27;)
++    const Annotations = () =&gt; import(&#x27;#controllers/annotations_controller&#x27;)
+     router
+       .group(() =&gt; {
+         const financial = middleware.role({ allow: [&#x27;reader&#x27;, &#x27;admin&#x27;, &#x27;support&#x27;] })
+@@ -50,6 +51,14 @@ router
+         router.get(&#x27;library/:bookId&#x27;, [Library, &#x27;show&#x27;])
+         router.get(&#x27;library/:bookId/progress&#x27;, [ReadingProgress, &#x27;show&#x27;])
+         router.put(&#x27;library/:bookId/progress&#x27;, [ReadingProgress, &#x27;save&#x27;])
++        router.get(&#x27;library/:bookId/annotations&#x27;, [Annotations, &#x27;index&#x27;])
++        router.post(&#x27;library/:bookId/annotations&#x27;, [Annotations, &#x27;store&#x27;])
++        router.get(&#x27;library/:bookId/annotations/:id&#x27;, [Annotations, &#x27;show&#x27;])
++        router.put(&#x27;library/:bookId/annotations/:id&#x27;, [Annotations, &#x27;update&#x27;])
++        router
++          .patch(&#x27;library/:bookId/annotations/:id&#x27;, [Annotations, &#x27;update&#x27;])
++          .as(&#x27;annotations.partial_update&#x27;)
++        router.delete(&#x27;library/:bookId/annotations/:id&#x27;, [Annotations, &#x27;destroy&#x27;])
+         router.post(&#x27;library/:bookId/access&#x27;, [Library, &#x27;access&#x27;])
+         router.get(&#x27;library/:bookId/file&#x27;, [Library, &#x27;file&#x27;]).as(&#x27;library.file&#x27;)
+       })
+diff --git a/docs/08-pedidos-licencas-biblioteca.md b/docs/08-pedidos-licencas-biblioteca.md
+index 0dc5886..c3aa4e7 100644
+--- a/docs/08-pedidos-licencas-biblioteca.md
++++ b/docs/08-pedidos-licencas-biblioteca.md
+@@ -130,7 +130,7 @@ Arquivo removido fisicamente fica indisponível até reposição; manter os arqu
+ de livros vendidos é responsabilidade da gestão do catálogo/armazenamento.
+ Revogação impede novos downloads; não apaga cópias já obtidas, conforme o escopo
+ sem DRM do enunciado. O progresso foi integrado em `docs/09-progresso-leitura.md`;
+-anotações continuam para uma etapa futura.
++marcações e anotações foram integradas em `docs/10-anotacoes.md`.
+ 
+ ## Testar
+ 
+diff --git a/docs/orelha/README.md b/docs/orelha/README.md
+index dabac72..b69dde3 100644
+--- a/docs/orelha/README.md
++++ b/docs/orelha/README.md
+@@ -46,6 +46,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido
+ - Os uploads de livros têm [resultados de verificação](reviews/upload-livros/VERIFICACAO.md) e [revisão Git/Graphify](reviews/upload-livros/review.html).
+ - Pedidos/licenças/biblioteca têm [resultados de verificação](reviews/commerce/VERIFICACAO.md) e [revisão Git/Graphify](reviews/commerce/review.html).
+ - Progresso de leitura tem [resultados de verificação](reviews/progresso-leitura/VERIFICACAO.md) e [revisão Git/Graphify](reviews/progresso-leitura/review.html).
++- Marcações e anotações têm [resultados de verificação](reviews/anotacoes/VERIFICACAO.md) e [revisão Git/Graphify](reviews/anotacoes/review.html).
+ - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
+ - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
+ - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.
+--- /dev/null
++++ b/apps/backend/annotations.http
+@@ -0,0 +1,96 @@
++@baseUrl = http://127.0.0.1:3333
++@readerToken = COLE_TOKEN_DO_LEITOR
++@otherReaderToken = COLE_TOKEN_DE_OUTRA_CONTA
++@bookId = 1
++@annotationId = 1
++
++### Login: copiar data.token para readerToken
++POST {{baseUrl}}/api/v1/auth/login
++Content-Type: application/json
++
++{&quot;email&quot;:&quot;reader@livraria.test&quot;,&quot;password&quot;:&quot;DevAutores123!&quot;}
++
++### Confirmar a conta e comparar seu data.id com o do segundo token
++GET {{baseUrl}}/api/v1/account/profile
++Authorization: Bearer {{readerToken}}
++
++### Confirmar qual conta está por trás do segundo token
++GET {{baseUrl}}/api/v1/account/profile
++Authorization: Bearer {{otherReaderToken}}
++
++### Escolher bookId de uma compra aprovada/cortesia da própria biblioteca
++GET {{baseUrl}}/api/v1/library
++Authorization: Bearer {{readerToken}}
++
++### Listar: 200, data:[] antes da primeira marcação
++GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations
++Authorization: Bearer {{readerToken}}
++
++### Criar marcador: 201; copiar data.id para annotationId
++POST {{baseUrl}}/api/v1/library/{{bookId}}/annotations
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;type&quot;:&quot;bookmark&quot;,&quot;startPosition&quot;:&quot;12&quot;,&quot;note&quot;:&quot;Reler esta parte&quot;,&quot;color&quot;:&quot;#FACC15&quot;}
++
++### Criar destaque: 201; posições de exemplo são texto opaco para o futuro leitor
++POST {{baseUrl}}/api/v1/library/{{bookId}}/annotations
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{
++  &quot;type&quot;:&quot;highlight&quot;,
++  &quot;startPosition&quot;:&quot;epubcfi(/6/2!/4/2/1:0)&quot;,
++  &quot;endPosition&quot;:&quot;epubcfi(/6/2!/4/2/1:20)&quot;,
++  &quot;highlightedText&quot;:&quot;Um trecho selecionado&quot;,
++  &quot;note&quot;:&quot;Minha observação&quot;,
++  &quot;color&quot;:&quot;#AABBCC&quot;
++}
++
++### Filtrar e paginar; várias marcações por livro são permitidas
++GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations?type=bookmark&amp;page=1&amp;perPage=10
++Authorization: Bearer {{readerToken}}
++
++### Consultar marcação própria: 200
++GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
++Authorization: Bearer {{readerToken}}
++
++### Editar apenas nota/cor: 200; PUT também aceita atualização parcial
++PATCH {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;note&quot;:&quot;Nova observação&quot;,&quot;color&quot;:&quot;#99CCFF&quot;}
++
++### Limpar nota sem alterar posição: 200
++PATCH {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;note&quot;:null}
++
++### Destaque incompleto: 422, não cria registro
++POST {{baseUrl}}/api/v1/library/{{bookId}}/annotations
++Authorization: Bearer {{readerToken}}
++Content-Type: application/json
++
++{&quot;type&quot;:&quot;highlight&quot;,&quot;startPosition&quot;:&quot;12&quot;,&quot;color&quot;:&quot;#FACC15&quot;}
++
++### Sem token: 401
++GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations
++
++### Conta DIFERENTE: sem licença 404; com licença própria 200 com lista própria
++GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations
++Authorization: Bearer {{otherReaderToken}}
++
++### Conta DIFERENTE: ID do primeiro leitor retorna 404 mesmo com licença própria
++GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
++Authorization: Bearer {{otherReaderToken}}
++
++### Excluir própria marcação: 204; consultar/excluir novamente retorna 404
++DELETE {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
++Authorization: Bearer {{readerToken}}
++
++### Após revogar/reembolsar a licença via commerce.http: 404
++GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations
++Authorization: Bearer {{readerToken}}
+--- /dev/null
++++ b/apps/backend/app/controllers/annotations_controller.ts
+@@ -0,0 +1,81 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import AnnotationService from &#x27;#services/annotation_service&#x27;
++import AnnotationTransformer from &#x27;#transformers/annotation_transformer&#x27;
++import {
++  annotationBookValidator,
++  annotationIdValidator,
++  createAnnotationValidator,
++  updateAnnotationValidator,
++  listAnnotationsValidator,
++} from &#x27;#validators/annotation&#x27;
++import { commerceError } from &#x27;#exceptions/commerce_error&#x27;
++
++export default class AnnotationsController {
++  async index({ params, request, auth, response, serialize }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const { bookId } = await annotationBookValidator.validate(params)
++    const filters = await request.validateUsing(listAnnotationsValidator)
++    try {
++      const annotations = await AnnotationService.index(auth.getUserOrFail().id, bookId, filters)
++      annotations.baseUrl(`/api/v1/library/${bookId}/annotations`)
++      annotations.queryString({
++        perPage: filters.perPage ?? 20,
++        ...(filters.type ? { type: filters.type } : {}),
++      })
++      return serialize(AnnotationTransformer.paginate(annotations.all(), annotations.getMeta()))
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++
++  async store({ params, request, auth, response, serialize }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const { bookId } = await annotationBookValidator.validate(params)
++    const input = await request.validateUsing(createAnnotationValidator)
++    try {
++      const annotation = await AnnotationService.create(auth.getUserOrFail().id, bookId, input)
++      return response.created(await serialize(AnnotationTransformer.transform(annotation)))
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++
++  async show({ params, auth, response, serialize }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const { bookId, id } = await annotationIdValidator.validate(params)
++    try {
++      const annotation = await AnnotationService.show(auth.getUserOrFail().id, bookId, id)
++      return serialize(AnnotationTransformer.transform(annotation))
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++
++  async update({ params, request, auth, response, serialize }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const { bookId, id } = await annotationIdValidator.validate(params)
++    const input = await request.validateUsing(updateAnnotationValidator)
++    if (Object.keys(input).length === 0)
++      return response.unprocessableEntity({
++        code: &#x27;EMPTY_ANNOTATION_UPDATE&#x27;,
++        message: &#x27;Envie ao menos um campo da marcação para alterar.&#x27;,
++      })
++    try {
++      const annotation = await AnnotationService.update(auth.getUserOrFail().id, bookId, id, input)
++      return serialize(AnnotationTransformer.transform(annotation))
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++
++  async destroy({ params, auth, response }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const { bookId, id } = await annotationIdValidator.validate(params)
++    try {
++      await AnnotationService.destroy(auth.getUserOrFail().id, bookId, id)
++      return response.noContent()
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/models/annotation.ts
+@@ -0,0 +1,3 @@
++import { AnnotationSchema } from &#x27;#database/schema&#x27;
++
++export default class Annotation extends AnnotationSchema {}
+--- /dev/null
++++ b/apps/backend/app/services/annotation_service.ts
+@@ -0,0 +1,143 @@
++import { DateTime } from &#x27;luxon&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import type { TransactionClientContract } from &#x27;@adonisjs/lucid/types/database&#x27;
++import type { Infer } from &#x27;@vinejs/vine/types&#x27;
++import Annotation from &#x27;#models/annotation&#x27;
++import License from &#x27;#models/license&#x27;
++import { CommerceError } from &#x27;#exceptions/commerce_error&#x27;
++import {
++  createAnnotationValidator,
++  type updateAnnotationValidator,
++  type listAnnotationsValidator,
++} from &#x27;#validators/annotation&#x27;
++
++async function withAccess&lt;T&gt;(
++  userId: number,
++  bookId: number,
++  write: boolean,
++  work: (trx: TransactionClientContract) =&gt; Promise&lt;T&gt;
++) {
++  return db.transaction(async (trx) =&gt; {
++    if (write) {
++      // Mesma ordem do comércio/progresso: dono, licença, recurso pessoal.
++      // NO KEY UPDATE permite as leituras KEY SHARE das FKs da auditoria.
++      const result = await trx.rawQuery(
++        &#x27;SELECT id, is_active FROM users WHERE id = ? FOR NO KEY UPDATE&#x27;,
++        [userId]
++      )
++      const owner = result.rows[0] as { is_active: boolean } | undefined
++      if (!owner?.is_active)
++        throw new CommerceError(&#x27;ACCOUNT_INACTIVE&#x27;, &#x27;Esta conta está inativa.&#x27;, 403)
++    }
++    const license = await License.query({ client: trx })
++      .where({ userId, bookId, status: &#x27;active&#x27; })
++      .forShare()
++      .first()
++    if (!license)
++      throw new CommerceError(
++        &#x27;LIBRARY_BOOK_NOT_FOUND&#x27;,
++        &#x27;Livro não encontrado na sua biblioteca.&#x27;,
++        404
++      )
++    // Sem filtro do catálogo ou verificação física do e-book: a licença preserva o acesso.
++    return work(trx)
++  })
++}
++function missing(): never {
++  throw new CommerceError(&#x27;ANNOTATION_NOT_FOUND&#x27;, &#x27;Marcação não encontrada.&#x27;, 404)
++}
++function values(input: Infer&lt;typeof createAnnotationValidator&gt;) {
++  const data = {
++    ...input,
++    endPosition: input.endPosition ?? null,
++    highlightedText: input.highlightedText ?? null,
++    note: input.note ?? null,
++  }
++  if (data.type === &#x27;highlight&#x27; &amp;&amp; (!data.endPosition || !data.highlightedText))
++    throw new CommerceError(
++      &#x27;ANNOTATION_HIGHLIGHT_REQUIRED&#x27;,
++      &#x27;Destaques exigem posição final e trecho destacado.&#x27;,
++      422
++    )
++  if (data.type === &#x27;bookmark&#x27; &amp;&amp; (data.endPosition !== null || data.highlightedText !== null))
++    throw new CommerceError(
++      &#x27;ANNOTATION_BOOKMARK_FIELDS&#x27;,
++      &#x27;Marcadores não possuem posição final nem trecho destacado.&#x27;,
++      422
++    )
++  return data
++}
++
++export default class AnnotationService {
++  static async index(
++    userId: number,
++    bookId: number,
++    filters: Infer&lt;typeof listAnnotationsValidator&gt;
++  ) {
++    return withAccess(userId, bookId, false, async (trx) =&gt; {
++      const query = Annotation.query({ client: trx })
++        .where({ userId, bookId })
++        .orderBy(&#x27;id&#x27;, &#x27;desc&#x27;)
++      if (filters.type) query.where(&#x27;type&#x27;, filters.type)
++      return query.paginate(filters.page ?? 1, filters.perPage ?? 20)
++    })
++  }
++
++  static async show(userId: number, bookId: number, id: number) {
++    return withAccess(userId, bookId, false, async (trx) =&gt; {
++      const annotation = await Annotation.query({ client: trx })
++        .where({ userId, bookId, id })
++        .first()
++      return annotation ?? missing()
++    })
++  }
++
++  static async create(
++    userId: number,
++    bookId: number,
++    input: Infer&lt;typeof createAnnotationValidator&gt;
++  ) {
++    return withAccess(userId, bookId, true, async (trx) =&gt;
++      Annotation.create({ ...values(input), userId, bookId }, { client: trx })
++    )
++  }
++
++  static async update(
++    userId: number,
++    bookId: number,
++    id: number,
++    input: Infer&lt;typeof updateAnnotationValidator&gt;
++  ) {
++    return withAccess(userId, bookId, true, async (trx) =&gt; {
++      const annotation = await Annotation.query({ client: trx })
++        .where({ userId, bookId, id })
++        .forUpdate()
++        .first()
++      if (!annotation) return missing()
++      // Validar o estado completo impede que um PATCH deixe um destaque incompleto.
++      const merged = await createAnnotationValidator.validate({
++        type: annotation.type,
++        startPosition: annotation.startPosition,
++        color: annotation.color,
++        endPosition: annotation.endPosition,
++        highlightedText: annotation.highlightedText,
++        note: annotation.note,
++        ...input,
++      })
++      annotation.merge({ ...values(merged), updatedAt: DateTime.utc() })
++      await annotation.save()
++      return annotation
++    })
++  }
++
++  static async destroy(userId: number, bookId: number, id: number) {
++    return withAccess(userId, bookId, true, async (trx) =&gt; {
++      const annotation = await Annotation.query({ client: trx })
++        .where({ userId, bookId, id })
++        .forUpdate()
++        .first()
++      if (!annotation) return missing()
++      await annotation.delete()
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/transformers/annotation_transformer.ts
+@@ -0,0 +1,20 @@
++import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
++import type Annotation from &#x27;#models/annotation&#x27;
++
++export default class AnnotationTransformer extends BaseTransformer&lt;Annotation&gt; {
++  toObject() {
++    return {
++      id: this.resource.id,
++      userId: this.resource.userId,
++      bookId: this.resource.bookId,
++      type: this.resource.type,
++      startPosition: this.resource.startPosition,
++      endPosition: this.resource.endPosition,
++      highlightedText: this.resource.highlightedText,
++      note: this.resource.note,
++      color: this.resource.color,
++      createdAt: this.resource.createdAt.toUTC().toISO(),
++      updatedAt: this.resource.updatedAt.toUTC().toISO(),
++    }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/validators/annotation.ts
+@@ -0,0 +1,41 @@
++import vine from &#x27;@vinejs/vine&#x27;
++
++const id = () =&gt; vine.number().min(1).max(2_147_483_647).withoutDecimals()
++const type = () =&gt; vine.enum([&#x27;bookmark&#x27;, &#x27;highlight&#x27;])
++const position = () =&gt; vine.string().trim().minLength(1).maxLength(2048)
++const color = () =&gt;
++  vine
++    .string()
++    .trim()
++    .regex(/^#[0-9a-fA-F]{6}$/)
++const nullableFields = () =&gt; ({
++  endPosition: position().nullable().optional(),
++  highlightedText: vine.string().trim().minLength(1).maxLength(10000).nullable().optional(),
++  note: vine.string().trim().minLength(1).maxLength(2000).nullable().optional(),
++})
++
++export const annotationBookValidator = vine.create({ bookId: id() })
++export const annotationIdValidator = vine.create({ bookId: id(), id: id() })
++export const createAnnotationValidator = vine.create({
++  type: type(),
++  startPosition: position(),
++  color: color(),
++  ...nullableFields(),
++})
++export const updateAnnotationValidator = vine.create({
++  type: type()
++    .optional()
++    .requiredWhen((field) =&gt; field.value !== undefined),
++  startPosition: position()
++    .optional()
++    .requiredWhen((field) =&gt; field.value !== undefined),
++  color: color()
++    .optional()
++    .requiredWhen((field) =&gt; field.value !== undefined),
++  ...nullableFields(),
++})
++export const listAnnotationsValidator = vine.create({
++  page: id().optional(),
++  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
++  type: type().optional(),
++})
+--- /dev/null
++++ b/apps/backend/database/migrations/1794250800000_create_annotations_table.ts
+@@ -0,0 +1,35 @@
++import { BaseSchema } from &#x27;@adonisjs/lucid/schema&#x27;
++
++export default class extends BaseSchema {
++  protected tableName = &#x27;annotations&#x27;
++
++  async up() {
++    this.schema.createTable(this.tableName, (table) =&gt; {
++      table.increments(&#x27;id&#x27;)
++      table.integer(&#x27;book_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;books&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table.integer(&#x27;user_id&#x27;).notNullable().references(&#x27;id&#x27;).inTable(&#x27;users&#x27;).onDelete(&#x27;RESTRICT&#x27;)
++      table.string(&#x27;type&#x27;, 255).notNullable().checkIn([&#x27;bookmark&#x27;, &#x27;highlight&#x27;])
++      table.text(&#x27;start_position&#x27;).notNullable()
++      table.text(&#x27;end_position&#x27;).nullable()
++      table.text(&#x27;highlighted_text&#x27;).nullable()
++      table.text(&#x27;note&#x27;).nullable()
++      table.string(&#x27;color&#x27;, 20).notNullable()
++      table.timestamp(&#x27;created_at&#x27;, { useTz: true, precision: 3 }).notNullable()
++      table.timestamp(&#x27;updated_at&#x27;, { useTz: true, precision: 3 }).notNullable()
++      table.index([&#x27;book_id&#x27;, &#x27;user_id&#x27;])
++      table.check(&#x27;length(trim(start_position)) &gt; 0&#x27;, [], &#x27;annotations_start_not_empty&#x27;)
++      table.check(&quot;color ~ &#x27;^#[0-9A-Fa-f]{6}$&#x27;&quot;, [], &#x27;annotations_color_hex&#x27;)
++      table.check(
++        &quot;(type = &#x27;bookmark&#x27; AND end_position IS NULL AND highlighted_text IS NULL) OR &quot; +
++          &quot;(type = &#x27;highlight&#x27; AND end_position IS NOT NULL AND length(trim(end_position)) &gt; 0 &quot; +
++          &#x27;AND highlighted_text IS NOT NULL AND length(trim(highlighted_text)) &gt; 0)&#x27;,
++        [],
++        &#x27;annotations_type_fields_check&#x27;
++      )
++    })
++  }
++
++  async down() {
++    this.schema.dropTableIfExists(this.tableName)
++  }
++}
+--- /dev/null
++++ b/apps/backend/tests/functional/annotations.spec.ts
+@@ -0,0 +1,484 @@
++import { randomUUID } from &#x27;node:crypto&#x27;
++import { DateTime } from &#x27;luxon&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import User from &#x27;#models/user&#x27;
++import Book from &#x27;#models/book&#x27;
++import License from &#x27;#models/license&#x27;
++
++type AnnotationResource = {
++  id: number
++  userId: number
++  bookId: number
++  type: &#x27;bookmark&#x27; | &#x27;highlight&#x27;
++  startPosition: string
++  endPosition: string | null
++  highlightedText: string | null
++  note: string | null
++  color: string
++  createdAt: string
++  updatedAt: string
++}
++const url = (bookId: number | string, id?: number | string): string =&gt;
++  `/api/v1/library/${bookId}/annotations${id === undefined ? &#x27;&#x27; : `/${id}`}`
++const bookmark = { type: &#x27;bookmark&#x27;, startPosition: &#x27;12&#x27;, color: &#x27;#FACC15&#x27; }
++const highlight = {
++  type: &#x27;highlight&#x27;,
++  startPosition: &#x27;epubcfi(/6/2!/4/2/1:0)&#x27;,
++  endPosition: &#x27;epubcfi(/6/2!/4/2/1:20)&#x27;,
++  highlightedText: &#x27;Um trecho do livro&#x27;,
++  note: &#x27;Minha observação&#x27;,
++  color: &#x27;#AABBCC&#x27;,
++}
++function resource(response: { body(): unknown }) {
++  return (response.body() as { data: AnnotationResource }).data
++}
++function page(response: { body(): unknown }) {
++  return response.body() as {
++    data: AnnotationResource[]
++    metadata: { total: number; nextPageUrl: string; perPage: number }
++  }
++}
++async function expectStatus(
++  request: PromiseLike&lt;{ assertStatus(status: number): void }&gt;,
++  status: number
++) {
++  const response = await request
++  response.assertStatus(status)
++}
++async function user(role: User[&#x27;role&#x27;] = &#x27;reader&#x27;, isActive = true) {
++  return User.create({
++    fullName: &#x27;Leitor de marcações&#x27;,
++    email: `${randomUUID()}@livraria.test`,
++    password: &#x27;SenhaTeste123!&#x27;,
++    role,
++    isActive,
++  })
++}
++async function book() {
++  return Book.create({
++    title: randomUUID(),
++    synopsis: &#x27;Sinopse&#x27;,
++    publisher: &#x27;Editora&#x27;,
++    publicationYear: 2026,
++    pageCount: 30,
++    language: &#x27;pt-BR&#x27;,
++    price: &#x27;20.00&#x27;,
++    status: &#x27;published&#x27;,
++    format: &#x27;pdf&#x27;,
++  })
++}
++async function grant(reader: User, title: Book) {
++  return License.create({
++    userId: reader.id,
++    bookId: title.id,
++    origin: &#x27;courtesy&#x27;,
++    orderId: null,
++    status: &#x27;active&#x27;,
++    grantedAt: DateTime.utc(),
++    revokedAt: null,
++    accessVersion: 1,
++  })
++}
++
++test.group(&#x27;Marcações e anotações | API&#x27;, (group) =&gt; {
++  group.each.setup(() =&gt; testUtils.db().truncate())
++
++  test(&#x27;todas as operações exigem token, conta ativa e licença própria&#x27;, async ({ client }) =&gt; {
++    const title = await book()
++    const reader = await user()
++    const inactive = await user(&#x27;reader&#x27;, false)
++    await grant(inactive, title)
++    for (const actor of [undefined, inactive, reader]) {
++      const expected = actor === undefined ? 401 : actor === inactive ? 403 : 404
++      const requests = [
++        client.get(url(title.id)),
++        client.post(url(title.id)).json(bookmark),
++        client.get(url(title.id, 1)),
++        client.put(url(title.id, 1)).json({ note: &#x27;teste&#x27; }),
++        client.patch(url(title.id, 1)).json({ note: &#x27;teste&#x27; }),
++        client.delete(url(title.id, 1)),
++      ]
++      for (const request of requests) {
++        if (actor) request.loginAs(actor)
++        await expectStatus(request, expected)
++      }
++    }
++  })
++
++  test(&#x27;cria várias marcações, consulta, altera, limpa nota e exclui fisicamente&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    const empty = await client.get(url(title.id)).loginAs(reader)
++    empty.assertStatus(200)
++    assert.isEmpty(page(empty).data)
++    const created = await client
++      .post(url(title.id))
++      .loginAs(reader)
++      .json({ ...bookmark, note: &#x27;  Reler  &#x27; })
++    created.assertStatus(201)
++    const first = resource(created)
++    assert.equal(first.userId, reader.id)
++    assert.equal(first.note, &#x27;Reler&#x27;)
++    assert.isNull(first.endPosition)
++    assert.isNull(first.highlightedText)
++    assert.isTrue(DateTime.fromISO(first.createdAt).isValid)
++    const duplicatePosition = await client.post(url(title.id)).loginAs(reader).json(bookmark)
++    duplicatePosition.assertStatus(201)
++    assert.notEqual(resource(duplicatePosition).id, first.id)
++    const selected = await client.post(url(title.id)).loginAs(reader).json(highlight)
++    selected.assertStatus(201)
++    const read = await client.get(url(title.id, first.id)).loginAs(reader)
++    read.assertStatus(200)
++    assert.deepEqual(resource(read), first)
++    const changed = await client
++      .patch(url(title.id, first.id))
++      .loginAs(reader)
++      .json({ note: null, color: &#x27;#123abc&#x27; })
++    changed.assertStatus(200)
++    assert.equal(resource(changed).id, first.id)
++    assert.equal(resource(changed).startPosition, &#x27;12&#x27;)
++    assert.equal(resource(changed).createdAt, first.createdAt)
++    assert.isNull(resource(changed).note)
++    const removed = await client.delete(url(title.id, first.id)).loginAs(reader)
++    removed.assertStatus(204)
++    assert.notExists(await db.from(&#x27;annotations&#x27;).where(&#x27;id&#x27;, first.id).first())
++    await expectStatus(client.get(url(title.id, first.id)).loginAs(reader), 404)
++    await expectStatus(
++      client.patch(url(title.id, first.id)).loginAs(reader).json({ note: &#x27;não recriar&#x27; }),
++      404
++    )
++    await expectStatus(client.delete(url(title.id, first.id)).loginAs(reader), 404)
++    assert.lengthOf(await db.from(&#x27;annotations&#x27;), 2)
++  })
++
++  test(&#x27;isola leitores licenciados, livro da rota e perfis internos&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const alice = await user()
++    const title = await book()
++    const other = await book()
++    await grant(alice, title)
++    await grant(alice, other)
++    const saved = await client.post(url(title.id)).loginAs(alice).json(bookmark)
++    saved.assertStatus(201)
++    const id = resource(saved).id
++    for (const role of [&#x27;reader&#x27;, &#x27;admin&#x27;, &#x27;editor&#x27;, &#x27;support&#x27;] as const) {
++      const actor = await user(role)
++      await grant(actor, title)
++      const listed = await client.get(url(title.id)).loginAs(actor).qs({ userId: alice.id })
++      listed.assertStatus(200)
++      assert.isEmpty(page(listed).data)
++      await expectStatus(client.get(url(title.id, id)).loginAs(actor), 404)
++      await expectStatus(
++        client.patch(url(title.id, id)).loginAs(actor).json({ note: &#x27;roubar&#x27; }),
++        404
++      )
++      await expectStatus(client.delete(url(title.id, id)).loginAs(actor), 404)
++    }
++    await expectStatus(client.get(url(other.id, id)).loginAs(alice), 404)
++    await expectStatus(client.put(url(other.id, id)).loginAs(alice).json({ note: &#x27;mover&#x27; }), 404)
++    await expectStatus(client.delete(url(other.id, id)).loginAs(alice), 404)
++    const forged = await client
++      .post(url(title.id))
++      .loginAs(alice)
++      .json({
++        ...bookmark,
++        userId: 2147483647,
++        bookId: other.id,
++        id,
++        createdAt: &#x27;2999-01-01&#x27;,
++        updatedAt: &#x27;2999-01-01&#x27;,
++      })
++    forged.assertStatus(201)
++    assert.equal(resource(forged).userId, alice.id)
++    assert.equal(resource(forged).bookId, title.id)
++    assert.notEqual(resource(forged).id, id)
++    assert.isBelow(DateTime.fromISO(resource(forged).createdAt).year, 2999)
++    const untouched = await client.get(url(title.id, id)).loginAs(alice)
++    assert.deepEqual(resource(untouched), resource(saved))
++  })
++
++  test(&#x27;pagina e filtra por tipo mantendo filtros nos próximos links&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    for (const body of [bookmark, highlight, bookmark]) {
++      await expectStatus(client.post(url(title.id)).loginAs(reader).json(body), 201)
++    }
++    const response = await client
++      .get(url(title.id))
++      .loginAs(reader)
++      .qs({ type: &#x27;bookmark&#x27;, perPage: 1 })
++    response.assertStatus(200)
++    const first = page(response)
++    assert.equal(first.metadata.total, 2)
++    assert.lengthOf(first.data, 1)
++    const next = await client.get(first.metadata.nextPageUrl).loginAs(reader)
++    next.assertStatus(200)
++    const second = page(next)
++    assert.equal(second.metadata.total, 2)
++    assert.equal(second.metadata.perPage, 1)
++    assert.lengthOf(second.data, 1)
++    assert.equal(second.data[0].type, &#x27;bookmark&#x27;)
++    assert.isBelow(second.data[0].id, first.data[0].id)
++  })
++
++  test(&#x27;valida tipos, posições, cores, limites e coerência sem gravar payload inválido&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    const invalid = [
++      {},
++      { ...bookmark, type: &#x27;note&#x27; },
++      { ...bookmark, startPosition: &#x27; &#x27; },
++      { ...bookmark, startPosition: &#x27;x&#x27;.repeat(2049) },
++      { ...bookmark, color: &#x27;yellow&#x27; },
++      { ...bookmark, color: &#x27;#FFF&#x27; },
++      { ...bookmark, endPosition: &#x27;13&#x27; },
++      { ...bookmark, highlightedText: &#x27;trecho&#x27; },
++      { ...highlight, endPosition: null },
++      { ...highlight, highlightedText: &#x27; &#x27; },
++      { ...highlight, highlightedText: &#x27;x&#x27;.repeat(10001) },
++      { ...bookmark, note: &#x27;x&#x27;.repeat(2001) },
++    ]
++    for (const body of invalid)
++      await expectStatus(client.post(url(title.id)).loginAs(reader).json(body), 422)
++    assert.isEmpty(await db.from(&#x27;annotations&#x27;))
++    const saved = await client.post(url(title.id)).loginAs(reader).json(highlight)
++    saved.assertStatus(201)
++    const id = resource(saved).id
++    for (const body of [
++      {},
++      { userId: reader.id },
++      { type: null },
++      { startPosition: null },
++      { color: null },
++      { endPosition: null },
++      { highlightedText: null },
++      { type: &#x27;bookmark&#x27; },
++    ]) {
++      await expectStatus(client.patch(url(title.id, id)).loginAs(reader).json(body), 422)
++    }
++    const read = await client.get(url(title.id, id)).loginAs(reader)
++    assert.deepEqual(resource(read), resource(saved))
++    const boundary = await client
++      .post(url(title.id))
++      .loginAs(reader)
++      .json({
++        ...highlight,
++        startPosition: &#x27;x&#x27;.repeat(2048),
++        endPosition: &#x27;y&#x27;.repeat(2048),
++        highlightedText: &#x27;z&#x27;.repeat(10000),
++        note: &#x27;n&#x27;.repeat(2000),
++      })
++    boundary.assertStatus(201)
++  })
++
++  test(&#x27;update parcial valida estado final e aceita troca coerente de tipo&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    const saved = await client.post(url(title.id)).loginAs(reader).json(highlight)
++    saved.assertStatus(201)
++    const id = resource(saved).id
++    const changed = await client
++      .put(url(title.id, id))
++      .loginAs(reader)
++      .json({ note: &#x27;Nova nota&#x27;, updatedAt: &#x27;2999-01-01&#x27;, userId: 123 })
++    changed.assertStatus(200)
++    assert.equal(resource(changed).endPosition, highlight.endPosition)
++    assert.equal(resource(changed).userId, reader.id)
++    assert.isBelow(DateTime.fromISO(resource(changed).updatedAt).year, 2999)
++    const switched = await client
++      .patch(url(title.id, id))
++      .loginAs(reader)
++      .json({ type: &#x27;bookmark&#x27;, endPosition: null, highlightedText: null })
++    switched.assertStatus(200)
++    assert.equal(resource(switched).type, &#x27;bookmark&#x27;)
++    assert.equal(resource(switched).note, &#x27;Nova nota&#x27;)
++  })
++
++  test(&#x27;parâmetros e filtros inválidos são rejeitados&#x27;, async ({ client }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    for (const id of [&#x27;abc&#x27;, &#x27;0&#x27;, &#x27;-1&#x27;, &#x27;1.5&#x27;, &#x27;2147483648&#x27;]) {
++      await expectStatus(client.get(url(id)).loginAs(reader), 422)
++      await expectStatus(client.get(url(title.id, id)).loginAs(reader), 422)
++    }
++    for (const query of [{ page: 0 }, { perPage: 101 }, { type: &#x27;other&#x27; }]) {
++      await expectStatus(client.get(url(title.id)).loginAs(reader).qs(query), 422)
++    }
++  })
++
++  test(&#x27;licença preserva acesso com livro indisponível/excluído e sem arquivo; revogação bloqueia sem apagar&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    const license = await grant(reader, title)
++    title.merge({ status: &#x27;unavailable&#x27;, deletedAt: DateTime.utc() })
++    await title.save()
++    const saved = await client.post(url(title.id)).loginAs(reader).json(bookmark)
++    saved.assertStatus(201)
++    const id = resource(saved).id
++    license.merge({ status: &#x27;revoked&#x27;, revokedAt: DateTime.utc(), accessVersion: 2 })
++    await license.save()
++    await expectStatus(client.get(url(title.id)).loginAs(reader), 404)
++    await expectStatus(client.get(url(title.id, id)).loginAs(reader), 404)
++    await expectStatus(
++      client.patch(url(title.id, id)).loginAs(reader).json({ note: &#x27;bloqueado&#x27; }),
++      404
++    )
++    await expectStatus(client.delete(url(title.id, id)).loginAs(reader), 404)
++    license.merge({ status: &#x27;active&#x27;, revokedAt: null, accessVersion: 3 })
++    await license.save()
++    const restored = await client.get(url(title.id, id)).loginAs(reader)
++    restored.assertStatus(200)
++    assert.deepEqual(resource(restored), resource(saved))
++  })
++
++  test(&#x27;criações simultâneas mantêm várias marcações independentes&#x27;, async ({ client, assert }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    const responses = await Promise.all(
++      [1, 2, 3, 4].map((index) =&gt;
++        client
++          .post(url(title.id))
++          .loginAs(reader)
++          .json({ ...bookmark, note: `nota-${index}` })
++      )
++    )
++    responses.forEach((response) =&gt; response.assertStatus(201))
++    assert.equal(new Set(responses.map((response) =&gt; resource(response).id)).size, 4)
++    assert.lengthOf(await db.from(&#x27;annotations&#x27;), 4)
++  })
++
++  test(&#x27;edições parciais simultâneas preservam os campos omitidos pela outra&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    await grant(reader, title)
++    const saved = await client.post(url(title.id)).loginAs(reader).json(bookmark)
++    saved.assertStatus(201)
++    const id = resource(saved).id
++    const responses = await Promise.all([
++      client.patch(url(title.id, id)).loginAs(reader).json({ note: &#x27;nota nova&#x27; }),
++      client.patch(url(title.id, id)).loginAs(reader).json({ color: &#x27;#112233&#x27; }),
++    ])
++    responses.forEach((response) =&gt; response.assertStatus(200))
++    const read = await client.get(url(title.id, id)).loginAs(reader)
++    read.assertStatus(200)
++    assert.equal(resource(read).note, &#x27;nota nova&#x27;)
++    assert.equal(resource(read).color, &#x27;#112233&#x27;)
++  })
++
++  test(&#x27;revogação concorrente bloqueia criar, editar e excluir sem apagar dados&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    const license = await grant(reader, title)
++    const saved = await client.post(url(title.id)).loginAs(reader).json(bookmark)
++    saved.assertStatus(201)
++    const id = resource(saved).id
++    const held = await db.transaction()
++    await held.rawQuery(&#x27;SELECT id FROM users WHERE id = ? FOR NO KEY UPDATE&#x27;, [reader.id])
++    await held
++      .from(&#x27;licenses&#x27;)
++      .where(&#x27;id&#x27;, license.id)
++      .update({ status: &#x27;revoked&#x27;, revoked_at: new Date(), access_version: 2 })
++    const writing = [
++      client.post(url(title.id)).loginAs(reader).json(bookmark),
++      client.patch(url(title.id, id)).loginAs(reader).json({ note: &#x27;bloqueado&#x27; }),
++      client.delete(url(title.id, id)).loginAs(reader),
++    ].map((request) =&gt; request.then((response) =&gt; response))
++    try {
++      let waiting = false
++      for (let attempt = 0; attempt &lt; 80 &amp;&amp; !waiting; attempt++) {
++        const result = await db.rawQuery(
++          &quot;SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE datname = current_database() AND wait_event_type = &#x27;Lock&#x27; AND (query LIKE &#x27;%FROM users%&#x27; OR query LIKE &#x27;%licenses%&#x27;)) AS waiting&quot;
++        )
++        waiting = result.rows[0].waiting
++        if (!waiting) await new Promise((resolve) =&gt; setTimeout(resolve, 25))
++      }
++      assert.isTrue(waiting, &#x27;a mutação deve aguardar a revogação em andamento&#x27;)
++      await held.commit()
++      const responses = await Promise.all(writing)
++      responses.forEach((response) =&gt; response.assertStatus(404))
++    } finally {
++      if (!held.isCompleted) await held.rollback()
++      await Promise.all(writing)
++    }
++    assert.lengthOf(await db.from(&#x27;annotations&#x27;), 1)
++    await license.refresh()
++    license.merge({ status: &#x27;active&#x27;, revokedAt: null, accessVersion: 3 })
++    await license.save()
++    const restored = await client.get(url(title.id, id)).loginAs(reader)
++    restored.assertStatus(200)
++    assert.deepEqual(resource(restored), resource(saved))
++  })
++
++  test(&#x27;PostgreSQL garante tipo, cor, coerência, FKs e permite várias por usuário/livro&#x27;, async ({
++    assert,
++  }) =&gt; {
++    const reader = await user()
++    const title = await book()
++    const row = {
++      user_id: reader.id,
++      book_id: title.id,
++      type: &#x27;bookmark&#x27;,
++      start_position: &#x27;1&#x27;,
++      color: &#x27;#FACC15&#x27;,
++      created_at: new Date(),
++      updated_at: new Date(),
++    }
++    await assert.rejects(
++      () =&gt; db.table(&#x27;annotations&#x27;).insert({ ...row, type: &#x27;other&#x27; }),
++      /annotations_type_check/
++    )
++    await assert.rejects(
++      () =&gt; db.table(&#x27;annotations&#x27;).insert({ ...row, color: &#x27;yellow&#x27; }),
++      /annotations_color_hex/
++    )
++    await assert.rejects(
++      () =&gt; db.table(&#x27;annotations&#x27;).insert({ ...row, type: &#x27;highlight&#x27; }),
++      /annotations_type_fields_check/
++    )
++    await assert.rejects(
++      () =&gt; db.table(&#x27;annotations&#x27;).insert({ ...row, end_position: &#x27;2&#x27; }),
++      /annotations_type_fields_check/
++    )
++    await assert.rejects(
++      () =&gt; db.table(&#x27;annotations&#x27;).insert({ ...row, book_id: 2147483647 }),
++      /foreign key constraint/
++    )
++    await db.table(&#x27;annotations&#x27;).insert([row, row])
++    assert.lengthOf(await db.from(&#x27;annotations&#x27;), 2)
++    await assert.rejects(
++      () =&gt; db.from(&#x27;books&#x27;).where(&#x27;id&#x27;, title.id).delete(),
++      /foreign key constraint/
++    )
++  })
++})
+--- /dev/null
++++ b/docs/10-anotacoes.md
+@@ -0,0 +1,167 @@
++# Marcações, destaques e notas
++
++A API permite que cada leitor guarde várias marcações particulares em seus livros
++licenciados. `bookmark` é um marcador de posição; `highlight` é um destaque de
++trecho. Ambos aceitam uma nota opcional e uma cor. A etapa fornece API e exemplos
++HTTP; a seleção de trechos e a exibição no livro pertencem ao leitor visual futuro.
++
++## Preparar o banco
++
++Depois de receber esta implementação na branch do Codespaces, pare a API com
++`Ctrl+C` e execute no backend:
++
++```bash
++cd /workspaces/projeto_formacao_lamcos/apps/backend
++node ./ace.js migration:run
++npm run dev
++```
++
++A migration `1794250800000_create_annotations_table.ts` cria `annotations` e o Lucid
++gera `AnnotationSchema` em `database/schema.ts`. Não é necessário recriar o banco,
++reverter migrations, alterar o `.env` ou instalar dependências. O override de
++`database/schema_rules.ts` mantém `type` como `&#x27;bookmark&#x27; | &#x27;highlight&#x27;` ao regenerar.
++
++## Rotas
++
++Todas têm o prefixo `/api/v1/library/:bookId` e exigem token e licença própria ativa.
++
++| Método | Sufixo | Resposta |
++|---|---|---|
++| GET | `/annotations` | 200, lista própria paginada |
++| POST | `/annotations` | 201, marcação criada |
++| GET | `/annotations/:id` | 200, marcação própria desse livro |
++| PUT/PATCH | `/annotations/:id` | 200, marcação atualizada |
++| DELETE | `/annotations/:id` | 204, exclusão física |
++
++Index aceita `page` (padrão 1), `perPage` (padrão 20, máximo 100) e `type`
++(`bookmark`/`highlight`). Retorna `data` e `metadata`, em ordem de ID decrescente.
++Os links de paginação preservam filtro e tamanho da página. Sem registros,
++`data` é uma lista vazia, com status 200.
++
++Exemplo de resposta de um marcador:
++
++```json
++{
++  &quot;data&quot;: {
++    &quot;id&quot;: 1,
++    &quot;userId&quot;: 4,
++    &quot;bookId&quot;: 2,
++    &quot;type&quot;: &quot;bookmark&quot;,
++    &quot;startPosition&quot;: &quot;12&quot;,
++    &quot;endPosition&quot;: null,
++    &quot;highlightedText&quot;: null,
++    &quot;note&quot;: &quot;Reler depois&quot;,
++    &quot;color&quot;: &quot;#FACC15&quot;,
++    &quot;createdAt&quot;: &quot;2026-11-09T18:00:00.123Z&quot;,
++    &quot;updatedAt&quot;: &quot;2026-11-09T18:00:00.123Z&quot;
++  }
++}
++```
++
++## Dados e validação
++
++POST exige `type`, `startPosition` e `color`.
++
++- `startPosition`: texto aparado de 1 a 2048 caracteres.
++- `endPosition`: texto aparado de 1 a 2048 caracteres, obrigatório no destaque e
++  nulo/omitido no marcador.
++- `highlightedText`: texto aparado de 1 a 10000 caracteres, obrigatório no destaque e
++  nulo/omitido no marcador.
++- `note`: texto aparado de 1 a 2000 caracteres, opcional; `null` remove a nota.
++- `color`: hexadecimal de seis dígitos com `#`, por exemplo `#FACC15` ou `#aabbcc`.
++  Não é um fragmento de CSS nem uma paleta fechada de nomes.
++
++As posições são textos opacos, como no progresso. A API não verifica se a página
++ou o CFI existe no EPUB/PDF, nem ordena posições ou confirma se o trecho informado
++corresponde ao arquivo. O futuro leitor será responsável por produzir/resolver
++essas localizações e renderizar o conteúdo como texto de forma segura.
++
++PUT e PATCH aceitam atualização parcial, seguindo o padrão dos CRUDs existentes.
++Campos omitidos são preservados; campos nullable aceitam `null`. A API valida o
++resultado da mescla antes de salvar. Por exemplo, retirar `endPosition` de um
++destaque retorna 422. Para converter um destaque em marcador, envie os campos juntos:
++
++```json
++{&quot;type&quot;:&quot;bookmark&quot;,&quot;endPosition&quot;:null,&quot;highlightedText&quot;:null}
++```
++
++Corpo vazio ou contendo somente campos desconhecidos retorna 422
++`EMPTY_ANNOTATION_UPDATE`. `type`, `startPosition` e `color` não aceitam `null`.
++Erros de campos retornam 422 `VALIDATION_ERROR`; incoerência por tipo retorna
++`ANNOTATION_HIGHLIGHT_REQUIRED` ou `ANNOTATION_BOOKMARK_FIELDS`, também 422.
++
++O banco mantém CHECKs de tipo, posição inicial não vazia, cor e coerência entre
++tipo/final/trecho, além de FKs RESTRICT. O índice composto `(book_id,user_id)`
++facilita consultas, mas **não é unique**: várias marcações no mesmo livro e
++posição são permitidas. Repetir POST cria outra marcação; use PUT/PATCH para editar.
++
++## Privacidade, licença e sincronização
++
++Usuário vem do token, livro vem da rota e datas vêm do servidor. `userId`, `bookId`,
++`id`, `createdAt` e `updatedAt` enviados no corpo não trocam identidade ou recurso.
++Todas as consultas/mutações filtram usuário, livro e, quando aplicável, ID.
++Nem administrador, editor ou atendimento recebem acesso a marcações de outra conta.
++Contas internas com licença própria podem gerenciar suas próprias marcações.
++
++Sem token: 401. Conta inativa: 403. Livro sem licença ativa: 404
++`LIBRARY_BOOK_NOT_FOUND`. Marcação ausente, alheia ou de outro livro: 404
++`ANNOTATION_NOT_FOUND`. Duas contas com licença para o mesmo livro veem listas
++independentes; os IDs da outra pessoa continuam retornando 404. Dois tokens da
++mesma conta identificam o mesmo leitor; compare `data.id` em `/api/v1/account/profile`.
++
++Livro indisponível/excluído logicamente e arquivo ausente não bloqueiam a anotação
++de quem mantém licença. Revogação/reembolso bloqueia todas as operações sem apagar
++registros; nova licença ativa recupera os dados. DELETE é físico, só para o dono
++com licença ativa; depois dele, consulta/edição/exclusão daquele ID retorna 404.
++
++Em conflitos, a última gravação processada no servidor prevalece. O serviço
++serializa mutações pelo dono (`FOR NO KEY UPDATE`), verifica/bloqueia a licença
++(`FOR SHARE`) e bloqueia a anotação ao editar/excluir (`FOR UPDATE`). Essa ordem é
++compatível com comércio/progresso e impede mutações autorizadas depois de uma
++revogação concorrente confirmada. Edições parciais partem do estado atualizado
++após adquirir o lock e preservam campos omitidos.
++
++Datas usam UTC e milissegundos, em vez da precisão de segundos do SQL. Horário do
++aparelho não arbitra conflitos e não há sincronização offline. Respostas usam
++`Cache-Control: private, no-store`. Marcações pessoais não geram auditoria
++administrativa a cada operação.
++
++## Onde o código foi alterado
++
++| Arquivo no backend | Responsabilidade |
++|---|---|
++| `database/migrations/1794250800000_create_annotations_table.ts` | Tabela, índice e constraints |
++| `database/schema_rules.ts` | Enum persistente do tipo |
++| `database/schema.ts` | Schema gerado pelo Lucid |
++| `app/models/annotation.ts` | Model que herda o schema |
++| `app/validators/annotation.ts` | Corpo, parâmetros, paginação e filtros |
++| `app/services/annotation_service.ts` | Licença, privacidade, transações e regras por tipo |
++| `app/controllers/annotations_controller.ts` | Ações HTTP e respostas |
++| `app/transformers/annotation_transformer.ts` | Campos retornados e datas UTC |
++| `start/routes.ts` | Rotas autenticadas; PATCH possui nome próprio |
++| `.adonisjs/` | Tipos e registros gerados pelas rotas/controller |
++| `tests/functional/annotations.spec.ts` | Testes HTTP, concorrência e integridade |
++| `annotations.http` | Exemplos para executar manualmente |
++
++Guias/índices: este documento, README da raiz, índice do Orelha e revisão desta etapa.
++
++## Testar
++
++Use `apps/backend/annotations.http`, preencha os tokens e escolha um livro da
++própria biblioteca. Não use valores reais de token em commits.
++
++1. Liste antes de criar: 200 e `data:[]`. Crie marcador e destaque: 201; guarde cada
++   `data.id`. É permitido ter vários registros para o mesmo livro.
++2. Consulte um ID próprio: 200. Edite nota/cor e confira que posição/tipo foram
++   preservados. Limpe a nota com `null`.
++3. Crie destaque sem trecho/final ou envie cor inválida: 422, sem gravar.
++4. Use token de **outra conta**: sem licença para o livro, 404. Com licença própria,
++   a lista retorna 200 com os dados dela, mas consultar/editar/excluir um ID seu
++   continua retornando 404.
++5. Exclua uma marcação própria: 204; consulte novamente: 404.
++6. Revogue a cortesia ou reembolse a compra via `commerce.http`: todas as rotas
++   passam a 404 sem apagar registros. Reativar a licença recupera os remanescentes.
++
++Os testes automatizados exigem banco separado, nunca o banco de desenvolvimento.
++Resultados e limites em `docs/orelha/reviews/anotacoes/VERIFICACAO.md`.
++
+
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

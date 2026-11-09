@@ -46,6 +46,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido 
 - Os uploads de livros têm [resultados de verificação](reviews/upload-livros/VERIFICACAO.md) e [revisão Git/Graphify](reviews/upload-livros/review.html).
 - Pedidos/licenças/biblioteca têm [resultados de verificação](reviews/commerce/VERIFICACAO.md) e [revisão Git/Graphify](reviews/commerce/review.html).
 - Progresso de leitura tem [resultados de verificação](reviews/progresso-leitura/VERIFICACAO.md) e [revisão Git/Graphify](reviews/progresso-leitura/review.html).
+- Marcações e anotações têm [resultados de verificação](reviews/anotacoes/VERIFICACAO.md) e [revisão Git/Graphify](reviews/anotacoes/review.html).
 - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
 - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
 - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.

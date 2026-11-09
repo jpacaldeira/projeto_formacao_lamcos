@@ -24,6 +24,12 @@ export type ScannedRoutes = {
     'library.show': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'reading_progress.show': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'reading_progress.save': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'annotations.index': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'annotations.store': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'annotations.show': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
+    'annotations.update': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
+    'annotations.partial_update': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
+    'annotations.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
     'library.access': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'library.file': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -66,6 +72,8 @@ export type ScannedRoutes = {
     'library.index': { paramsTuple?: []; params?: {} }
     'library.show': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'reading_progress.show': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'annotations.index': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'annotations.show': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
     'library.file': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'authors.index': { paramsTuple?: []; params?: {} }
     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -89,6 +97,8 @@ export type ScannedRoutes = {
     'library.index': { paramsTuple?: []; params?: {} }
     'library.show': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'reading_progress.show': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'annotations.index': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'annotations.show': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
     'library.file': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'authors.index': { paramsTuple?: []; params?: {} }
     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -105,6 +115,7 @@ export type ScannedRoutes = {
     'orders.refund': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'licenses.courtesy': { paramsTuple?: []; params?: {} }
     'licenses.revoke': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'annotations.store': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'library.access': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.store': { paramsTuple?: []; params?: {} }
@@ -118,22 +129,25 @@ export type ScannedRoutes = {
   }
   PUT: {
     'reading_progress.save': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+    'annotations.update': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
+    'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'books.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+  }
+  PATCH: {
+    'annotations.partial_update': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
     'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'books.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
   DELETE: {
+    'annotations.destroy': { paramsTuple: [ParamValue,ParamValue]; params: {'bookId': ParamValue,'id': ParamValue} }
     'authors.remove_photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'book_media.remove_cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'book_media.remove_ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'books.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-  }
-  PATCH: {
-    'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
-    'books.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
   }
 }
 declare module '@adonisjs/core/types/http' {

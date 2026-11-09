@@ -128,6 +128,42 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"progress"]],
     types: placeholder as Registry['reading_progress.save']['types'],
   },
+  'annotations.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/library/:bookId/annotations',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"annotations"]],
+    types: placeholder as Registry['annotations.index']['types'],
+  },
+  'annotations.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/library/:bookId/annotations',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"annotations"]],
+    types: placeholder as Registry['annotations.store']['types'],
+  },
+  'annotations.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/library/:bookId/annotations/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"annotations"],[1,"id"]],
+    types: placeholder as Registry['annotations.show']['types'],
+  },
+  'annotations.update': {
+    methods: ["PUT"],
+    pattern: '/api/v1/library/:bookId/annotations/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"annotations"],[1,"id"]],
+    types: placeholder as Registry['annotations.update']['types'],
+  },
+  'annotations.partial_update': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/library/:bookId/annotations/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"annotations"],[1,"id"]],
+    types: placeholder as Registry['annotations.partial_update']['types'],
+  },
+  'annotations.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/library/:bookId/annotations/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"library"],[1,"bookId"],[0,"annotations"],[1,"id"]],
+    types: placeholder as Registry['annotations.destroy']['types'],
+  },
   'library.access': {
     methods: ["POST"],
     pattern: '/api/v1/library/:bookId/access',

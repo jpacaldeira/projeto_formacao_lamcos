@@ -2,6 +2,11 @@ import { type SchemaRules } from '@adonisjs/lucid/types/schema_generator'
 
 export default {
   tables: {
+    annotations: {
+      columns: {
+        type: { decorators: [{ name: '@column' }], tsType: "'bookmark' | 'highlight'" },
+      },
+    },
     orders: {
       columns: {
         status: {

@@ -42,6 +42,14 @@ export interface ApiDefinition {
     show: typeof routes['reading_progress.show']
     save: typeof routes['reading_progress.save']
   }
+  annotations: {
+    index: typeof routes['annotations.index']
+    store: typeof routes['annotations.store']
+    show: typeof routes['annotations.show']
+    update: typeof routes['annotations.update']
+    partialUpdate: typeof routes['annotations.partial_update']
+    destroy: typeof routes['annotations.destroy']
+  }
   authors: {
     photo: typeof routes['authors.photo']
     removePhoto: typeof routes['authors.remove_photo']

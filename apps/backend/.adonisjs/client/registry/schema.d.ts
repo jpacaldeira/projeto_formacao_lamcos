@@ -268,6 +268,84 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reading_progress_controller').default['save']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'annotations.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/library/:bookId/annotations'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/annotation').listAnnotationsValidator)>|InferInput<(typeof import('#validators/annotation').annotationBookValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['index']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'annotations.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/library/:bookId/annotations'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/annotation').createAnnotationValidator)>|InferInput<(typeof import('#validators/annotation').annotationBookValidator)>>
+      paramsTuple: [ParamValue]
+      params: { bookId: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/annotation').createAnnotationValidator)>|InferInput<(typeof import('#validators/annotation').annotationBookValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'annotations.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/library/:bookId/annotations/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { bookId: ParamValue; id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/annotation').annotationIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['show']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'annotations.update': {
+    methods: ["PUT"]
+    pattern: '/api/v1/library/:bookId/annotations/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/annotation').updateAnnotationValidator)>|InferInput<(typeof import('#validators/annotation').annotationIdValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { bookId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/annotation').updateAnnotationValidator)>|InferInput<(typeof import('#validators/annotation').annotationIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'annotations.partial_update': {
+    methods: ["PATCH"]
+    pattern: '/api/v1/library/:bookId/annotations/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/annotation').updateAnnotationValidator)>|InferInput<(typeof import('#validators/annotation').annotationIdValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { bookId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/annotation').updateAnnotationValidator)>|InferInput<(typeof import('#validators/annotation').annotationIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['update']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
+  'annotations.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/library/:bookId/annotations/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/annotation').annotationIdValidator)>>
+      paramsTuple: [ParamValue, ParamValue]
+      params: { bookId: ParamValue; id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/annotation').annotationIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['destroy']>>> | { status: 422; response: { errors: SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/annotations_controller').default['destroy']>>> | { status: 422; response: { errors: SimpleError[] } }
+    }
+  }
   'library.access': {
     methods: ["POST"]
     pattern: '/api/v1/library/:bookId/access'

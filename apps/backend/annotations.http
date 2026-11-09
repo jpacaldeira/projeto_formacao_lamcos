@@ -1,0 +1,96 @@
+@baseUrl = http://127.0.0.1:3333
+@readerToken = COLE_TOKEN_DO_LEITOR
+@otherReaderToken = COLE_TOKEN_DE_OUTRA_CONTA
+@bookId = 1
+@annotationId = 1
+
+### Login: copiar data.token para readerToken
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{"email":"reader@livraria.test","password":"DevAutores123!"}
+
+### Confirmar a conta e comparar seu data.id com o do segundo token
+GET {{baseUrl}}/api/v1/account/profile
+Authorization: Bearer {{readerToken}}
+
+### Confirmar qual conta está por trás do segundo token
+GET {{baseUrl}}/api/v1/account/profile
+Authorization: Bearer {{otherReaderToken}}
+
+### Escolher bookId de uma compra aprovada/cortesia da própria biblioteca
+GET {{baseUrl}}/api/v1/library
+Authorization: Bearer {{readerToken}}
+
+### Listar: 200, data:[] antes da primeira marcação
+GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations
+Authorization: Bearer {{readerToken}}
+
+### Criar marcador: 201; copiar data.id para annotationId
+POST {{baseUrl}}/api/v1/library/{{bookId}}/annotations
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"type":"bookmark","startPosition":"12","note":"Reler esta parte","color":"#FACC15"}
+
+### Criar destaque: 201; posições de exemplo são texto opaco para o futuro leitor
+POST {{baseUrl}}/api/v1/library/{{bookId}}/annotations
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{
+  "type":"highlight",
+  "startPosition":"epubcfi(/6/2!/4/2/1:0)",
+  "endPosition":"epubcfi(/6/2!/4/2/1:20)",
+  "highlightedText":"Um trecho selecionado",
+  "note":"Minha observação",
+  "color":"#AABBCC"
+}
+
+### Filtrar e paginar; várias marcações por livro são permitidas
+GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations?type=bookmark&page=1&perPage=10
+Authorization: Bearer {{readerToken}}
+
+### Consultar marcação própria: 200
+GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
+Authorization: Bearer {{readerToken}}
+
+### Editar apenas nota/cor: 200; PUT também aceita atualização parcial
+PATCH {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"note":"Nova observação","color":"#99CCFF"}
+
+### Limpar nota sem alterar posição: 200
+PATCH {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"note":null}
+
+### Destaque incompleto: 422, não cria registro
+POST {{baseUrl}}/api/v1/library/{{bookId}}/annotations
+Authorization: Bearer {{readerToken}}
+Content-Type: application/json
+
+{"type":"highlight","startPosition":"12","color":"#FACC15"}
+
+### Sem token: 401
+GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations
+
+### Conta DIFERENTE: sem licença 404; com licença própria 200 com lista própria
+GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations
+Authorization: Bearer {{otherReaderToken}}
+
+### Conta DIFERENTE: ID do primeiro leitor retorna 404 mesmo com licença própria
+GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
+Authorization: Bearer {{otherReaderToken}}
+
+### Excluir própria marcação: 204; consultar/excluir novamente retorna 404
+DELETE {{baseUrl}}/api/v1/library/{{bookId}}/annotations/{{annotationId}}
+Authorization: Bearer {{readerToken}}
+
+### Após revogar/reembolsar a licença via commerce.http: 404
+GET {{baseUrl}}/api/v1/library/{{bookId}}/annotations
+Authorization: Bearer {{readerToken}}
