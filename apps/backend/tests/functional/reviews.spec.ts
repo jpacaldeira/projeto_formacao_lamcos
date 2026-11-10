@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
-import testUtils from '@adonisjs/core/services/test_utils'
+import { truncateDatabase } from '../helpers/database.js'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
 import Book from '#models/book'
@@ -66,7 +66,7 @@ async function average(title: Book) {
 }
 
 test.group('Avaliações | API', (group) => {
-  group.each.setup(() => testUtils.db().truncate())
+  group.each.setup(() => truncateDatabase())
 
   test('CRUD próprio, nota média e unicidade por leitor/livro', async ({ client, assert }) => {
     const reader = await user()

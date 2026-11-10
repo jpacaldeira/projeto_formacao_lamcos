@@ -20,8 +20,7 @@ const state = {
   annotationLastPage: 1,
   reviewPage: 1,
   reviewLastPage: 1,
-  viewerUrl: null,
-  chapters: [],
+  reader: null,
 }
 const statuses = {
   pending: 'Pendente',
@@ -38,7 +37,7 @@ function notice(text = '', error = false) {
 }
 
 function resetSession() {
-  closeReading()
+  disposeReading()
   state.token = null
   state.version++
   state.book = null
@@ -112,6 +111,7 @@ async function run(action) {
       button.disabled = false
     })
     updatePager()
+    readerControls()
   }
 }
 
@@ -252,7 +252,7 @@ async function loadBook(id) {
     <p class="text">${escapeHtml(book.synopsis)}</p><p>${book.pageCount} páginas · ${escapeHtml(book.language)} · <span id="book-format">${escapeHtml(book.format?.toUpperCase())}</span></p><p>Média: ${book.averageRating === null ? 'sem avaliações' : escapeHtml(book.averageRating) + ' / 5'}</p>
     ${
       library
-        ? `<div class="actions"><button type="button" data-action="read">Ler ${escapeHtml(book.format?.toUpperCase())} na página</button><button type="button" data-action="download">Baixar ${escapeHtml(book.format?.toUpperCase())}</button></div><p class="muted">Um arquivo por livro, no formato anexado. As posições são informadas manualmente para testar.</p>
+        ? `<div class="actions"><button type="button" data-action="read">Ler ${escapeHtml(book.format?.toUpperCase())} na página</button><button type="button" data-action="download">Baixar ${escapeHtml(book.format?.toUpperCase())}</button></div><p class="muted">A leitura retoma a posição salva e atualiza o progresso automaticamente.</p>
     <div class="columns"><div><form id="progress-form"><h2>Progresso de leitura</h2><label>Posição atual<input name="position" maxlength="2048" value="${escapeHtml(progress?.position)}" required /></label><label>Percentual (0 a 100)<input name="percentage" type="number" min="0" max="100" step="0.01" value="${escapeHtml(progress?.percentage ?? 0)}" required /></label><label>Dispositivo<input name="lastDevice" maxlength="50" value="${escapeHtml(progress?.lastDevice || 'web')}" required /></label><button>Salvar progresso</button></form>
     <form id="review-form" data-existing="${Boolean(review)}"><h2>Minha avaliação</h2>${review?.moderationStatus === 'hidden' ? '<p>Esta avaliação está oculta pela moderação. Editar não a torna pública.</p>' : ''}<label>Nota (1 a 5)<input name="rating" type="number" min="1" max="5" step="1" value="${escapeHtml(review?.rating ?? 5)}" required /></label><label>Comentário (opcional)<textarea name="comment" maxlength="1000">${escapeHtml(review?.comment)}</textarea></label><div class="actions"><button>Salvar avaliação</button>${review ? '<button type="button" class="danger" data-action="delete-review">Excluir avaliação</button>' : ''}</div></form></div>
     <div>${annotationForm()}<h2>Minhas marcações</h2><div id="annotations" class="stack"></div><div id="annotation-pagination" class="actions"></div></div></div>`
@@ -321,56 +321,222 @@ async function downloadBook() {
   notice(`Download de um arquivo ${format.toUpperCase()} iniciado.`)
 }
 
-function clearReading() {
-  $('#pdf-viewer').removeAttribute('src')
-  if (state.viewerUrl) URL.revokeObjectURL(state.viewerUrl)
-  state.viewerUrl = null
-  state.chapters = []
-  $('#epub-chapter').innerHTML = ''
-  $('#epub-text').textContent = ''
-  $('#reading-title').textContent = ''
+function readingMessage(text, error = false) {
+  $('#reading-error').hidden = !error
+  $(error ? '#reading-error' : '#reading-status').textContent = text
 }
 
-function closeReading() {
+function readerControls() {
+  const session = state.reader
+  $('#reading-previous').disabled = state.busy || !session?.engine || session.location?.atStart
+  $('#reading-next').disabled = state.busy || !session?.engine || session.location?.atEnd
+}
+
+function disposeReading() {
+  const session = state.reader
+  state.reader = null
+  if (session) {
+    clearTimeout(session.debounce)
+    clearInterval(session.interval)
+    if (session.engine) session.engine.destroy()
+    else session.controller?.abort()
+  }
   if ($('#reading-dialog').open) $('#reading-dialog').close()
-  clearReading()
+  $('#epub-viewer').innerHTML = ''
+  $('#pdf-canvas').width = 0
+  $('#pdf-canvas').height = 0
+  $('#reading-chapter').innerHTML = ''
 }
 
-function showChapter(index) {
-  const chapter = state.chapters[index]
-  if (chapter) $('#epub-text').textContent = `${chapter.title}\n\n${chapter.text}`
+async function saveReading(session = state.reader) {
+  if (!session?.location || session.version !== state.version || session !== state.reader) return
+  if (session.saving) {
+    await session.saving
+    return saveReading(session)
+  }
+  if (session.savedRevision === session.revision) return
+  const revision = session.revision
+  const location = session.location
+  session.saving = api(`library/${session.bookId}/progress`, {
+    method: 'PUT',
+    body: {
+      position: location.position,
+      percentage: location.percentage,
+      lastDevice: 'web',
+      ...(location.capturedAt ? { capturedAt: location.capturedAt } : {}),
+    },
+  })
+    .then(() => {
+      session.savedRevision = revision
+      if (session === state.reader) readingMessage('Progresso salvo.')
+    })
+    .catch((error) => {
+      if (session === state.reader) {
+        readingMessage(`Não foi possível salvar o progresso: ${error.message}`, true)
+        if ([401, 403, 404].includes(error.status)) {
+          disposeReading()
+          notice(error.message, true)
+        }
+      }
+      throw error
+    })
+    .finally(() => {
+      session.saving = null
+    })
+  return session.saving
+}
+
+function readerLocation(session, location) {
+  if (session !== state.reader || session.version !== state.version) return
+  session.lastCaptured = Math.max(Date.now() + session.clockOffset, (session.lastCaptured || 0) + 1)
+  location.capturedAt = new Date(session.lastCaptured).toISOString()
+  session.location = location
+  session.revision++
+  $('#reading-position').textContent = location.label
+  const form = $('#progress-form')
+  if (form) {
+    form.elements.position.value = location.position
+    form.elements.percentage.value = location.percentage
+    form.elements.lastDevice.value = 'web'
+  }
+  if (location.page) {
+    $('#reading-page').value = location.page
+    $('#reading-page').max = location.total
+  }
+  readingMessage('Salvando progresso…')
+  clearTimeout(session.debounce)
+  session.debounce = setTimeout(() => {
+    void saveReading(session).catch(() => {})
+  }, 800)
+  readerControls()
+}
+
+async function closeReading() {
+  if (!state.reader) return disposeReading()
+  if (state.reader.opening) return disposeReading()
+  const session = state.reader
+  do {
+    await saveReading(session)
+  } while (session === state.reader && session.savedRevision !== session.revision)
+  if (session === state.reader) disposeReading()
 }
 
 async function readBook() {
-  const title = state.book.title
-  const { blob, format, version } = await fetchBookFile()
-  clearReading()
-  if (format === 'pdf') {
-    state.viewerUrl = URL.createObjectURL(blob)
-    $('#pdf-viewer').src = state.viewerUrl
-  } else {
-    state.chapters = globalThis.OrelhaEpub.chapters(new Uint8Array(await blob.arrayBuffer()))
-    if (version !== state.version) {
-      clearReading()
-      throw new Error('A sessão mudou. Entre novamente.')
-    }
-    if (!state.chapters.length)
-      throw new Error('Não há capítulos de texto disponíveis. Use o download.')
-    $('#epub-chapter').innerHTML = state.chapters
-      .map((chapter, index) => `<option value="${index}">${escapeHtml(chapter.title)}</option>`)
-      .join('')
-    showChapter(0)
+  const book = state.book
+  const version = state.version
+  const { data } = await api(`library/${book.id}/access`, { method: 'POST' })
+  const url = new URL(data.url, location.origin)
+  if (
+    url.origin !== location.origin ||
+    url.pathname !== `/api/v1/library/${book.id}/file` ||
+    !['pdf', 'epub'].includes(data.format)
+  )
+    throw new Error('A API retornou uma abertura de leitura inesperada.')
+  disposeReading()
+  const session = {
+    bookId: book.id,
+    version,
+    engine: null,
+    location: null,
+    revision: 0,
+    savedRevision: 0,
+    saving: null,
+    opening: true,
+    controller: new AbortController(),
+    clockOffset: data.serverTime ? Date.parse(data.serverTime) - Date.now() : 0,
   }
-  $('#pdf-viewer').hidden = format !== 'pdf'
-  $('#pdf-help').hidden = format !== 'pdf'
-  $('#epub-viewer').hidden = format !== 'epub'
-  $('#reading-title').textContent = `${title} · ${format.toUpperCase()}`
+  state.reader = session
+  $('#reading-title').textContent = `${book.title} · ${data.format.toUpperCase()}`
+  $('#pdf-viewer').hidden = data.format !== 'pdf'
+  $('#epub-viewer').hidden = data.format !== 'epub'
+  $('#reading-page-form').hidden = data.format !== 'pdf'
+  $('#reading-chapter-label').hidden = data.format !== 'epub'
+  $('#reading-position').textContent = ''
+  readingMessage('Abrindo pela URL assinada e retomando a leitura…')
   $('#reading-dialog').showModal()
+  $('#close-reading').disabled = false
+  try {
+    const pendingEngine = globalThis.OrelhaReader.open({
+      format: data.format,
+      url: url.href,
+      headers: { Authorization: `Bearer ${state.token}` },
+      position: data.progress?.position,
+      signal: session.controller.signal,
+      host: data.format === 'pdf' ? $('#pdf-viewer') : $('#epub-viewer'),
+      canvas: $('#pdf-canvas'),
+      onLocation: (location) => readerLocation(session, location),
+      onWarning: (text) => readingMessage(text, true),
+    })
+    let engineDisposed = false
+    const discard = (engine) => {
+      if (!engineDisposed) {
+        engineDisposed = true
+        engine.destroy()
+      }
+    }
+    void pendingEngine
+      .then((engine) => {
+        if (session !== state.reader) discard(engine)
+      })
+      .catch(() => {})
+    const cancelled = new Promise((_, reject) => {
+      session.controller.signal.addEventListener(
+        'abort',
+        () => reject(new Error('Abertura cancelada.')),
+        { once: true }
+      )
+    })
+    const engine = await Promise.race([pendingEngine, cancelled])
+    if (session !== state.reader || version !== state.version) {
+      discard(engine)
+      return
+    }
+    session.engine = { ...engine, destroy: () => discard(engine) }
+    session.opening = false
+    $('#reading-chapter').innerHTML = engine.chapters
+      .map(
+        (chapter) =>
+          `<option value="${escapeHtml(chapter.value)}">${escapeHtml(chapter.title)}</option>`
+      )
+      .join('')
+    session.interval = setInterval(() => {
+      void saveReading(session).catch(() => {})
+    }, 10000)
+  } catch (error) {
+    if (session !== state.reader) return
+    disposeReading()
+    throw new Error(`Não foi possível abrir a leitura: ${error.message}`)
+  }
 }
 
-$('#close-reading').addEventListener('click', closeReading)
-$('#reading-dialog').addEventListener('close', clearReading)
-$('#epub-chapter').addEventListener('change', (event) => showChapter(Number(event.target.value)))
+$('#close-reading').addEventListener('click', () =>
+  state.reader?.opening ? disposeReading() : run(closeReading)
+)
+$('#reading-dialog').addEventListener('cancel', (event) => {
+  event.preventDefault()
+  if (state.reader?.opening) disposeReading()
+  else void run(closeReading)
+})
+$('#reading-previous').addEventListener('click', () => run(() => state.reader?.engine.previous()))
+$('#reading-next').addEventListener('click', () => run(() => state.reader?.engine.next()))
+$('#reading-chapter').addEventListener('change', (event) =>
+  run(() => state.reader?.engine.go(event.target.value))
+)
+globalThis.addEventListener?.('pagehide', () => {
+  const session = state.reader
+  if (!session?.location || !state.token) return
+  void fetch(`/api/v1/library/${session.bookId}/progress`, {
+    method: 'PUT',
+    keepalive: true,
+    headers: { 'Authorization': `Bearer ${state.token}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      position: session.location.position,
+      percentage: session.location.percentage,
+      lastDevice: 'web',
+      capturedAt: session.location.capturedAt,
+    }),
+  }).catch(() => {})
+})
 
 async function signIn(form, signup) {
   const body = Object.fromEntries(new FormData(form))
@@ -410,6 +576,7 @@ document.addEventListener('submit', (event) => {
     if (formId === 'search-form') {
       return loadList({ search: data.search.trim(), page: 1 })
     }
+    if (formId === 'reading-page-form') return state.reader?.engine.go(Number(data.page))
     const id = state.book.id
     if (formId === 'purchase-form') {
       await api('orders', {

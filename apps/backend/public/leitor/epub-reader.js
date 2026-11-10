@@ -96,5 +96,30 @@ globalThis.OrelhaEpub = (() => {
         return { title, text }
       })
   }
-  return { chapters, unpack, resolvePath }
+  function prepare(bytes) {
+    // Reconstruir o ZIP limita também o trabalho posterior do JSZip: nenhum tamanho
+    // falsificado do arquivo original é reutilizado para descompressão no leitor.
+    chapters(bytes)
+    let total = 0
+    let count = 0
+    const files = fflate.unzipSync(bytes, {
+      filter(file) {
+        if (
+          ++count > 1000 ||
+          /(^\/|\\|\u0000)/.test(file.name) ||
+          file.name.split('/').includes('..')
+        )
+          throw new Error('O EPUB contém caminhos ou quantidade de arquivos não suportados.')
+        if (file.compression === 0 && file.size !== file.originalSize)
+          throw new Error('Tamanhos ZIP inconsistentes.')
+        const size = Math.max(file.size, file.originalSize)
+        total += size
+        if (size > 20 * 1024 * 1024 || total > 64 * 1024 * 1024)
+          throw new Error('O EPUB descompactado excede o limite de leitura.')
+        return true
+      },
+    })
+    return fflate.zipSync(files, { level: 0 })
+  }
+  return { chapters, unpack, resolvePath, prepare }
 })()

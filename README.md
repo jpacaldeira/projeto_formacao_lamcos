@@ -103,4 +103,5 @@ visíveis. Exemplos em `apps/backend/reviews.http`; guia em `docs/11-avaliacoes.
 - `docs/11-avaliacoes.md`: avaliações próprias, moderação e nota média dos livros
 - `docs/12-interface-leitor.md`: interface simples em `/leitor` para testar compra, biblioteca e leitura
 - `docs/13-moderacao-leitura.md`: moderação no painel, formato do download e prévia PDF/EPUB
+- `docs/14-leitura-retomada.md`: URL assinada, renderização PDF/EPUB e retomada automática de página/CFI
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

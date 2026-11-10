@@ -2,6 +2,50 @@ import { readFile } from 'node:fs/promises'
 import { runInNewContext } from 'node:vm'
 import { test } from '@japa/runner'
 
+test('Leitor | pode cancelar abertura pendente sem abrir engine tardio ou gravar progresso', async ({
+  assert,
+}) => {
+  const requests: string[] = []
+  const h = await harness(async (url) => {
+    requests.push(url)
+    return {
+      status: 200,
+      ok: true,
+      json: async () => ({
+        data: { url: '/api/v1/library/1/file?signature=curta', format: 'pdf', progress: null },
+      }),
+    }
+  })
+  Object.assign(h.state, { token: 'teste', book: { id: 1, title: 'Lento' } })
+  let finish: any
+  let signal: AbortSignal
+  let destroyed = false
+  h.context.OrelhaReader = {
+    open: (options: any) => {
+      signal = options.signal
+      return new Promise((resolve) => {
+        finish = resolve
+      })
+    },
+  }
+  const opening = h.readBook()
+  await new Promise(setImmediate)
+  assert.isTrue(h.state.reader.opening)
+  await h.closeReading()
+  assert.isTrue(signal!.aborted)
+  await opening
+  finish({
+    chapters: [],
+    destroy() {
+      destroyed = true
+    },
+  })
+  await new Promise(setImmediate)
+  assert.isTrue(destroyed)
+  assert.isNull(h.state.reader)
+  assert.lengthOf(requests, 1)
+})
+
 async function harness(fetch: (...args: any[]) => Promise<any>, formData: any = FormData) {
   const source = await readFile(new URL('../../public/leitor/app.js', import.meta.url), 'utf8')
   const elements = new Map()
@@ -20,6 +64,17 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any = 
           reset() {},
           focus() {},
           addEventListener() {},
+          showModal() {
+            this.open = true
+          },
+          close() {
+            this.open = false
+          },
+          elements: {
+            position: { value: '' },
+            percentage: { value: '' },
+            lastDevice: { value: '' },
+          },
         })
       return elements.get(selector)
     },
@@ -33,10 +88,15 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any = 
     URL,
     URLSearchParams,
     FormData: formData,
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    setInterval,
+    clearInterval,
     confirm: () => true,
   }
   runInNewContext(
-    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook };`,
+    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook, closeReading, saveReading };`,
     context
   )
   return { ...context.harness, document, handlers, context }
@@ -66,6 +126,88 @@ test('Leitor | 401 atual limpa dados pessoais e 401 antigo não apaga sessão no
   assert.isNull(h.state.token)
   assert.isTrue(h.document.querySelector('#workspace').hidden)
   assert.equal(h.document.querySelector('#records').innerHTML, '')
+})
+
+test('Leitor | abertura usa URL curta e posição da API; fechar salva posição antes de destruir leitor', async ({
+  assert,
+}) => {
+  const requests: any[] = []
+  const h = await harness(async (url, options) => {
+    requests.push({ url, ...options })
+    return {
+      status: 200,
+      ok: true,
+      json: async () => ({
+        data: {
+          url: '/api/v1/library/1/file?signature=curta',
+          expiresIn: 300,
+          format: 'pdf',
+          progress: { position: '2', percentage: 50 },
+        },
+      }),
+    }
+  })
+  Object.assign(h.state, { token: 'token-sintetico', book: { id: 1, title: 'Teste' } })
+  let engineOptions: any
+  let destroyed = false
+  h.context.OrelhaReader = {
+    open: async (options: any) => {
+      engineOptions = options
+      options.onLocation({ position: '2', percentage: 50, label: 'Página 2 de 4' })
+      return {
+        chapters: [],
+        destroy: () => {
+          destroyed = true
+        },
+      }
+    },
+  }
+  await h.readBook()
+  assert.equal(engineOptions.position, '2')
+  assert.include(engineOptions.url, 'signature=curta')
+  assert.equal(engineOptions.headers.Authorization, 'Bearer token-sintetico')
+  assert.notInclude(engineOptions.url, 'token-sintetico')
+  await h.closeReading()
+  assert.equal(requests[1].url, '/api/v1/library/1/progress')
+  assert.equal(requests[1].method, 'PUT')
+  assert.equal(JSON.parse(requests[1].body).position, '2')
+  assert.equal(JSON.parse(requests[1].body).percentage, 50)
+  assert.isTrue(destroyed)
+  assert.isNull(h.state.reader)
+})
+
+test('Leitor | progresso novo espera a gravação anterior e fechar confirma a última posição', async ({
+  assert,
+}) => {
+  const requests: any[] = []
+  const responses: any[] = []
+  const h = await harness(async (_url, options) => {
+    requests.push(JSON.parse(options.body))
+    return new Promise((resolve) => responses.push(resolve))
+  })
+  h.state.token = 'sessao'
+  const session = {
+    bookId: 1,
+    version: h.state.version,
+    revision: 1,
+    savedRevision: 0,
+    location: { position: '2', percentage: 50 },
+    engine: { destroy() {} },
+  }
+  h.state.reader = session
+  const closing = h.closeReading()
+  session.location = { position: '3', percentage: 75 }
+  session.revision = 2
+  assert.lengthOf(requests, 1)
+  responses[0]({ status: 200, ok: true, json: async () => ({}) })
+  await new Promise(setImmediate)
+  assert.lengthOf(requests, 2)
+  assert.equal(requests[0].position, '2')
+  assert.equal(requests[1].position, '3')
+  responses[1]({ status: 200, ok: true, json: async () => ({}) })
+  await closing
+  assert.equal(session.savedRevision, 2)
+  assert.isNull(h.state.reader)
 })
 
 test('Leitor | um único arquivo no formato atual da resposta, mesmo com cadastro antigo na tela', async ({

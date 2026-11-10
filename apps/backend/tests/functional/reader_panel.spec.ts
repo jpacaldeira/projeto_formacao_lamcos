@@ -20,6 +20,19 @@ test('Leitor | entrega página e assets sem expor os recursos pessoais', async (
     scriptAsset.assertStatus(200)
     assert.include(scriptAsset.header('content-type'), 'javascript')
   }
+  for (const asset of [
+    'reader-engine.js',
+    'epub.min.js',
+    'jszip.min.js',
+    'pdf.mjs',
+    'pdf.worker.mjs',
+  ]) {
+    const library = await client.get(`/leitor/engine/${asset}`)
+    library.assertStatus(200)
+    assert.include(library.header('content-type'), 'javascript')
+  }
+  const invalidAsset = await client.get('/leitor/engine/unknown.js')
+  invalidAsset.assertStatus(404)
   for (const path of [
     'library',
     'orders',

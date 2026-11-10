@@ -1,8 +1,8 @@
 # Progresso de leitura
 
 A API salva a posição e o percentual de leitura de um livro para o usuário
-autenticado. Um par livro/usuário possui somente um registro. O painel atual
-continua sendo administrativo; esta etapa não inclui uma tela de leitura.
+autenticado. Um par livro/usuário possui somente um registro. A interface de leitura
+atual retoma página/CFI e salva automaticamente; consulte [leitura com retomada](14-leitura-retomada.md).
 
 ## Preparar no Codespaces
 
@@ -58,7 +58,7 @@ O corpo completo de PUT possui três campos obrigatórios:
   Pode representar uma página (`"12"`) ou CFI de EPUB
   (`"epubcfi(/6/2[chapter1]!/4/2/1:0)"`). É uma localização opaca: a API armazena
   o texto, sem verificar se a página/CFI existe no arquivo. Essa interpretação
-  pertence à integração com o leitor visual futuro.
+  pertence à integração com o leitor visual.
 - `percentage`: número JSON de 0 a 100, inclusive, com até duas casas decimais.
   `"40"`, como string, não é aceito. Retornar de 50 para 10 é permitido para reler.
 - `lastDevice`: texto de 1 a 50 caracteres depois de aparar espaços. Exemplos:
@@ -69,20 +69,24 @@ Usuário vem do token e livro vem da rota. Enviar `userId`, `bookId`, `id` ou
 `updatedAt` no corpo não troca a identidade, o livro nem o horário do registro.
 GET e PUT enviam `Cache-Control: private, no-store`.
 
+Há também o campo opcional `capturedAt`: instante UTC ISO com milissegundos,
+como `2026-11-10T12:00:00.123Z`. A API rejeita datas inválidas e mais de 30 segundos
+no futuro. O leitor web usa o relógio do servidor informado na abertura para
+gerar esse instante quando a página muda.
+
 ## Última gravação e acesso
 
-A última gravação processada pelo servidor prevalece (*last write wins*), sem
-priorizar o maior percentual. As operações de salvamento do mesmo usuário são
+Com `capturedAt`, prevalece a posição capturada mais recentemente; uma requisição
+antiga/duplicada que chegue depois retorna o estado atual sem sobrescrevê-lo.
+Sem esse campo, mantém-se a última gravação processada pelo servidor. Não se
+prioriza o maior percentual. As operações de salvamento do mesmo usuário são
 serializadas na mesma ordem de locks usada em pedidos/licenças. Após aguardar uma
 revogação concorrente, a gravação revalida a licença antes de salvar. A unicidade
 do banco também impede dois progressos para o mesmo par livro/usuário.
 
-`updatedAt` é gerado no servidor e serializado em UTC. A coluna guarda
-milissegundos, em vez da precisão de segundos do diagrama. O cliente não escolhe
-esse horário. Não há sincronização offline por data do aparelho: um envio antigo
-que chegar depois pode substituir a posição mais recente, conforme essa regra.
-O leitor futuro deve evitar envios simultâneos desnecessários e agrupar o
-salvamento de posição, percentual e dispositivo em um único PUT.
+`updatedAt` usa o instante `capturedAt` validado ou o horário do servidor quando
+o campo é omitido, serializado em UTC e com milissegundos. O cliente visual também
+serializa seus autosaves e agrupa posição, percentual e dispositivo em um único PUT.
 
 Sem licença ativa, ambos retornam `404 LIBRARY_BOOK_NOT_FOUND`, mesmo se o livro
 existir ou houver progresso antigo. Revogação/reembolso bloqueia leitura e escrita

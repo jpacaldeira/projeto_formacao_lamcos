@@ -41,6 +41,6 @@ export default class LibraryService {
         },
       }
     )
-    return { url, expiresIn: 300 }
+    return { url, expiresIn: 300, format: book.format, serverTime: new Date().toISOString() }
   }
 }

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
-import testUtils from '@adonisjs/core/services/test_utils'
+import { truncateDatabase } from '../helpers/database.js'
 import drive from '@adonisjs/drive/services/main'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
@@ -17,6 +17,10 @@ function entityId(response: { body: () => unknown }) {
   if (!Number.isSafeInteger(payload.data.id))
     throw new Error('A resposta deve conter data.id numérico.')
   return payload.data.id
+}
+
+function progressPosition(response: { body: () => unknown }) {
+  return (response.body() as { data: { position: string } }).data.position
 }
 
 async function user(role: User['role'] = 'reader') {
@@ -57,10 +61,81 @@ async function book(price = '29.90', promoPrice: string | null = null) {
 }
 
 test.group('Compra e biblioteca | API', (group) => {
-  group.each.setup(() => testUtils.db().truncate())
+  group.each.setup(() => truncateDatabase())
   group.each.setup(() => {
     const disk = drive.fake('ebooks')
     return () => disk[Symbol.dispose]()
+  })
+
+  test('abertura devolve URL de cinco minutos, formato e posição do próprio leitor', async ({
+    client,
+    assert,
+  }) => {
+    const [reader, other, admin] = await Promise.all([user(), user(), user('admin')])
+    const title = await book()
+    await CommerceService.courtesy(admin, reader.id, title.id)
+    await CommerceService.courtesy(admin, other.id, title.id)
+    await client
+      .put(`/api/v1/library/${title.id}/progress`)
+      .loginAs(reader)
+      .json({ position: '12', percentage: 40, lastDevice: 'web' })
+    const access = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
+    access.assertStatus(200)
+    assert.equal(access.body().data.expiresIn, 300)
+    assert.equal(access.body().data.format, 'pdf')
+    assert.equal(access.body().data.progress.position, '12')
+    assert.equal(access.body().data.progress.percentage, 40)
+    assert.include(access.body().data.url, 'signature=')
+    const ownOther = await client.post(`/api/v1/library/${title.id}/access`).loginAs(other)
+    assert.isNull(ownOther.body().data.progress)
+    const unsignedUser = await client.get(access.body().data.url)
+    unsignedUser.assertStatus(401)
+    const otherUser = await client.get(access.body().data.url).loginAs(other)
+    otherUser.assertStatus(403)
+  })
+
+  test('progresso atrasado não sobrescreve posição capturada mais recentemente', async ({
+    client,
+    assert,
+  }) => {
+    const [reader, admin] = await Promise.all([user(), user('admin')])
+    const title = await book()
+    await CommerceService.courtesy(admin, reader.id, title.id)
+    const latest = DateTime.utc().minus({ seconds: 2 }).toISO()!
+    const older = DateTime.utc().minus({ seconds: 5 }).toISO()!
+    const path = `/api/v1/library/${title.id}/progress`
+    const current = await client
+      .put(path)
+      .loginAs(reader)
+      .json({ position: '12', percentage: 40, lastDevice: 'web', capturedAt: latest })
+    current.assertStatus(200)
+    const delayed = await client
+      .put(path)
+      .loginAs(reader)
+      .json({ position: '3', percentage: 10, lastDevice: 'web', capturedAt: older })
+    delayed.assertStatus(200)
+    assert.equal(progressPosition(delayed), '12')
+    const repeated = await client
+      .put(path)
+      .loginAs(reader)
+      .json({ position: '2', percentage: 5, lastDevice: 'web', capturedAt: latest })
+    assert.equal(progressPosition(repeated), '12')
+    const future = await client
+      .put(path)
+      .loginAs(reader)
+      .json({
+        position: '1',
+        percentage: 0,
+        lastDevice: 'web',
+        capturedAt: DateTime.utc().plus({ minutes: 1 }).toISO(),
+      })
+    future.assertStatus(422)
+    const manual = await client
+      .put(path)
+      .loginAs(reader)
+      .json({ position: '8', percentage: 25, lastDevice: 'mobile' })
+    manual.assertStatus(200)
+    assert.equal(progressPosition(manual), '8')
   })
 
   test('lock do dono é compatível com leitura de FK de auditoria concorrente', async ({

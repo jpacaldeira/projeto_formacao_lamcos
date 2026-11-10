@@ -4,7 +4,7 @@ import Author from '#models/author'
 import User from '#models/user'
 import drive from '@adonisjs/drive/services/main'
 import db from '@adonisjs/lucid/services/db'
-import testUtils from '@adonisjs/core/services/test_utils'
+import { truncateDatabase } from '../helpers/database.js'
 
 // URL ampla para permitir também requisições deliberadamente inválidas nos testes HTTP.
 const baseUrl: string = '/api/v1/authors'
@@ -44,7 +44,7 @@ function authorPage(response: { body: () => unknown }) {
 }
 
 test.group('Autores | API', (group) => {
-  group.each.setup(() => testUtils.db().truncate())
+  group.each.setup(() => truncateDatabase())
 
   test('exige autenticação', async ({ client }) => {
     await expectStatus(client.get(baseUrl), 401)

@@ -8,6 +8,7 @@ import testUtils from '@adonisjs/core/services/test_utils'
 import { authApiClient } from '@adonisjs/auth/plugins/api_client'
 import { sessionApiClient } from '@adonisjs/session/plugins/api_client'
 import type { Registry } from '../.adonisjs/client/registry/schema.d.ts'
+import { databaseCommand, truncateDatabase } from './helpers/database.js'
 
 /**
  * This file is imported by the "bin/test.ts" entrypoint file
@@ -41,7 +42,16 @@ export const plugins: Config['plugins'] = [
  * The teardown functions are executed after all the tests
  */
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
-  setup: [() => testUtils.db().migrate()],
+  setup: [
+    async () => {
+      // Uma suíte usa um banco isolado e não executa migrations concorrentes.
+      // Advisory locks por sessão não podem circular entre conexões do pool.
+      const args = ['--compact-output', '--no-schema-generate', '--disable-locks']
+      await databaseCommand('migration:run', args)
+      await truncateDatabase()
+      return () => databaseCommand('migration:reset', args)
+    },
+  ],
   teardown: [],
 }
 

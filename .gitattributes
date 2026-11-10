@@ -1,0 +1,6 @@
+# Preserve upstream bytes, including binary assets that Git may detect as text.
+apps/backend/public/leitor/vendor/** -text
+apps/backend/public/leitor/vendor/**/*.bcmap binary
+apps/backend/public/leitor/vendor/**/*.pfb binary
+apps/backend/public/leitor/vendor/**/*.ttf binary
+apps/backend/public/leitor/vendor/**/*.wasm binary

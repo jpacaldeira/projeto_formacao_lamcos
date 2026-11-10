@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
-import testUtils from '@adonisjs/core/services/test_utils'
+import { truncateDatabase } from '../helpers/database.js'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
 import Book from '#models/book'
@@ -64,7 +64,7 @@ async function grant(reader: User, title: Book) {
 }
 
 test.group('Progresso de leitura | API', (group) => {
-  group.each.setup(() => testUtils.db().truncate())
+  group.each.setup(() => truncateDatabase())
 
   test('exige autenticação, conta ativa e parâmetros válidos', async ({ client }) => {
     const title = await book()

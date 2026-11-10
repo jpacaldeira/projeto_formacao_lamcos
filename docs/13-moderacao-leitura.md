@@ -1,5 +1,7 @@
 # Moderação visual e leitura simples
 
+**Atualização:** a parte de leitura descrita nesta etapa foi substituída por PDF.js/epub.js com retomada e salvamento automático. Consulte [leitura com retomada](14-leitura-retomada.md). A moderação abaixo continua atual.
+
 ## Moderação
 
 Abra `/painel`. Administrador (`admin`) vê catálogo e moderação; editor (`editor`) vê catálogo; atendimento (`support`) vê apenas moderação. Leitor continua em `/leitor`.

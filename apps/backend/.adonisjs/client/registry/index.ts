@@ -68,6 +68,18 @@ const routes = {
     tokens: [[0,"leitor"],[0,"fflate.js"]],
     types: placeholder as Registry['reader_panel.zip']['types'],
   },
+  'reader_panel.engine_asset': {
+    methods: ["GET","HEAD"],
+    pattern: '/leitor/engine/:asset',
+    tokens: [[0,"leitor"],[0,"engine"],[1,"asset"]],
+    types: placeholder as Registry['reader_panel.engine_asset']['types'],
+  },
+  'reader_panel.pdf_asset': {
+    methods: ["GET","HEAD"],
+    pattern: '/leitor/pdf-assets/:group/:asset',
+    tokens: [[0,"leitor"],[0,"pdf-assets"],[1,"group"],[1,"asset"]],
+    types: placeholder as Registry['reader_panel.pdf_asset']['types'],
+  },
   'reviews.public_index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/catalog/books/:id/reviews',

@@ -21,6 +21,8 @@ export interface ApiDefinition {
     script: typeof routes['reader_panel.script']
     epub: typeof routes['reader_panel.epub']
     zip: typeof routes['reader_panel.zip']
+    engineAsset: typeof routes['reader_panel.engine_asset']
+    pdfAsset: typeof routes['reader_panel.pdf_asset']
   }
   reviews: {
     publicIndex: typeof routes['reviews.public_index']

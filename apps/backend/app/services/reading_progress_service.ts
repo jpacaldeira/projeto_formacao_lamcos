@@ -34,7 +34,7 @@ export default class ReadingProgressService {
     userId: number,
     bookId: number,
     input: Infer<typeof saveReadingProgressValidator>
-  ) {
+  ): Promise<ReadingProgress> {
     return db.transaction(async (trx) => {
       // Mesma ordem do comércio: dono antes de licença. Serializa também a primeira gravação
       // e aguarda eventual reembolso, sem bloquear o KEY SHARE das FKs de auditoria.
@@ -49,13 +49,30 @@ export default class ReadingProgressService {
       await requireLicense(trx, userId, bookId)
       // Sem filtrar books.status/deleted_at nem exigir arquivo em disco: a licença
       // preserva o direito de leitura, mesmo se o catálogo ou o armazenamento mudar.
+      const capturedAt = input.capturedAt
+        ? DateTime.fromISO(input.capturedAt).toUTC()
+        : DateTime.utc()
+      if (!capturedAt.isValid || capturedAt.toMillis() > Date.now() + 30000)
+        throw new CommerceError(
+          'INVALID_PROGRESS_TIME',
+          'Horário de leitura inválido. Reabra o livro para sincronizar.',
+          422
+        )
+      if (input.capturedAt) {
+        const existing = await ReadingProgress.query({ client: trx })
+          .where({ userId, bookId })
+          .forUpdate()
+          .first()
+        // Mantém a posição mais recente mesmo quando keepalive/autosave chegam fora de ordem.
+        if (existing && capturedAt.toMillis() <= existing.updatedAt.toMillis()) return existing
+      }
       return ReadingProgress.updateOrCreate(
         { userId, bookId },
         {
           position: input.position,
           percentage: input.percentage.toFixed(2),
           lastDevice: input.lastDevice,
-          updatedAt: DateTime.utc(),
+          updatedAt: capturedAt,
         },
         { client: trx }
       )

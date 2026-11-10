@@ -27,4 +27,37 @@ export default class ReaderPanelController {
   zip({ response }: HttpContext) {
     return this.asset(response, 'vendor/fflate-0.8.2.js', 'text/javascript; charset=utf-8')
   }
+
+  async engineAsset({ params, response }: HttpContext) {
+    const assets: Record<string, string> = {
+      'reader-engine.js': 'reader-engine.js',
+      'pdf.mjs': 'vendor/pdf.mjs',
+      'pdf.worker.mjs': 'vendor/pdf.worker.mjs',
+      'pdf.renderer.mjs': 'vendor/pdf.renderer.mjs',
+      'epub.min.js': 'vendor/epub.min.js',
+      'jszip.min.js': 'vendor/jszip.min.js',
+    }
+    const file = assets[params.asset]
+    if (!file) return response.notFound()
+    return this.asset(response, file, 'text/javascript; charset=utf-8')
+  }
+
+  async pdfAsset({ params, response }: HttpContext) {
+    if (
+      !['cmaps', 'standard_fonts', 'wasm'].includes(params.group) ||
+      !/^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(bcmap|pfb|ttf|wasm)$/.test(params.asset)
+    )
+      return response.notFound()
+    try {
+      const content = await readFile(
+        app.publicPath(`leitor/vendor/pdf-assets/${params.group}/${params.asset}`)
+      )
+      return response
+        .type(params.asset.endsWith('.wasm') ? 'application/wasm' : 'application/octet-stream')
+        .send(content)
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'ENOENT') return response.notFound()
+      throw error
+    }
+  }
 }

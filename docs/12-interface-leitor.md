@@ -18,7 +18,7 @@ O catálogo depende de livros publicados pelo painel de gestão, com os arquivos
 
 ## Limites desta etapa
 
-Interface simples em HTML/CSS/JavaScript. PDF usa o visualizador nativo do navegador (quando disponível). EPUB tem prévia do texto dos capítulos, usando a biblioteca fflate distribuída localmente; imagens, estilos e scripts do livro não são carregados. As posições e o progresso continuam manuais. A compra usa um livro por pedido; a API continua aceitando múltiplos livros. Moderação está no painel de gestão; reembolso e concessão/revogação de licenças continuam nas APIs administrativas. Nenhuma regra de domínio foi alterada.
+Interface simples em HTML/CSS/JavaScript. A leitura agora usa PDF.js/epub.js pela URL assinada, retoma página/CFI e salva progresso automaticamente; consulte [leitura e retomada](14-leitura-retomada.md). A compra usa um livro por pedido; a API continua aceitando múltiplos livros. Moderação está no painel de gestão; reembolso e concessão/revogação de licenças continuam nas APIs administrativas.
 
 O token fica na memória da aba, não é gravado em localStorage/cookies e é enviado no cabeçalho Authorization. Recarregar exige novo login. Sair revoga o token atual na API e limpa os dados da tela. O download obtém um link assinado e baixa com Bearer; a interface rejeita outra origem ou rota inesperada. As APIs continuam responsáveis por autenticação, permissões e licença ativa.
 

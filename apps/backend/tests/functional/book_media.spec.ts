@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { test } from '@japa/runner'
-import testUtils from '@adonisjs/core/services/test_utils'
+import { truncateDatabase } from '../helpers/database.js'
 import drive from '@adonisjs/drive/services/main'
 import db from '@adonisjs/lucid/services/db'
 import User from '#models/user'
@@ -54,7 +54,7 @@ async function fixtures(role: User['role'] = 'editor') {
 }
 
 test.group('Arquivos de livros | API', (group) => {
-  group.each.setup(() => testUtils.db().truncate())
+  group.each.setup(() => truncateDatabase())
 
   test('aceita EPUB e limpa formato pré-selecionado ao remover sem arquivo', async ({
     client,

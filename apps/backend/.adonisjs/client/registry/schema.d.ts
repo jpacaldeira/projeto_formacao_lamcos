@@ -138,6 +138,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['zip']>>>
     }
   }
+  'reader_panel.engine_asset': {
+    methods: ["GET","HEAD"]
+    pattern: '/leitor/engine/:asset'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { asset: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['engineAsset']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['engineAsset']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['engineAsset']>>>
+    }
+  }
+  'reader_panel.pdf_asset': {
+    methods: ["GET","HEAD"]
+    pattern: '/leitor/pdf-assets/:group/:asset'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue, ParamValue]
+      params: { group: ParamValue; asset: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['pdfAsset']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['pdfAsset']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['pdfAsset']>>>
+    }
+  }
   'reviews.public_index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/catalog/books/:id/reviews'

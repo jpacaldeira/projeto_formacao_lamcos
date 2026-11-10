@@ -7,7 +7,7 @@ import Category from '#models/category'
 import Book from '#models/book'
 import type { BookResource } from '#transformers/book_transformer'
 import db from '@adonisjs/lucid/services/db'
-import testUtils from '@adonisjs/core/services/test_utils'
+import { truncateDatabase } from '../helpers/database.js'
 
 const baseUrl: string = '/api/v1/books'
 const payload = {
@@ -54,7 +54,7 @@ function bookPage(response: { body: () => unknown }) {
 }
 
 test.group('Livros | API', (group) => {
-  group.each.setup(() => testUtils.db().truncate())
+  group.each.setup(() => truncateDatabase())
 
   test('exige autenticação para acessar livros', async ({ client }) => {
     const response = await client.get(baseUrl)

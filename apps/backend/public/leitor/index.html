@@ -7,6 +7,9 @@
     <link rel="stylesheet" href="/leitor/styles.css" />
     <script src="/leitor/fflate.js" defer></script>
     <script src="/leitor/epub-reader.js" defer></script>
+    <script src="/leitor/engine/jszip.min.js" defer></script>
+    <script src="/leitor/engine/epub.min.js" defer></script>
+    <script src="/leitor/engine/reader-engine.js" defer></script>
     <script src="/leitor/app.js" defer></script>
   </head>
   <body>
@@ -91,18 +94,34 @@
         <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
       </div>
       <p class="muted">
-        A posição e o progresso continuam sendo salvos manualmente no formulário do livro.
+        Arquivo liberado por URL assinada de 5 minutos. O progresso é salvo durante a leitura e ao
+        fechar.
       </p>
-      <iframe id="pdf-viewer" title="Leitura do PDF" referrerpolicy="no-referrer" hidden></iframe>
-      <p id="pdf-help" class="muted" hidden>
-        Se o PDF não aparecer, use Baixar PDF na tela do livro ou abra esta página em um navegador
-        com visualizador de PDF.
-      </p>
-      <section id="epub-viewer" hidden>
-        <label>Capítulo<select id="epub-chapter"></select></label>
-        <p class="muted">Prévia de texto: imagens, estilos e links do EPUB não são carregados.</p>
-        <article id="epub-text" class="text"></article>
-      </section>
+      <p id="reading-status" role="status" aria-live="polite"></p>
+      <p id="reading-error" class="error" role="alert" hidden></p>
+      <div class="toolbar">
+        <button id="reading-previous" type="button">← Página anterior</button>
+        <span id="reading-position"></span>
+        <button id="reading-next" type="button">Próxima página →</button>
+      </div>
+      <form id="reading-page-form" class="toolbar" hidden>
+        <label
+          >Página<input
+            name="page"
+            id="reading-page"
+            type="number"
+            min="1"
+            step="1"
+            required /></label
+        ><button>Ir para página</button>
+      </form>
+      <label id="reading-chapter-label" hidden
+        >Capítulo<select id="reading-chapter"></select
+      ></label>
+      <div id="pdf-viewer" hidden>
+        <canvas id="pdf-canvas" aria-label="Página do livro PDF"></canvas>
+      </div>
+      <div id="epub-viewer" hidden></div>
     </dialog>
   </body>
 </html>

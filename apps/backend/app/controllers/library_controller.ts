@@ -9,6 +9,7 @@ import { licenseResource } from '#transformers/license_transformer'
 import { toBookResource } from '#transformers/book_transformer'
 import { bookAccessValidator, listLibraryValidator } from '#validators/commerce'
 import { CommerceError, commerceError } from '#exceptions/commerce_error'
+import ReadingProgressService from '#services/reading_progress_service'
 
 async function resources(licenses: License[]) {
   const books = licenses.length
@@ -79,7 +80,22 @@ export default class LibraryController {
   async access({ auth, params, response }: HttpContext) {
     const { bookId } = await bookAccessValidator.validate(params)
     try {
-      return { data: await LibraryService.signedAccess(auth.getUserOrFail().id, bookId) }
+      const userId = auth.getUserOrFail().id
+      const access = await LibraryService.signedAccess(userId, bookId)
+      const progress = await ReadingProgressService.show(userId, bookId)
+      return {
+        data: {
+          ...access,
+          progress: progress
+            ? {
+                position: progress.position,
+                percentage: Number(progress.percentage),
+                lastDevice: progress.lastDevice,
+                updatedAt: progress.updatedAt.toUTC().toISO(),
+              }
+            : null,
+        },
+      }
     } catch (error) {
       return commerceError(response, error)
     }

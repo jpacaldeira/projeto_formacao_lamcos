@@ -1,0 +1,3796 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — leitura-retomada</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: leitura-retomada</h1>
+<p>Base <code>830af142a854</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-10T17:18:27Z">2026-11-10T17:18:27Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>35</div><div class="card"><b>Grafo base</b><br>826 nós · 1762 relações</div><div class="card"><b>Grafo atual</b><br>846 nós · 1818 relações</div><div class="card"><b>Delta estrutural</b><br>22 new nodes, 71 new edges, 2 nodes removed, 15 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/index.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/schema.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/tree.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/routes.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/library_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/reader_panel_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/library_service.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/reading_progress_service.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/validators/reading_progress.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/app.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/epub-reader.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/index.html</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/public/leitor/reader-engine.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/styles.css</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/public/leitor/vendor/reader-libraries.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/vendor/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/bootstrap.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/annotations.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/authors.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/book_media.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/books.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/commerce.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/reader_panel.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/reading_progress.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/reviews.spec.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/helpers/database.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/unit/reader_engine.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/unit/reader_panel.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/09-progresso-leitura.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/12-interface-leitor.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/13-moderacao-leitura.md</code></td></tr>
+<tr><td>adicionado</td><td><code>docs/14-leitura-retomada.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/orelha/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/README.md b/README.md
+index b14e064..68abcd0 100644
+--- a/README.md
++++ b/README.md
+@@ -103,4 +103,5 @@ visíveis. Exemplos em `apps/backend/reviews.http`; guia em `docs/11-avaliacoes.
+ - `docs/11-avaliacoes.md`: avaliações próprias, moderação e nota média dos livros
+ - `docs/12-interface-leitor.md`: interface simples em `/leitor` para testar compra, biblioteca e leitura
+ - `docs/13-moderacao-leitura.md`: moderação no painel, formato do download e prévia PDF/EPUB
++- `docs/14-leitura-retomada.md`: URL assinada, renderização PDF/EPUB e retomada automática de página/CFI
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index 88aeb97..ca7ac7a 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -68,6 +68,18 @@ const routes = {
+     tokens: [[0,&quot;leitor&quot;],[0,&quot;fflate.js&quot;]],
+     types: placeholder as Registry[&#x27;reader_panel.zip&#x27;][&#x27;types&#x27;],
+   },
++  &#x27;reader_panel.engine_asset&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/leitor/engine/:asset&#x27;,
++    tokens: [[0,&quot;leitor&quot;],[0,&quot;engine&quot;],[1,&quot;asset&quot;]],
++    types: placeholder as Registry[&#x27;reader_panel.engine_asset&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;reader_panel.pdf_asset&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/leitor/pdf-assets/:group/:asset&#x27;,
++    tokens: [[0,&quot;leitor&quot;],[0,&quot;pdf-assets&quot;],[1,&quot;group&quot;],[1,&quot;asset&quot;]],
++    types: placeholder as Registry[&#x27;reader_panel.pdf_asset&#x27;][&#x27;types&#x27;],
++  },
+   &#x27;reviews.public_index&#x27;: {
+     methods: [&quot;GET&quot;,&quot;HEAD&quot;],
+     pattern: &#x27;/api/v1/catalog/books/:id/reviews&#x27;,
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index e71025e..5e0d6e4 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -138,6 +138,32 @@ export interface Registry {
+       rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;zip&#x27;]&gt;&gt;&gt;
+     }
+   }
++  &#x27;reader_panel.engine_asset&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/leitor/engine/:asset&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { asset: ParamValue }
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;engineAsset&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;engineAsset&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;engineAsset&#x27;]&gt;&gt;&gt;
++    }
++  }
++  &#x27;reader_panel.pdf_asset&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/leitor/pdf-assets/:group/:asset&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue, ParamValue]
++      params: { group: ParamValue; asset: ParamValue }
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;pdfAsset&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;pdfAsset&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;pdfAsset&#x27;]&gt;&gt;&gt;
++    }
++  }
+   &#x27;reviews.public_index&#x27;: {
+     methods: [&quot;GET&quot;,&quot;HEAD&quot;]
+     pattern: &#x27;/api/v1/catalog/books/:id/reviews&#x27;
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index bfbe019..6ddc1bf 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -21,6 +21,8 @@ export interface ApiDefinition {
+     script: typeof routes[&#x27;reader_panel.script&#x27;]
+     epub: typeof routes[&#x27;reader_panel.epub&#x27;]
+     zip: typeof routes[&#x27;reader_panel.zip&#x27;]
++    engineAsset: typeof routes[&#x27;reader_panel.engine_asset&#x27;]
++    pdfAsset: typeof routes[&#x27;reader_panel.pdf_asset&#x27;]
+   }
+   reviews: {
+     publicIndex: typeof routes[&#x27;reviews.public_index&#x27;]
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 45cee3b..c69ec35 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -14,6 +14,8 @@ export type ScannedRoutes = {
+     &#x27;reader_panel.script&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.epub&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.zip&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;reader_panel.engine_asset&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;asset&#x27;: ParamValue} }
++    &#x27;reader_panel.pdf_asset&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;group&#x27;: ParamValue,&#x27;asset&#x27;: ParamValue} }
+     &#x27;reviews.public_index&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;catalog.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;catalog.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -82,6 +84,8 @@ export type ScannedRoutes = {
+     &#x27;reader_panel.script&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.epub&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.zip&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;reader_panel.engine_asset&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;asset&#x27;: ParamValue} }
++    &#x27;reader_panel.pdf_asset&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;group&#x27;: ParamValue,&#x27;asset&#x27;: ParamValue} }
+     &#x27;reviews.public_index&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;catalog.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;catalog.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -115,6 +119,8 @@ export type ScannedRoutes = {
+     &#x27;reader_panel.script&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.epub&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.zip&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;reader_panel.engine_asset&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;asset&#x27;: ParamValue} }
++    &#x27;reader_panel.pdf_asset&#x27;: { paramsTuple: [ParamValue,ParamValue]; params: {&#x27;group&#x27;: ParamValue,&#x27;asset&#x27;: ParamValue} }
+     &#x27;reviews.public_index&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;catalog.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;catalog.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+diff --git a/apps/backend/app/controllers/library_controller.ts b/apps/backend/app/controllers/library_controller.ts
+index 96caaaf..b636099 100644
+--- a/apps/backend/app/controllers/library_controller.ts
++++ b/apps/backend/app/controllers/library_controller.ts
+@@ -9,6 +9,7 @@ import { licenseResource } from &#x27;#transformers/license_transformer&#x27;
+ import { toBookResource } from &#x27;#transformers/book_transformer&#x27;
+ import { bookAccessValidator, listLibraryValidator } from &#x27;#validators/commerce&#x27;
+ import { CommerceError, commerceError } from &#x27;#exceptions/commerce_error&#x27;
++import ReadingProgressService from &#x27;#services/reading_progress_service&#x27;
+ 
+ async function resources(licenses: License[]) {
+   const books = licenses.length
+@@ -79,7 +80,22 @@ export default class LibraryController {
+   async access({ auth, params, response }: HttpContext) {
+     const { bookId } = await bookAccessValidator.validate(params)
+     try {
+-      return { data: await LibraryService.signedAccess(auth.getUserOrFail().id, bookId) }
++      const userId = auth.getUserOrFail().id
++      const access = await LibraryService.signedAccess(userId, bookId)
++      const progress = await ReadingProgressService.show(userId, bookId)
++      return {
++        data: {
++          ...access,
++          progress: progress
++            ? {
++                position: progress.position,
++                percentage: Number(progress.percentage),
++                lastDevice: progress.lastDevice,
++                updatedAt: progress.updatedAt.toUTC().toISO(),
++              }
++            : null,
++        },
++      }
+     } catch (error) {
+       return commerceError(response, error)
+     }
+diff --git a/apps/backend/app/controllers/reader_panel_controller.ts b/apps/backend/app/controllers/reader_panel_controller.ts
+index d10faf8..4a77eed 100644
+--- a/apps/backend/app/controllers/reader_panel_controller.ts
++++ b/apps/backend/app/controllers/reader_panel_controller.ts
+@@ -27,4 +27,37 @@ export default class ReaderPanelController {
+   zip({ response }: HttpContext) {
+     return this.asset(response, &#x27;vendor/fflate-0.8.2.js&#x27;, &#x27;text/javascript; charset=utf-8&#x27;)
+   }
++
++  async engineAsset({ params, response }: HttpContext) {
++    const assets: Record&lt;string, string&gt; = {
++      &#x27;reader-engine.js&#x27;: &#x27;reader-engine.js&#x27;,
++      &#x27;pdf.mjs&#x27;: &#x27;vendor/pdf.mjs&#x27;,
++      &#x27;pdf.worker.mjs&#x27;: &#x27;vendor/pdf.worker.mjs&#x27;,
++      &#x27;pdf.renderer.mjs&#x27;: &#x27;vendor/pdf.renderer.mjs&#x27;,
++      &#x27;epub.min.js&#x27;: &#x27;vendor/epub.min.js&#x27;,
++      &#x27;jszip.min.js&#x27;: &#x27;vendor/jszip.min.js&#x27;,
++    }
++    const file = assets[params.asset]
++    if (!file) return response.notFound()
++    return this.asset(response, file, &#x27;text/javascript; charset=utf-8&#x27;)
++  }
++
++  async pdfAsset({ params, response }: HttpContext) {
++    if (
++      ![&#x27;cmaps&#x27;, &#x27;standard_fonts&#x27;, &#x27;wasm&#x27;].includes(params.group) ||
++      !/^[a-zA-Z0-9][a-zA-Z0-9_.-]*\.(bcmap|pfb|ttf|wasm)$/.test(params.asset)
++    )
++      return response.notFound()
++    try {
++      const content = await readFile(
++        app.publicPath(`leitor/vendor/pdf-assets/${params.group}/${params.asset}`)
++      )
++      return response
++        .type(params.asset.endsWith(&#x27;.wasm&#x27;) ? &#x27;application/wasm&#x27; : &#x27;application/octet-stream&#x27;)
++        .send(content)
++    } catch (error) {
++      if ((error as NodeJS.ErrnoException).code === &#x27;ENOENT&#x27;) return response.notFound()
++      throw error
++    }
++  }
+ }
+diff --git a/apps/backend/app/services/library_service.ts b/apps/backend/app/services/library_service.ts
+index b097594..d944941 100644
+--- a/apps/backend/app/services/library_service.ts
++++ b/apps/backend/app/services/library_service.ts
+@@ -41,6 +41,6 @@ export default class LibraryService {
+         },
+       }
+     )
+-    return { url, expiresIn: 300 }
++    return { url, expiresIn: 300, format: book.format, serverTime: new Date().toISOString() }
+   }
+ }
+diff --git a/apps/backend/app/services/reading_progress_service.ts b/apps/backend/app/services/reading_progress_service.ts
+index f04f104..c294c0d 100644
+--- a/apps/backend/app/services/reading_progress_service.ts
++++ b/apps/backend/app/services/reading_progress_service.ts
+@@ -34,7 +34,7 @@ export default class ReadingProgressService {
+     userId: number,
+     bookId: number,
+     input: Infer&lt;typeof saveReadingProgressValidator&gt;
+-  ) {
++  ): Promise&lt;ReadingProgress&gt; {
+     return db.transaction(async (trx) =&gt; {
+       // Mesma ordem do comércio: dono antes de licença. Serializa também a primeira gravação
+       // e aguarda eventual reembolso, sem bloquear o KEY SHARE das FKs de auditoria.
+@@ -49,13 +49,30 @@ export default class ReadingProgressService {
+       await requireLicense(trx, userId, bookId)
+       // Sem filtrar books.status/deleted_at nem exigir arquivo em disco: a licença
+       // preserva o direito de leitura, mesmo se o catálogo ou o armazenamento mudar.
++      const capturedAt = input.capturedAt
++        ? DateTime.fromISO(input.capturedAt).toUTC()
++        : DateTime.utc()
++      if (!capturedAt.isValid || capturedAt.toMillis() &gt; Date.now() + 30000)
++        throw new CommerceError(
++          &#x27;INVALID_PROGRESS_TIME&#x27;,
++          &#x27;Horário de leitura inválido. Reabra o livro para sincronizar.&#x27;,
++          422
++        )
++      if (input.capturedAt) {
++        const existing = await ReadingProgress.query({ client: trx })
++          .where({ userId, bookId })
++          .forUpdate()
++          .first()
++        // Mantém a posição mais recente mesmo quando keepalive/autosave chegam fora de ordem.
++        if (existing &amp;&amp; capturedAt.toMillis() &lt;= existing.updatedAt.toMillis()) return existing
++      }
+       return ReadingProgress.updateOrCreate(
+         { userId, bookId },
+         {
+           position: input.position,
+           percentage: input.percentage.toFixed(2),
+           lastDevice: input.lastDevice,
+-          updatedAt: DateTime.utc(),
++          updatedAt: capturedAt,
+         },
+         { client: trx }
+       )
+diff --git a/apps/backend/app/validators/reading_progress.ts b/apps/backend/app/validators/reading_progress.ts
+index 1b1ad8b..2282495 100644
+--- a/apps/backend/app/validators/reading_progress.ts
++++ b/apps/backend/app/validators/reading_progress.ts
+@@ -8,4 +8,8 @@ export const saveReadingProgressValidator = vine.create({
+   position: vine.string().trim().minLength(1).maxLength(2048),
+   percentage: vine.number({ strict: true }).min(0).max(100).decimal([0, 2]),
+   lastDevice: vine.string().trim().minLength(1).maxLength(50),
++  capturedAt: vine
++    .string()
++    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)
++    .optional(),
+ })
+diff --git a/apps/backend/public/leitor/app.js b/apps/backend/public/leitor/app.js
+index 9c82a2b..8aa944e 100644
+--- a/apps/backend/public/leitor/app.js
++++ b/apps/backend/public/leitor/app.js
+@@ -20,8 +20,7 @@ const state = {
+   annotationLastPage: 1,
+   reviewPage: 1,
+   reviewLastPage: 1,
+-  viewerUrl: null,
+-  chapters: [],
++  reader: null,
+ }
+ const statuses = {
+   pending: &#x27;Pendente&#x27;,
+@@ -38,7 +37,7 @@ function notice(text = &#x27;&#x27;, error = false) {
+ }
+ 
+ function resetSession() {
+-  closeReading()
++  disposeReading()
+   state.token = null
+   state.version++
+   state.book = null
+@@ -112,6 +111,7 @@ async function run(action) {
+       button.disabled = false
+     })
+     updatePager()
++    readerControls()
+   }
+ }
+ 
+@@ -252,7 +252,7 @@ async function loadBook(id) {
+     &lt;p class=&quot;text&quot;&gt;${escapeHtml(book.synopsis)}&lt;/p&gt;&lt;p&gt;${book.pageCount} páginas · ${escapeHtml(book.language)} · &lt;span id=&quot;book-format&quot;&gt;${escapeHtml(book.format?.toUpperCase())}&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Média: ${book.averageRating === null ? &#x27;sem avaliações&#x27; : escapeHtml(book.averageRating) + &#x27; / 5&#x27;}&lt;/p&gt;
+     ${
+       library
+-        ? `&lt;div class=&quot;actions&quot;&gt;&lt;button type=&quot;button&quot; data-action=&quot;read&quot;&gt;Ler ${escapeHtml(book.format?.toUpperCase())} na página&lt;/button&gt;&lt;button type=&quot;button&quot; data-action=&quot;download&quot;&gt;Baixar ${escapeHtml(book.format?.toUpperCase())}&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;muted&quot;&gt;Um arquivo por livro, no formato anexado. As posições são informadas manualmente para testar.&lt;/p&gt;
++        ? `&lt;div class=&quot;actions&quot;&gt;&lt;button type=&quot;button&quot; data-action=&quot;read&quot;&gt;Ler ${escapeHtml(book.format?.toUpperCase())} na página&lt;/button&gt;&lt;button type=&quot;button&quot; data-action=&quot;download&quot;&gt;Baixar ${escapeHtml(book.format?.toUpperCase())}&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;muted&quot;&gt;A leitura retoma a posição salva e atualiza o progresso automaticamente.&lt;/p&gt;
+     &lt;div class=&quot;columns&quot;&gt;&lt;div&gt;&lt;form id=&quot;progress-form&quot;&gt;&lt;h2&gt;Progresso de leitura&lt;/h2&gt;&lt;label&gt;Posição atual&lt;input name=&quot;position&quot; maxlength=&quot;2048&quot; value=&quot;${escapeHtml(progress?.position)}&quot; required /&gt;&lt;/label&gt;&lt;label&gt;Percentual (0 a 100)&lt;input name=&quot;percentage&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.01&quot; value=&quot;${escapeHtml(progress?.percentage ?? 0)}&quot; required /&gt;&lt;/label&gt;&lt;label&gt;Dispositivo&lt;input name=&quot;lastDevice&quot; maxlength=&quot;50&quot; value=&quot;${escapeHtml(progress?.lastDevice || &#x27;web&#x27;)}&quot; required /&gt;&lt;/label&gt;&lt;button&gt;Salvar progresso&lt;/button&gt;&lt;/form&gt;
+     &lt;form id=&quot;review-form&quot; data-existing=&quot;${Boolean(review)}&quot;&gt;&lt;h2&gt;Minha avaliação&lt;/h2&gt;${review?.moderationStatus === &#x27;hidden&#x27; ? &#x27;&lt;p&gt;Esta avaliação está oculta pela moderação. Editar não a torna pública.&lt;/p&gt;&#x27; : &#x27;&#x27;}&lt;label&gt;Nota (1 a 5)&lt;input name=&quot;rating&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;5&quot; step=&quot;1&quot; value=&quot;${escapeHtml(review?.rating ?? 5)}&quot; required /&gt;&lt;/label&gt;&lt;label&gt;Comentário (opcional)&lt;textarea name=&quot;comment&quot; maxlength=&quot;1000&quot;&gt;${escapeHtml(review?.comment)}&lt;/textarea&gt;&lt;/label&gt;&lt;div class=&quot;actions&quot;&gt;&lt;button&gt;Salvar avaliação&lt;/button&gt;${review ? &#x27;&lt;button type=&quot;button&quot; class=&quot;danger&quot; data-action=&quot;delete-review&quot;&gt;Excluir avaliação&lt;/button&gt;&#x27; : &#x27;&#x27;}&lt;/div&gt;&lt;/form&gt;&lt;/div&gt;
+     &lt;div&gt;${annotationForm()}&lt;h2&gt;Minhas marcações&lt;/h2&gt;&lt;div id=&quot;annotations&quot; class=&quot;stack&quot;&gt;&lt;/div&gt;&lt;div id=&quot;annotation-pagination&quot; class=&quot;actions&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`
+@@ -321,56 +321,222 @@ async function downloadBook() {
+   notice(`Download de um arquivo ${format.toUpperCase()} iniciado.`)
+ }
+ 
+-function clearReading() {
+-  $(&#x27;#pdf-viewer&#x27;).removeAttribute(&#x27;src&#x27;)
+-  if (state.viewerUrl) URL.revokeObjectURL(state.viewerUrl)
+-  state.viewerUrl = null
+-  state.chapters = []
+-  $(&#x27;#epub-chapter&#x27;).innerHTML = &#x27;&#x27;
+-  $(&#x27;#epub-text&#x27;).textContent = &#x27;&#x27;
+-  $(&#x27;#reading-title&#x27;).textContent = &#x27;&#x27;
++function readingMessage(text, error = false) {
++  $(&#x27;#reading-error&#x27;).hidden = !error
++  $(error ? &#x27;#reading-error&#x27; : &#x27;#reading-status&#x27;).textContent = text
+ }
+ 
+-function closeReading() {
++function readerControls() {
++  const session = state.reader
++  $(&#x27;#reading-previous&#x27;).disabled = state.busy || !session?.engine || session.location?.atStart
++  $(&#x27;#reading-next&#x27;).disabled = state.busy || !session?.engine || session.location?.atEnd
++}
++
++function disposeReading() {
++  const session = state.reader
++  state.reader = null
++  if (session) {
++    clearTimeout(session.debounce)
++    clearInterval(session.interval)
++    if (session.engine) session.engine.destroy()
++    else session.controller?.abort()
++  }
+   if ($(&#x27;#reading-dialog&#x27;).open) $(&#x27;#reading-dialog&#x27;).close()
+-  clearReading()
++  $(&#x27;#epub-viewer&#x27;).innerHTML = &#x27;&#x27;
++  $(&#x27;#pdf-canvas&#x27;).width = 0
++  $(&#x27;#pdf-canvas&#x27;).height = 0
++  $(&#x27;#reading-chapter&#x27;).innerHTML = &#x27;&#x27;
+ }
+ 
+-function showChapter(index) {
+-  const chapter = state.chapters[index]
+-  if (chapter) $(&#x27;#epub-text&#x27;).textContent = `${chapter.title}\n\n${chapter.text}`
++async function saveReading(session = state.reader) {
++  if (!session?.location || session.version !== state.version || session !== state.reader) return
++  if (session.saving) {
++    await session.saving
++    return saveReading(session)
++  }
++  if (session.savedRevision === session.revision) return
++  const revision = session.revision
++  const location = session.location
++  session.saving = api(`library/${session.bookId}/progress`, {
++    method: &#x27;PUT&#x27;,
++    body: {
++      position: location.position,
++      percentage: location.percentage,
++      lastDevice: &#x27;web&#x27;,
++      ...(location.capturedAt ? { capturedAt: location.capturedAt } : {}),
++    },
++  })
++    .then(() =&gt; {
++      session.savedRevision = revision
++      if (session === state.reader) readingMessage(&#x27;Progresso salvo.&#x27;)
++    })
++    .catch((error) =&gt; {
++      if (session === state.reader) {
++        readingMessage(`Não foi possível salvar o progresso: ${error.message}`, true)
++        if ([401, 403, 404].includes(error.status)) {
++          disposeReading()
++          notice(error.message, true)
++        }
++      }
++      throw error
++    })
++    .finally(() =&gt; {
++      session.saving = null
++    })
++  return session.saving
++}
++
++function readerLocation(session, location) {
++  if (session !== state.reader || session.version !== state.version) return
++  session.lastCaptured = Math.max(Date.now() + session.clockOffset, (session.lastCaptured || 0) + 1)
++  location.capturedAt = new Date(session.lastCaptured).toISOString()
++  session.location = location
++  session.revision++
++  $(&#x27;#reading-position&#x27;).textContent = location.label
++  const form = $(&#x27;#progress-form&#x27;)
++  if (form) {
++    form.elements.position.value = location.position
++    form.elements.percentage.value = location.percentage
++    form.elements.lastDevice.value = &#x27;web&#x27;
++  }
++  if (location.page) {
++    $(&#x27;#reading-page&#x27;).value = location.page
++    $(&#x27;#reading-page&#x27;).max = location.total
++  }
++  readingMessage(&#x27;Salvando progresso…&#x27;)
++  clearTimeout(session.debounce)
++  session.debounce = setTimeout(() =&gt; {
++    void saveReading(session).catch(() =&gt; {})
++  }, 800)
++  readerControls()
++}
++
++async function closeReading() {
++  if (!state.reader) return disposeReading()
++  if (state.reader.opening) return disposeReading()
++  const session = state.reader
++  do {
++    await saveReading(session)
++  } while (session === state.reader &amp;&amp; session.savedRevision !== session.revision)
++  if (session === state.reader) disposeReading()
+ }
+ 
+ async function readBook() {
+-  const title = state.book.title
+-  const { blob, format, version } = await fetchBookFile()
+-  clearReading()
+-  if (format === &#x27;pdf&#x27;) {
+-    state.viewerUrl = URL.createObjectURL(blob)
+-    $(&#x27;#pdf-viewer&#x27;).src = state.viewerUrl
+-  } else {
+-    state.chapters = globalThis.OrelhaEpub.chapters(new Uint8Array(await blob.arrayBuffer()))
+-    if (version !== state.version) {
+-      clearReading()
+-      throw new Error(&#x27;A sessão mudou. Entre novamente.&#x27;)
++  const book = state.book
++  const version = state.version
++  const { data } = await api(`library/${book.id}/access`, { method: &#x27;POST&#x27; })
++  const url = new URL(data.url, location.origin)
++  if (
++    url.origin !== location.origin ||
++    url.pathname !== `/api/v1/library/${book.id}/file` ||
++    ![&#x27;pdf&#x27;, &#x27;epub&#x27;].includes(data.format)
++  )
++    throw new Error(&#x27;A API retornou uma abertura de leitura inesperada.&#x27;)
++  disposeReading()
++  const session = {
++    bookId: book.id,
++    version,
++    engine: null,
++    location: null,
++    revision: 0,
++    savedRevision: 0,
++    saving: null,
++    opening: true,
++    controller: new AbortController(),
++    clockOffset: data.serverTime ? Date.parse(data.serverTime) - Date.now() : 0,
++  }
++  state.reader = session
++  $(&#x27;#reading-title&#x27;).textContent = `${book.title} · ${data.format.toUpperCase()}`
++  $(&#x27;#pdf-viewer&#x27;).hidden = data.format !== &#x27;pdf&#x27;
++  $(&#x27;#epub-viewer&#x27;).hidden = data.format !== &#x27;epub&#x27;
++  $(&#x27;#reading-page-form&#x27;).hidden = data.format !== &#x27;pdf&#x27;
++  $(&#x27;#reading-chapter-label&#x27;).hidden = data.format !== &#x27;epub&#x27;
++  $(&#x27;#reading-position&#x27;).textContent = &#x27;&#x27;
++  readingMessage(&#x27;Abrindo pela URL assinada e retomando a leitura…&#x27;)
++  $(&#x27;#reading-dialog&#x27;).showModal()
++  $(&#x27;#close-reading&#x27;).disabled = false
++  try {
++    const pendingEngine = globalThis.OrelhaReader.open({
++      format: data.format,
++      url: url.href,
++      headers: { Authorization: `Bearer ${state.token}` },
++      position: data.progress?.position,
++      signal: session.controller.signal,
++      host: data.format === &#x27;pdf&#x27; ? $(&#x27;#pdf-viewer&#x27;) : $(&#x27;#epub-viewer&#x27;),
++      canvas: $(&#x27;#pdf-canvas&#x27;),
++      onLocation: (location) =&gt; readerLocation(session, location),
++      onWarning: (text) =&gt; readingMessage(text, true),
++    })
++    let engineDisposed = false
++    const discard = (engine) =&gt; {
++      if (!engineDisposed) {
++        engineDisposed = true
++        engine.destroy()
++      }
+     }
+-    if (!state.chapters.length)
+-      throw new Error(&#x27;Não há capítulos de texto disponíveis. Use o download.&#x27;)
+-    $(&#x27;#epub-chapter&#x27;).innerHTML = state.chapters
+-      .map((chapter, index) =&gt; `&lt;option value=&quot;${index}&quot;&gt;${escapeHtml(chapter.title)}&lt;/option&gt;`)
++    void pendingEngine
++      .then((engine) =&gt; {
++        if (session !== state.reader) discard(engine)
++      })
++      .catch(() =&gt; {})
++    const cancelled = new Promise((_, reject) =&gt; {
++      session.controller.signal.addEventListener(
++        &#x27;abort&#x27;,
++        () =&gt; reject(new Error(&#x27;Abertura cancelada.&#x27;)),
++        { once: true }
++      )
++    })
++    const engine = await Promise.race([pendingEngine, cancelled])
++    if (session !== state.reader || version !== state.version) {
++      discard(engine)
++      return
++    }
++    session.engine = { ...engine, destroy: () =&gt; discard(engine) }
++    session.opening = false
++    $(&#x27;#reading-chapter&#x27;).innerHTML = engine.chapters
++      .map(
++        (chapter) =&gt;
++          `&lt;option value=&quot;${escapeHtml(chapter.value)}&quot;&gt;${escapeHtml(chapter.title)}&lt;/option&gt;`
++      )
+       .join(&#x27;&#x27;)
+-    showChapter(0)
++    session.interval = setInterval(() =&gt; {
++      void saveReading(session).catch(() =&gt; {})
++    }, 10000)
++  } catch (error) {
++    if (session !== state.reader) return
++    disposeReading()
++    throw new Error(`Não foi possível abrir a leitura: ${error.message}`)
+   }
+-  $(&#x27;#pdf-viewer&#x27;).hidden = format !== &#x27;pdf&#x27;
+-  $(&#x27;#pdf-help&#x27;).hidden = format !== &#x27;pdf&#x27;
+-  $(&#x27;#epub-viewer&#x27;).hidden = format !== &#x27;epub&#x27;
+-  $(&#x27;#reading-title&#x27;).textContent = `${title} · ${format.toUpperCase()}`
+-  $(&#x27;#reading-dialog&#x27;).showModal()
+ }
+ 
+-$(&#x27;#close-reading&#x27;).addEventListener(&#x27;click&#x27;, closeReading)
+-$(&#x27;#reading-dialog&#x27;).addEventListener(&#x27;close&#x27;, clearReading)
+-$(&#x27;#epub-chapter&#x27;).addEventListener(&#x27;change&#x27;, (event) =&gt; showChapter(Number(event.target.value)))
++$(&#x27;#close-reading&#x27;).addEventListener(&#x27;click&#x27;, () =&gt;
++  state.reader?.opening ? disposeReading() : run(closeReading)
++)
++$(&#x27;#reading-dialog&#x27;).addEventListener(&#x27;cancel&#x27;, (event) =&gt; {
++  event.preventDefault()
++  if (state.reader?.opening) disposeReading()
++  else void run(closeReading)
++})
++$(&#x27;#reading-previous&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; run(() =&gt; state.reader?.engine.previous()))
++$(&#x27;#reading-next&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; run(() =&gt; state.reader?.engine.next()))
++$(&#x27;#reading-chapter&#x27;).addEventListener(&#x27;change&#x27;, (event) =&gt;
++  run(() =&gt; state.reader?.engine.go(event.target.value))
++)
++globalThis.addEventListener?.(&#x27;pagehide&#x27;, () =&gt; {
++  const session = state.reader
++  if (!session?.location || !state.token) return
++  void fetch(`/api/v1/library/${session.bookId}/progress`, {
++    method: &#x27;PUT&#x27;,
++    keepalive: true,
++    headers: { &#x27;Authorization&#x27;: `Bearer ${state.token}`, &#x27;Content-Type&#x27;: &#x27;application/json&#x27; },
++    body: JSON.stringify({
++      position: session.location.position,
++      percentage: session.location.percentage,
++      lastDevice: &#x27;web&#x27;,
++      capturedAt: session.location.capturedAt,
++    }),
++  }).catch(() =&gt; {})
++})
+ 
+ async function signIn(form, signup) {
+   const body = Object.fromEntries(new FormData(form))
+@@ -410,6 +576,7 @@ document.addEventListener(&#x27;submit&#x27;, (event) =&gt; {
+     if (formId === &#x27;search-form&#x27;) {
+       return loadList({ search: data.search.trim(), page: 1 })
+     }
++    if (formId === &#x27;reading-page-form&#x27;) return state.reader?.engine.go(Number(data.page))
+     const id = state.book.id
+     if (formId === &#x27;purchase-form&#x27;) {
+       await api(&#x27;orders&#x27;, {
+diff --git a/apps/backend/public/leitor/epub-reader.js b/apps/backend/public/leitor/epub-reader.js
+index 5cf1648..b3e4fbc 100644
+--- a/apps/backend/public/leitor/epub-reader.js
++++ b/apps/backend/public/leitor/epub-reader.js
+@@ -96,5 +96,30 @@ globalThis.OrelhaEpub = (() =&gt; {
+         return { title, text }
+       })
+   }
+-  return { chapters, unpack, resolvePath }
++  function prepare(bytes) {
++    // Reconstruir o ZIP limita também o trabalho posterior do JSZip: nenhum tamanho
++    // falsificado do arquivo original é reutilizado para descompressão no leitor.
++    chapters(bytes)
++    let total = 0
++    let count = 0
++    const files = fflate.unzipSync(bytes, {
++      filter(file) {
++        if (
++          ++count &gt; 1000 ||
++          /(^\/|\\|\u0000)/.test(file.name) ||
++          file.name.split(&#x27;/&#x27;).includes(&#x27;..&#x27;)
++        )
++          throw new Error(&#x27;O EPUB contém caminhos ou quantidade de arquivos não suportados.&#x27;)
++        if (file.compression === 0 &amp;&amp; file.size !== file.originalSize)
++          throw new Error(&#x27;Tamanhos ZIP inconsistentes.&#x27;)
++        const size = Math.max(file.size, file.originalSize)
++        total += size
++        if (size &gt; 20 * 1024 * 1024 || total &gt; 64 * 1024 * 1024)
++          throw new Error(&#x27;O EPUB descompactado excede o limite de leitura.&#x27;)
++        return true
++      },
++    })
++    return fflate.zipSync(files, { level: 0 })
++  }
++  return { chapters, unpack, resolvePath, prepare }
+ })()
+diff --git a/apps/backend/public/leitor/index.html b/apps/backend/public/leitor/index.html
+index ffdfa2b..7369e74 100644
+--- a/apps/backend/public/leitor/index.html
++++ b/apps/backend/public/leitor/index.html
+@@ -7,6 +7,9 @@
+     &lt;link rel=&quot;stylesheet&quot; href=&quot;/leitor/styles.css&quot; /&gt;
+     &lt;script src=&quot;/leitor/fflate.js&quot; defer&gt;&lt;/script&gt;
+     &lt;script src=&quot;/leitor/epub-reader.js&quot; defer&gt;&lt;/script&gt;
++    &lt;script src=&quot;/leitor/engine/jszip.min.js&quot; defer&gt;&lt;/script&gt;
++    &lt;script src=&quot;/leitor/engine/epub.min.js&quot; defer&gt;&lt;/script&gt;
++    &lt;script src=&quot;/leitor/engine/reader-engine.js&quot; defer&gt;&lt;/script&gt;
+     &lt;script src=&quot;/leitor/app.js&quot; defer&gt;&lt;/script&gt;
+   &lt;/head&gt;
+   &lt;body&gt;
+@@ -91,18 +94,34 @@
+         &lt;button id=&quot;close-reading&quot; type=&quot;button&quot; class=&quot;secondary&quot;&gt;Fechar leitura&lt;/button&gt;
+       &lt;/div&gt;
+       &lt;p class=&quot;muted&quot;&gt;
+-        A posição e o progresso continuam sendo salvos manualmente no formulário do livro.
++        Arquivo liberado por URL assinada de 5 minutos. O progresso é salvo durante a leitura e ao
++        fechar.
+       &lt;/p&gt;
+-      &lt;iframe id=&quot;pdf-viewer&quot; title=&quot;Leitura do PDF&quot; referrerpolicy=&quot;no-referrer&quot; hidden&gt;&lt;/iframe&gt;
+-      &lt;p id=&quot;pdf-help&quot; class=&quot;muted&quot; hidden&gt;
+-        Se o PDF não aparecer, use Baixar PDF na tela do livro ou abra esta página em um navegador
+-        com visualizador de PDF.
+-      &lt;/p&gt;
+-      &lt;section id=&quot;epub-viewer&quot; hidden&gt;
+-        &lt;label&gt;Capítulo&lt;select id=&quot;epub-chapter&quot;&gt;&lt;/select&gt;&lt;/label&gt;
+-        &lt;p class=&quot;muted&quot;&gt;Prévia de texto: imagens, estilos e links do EPUB não são carregados.&lt;/p&gt;
+-        &lt;article id=&quot;epub-text&quot; class=&quot;text&quot;&gt;&lt;/article&gt;
+-      &lt;/section&gt;
++      &lt;p id=&quot;reading-status&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;&lt;/p&gt;
++      &lt;p id=&quot;reading-error&quot; class=&quot;error&quot; role=&quot;alert&quot; hidden&gt;&lt;/p&gt;
++      &lt;div class=&quot;toolbar&quot;&gt;
++        &lt;button id=&quot;reading-previous&quot; type=&quot;button&quot;&gt;← Página anterior&lt;/button&gt;
++        &lt;span id=&quot;reading-position&quot;&gt;&lt;/span&gt;
++        &lt;button id=&quot;reading-next&quot; type=&quot;button&quot;&gt;Próxima página →&lt;/button&gt;
++      &lt;/div&gt;
++      &lt;form id=&quot;reading-page-form&quot; class=&quot;toolbar&quot; hidden&gt;
++        &lt;label
++          &gt;Página&lt;input
++            name=&quot;page&quot;
++            id=&quot;reading-page&quot;
++            type=&quot;number&quot;
++            min=&quot;1&quot;
++            step=&quot;1&quot;
++            required /&gt;&lt;/label
++        &gt;&lt;button&gt;Ir para página&lt;/button&gt;
++      &lt;/form&gt;
++      &lt;label id=&quot;reading-chapter-label&quot; hidden
++        &gt;Capítulo&lt;select id=&quot;reading-chapter&quot;&gt;&lt;/select
++      &gt;&lt;/label&gt;
++      &lt;div id=&quot;pdf-viewer&quot; hidden&gt;
++        &lt;canvas id=&quot;pdf-canvas&quot; aria-label=&quot;Página do livro PDF&quot;&gt;&lt;/canvas&gt;
++      &lt;/div&gt;
++      &lt;div id=&quot;epub-viewer&quot; hidden&gt;&lt;/div&gt;
+     &lt;/dialog&gt;
+   &lt;/body&gt;
+ &lt;/html&gt;
+diff --git a/apps/backend/public/leitor/styles.css b/apps/backend/public/leitor/styles.css
+index a191bb5..3c91cdd 100644
+--- a/apps/backend/public/leitor/styles.css
++++ b/apps/backend/public/leitor/styles.css
+@@ -205,9 +205,27 @@ summary {
+ }
+ #pdf-viewer {
+   width: 100%;
+-  height: 65vh;
++  min-height: 300px;
++  overflow: auto;
+   border: 0;
+ }
++#pdf-canvas {
++  display: block;
++  max-width: 100%;
++  margin: auto;
++}
++#epub-viewer {
++  width: 100%;
++  height: 520px;
++  overflow: hidden;
++}
++#reading-chapter-label {
++  margin-bottom: 1rem;
++}
++#reading-error {
++  background: #fff0eb;
++  padding: 0.75rem;
++}
+ #epub-text {
+   line-height: 1.9;
+   max-width: 70ch;
+diff --git a/apps/backend/public/leitor/vendor/README.md b/apps/backend/public/leitor/vendor/README.md
+index 9ed81c3..ec080a8 100644
+--- a/apps/backend/public/leitor/vendor/README.md
++++ b/apps/backend/public/leitor/vendor/README.md
+@@ -1,5 +1,17 @@
+ # fflate
+ 
++## Bibliotecas do leitor com retomada
++
++PDF.js `6.5.438` (Mozilla), epub.js `0.3.93` (Futurepress) e JSZip `3.10.2` foram
++obtidos dos respectivos pacotes no registro npm. As distribuições minificadas,
++worker, fontes, CMaps e WASM necessários são servidos localmente, sem CDN.
++Versões e SHA-256 dos 208 arquivos estão em `reader-libraries.json`.
++Licenças: `pdfjs-LICENSE.txt`, `epub-LICENSE.txt`, `jszip-LICENSE.md` e os arquivos
++de licença dos assets PDF nas respectivas pastas. Os arquivos de terceiros não
++foram editados; as regras de renderização/proteção ficam em `reader-engine.js`.
++
++## fflate
++
+ Distribuição UMD de **fflate 0.8.2**, obtida de `fflate@0.8.2` no registro npm. Nenhuma CDN é usada em execução.
+ 
+ - Fonte oficial: https://github.com/101arrowz/fflate
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 243804b..e44f8ca 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -27,6 +27,8 @@ router.get(&#x27;/leitor/styles.css&#x27;, [ReaderPanel, &#x27;styles&#x27;])
+ router.get(&#x27;/leitor/app.js&#x27;, [ReaderPanel, &#x27;script&#x27;])
+ router.get(&#x27;/leitor/epub-reader.js&#x27;, [ReaderPanel, &#x27;epub&#x27;])
+ router.get(&#x27;/leitor/fflate.js&#x27;, [ReaderPanel, &#x27;zip&#x27;])
++router.get(&#x27;/leitor/engine/:asset&#x27;, [ReaderPanel, &#x27;engineAsset&#x27;])
++router.get(&#x27;/leitor/pdf-assets/:group/:asset&#x27;, [ReaderPanel, &#x27;pdfAsset&#x27;])
+ 
+ router
+   .group(() =&gt; {
+diff --git a/apps/backend/tests/bootstrap.ts b/apps/backend/tests/bootstrap.ts
+index cce0702..7ae49e1 100644
+--- a/apps/backend/tests/bootstrap.ts
++++ b/apps/backend/tests/bootstrap.ts
+@@ -8,6 +8,7 @@ import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
+ import { authApiClient } from &#x27;@adonisjs/auth/plugins/api_client&#x27;
+ import { sessionApiClient } from &#x27;@adonisjs/session/plugins/api_client&#x27;
+ import type { Registry } from &#x27;../.adonisjs/client/registry/schema.d.ts&#x27;
++import { databaseCommand, truncateDatabase } from &#x27;./helpers/database.js&#x27;
+ 
+ /**
+  * This file is imported by the &quot;bin/test.ts&quot; entrypoint file
+@@ -41,7 +42,16 @@ export const plugins: Config[&#x27;plugins&#x27;] = [
+  * The teardown functions are executed after all the tests
+  */
+ export const runnerHooks: Required&lt;Pick&lt;Config, &#x27;setup&#x27; | &#x27;teardown&#x27;&gt;&gt; = {
+-  setup: [() =&gt; testUtils.db().migrate()],
++  setup: [
++    async () =&gt; {
++      // Uma suíte usa um banco isolado e não executa migrations concorrentes.
++      // Advisory locks por sessão não podem circular entre conexões do pool.
++      const args = [&#x27;--compact-output&#x27;, &#x27;--no-schema-generate&#x27;, &#x27;--disable-locks&#x27;]
++      await databaseCommand(&#x27;migration:run&#x27;, args)
++      await truncateDatabase()
++      return () =&gt; databaseCommand(&#x27;migration:reset&#x27;, args)
++    },
++  ],
+   teardown: [],
+ }
+ 
+diff --git a/apps/backend/tests/functional/annotations.spec.ts b/apps/backend/tests/functional/annotations.spec.ts
+index d9cc649..aa27087 100644
+--- a/apps/backend/tests/functional/annotations.spec.ts
++++ b/apps/backend/tests/functional/annotations.spec.ts
+@@ -1,7 +1,7 @@
+ import { randomUUID } from &#x27;node:crypto&#x27;
+ import { DateTime } from &#x27;luxon&#x27;
+ import { test } from &#x27;@japa/runner&#x27;
+-import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
+ import User from &#x27;#models/user&#x27;
+ import Book from &#x27;#models/book&#x27;
+@@ -83,7 +83,7 @@ async function grant(reader: User, title: Book) {
+ }
+ 
+ test.group(&#x27;Marcações e anotações | API&#x27;, (group) =&gt; {
+-  group.each.setup(() =&gt; testUtils.db().truncate())
++  group.each.setup(() =&gt; truncateDatabase())
+ 
+   test(&#x27;todas as operações exigem token, conta ativa e licença própria&#x27;, async ({ client }) =&gt; {
+     const title = await book()
+diff --git a/apps/backend/tests/functional/authors.spec.ts b/apps/backend/tests/functional/authors.spec.ts
+index f435dd3..9226747 100644
+--- a/apps/backend/tests/functional/authors.spec.ts
++++ b/apps/backend/tests/functional/authors.spec.ts
+@@ -4,7 +4,7 @@ import Author from &#x27;#models/author&#x27;
+ import User from &#x27;#models/user&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
+-import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
+ 
+ // URL ampla para permitir também requisições deliberadamente inválidas nos testes HTTP.
+ const baseUrl: string = &#x27;/api/v1/authors&#x27;
+@@ -44,7 +44,7 @@ function authorPage(response: { body: () =&gt; unknown }) {
+ }
+ 
+ test.group(&#x27;Autores | API&#x27;, (group) =&gt; {
+-  group.each.setup(() =&gt; testUtils.db().truncate())
++  group.each.setup(() =&gt; truncateDatabase())
+ 
+   test(&#x27;exige autenticação&#x27;, async ({ client }) =&gt; {
+     await expectStatus(client.get(baseUrl), 401)
+diff --git a/apps/backend/tests/functional/book_media.spec.ts b/apps/backend/tests/functional/book_media.spec.ts
+index 63af94d..1d68853 100644
+--- a/apps/backend/tests/functional/book_media.spec.ts
++++ b/apps/backend/tests/functional/book_media.spec.ts
+@@ -1,6 +1,6 @@
+ import { randomUUID } from &#x27;node:crypto&#x27;
+ import { test } from &#x27;@japa/runner&#x27;
+-import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
+ import User from &#x27;#models/user&#x27;
+@@ -54,7 +54,7 @@ async function fixtures(role: User[&#x27;role&#x27;] = &#x27;editor&#x27;) {
+ }
+ 
+ test.group(&#x27;Arquivos de livros | API&#x27;, (group) =&gt; {
+-  group.each.setup(() =&gt; testUtils.db().truncate())
++  group.each.setup(() =&gt; truncateDatabase())
+ 
+   test(&#x27;aceita EPUB e limpa formato pré-selecionado ao remover sem arquivo&#x27;, async ({
+     client,
+diff --git a/apps/backend/tests/functional/books.spec.ts b/apps/backend/tests/functional/books.spec.ts
+index efde5a2..7ba8552 100644
+--- a/apps/backend/tests/functional/books.spec.ts
++++ b/apps/backend/tests/functional/books.spec.ts
+@@ -7,7 +7,7 @@ import Category from &#x27;#models/category&#x27;
+ import Book from &#x27;#models/book&#x27;
+ import type { BookResource } from &#x27;#transformers/book_transformer&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
+-import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
+ 
+ const baseUrl: string = &#x27;/api/v1/books&#x27;
+ const payload = {
+@@ -54,7 +54,7 @@ function bookPage(response: { body: () =&gt; unknown }) {
+ }
+ 
+ test.group(&#x27;Livros | API&#x27;, (group) =&gt; {
+-  group.each.setup(() =&gt; testUtils.db().truncate())
++  group.each.setup(() =&gt; truncateDatabase())
+ 
+   test(&#x27;exige autenticação para acessar livros&#x27;, async ({ client }) =&gt; {
+     const response = await client.get(baseUrl)
+diff --git a/apps/backend/tests/functional/commerce.spec.ts b/apps/backend/tests/functional/commerce.spec.ts
+index f89250a..d47584d 100644
+--- a/apps/backend/tests/functional/commerce.spec.ts
++++ b/apps/backend/tests/functional/commerce.spec.ts
+@@ -1,7 +1,7 @@
+ import { randomUUID } from &#x27;node:crypto&#x27;
+ import { DateTime } from &#x27;luxon&#x27;
+ import { test } from &#x27;@japa/runner&#x27;
+-import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
+ import User from &#x27;#models/user&#x27;
+@@ -19,6 +19,10 @@ function entityId(response: { body: () =&gt; unknown }) {
+   return payload.data.id
+ }
+ 
++function progressPosition(response: { body: () =&gt; unknown }) {
++  return (response.body() as { data: { position: string } }).data.position
++}
++
+ async function user(role: User[&#x27;role&#x27;] = &#x27;reader&#x27;) {
+   return User.create({
+     fullName: &#x27;Teste de compra&#x27;,
+@@ -57,12 +61,83 @@ async function book(price = &#x27;29.90&#x27;, promoPrice: string | null = null) {
+ }
+ 
+ test.group(&#x27;Compra e biblioteca | API&#x27;, (group) =&gt; {
+-  group.each.setup(() =&gt; testUtils.db().truncate())
++  group.each.setup(() =&gt; truncateDatabase())
+   group.each.setup(() =&gt; {
+     const disk = drive.fake(&#x27;ebooks&#x27;)
+     return () =&gt; disk[Symbol.dispose]()
+   })
+ 
++  test(&#x27;abertura devolve URL de cinco minutos, formato e posição do próprio leitor&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const [reader, other, admin] = await Promise.all([user(), user(), user(&#x27;admin&#x27;)])
++    const title = await book()
++    await CommerceService.courtesy(admin, reader.id, title.id)
++    await CommerceService.courtesy(admin, other.id, title.id)
++    await client
++      .put(`/api/v1/library/${title.id}/progress`)
++      .loginAs(reader)
++      .json({ position: &#x27;12&#x27;, percentage: 40, lastDevice: &#x27;web&#x27; })
++    const access = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
++    access.assertStatus(200)
++    assert.equal(access.body().data.expiresIn, 300)
++    assert.equal(access.body().data.format, &#x27;pdf&#x27;)
++    assert.equal(access.body().data.progress.position, &#x27;12&#x27;)
++    assert.equal(access.body().data.progress.percentage, 40)
++    assert.include(access.body().data.url, &#x27;signature=&#x27;)
++    const ownOther = await client.post(`/api/v1/library/${title.id}/access`).loginAs(other)
++    assert.isNull(ownOther.body().data.progress)
++    const unsignedUser = await client.get(access.body().data.url)
++    unsignedUser.assertStatus(401)
++    const otherUser = await client.get(access.body().data.url).loginAs(other)
++    otherUser.assertStatus(403)
++  })
++
++  test(&#x27;progresso atrasado não sobrescreve posição capturada mais recentemente&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const [reader, admin] = await Promise.all([user(), user(&#x27;admin&#x27;)])
++    const title = await book()
++    await CommerceService.courtesy(admin, reader.id, title.id)
++    const latest = DateTime.utc().minus({ seconds: 2 }).toISO()!
++    const older = DateTime.utc().minus({ seconds: 5 }).toISO()!
++    const path = `/api/v1/library/${title.id}/progress`
++    const current = await client
++      .put(path)
++      .loginAs(reader)
++      .json({ position: &#x27;12&#x27;, percentage: 40, lastDevice: &#x27;web&#x27;, capturedAt: latest })
++    current.assertStatus(200)
++    const delayed = await client
++      .put(path)
++      .loginAs(reader)
++      .json({ position: &#x27;3&#x27;, percentage: 10, lastDevice: &#x27;web&#x27;, capturedAt: older })
++    delayed.assertStatus(200)
++    assert.equal(progressPosition(delayed), &#x27;12&#x27;)
++    const repeated = await client
++      .put(path)
++      .loginAs(reader)
++      .json({ position: &#x27;2&#x27;, percentage: 5, lastDevice: &#x27;web&#x27;, capturedAt: latest })
++    assert.equal(progressPosition(repeated), &#x27;12&#x27;)
++    const future = await client
++      .put(path)
++      .loginAs(reader)
++      .json({
++        position: &#x27;1&#x27;,
++        percentage: 0,
++        lastDevice: &#x27;web&#x27;,
++        capturedAt: DateTime.utc().plus({ minutes: 1 }).toISO(),
++      })
++    future.assertStatus(422)
++    const manual = await client
++      .put(path)
++      .loginAs(reader)
++      .json({ position: &#x27;8&#x27;, percentage: 25, lastDevice: &#x27;mobile&#x27; })
++    manual.assertStatus(200)
++    assert.equal(progressPosition(manual), &#x27;8&#x27;)
++  })
++
+   test(&#x27;lock do dono é compatível com leitura de FK de auditoria concorrente&#x27;, async ({
+     assert,
+   }) =&gt; {
+diff --git a/apps/backend/tests/functional/reader_panel.spec.ts b/apps/backend/tests/functional/reader_panel.spec.ts
+index 6bdd8bf..09d0fa0 100644
+--- a/apps/backend/tests/functional/reader_panel.spec.ts
++++ b/apps/backend/tests/functional/reader_panel.spec.ts
+@@ -20,6 +20,19 @@ test(&#x27;Leitor | entrega página e assets sem expor os recursos pessoais&#x27;, async (
+     scriptAsset.assertStatus(200)
+     assert.include(scriptAsset.header(&#x27;content-type&#x27;), &#x27;javascript&#x27;)
+   }
++  for (const asset of [
++    &#x27;reader-engine.js&#x27;,
++    &#x27;epub.min.js&#x27;,
++    &#x27;jszip.min.js&#x27;,
++    &#x27;pdf.mjs&#x27;,
++    &#x27;pdf.worker.mjs&#x27;,
++  ]) {
++    const library = await client.get(`/leitor/engine/${asset}`)
++    library.assertStatus(200)
++    assert.include(library.header(&#x27;content-type&#x27;), &#x27;javascript&#x27;)
++  }
++  const invalidAsset = await client.get(&#x27;/leitor/engine/unknown.js&#x27;)
++  invalidAsset.assertStatus(404)
+   for (const path of [
+     &#x27;library&#x27;,
+     &#x27;orders&#x27;,
+diff --git a/apps/backend/tests/functional/reading_progress.spec.ts b/apps/backend/tests/functional/reading_progress.spec.ts
+index 93e3174..0351cd3 100644
+--- a/apps/backend/tests/functional/reading_progress.spec.ts
++++ b/apps/backend/tests/functional/reading_progress.spec.ts
+@@ -1,7 +1,7 @@
+ import { randomUUID } from &#x27;node:crypto&#x27;
+ import { DateTime } from &#x27;luxon&#x27;
+ import { test } from &#x27;@japa/runner&#x27;
+-import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
+ import User from &#x27;#models/user&#x27;
+ import Book from &#x27;#models/book&#x27;
+@@ -64,7 +64,7 @@ async function grant(reader: User, title: Book) {
+ }
+ 
+ test.group(&#x27;Progresso de leitura | API&#x27;, (group) =&gt; {
+-  group.each.setup(() =&gt; testUtils.db().truncate())
++  group.each.setup(() =&gt; truncateDatabase())
+ 
+   test(&#x27;exige autenticação, conta ativa e parâmetros válidos&#x27;, async ({ client }) =&gt; {
+     const title = await book()
+diff --git a/apps/backend/tests/functional/reviews.spec.ts b/apps/backend/tests/functional/reviews.spec.ts
+index e432426..ae67e9b 100644
+--- a/apps/backend/tests/functional/reviews.spec.ts
++++ b/apps/backend/tests/functional/reviews.spec.ts
+@@ -1,7 +1,7 @@
+ import { randomUUID } from &#x27;node:crypto&#x27;
+ import { DateTime } from &#x27;luxon&#x27;
+ import { test } from &#x27;@japa/runner&#x27;
+-import testUtils from &#x27;@adonisjs/core/services/test_utils&#x27;
++import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
+ import User from &#x27;#models/user&#x27;
+ import Book from &#x27;#models/book&#x27;
+@@ -66,7 +66,7 @@ async function average(title: Book) {
+ }
+ 
+ test.group(&#x27;Avaliações | API&#x27;, (group) =&gt; {
+-  group.each.setup(() =&gt; testUtils.db().truncate())
++  group.each.setup(() =&gt; truncateDatabase())
+ 
+   test(&#x27;CRUD próprio, nota média e unicidade por leitor/livro&#x27;, async ({ client, assert }) =&gt; {
+     const reader = await user()
+diff --git a/apps/backend/tests/unit/reader_panel.spec.ts b/apps/backend/tests/unit/reader_panel.spec.ts
+index b9e1636..681fca5 100644
+--- a/apps/backend/tests/unit/reader_panel.spec.ts
++++ b/apps/backend/tests/unit/reader_panel.spec.ts
+@@ -2,6 +2,50 @@ import { readFile } from &#x27;node:fs/promises&#x27;
+ import { runInNewContext } from &#x27;node:vm&#x27;
+ import { test } from &#x27;@japa/runner&#x27;
+ 
++test(&#x27;Leitor | pode cancelar abertura pendente sem abrir engine tardio ou gravar progresso&#x27;, async ({
++  assert,
++}) =&gt; {
++  const requests: string[] = []
++  const h = await harness(async (url) =&gt; {
++    requests.push(url)
++    return {
++      status: 200,
++      ok: true,
++      json: async () =&gt; ({
++        data: { url: &#x27;/api/v1/library/1/file?signature=curta&#x27;, format: &#x27;pdf&#x27;, progress: null },
++      }),
++    }
++  })
++  Object.assign(h.state, { token: &#x27;teste&#x27;, book: { id: 1, title: &#x27;Lento&#x27; } })
++  let finish: any
++  let signal: AbortSignal
++  let destroyed = false
++  h.context.OrelhaReader = {
++    open: (options: any) =&gt; {
++      signal = options.signal
++      return new Promise((resolve) =&gt; {
++        finish = resolve
++      })
++    },
++  }
++  const opening = h.readBook()
++  await new Promise(setImmediate)
++  assert.isTrue(h.state.reader.opening)
++  await h.closeReading()
++  assert.isTrue(signal!.aborted)
++  await opening
++  finish({
++    chapters: [],
++    destroy() {
++      destroyed = true
++    },
++  })
++  await new Promise(setImmediate)
++  assert.isTrue(destroyed)
++  assert.isNull(h.state.reader)
++  assert.lengthOf(requests, 1)
++})
++
+ async function harness(fetch: (...args: any[]) =&gt; Promise&lt;any&gt;, formData: any = FormData) {
+   const source = await readFile(new URL(&#x27;../../public/leitor/app.js&#x27;, import.meta.url), &#x27;utf8&#x27;)
+   const elements = new Map()
+@@ -20,6 +64,17 @@ async function harness(fetch: (...args: any[]) =&gt; Promise&lt;any&gt;, formData: any =
+           reset() {},
+           focus() {},
+           addEventListener() {},
++          showModal() {
++            this.open = true
++          },
++          close() {
++            this.open = false
++          },
++          elements: {
++            position: { value: &#x27;&#x27; },
++            percentage: { value: &#x27;&#x27; },
++            lastDevice: { value: &#x27;&#x27; },
++          },
+         })
+       return elements.get(selector)
+     },
+@@ -33,10 +88,15 @@ async function harness(fetch: (...args: any[]) =&gt; Promise&lt;any&gt;, formData: any =
+     URL,
+     URLSearchParams,
+     FormData: formData,
++    AbortController,
++    setTimeout,
++    clearTimeout,
++    setInterval,
++    clearInterval,
+     confirm: () =&gt; true,
+   }
+   runInNewContext(
+-    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook };`,
++    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook, closeReading, saveReading };`,
+     context
+   )
+   return { ...context.harness, document, handlers, context }
+@@ -68,6 +128,88 @@ test(&#x27;Leitor | 401 atual limpa dados pessoais e 401 antigo não apaga sessão no
+   assert.equal(h.document.querySelector(&#x27;#records&#x27;).innerHTML, &#x27;&#x27;)
+ })
+ 
++test(&#x27;Leitor | abertura usa URL curta e posição da API; fechar salva posição antes de destruir leitor&#x27;, async ({
++  assert,
++}) =&gt; {
++  const requests: any[] = []
++  const h = await harness(async (url, options) =&gt; {
++    requests.push({ url, ...options })
++    return {
++      status: 200,
++      ok: true,
++      json: async () =&gt; ({
++        data: {
++          url: &#x27;/api/v1/library/1/file?signature=curta&#x27;,
++          expiresIn: 300,
++          format: &#x27;pdf&#x27;,
++          progress: { position: &#x27;2&#x27;, percentage: 50 },
++        },
++      }),
++    }
++  })
++  Object.assign(h.state, { token: &#x27;token-sintetico&#x27;, book: { id: 1, title: &#x27;Teste&#x27; } })
++  let engineOptions: any
++  let destroyed = false
++  h.context.OrelhaReader = {
++    open: async (options: any) =&gt; {
++      engineOptions = options
++      options.onLocation({ position: &#x27;2&#x27;, percentage: 50, label: &#x27;Página 2 de 4&#x27; })
++      return {
++        chapters: [],
++        destroy: () =&gt; {
++          destroyed = true
++        },
++      }
++    },
++  }
++  await h.readBook()
++  assert.equal(engineOptions.position, &#x27;2&#x27;)
++  assert.include(engineOptions.url, &#x27;signature=curta&#x27;)
++  assert.equal(engineOptions.headers.Authorization, &#x27;Bearer token-sintetico&#x27;)
++  assert.notInclude(engineOptions.url, &#x27;token-sintetico&#x27;)
++  await h.closeReading()
++  assert.equal(requests[1].url, &#x27;/api/v1/library/1/progress&#x27;)
++  assert.equal(requests[1].method, &#x27;PUT&#x27;)
++  assert.equal(JSON.parse(requests[1].body).position, &#x27;2&#x27;)
++  assert.equal(JSON.parse(requests[1].body).percentage, 50)
++  assert.isTrue(destroyed)
++  assert.isNull(h.state.reader)
++})
++
++test(&#x27;Leitor | progresso novo espera a gravação anterior e fechar confirma a última posição&#x27;, async ({
++  assert,
++}) =&gt; {
++  const requests: any[] = []
++  const responses: any[] = []
++  const h = await harness(async (_url, options) =&gt; {
++    requests.push(JSON.parse(options.body))
++    return new Promise((resolve) =&gt; responses.push(resolve))
++  })
++  h.state.token = &#x27;sessao&#x27;
++  const session = {
++    bookId: 1,
++    version: h.state.version,
++    revision: 1,
++    savedRevision: 0,
++    location: { position: &#x27;2&#x27;, percentage: 50 },
++    engine: { destroy() {} },
++  }
++  h.state.reader = session
++  const closing = h.closeReading()
++  session.location = { position: &#x27;3&#x27;, percentage: 75 }
++  session.revision = 2
++  assert.lengthOf(requests, 1)
++  responses[0]({ status: 200, ok: true, json: async () =&gt; ({}) })
++  await new Promise(setImmediate)
++  assert.lengthOf(requests, 2)
++  assert.equal(requests[0].position, &#x27;2&#x27;)
++  assert.equal(requests[1].position, &#x27;3&#x27;)
++  responses[1]({ status: 200, ok: true, json: async () =&gt; ({}) })
++  await closing
++  assert.equal(session.savedRevision, 2)
++  assert.isNull(h.state.reader)
++})
++
+ test(&#x27;Leitor | um único arquivo no formato atual da resposta, mesmo com cadastro antigo na tela&#x27;, async ({
+   assert,
+ }) =&gt; {
+diff --git a/docs/09-progresso-leitura.md b/docs/09-progresso-leitura.md
+index 7746f10..8deb9a6 100644
+--- a/docs/09-progresso-leitura.md
++++ b/docs/09-progresso-leitura.md
+@@ -1,8 +1,8 @@
+ # Progresso de leitura
+ 
+ A API salva a posição e o percentual de leitura de um livro para o usuário
+-autenticado. Um par livro/usuário possui somente um registro. O painel atual
+-continua sendo administrativo; esta etapa não inclui uma tela de leitura.
++autenticado. Um par livro/usuário possui somente um registro. A interface de leitura
++atual retoma página/CFI e salva automaticamente; consulte [leitura com retomada](14-leitura-retomada.md).
+ 
+ ## Preparar no Codespaces
+ 
+@@ -58,7 +58,7 @@ O corpo completo de PUT possui três campos obrigatórios:
+   Pode representar uma página (`&quot;12&quot;`) ou CFI de EPUB
+   (`&quot;epubcfi(/6/2[chapter1]!/4/2/1:0)&quot;`). É uma localização opaca: a API armazena
+   o texto, sem verificar se a página/CFI existe no arquivo. Essa interpretação
+-  pertence à integração com o leitor visual futuro.
++  pertence à integração com o leitor visual.
+ - `percentage`: número JSON de 0 a 100, inclusive, com até duas casas decimais.
+   `&quot;40&quot;`, como string, não é aceito. Retornar de 50 para 10 é permitido para reler.
+ - `lastDevice`: texto de 1 a 50 caracteres depois de aparar espaços. Exemplos:
+@@ -69,20 +69,24 @@ Usuário vem do token e livro vem da rota. Enviar `userId`, `bookId`, `id` ou
+ `updatedAt` no corpo não troca a identidade, o livro nem o horário do registro.
+ GET e PUT enviam `Cache-Control: private, no-store`.
+ 
++Há também o campo opcional `capturedAt`: instante UTC ISO com milissegundos,
++como `2026-11-10T12:00:00.123Z`. A API rejeita datas inválidas e mais de 30 segundos
++no futuro. O leitor web usa o relógio do servidor informado na abertura para
++gerar esse instante quando a página muda.
++
+ ## Última gravação e acesso
+ 
+-A última gravação processada pelo servidor prevalece (*last write wins*), sem
+-priorizar o maior percentual. As operações de salvamento do mesmo usuário são
++Com `capturedAt`, prevalece a posição capturada mais recentemente; uma requisição
++antiga/duplicada que chegue depois retorna o estado atual sem sobrescrevê-lo.
++Sem esse campo, mantém-se a última gravação processada pelo servidor. Não se
++prioriza o maior percentual. As operações de salvamento do mesmo usuário são
+ serializadas na mesma ordem de locks usada em pedidos/licenças. Após aguardar uma
+ revogação concorrente, a gravação revalida a licença antes de salvar. A unicidade
+ do banco também impede dois progressos para o mesmo par livro/usuário.
+ 
+-`updatedAt` é gerado no servidor e serializado em UTC. A coluna guarda
+-milissegundos, em vez da precisão de segundos do diagrama. O cliente não escolhe
+-esse horário. Não há sincronização offline por data do aparelho: um envio antigo
+-que chegar depois pode substituir a posição mais recente, conforme essa regra.
+-O leitor futuro deve evitar envios simultâneos desnecessários e agrupar o
+-salvamento de posição, percentual e dispositivo em um único PUT.
++`updatedAt` usa o instante `capturedAt` validado ou o horário do servidor quando
++o campo é omitido, serializado em UTC e com milissegundos. O cliente visual também
++serializa seus autosaves e agrupa posição, percentual e dispositivo em um único PUT.
+ 
+ Sem licença ativa, ambos retornam `404 LIBRARY_BOOK_NOT_FOUND`, mesmo se o livro
+ existir ou houver progresso antigo. Revogação/reembolso bloqueia leitura e escrita
+diff --git a/docs/12-interface-leitor.md b/docs/12-interface-leitor.md
+index b0d9cfa..3ed819a 100644
+--- a/docs/12-interface-leitor.md
++++ b/docs/12-interface-leitor.md
+@@ -18,7 +18,7 @@ O catálogo depende de livros publicados pelo painel de gestão, com os arquivos
+ 
+ ## Limites desta etapa
+ 
+-Interface simples em HTML/CSS/JavaScript. PDF usa o visualizador nativo do navegador (quando disponível). EPUB tem prévia do texto dos capítulos, usando a biblioteca fflate distribuída localmente; imagens, estilos e scripts do livro não são carregados. As posições e o progresso continuam manuais. A compra usa um livro por pedido; a API continua aceitando múltiplos livros. Moderação está no painel de gestão; reembolso e concessão/revogação de licenças continuam nas APIs administrativas. Nenhuma regra de domínio foi alterada.
++Interface simples em HTML/CSS/JavaScript. A leitura agora usa PDF.js/epub.js pela URL assinada, retoma página/CFI e salva progresso automaticamente; consulte [leitura e retomada](14-leitura-retomada.md). A compra usa um livro por pedido; a API continua aceitando múltiplos livros. Moderação está no painel de gestão; reembolso e concessão/revogação de licenças continuam nas APIs administrativas.
+ 
+ O token fica na memória da aba, não é gravado em localStorage/cookies e é enviado no cabeçalho Authorization. Recarregar exige novo login. Sair revoga o token atual na API e limpa os dados da tela. O download obtém um link assinado e baixa com Bearer; a interface rejeita outra origem ou rota inesperada. As APIs continuam responsáveis por autenticação, permissões e licença ativa.
+ 
+diff --git a/docs/13-moderacao-leitura.md b/docs/13-moderacao-leitura.md
+index feecfca..61f7d73 100644
+--- a/docs/13-moderacao-leitura.md
++++ b/docs/13-moderacao-leitura.md
+@@ -1,5 +1,7 @@
+ # Moderação visual e leitura simples
+ 
++**Atualização:** a parte de leitura descrita nesta etapa foi substituída por PDF.js/epub.js com retomada e salvamento automático. Consulte [leitura com retomada](14-leitura-retomada.md). A moderação abaixo continua atual.
++
+ ## Moderação
+ 
+ Abra `/painel`. Administrador (`admin`) vê catálogo e moderação; editor (`editor`) vê catálogo; atendimento (`support`) vê apenas moderação. Leitor continua em `/leitor`.
+diff --git a/docs/orelha/README.md b/docs/orelha/README.md
+index a6ebc51..ede300b 100644
+--- a/docs/orelha/README.md
++++ b/docs/orelha/README.md
+@@ -50,6 +50,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido
+ - Avaliações têm [resultados de verificação](reviews/avaliacoes/VERIFICACAO.md) e [revisão Git/Graphify](reviews/avaliacoes/review.html).
+ - Interface do leitor tem [guia de uso](../12-interface-leitor.md), [verificação](reviews/interface-leitor/VERIFICACAO.md) e [revisão Git/Graphify](reviews/interface-leitor/review.html).
+ - Moderação e leitura têm [guia de uso](../13-moderacao-leitura.md), [verificação](reviews/moderacao-leitura/VERIFICACAO.md) e [revisão Git/Graphify](reviews/moderacao-leitura/review.html).
++- Leitura com retomada tem [guia](../14-leitura-retomada.md), [verificação](reviews/leitura-retomada/VERIFICACAO.md) e [revisão Git/Graphify](reviews/leitura-retomada/review.html).
+ - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
+ - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
+ - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.
+--- /dev/null
++++ b/apps/backend/public/leitor/reader-engine.js
+@@ -0,0 +1,221 @@
++/* global ePub */
++globalThis.OrelhaReader = (() =&gt; {
++  const clampPage = (position, total) =&gt;
++    Math.max(1, Math.min(total, Number.isInteger(Number(position)) ? Number(position) : 1))
++
++  function protectChapter(document) {
++    for (const node of document.querySelectorAll(
++      &#x27;script, iframe, object, embed, form, base, meta[http-equiv]&#x27;
++    ))
++      node.remove()
++    const namespace = document.documentElement.namespaceURI || &#x27;http://www.w3.org/1999/xhtml&#x27;
++    let head = document.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;head&#x27;)[0]
++    if (!head) {
++      head = document.createElementNS(namespace, &#x27;head&#x27;)
++      document.documentElement.prepend(head)
++    }
++    const meta = document.createElementNS(namespace, &#x27;meta&#x27;)
++    meta.setAttribute(&#x27;http-equiv&#x27;, &#x27;Content-Security-Policy&#x27;)
++    meta.setAttribute(
++      &#x27;content&#x27;,
++      &quot;default-src &#x27;none&#x27;; script-src &#x27;none&#x27;; style-src &#x27;unsafe-inline&#x27; blob: data:; img-src blob: data:; font-src blob: data:; media-src blob: data:; connect-src &#x27;none&#x27;; base-uri &#x27;none&#x27;; form-action &#x27;none&#x27;&quot;
++    )
++    head.prepend(meta)
++    for (const node of document.querySelectorAll(&#x27;*&#x27;)) {
++      for (const attr of [...node.attributes]) {
++        if (attr.name.toLowerCase().startsWith(&#x27;on&#x27;)) node.removeAttribute(attr.name)
++      }
++    }
++  }
++
++  async function pdf(options) {
++    const library = options.pdfLibrary || (await import(&#x27;/leitor/engine/pdf.mjs&#x27;))
++    if (options.signal?.aborted) throw new Error(&#x27;Abertura cancelada.&#x27;)
++    library.GlobalWorkerOptions.workerSrc = &#x27;/leitor/engine/pdf.worker.mjs&#x27;
++    const task = library.getDocument({
++      url: options.url,
++      httpHeaders: options.headers,
++      withCredentials: false,
++      isEvalSupported: false,
++      cMapUrl: &#x27;/leitor/pdf-assets/cmaps/&#x27;,
++      cMapPacked: true,
++      standardFontDataUrl: &#x27;/leitor/pdf-assets/standard_fonts/&#x27;,
++      wasmUrl: &#x27;/leitor/pdf-assets/wasm/&#x27;,
++    })
++    let document
++    let destroyed = false
++    let page = 1
++    options.signal?.addEventListener(
++      &#x27;abort&#x27;,
++      () =&gt; {
++        destroyed = true
++        void task.destroy()
++      },
++      { once: true }
++    )
++    try {
++      document = await task.promise
++      async function display(position) {
++        if (destroyed) return
++        page = clampPage(position, document.numPages)
++        const leaf = await document.getPage(page)
++        const initial = leaf.getViewport({ scale: 1 })
++        const width = Math.max(250, Math.min(options.host.clientWidth - 16, 1000))
++        const scale = width / initial.width
++        const viewport = leaf.getViewport({ scale })
++        const ratio = Math.min(globalThis.devicePixelRatio || 1, 2)
++        const canvas = options.canvas
++        canvas.width = Math.floor(viewport.width * ratio)
++        canvas.height = Math.floor(viewport.height * ratio)
++        canvas.style.width = `${viewport.width}px`
++        canvas.style.height = `${viewport.height}px`
++        await leaf.render({
++          canvas,
++          canvasContext: canvas.getContext(&#x27;2d&#x27;),
++          viewport,
++          transform: ratio === 1 ? null : [ratio, 0, 0, ratio, 0, 0],
++        }).promise
++        if (!destroyed)
++          options.onLocation({
++            position: String(page),
++            percentage: Number(((page / document.numPages) * 100).toFixed(2)),
++            label: `Página ${page} de ${document.numPages}`,
++            atStart: page === 1,
++            atEnd: page === document.numPages,
++            page,
++            total: document.numPages,
++          })
++      }
++      await display(options.position)
++      return {
++        next: () =&gt; display(page + 1),
++        previous: () =&gt; display(page - 1),
++        go: display,
++        chapters: [],
++        destroy() {
++          destroyed = true
++          void task.destroy()
++        },
++      }
++    } catch (error) {
++      void task.destroy()
++      throw error
++    }
++  }
++
++  async function epub(options) {
++    if (options.signal?.aborted) throw new Error(&#x27;Abertura cancelada.&#x27;)
++    let rendition
++    let destroyed = false
++    const book = ePub(undefined, {
++      replacements: &#x27;blobUrl&#x27;,
++      requestMethod: async (url) =&gt; {
++        if (new URL(url, location.origin).href !== options.url)
++          throw new Error(&#x27;O leitor bloqueou uma origem inesperada.&#x27;)
++        const response = await fetch(options.url, {
++          headers: options.headers,
++          cache: &#x27;no-store&#x27;,
++          redirect: &#x27;error&#x27;,
++          signal: options.signal,
++        })
++        if (!response.ok)
++          throw new Error(
++            `Não foi possível abrir o EPUB (HTTP ${response.status}). Reabra o livro para renovar a URL.`
++          )
++        const bytes = new Uint8Array(await response.arrayBuffer())
++        if (bytes.length &gt; 20 * 1024 * 1024)
++          throw new Error(&#x27;O arquivo excede o limite de leitura.&#x27;)
++        return globalThis.OrelhaEpub.prepare(bytes).buffer
++      },
++    })
++    book.spine.hooks.content.register(protectChapter)
++    options.signal?.addEventListener(
++      &#x27;abort&#x27;,
++      () =&gt; {
++        destroyed = true
++        rendition?.destroy()
++        book.destroy()
++      },
++      { once: true }
++    )
++    try {
++      await book.open(options.url, &#x27;epub&#x27;)
++      if (destroyed) throw new Error(&#x27;Abertura cancelada.&#x27;)
++      rendition = book.renderTo(options.host, {
++        width: &#x27;100%&#x27;,
++        height: 520,
++        flow: &#x27;paginated&#x27;,
++        spread: &#x27;none&#x27;,
++        allowScriptedContent: false,
++        allowPopups: false,
++      })
++      rendition.hooks.content.register((contents) =&gt; {
++        contents.document.addEventListener(
++          &#x27;click&#x27;,
++          (event) =&gt; {
++            if (event.target.closest(&#x27;a&#x27;)) event.preventDefault()
++          },
++          true
++        )
++      })
++      function located(location) {
++        if (destroyed || !location?.start?.cfi) return
++        const start = location.start
++        const total = Math.max(1, book.spine.length)
++        const page = start.displayed?.page || 1
++        const pages = start.displayed?.total || 1
++        const percentage = location.atEnd
++          ? 100
++          : Math.min(100, ((start.index + (page - 1) / pages) / total) * 100)
++        options.onLocation({
++          position: start.cfi,
++          percentage: Number(percentage.toFixed(2)),
++          label: `Capítulo ${start.index + 1} de ${total} · página ${page}`,
++          atStart: location.atStart,
++          atEnd: location.atEnd,
++        })
++      }
++      rendition.on(&#x27;relocated&#x27;, located)
++      const chapters = book.spine.spineItems.map((item, index) =&gt; ({
++        value: item.href,
++        title: `Capítulo ${index + 1}`,
++      }))
++      let target = options.position
++      if (target &amp;&amp; !target.startsWith(&#x27;epubcfi(&#x27;)) {
++        const index = clampPage(target, chapters.length) - 1
++        target = chapters[index]?.value
++      }
++      try {
++        await rendition.display(target || undefined)
++      } catch (error) {
++        if (!target) throw error
++        options.onWarning(
++          &#x27;A posição antiga não pertence ao arquivo atual. A leitura começou no início.&#x27;
++        )
++        await rendition.display()
++      }
++      located(rendition.currentLocation())
++      return {
++        next: () =&gt; rendition.next(),
++        previous: () =&gt; rendition.prev(),
++        go: (target) =&gt; rendition.display(target),
++        chapters,
++        destroy() {
++          destroyed = true
++          rendition?.destroy()
++          book.destroy()
++        },
++      }
++    } catch (error) {
++      destroyed = true
++      rendition?.destroy()
++      book.destroy()
++      throw error
++    }
++  }
++  return {
++    open: (options) =&gt; (options.format === &#x27;pdf&#x27; ? pdf(options) : epub(options)),
++    clampPage,
++    protectChapter,
++  }
++})()
+--- /dev/null
++++ b/apps/backend/public/leitor/vendor/reader-libraries.json
+@@ -0,0 +1,1042 @@
++[
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf.mjs&quot;,
+
++    &quot;sha256&quot;: &quot;3a88402882cfa3e7e72c2c9b5149f52f0f88baf1c5b62aa11a41abdbc2072440&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf.worker.mjs&quot;,
+
++    &quot;sha256&quot;: &quot;1e64c8240e54735ec5913b37acd5134747799cb8c6bb3777c70adbc01232d2aa&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf.renderer.mjs&quot;,
+
++    &quot;sha256&quot;: &quot;51a99dd41ad3edb55716c13f03a8d8827990bbf00688431e70e303a1dbb9ed0d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdfjs-LICENSE.txt&quot;,
+
++    &quot;sha256&quot;: &quot;0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;epubjs-0.3.93&quot;,
+
++    &quot;file&quot;: &quot;epub.min.js&quot;,
+
++    &quot;sha256&quot;: &quot;06eae15745107b4aa508c95538275251f69bfb9f1175621fc458d9f42ed082d4&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;epubjs-0.3.93&quot;,
+
++    &quot;file&quot;: &quot;epub-LICENSE.txt&quot;,
+
++    &quot;sha256&quot;: &quot;8663e726f4194e1a34913b223c2e4745ed06f3ec645a66a41ab70b735070b692&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;jszip-3.10.2&quot;,
+
++    &quot;file&quot;: &quot;jszip.min.js&quot;,
+
++    &quot;sha256&quot;: &quot;7f839b2d4688b845c105ebf5d2f9803075f91ea0fe72bdaac176c3a04dd3d2c1&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;jszip-3.10.2&quot;,
+
++    &quot;file&quot;: &quot;jszip-LICENSE.md&quot;,
+
++    &quot;sha256&quot;: &quot;566c953c6090b1218ca6217dd7359d45dde46581968586dc607d59a78af6a9c4&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/78-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;d92a261336dc18b8c03a46eb4d462382d33f4338fa195d303256b2031434c874&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/78-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;61670bebc4e4827b67230c054fd0d820d6e30c3584d02e386804e62bbedc032a&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/78-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;ece6415b853d61e1b2560165151407d35cf16e6556932b85a13ea75276b77402&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/78-RKSJ-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;696b1f973c97623496703809eaaa5f9b40696c77540057413f4b826a08edfa7b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/78-RKSJ-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;53cb6d560ab377da48cf65d6dcacb0bdb31f13fab7066c580de38c12a73a7ff9&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/78-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;289000f02fd34872b6975503217f33abae6bee676e7d28f640473a67c8db1712&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/78ms-RKSJ-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a2442595218f5f8bd8e1b42188e368587d876cfe0cc4cd87196f077c878f72e2&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/78ms-RKSJ-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;f8ddceba96bfd9d3740bd1789ee30d1f47c78371520a8084f71f7df58f19be0b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/83pv-RKSJ-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;44040051ec818fe09b9703472bea72efd2759d5eeb5ff0d77c718d6bb5e6d1df&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/90ms-RKSJ-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;c13e043e85ff715b75bb03801e8fd0fb8f3a75e4a48496faa6baaf92b5b48ba1&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/90ms-RKSJ-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;499bb916ce1adbe4289b6e5811f4dc20eb238cdc2ffad20cf26ae56716885bab&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/90msp-RKSJ-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;7b8b3b8bbf821702e9a4df9f3596ce292380c8c1b0925dedadbb4e4b2d80498b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/90msp-RKSJ-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;6296c2b5c07dca8128e96d5296d621a3268803d4fa0e5812a21e52fe2802aacb&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/90pv-RKSJ-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;fb5103f03d3a34547e18d316e52b6d9b26e485c662999222f84d2ba54c2e4fa8&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/90pv-RKSJ-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;7bcb5ad2ba55b9662ce379e16c2d9cc2b82d621a579807353741172e4af615c2&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Add-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a2ffab28b990998181bcca9b0e914bb2207820f100ae31d5c469444892e5ad8e&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Add-RKSJ-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;b29f4b52e2465d0485856d5e69f1ba69927deb2848d8fd328c8035583b35bb7e&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Add-RKSJ-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;2aa2232c283a3f5d0997c2834a36cead0b79ce2657944cfeed08140c293460ff&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Add-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;25125d3b1be64e86b2df5b3344170b45a42bcaa0b46e43a34314ef73c166e542&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-CNS1-0.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;8c65be9d51a9f269a547dc12460707aaf4031ab67ebe8a2900f4b4cc6b3e450e&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-CNS1-1.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;73152bc1a59cc594b414ac6068be48e5512b96ae85920c40e32a99269fdb0c04&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-CNS1-2.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a1b8d353bdef9584c820464e8f1c9e2013d64ebf433cba0aa831dddf515818c2&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-CNS1-3.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;2ffc0c75c79fafde506163d3c08c390d183251009f3fbf6ae50d1167d14b9570&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-CNS1-4.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;98a1f470c878c6b9691a4d7aef776af8ac9b55f5587c9fafa00547f3bf655716&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-CNS1-5.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;ddd6e29955eb8cb545f2ebd09c628c3bbda5023256eda1b728f743c75fb77829&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-CNS1-6.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;317bb2db71e0e5b7b0c47b75de1da915c2e22f65f0c0861507f9ca7ba238f8a2&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-CNS1-UCS2.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;e665837f2197c6bd08cd8955ad4d6932cee2398e2e328b25b00e6bfb3bd72af9&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-GB1-0.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;8b81cce8a11d510e505704953cfa4e4ab080c1a0cab991145a3512ee433946b9&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-GB1-1.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;0426983081788ec7202703e71f1efa4b860f75b936994236010b39d89251a81e&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-GB1-2.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;e67b37a83b160ab3831306a71a605893b24454ee81ac9b6123bf2d3984d268d5&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-GB1-3.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;aa299afc3e12a28726147305f191be28c7498078c8b182ece7886ac79cd99078&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-GB1-4.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;8fbd7d74c2ddb1350c1cecce54a73fde3f5453093d4bed445283ec0033d2097f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-GB1-5.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;c22cb2fcff24112fa31dab2111bdc51957006576d31aad5a25e67793ac01428c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-GB1-UCS2.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;20507620260c0c935c35afc1e70e5888aa7125d5ec7ffc03cef1959feb2c1641&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Japan1-0.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;464f08905236f5703b1f5cf8358767c8b18e6bcc808840d081f1de2c7ab38134&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Japan1-1.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;4c823848722187d1ffe75ae3f5f9126ccd2d7895a05fad14c919fb119e037008&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Japan1-2.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;7810fb808e367e70429e90a9478fe6a3fdc3e214f25c7582ce9c2da6a242315c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Japan1-3.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;84deb1828711ad3d390c9899c38abce1bf619d65ff7bf1a326ec95acc45f08f8&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Japan1-4.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;3f8a4f974919c2b8bae5d10175ffa2673be140481e00840542c85d48ef184067&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Japan1-5.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1d3ce4ff28d977f8cf37a912ae4ec811f4175c3167b1ec0b2567feec3e79e1db&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Japan1-6.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;5609797b9401b30be72ef9645da62a87829f058c3be4b5c623383119f584b1d9&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Japan1-UCS2.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;66c5d0dc4964f4093e77b194023f3a0f689324028ec8330e1e1d0570bcba7c2f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Korea1-0.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;dfb8c3874f0e5a8c3acf597d2c12d2b63e90bc5e4f0fce990ec4c56077d80b32&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Korea1-1.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;62f277b7b1c441c007797ae707d5c37258d029ce4661a2b911e2e1ee35e6adc1&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Korea1-2.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1d77068af462f96d7ad28ad7e7d43eef6423c685b479d7dc25ff5df38db0380d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Adobe-Korea1-UCS2.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;857b723088be97255053562bfa41bd1075a7f7910d3bab59a0645c8bbc7060ff&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;718ad0ffbef4c34f8f3f31292c462e519cd567a5511fc8b346c60010d64f4ef9&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;b5c37383517477620ced927b6b4ffd4f4cc6230d8051b5b46a21d6768e07f7d8&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/B5pc-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;bab6028aead1d6149400e904ab10cfd319082d826473ed4c582c8eeed920f17e&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/B5pc-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;41543142b9767f3b76133899fc8453282b01ad3c653acaeea42d78c5a7d08c63&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/CNS-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;e8f89cd61e6486b948205da46499d659ed0aed949b7095fd3c8e95ffe2b0e7a9&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/CNS-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;cae422bec2ac6dbe86bf921cec942bacd2d0b733ffcca5f91b3ba14e917025a0&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/CNS1-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;e8487971ab20cd16f3de3e8ac56ec994b72b658ad113f2818239dfd5108f501a&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/CNS1-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;42df8076aaa7574505e7304af83a3323ec032c4177d64b1309db8c043d594a8a&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/CNS2-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;bc6024d274d440f0625c69e25f37036ef6cb6689432ceaa160d3432a2a716ca7&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/CNS2-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;2e4f70a8afd23a121030fc2e5b5f3816e903b11e7ba8b8c09654b31c80399c38&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/ETen-B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;87ee6b3f5bfda5fe26fa35431264c7d73070d10dbbf398a75185d63ae322c18d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/ETen-B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;47dc0d2c21e3bde317947aec1675ceabc1d5460a60bf9c24334b8c407a17172c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/ETenms-B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;d5f5a73da4173b7da9a3a20e16f26f9cd5d12deb1553409919e0cec6fd37fdee&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/ETenms-B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;18252fca90f472f479af1bddd60d6ab51c8e1b55dcf6845951426504934543e0&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/ETHK-B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;d2f10fa519336bc4efcc7b6deb9604b75429946b40d82e311cb3a97a1994c89a&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/ETHK-B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1fea3fd0d9f0f679f80505800851ef2e4131d81127e18c006938ffa2f4c8b247&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;f9939cd57fccdc65c5d9f4c205fd497ebdbd283643308da5663801a8c1d9c595&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1283a50a706507c4436da83ede9ad7a4440be25378f2e96f6c81a430081426a3&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Ext-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;4000ed4e61a1c668ef453bbd0603cfa383defa793abd46a57ed870d7f527350b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Ext-RKSJ-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;e0d2f0df337660e73813238dd4a725f11f0621b90f3273857db253d0e7694caa&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Ext-RKSJ-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;f617a22b6d67febb187990952006c91a9f5a4db21155d268c656252d0c21985d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Ext-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;c2087fb845a9e3acea0c2922cd40e6af67e11957bec74dcd597f1285edd490ce&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GB-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;928bad06fd84a48f5ba7150d7716609119fb660f2aaa73eccad81ddab9b9d203&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GB-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a9ad88ac2479da529b16dc48abc5952332e27bc355335f91df5729a587533324&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GB-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1018c777a8910b5bb46d7d54a4aee9d51ca5cff8addb2b41c969d9101cb3fd1c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GB-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;0b96789143c0bbf9f1641ae7165b3456dccd14dabffcbb0bd654d5bf6f94f863&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBK-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;2103fed28650ede096a2281104a1a8a4304dae0db414342c636867522307123b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBK-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a7fd35dd14d9dbdb955f34e6c0630618b6620dfd09d4283b2f65a65ce77fcaea&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBK2K-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;3d919ae72af16c5cc6846ec87a4326a9f125e493c59d3628429d35c2c95fe8c4&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBK2K-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;b927fdfd595c07ce9158bf2ec13f4641b2e83b01c70989dadfabd6ed7c6ac2dc&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBKp-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;d15ebd8e81fb4fe8a244f1b1e877922e03500ac69eddf5001093e502430451d2&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBKp-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;fdc736d46e642625dccc8ad8c59f2c69fc7db7a13f2e799c6c6b779e707bb97a&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBpc-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;3c4a4eb82f05abe51f6650985c630e180438bfdd491318f5d20d2ec29236e1c3&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBpc-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;215bdfa2842705624b4cf4cd29b8e3c720f1e192365e0305c11030a424c84d7c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBT-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;dc5f44e48a39f3367ae28665027d8ab1d8cedb5a9dcc5068a900acd6709f60f9&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBT-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a1ad24e63653b8aa388c18fa5e498f007564e43dde699a9f91ccb4645c999be8&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBT-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;8afda745a505763f3ff54c8126eeb48ef376ea9ed07d9f42ff9a22c5c547ec57&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBT-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;cdc2ec5c3c7c7033290c9a8894878202f08674eb9b1ae7d36218430326768771&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBTpc-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;7b23e2f7bfdb6c918f567b7324bf858f398bd8cd5f268d74ece19a3c91bf4f32&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/GBTpc-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;d7a1b13ead9ab511cf2cd01de6ce8b02aa8e8767e84895337d7a3b67f039f93b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a0233e21047ec00b852125b243cbcf30abee511155b6d8159c24f944384bc9ee&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Hankaku.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;b454701f7aecd7856769016dfd04ca64280a060f2c67a2466d50b4395d24974e&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Hiragana.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;2ed669394756dd9458651cd9995ab29ab691ecb7686659003306cdf22767a414&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKdla-B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;5242bce18fb13ab4cc59b146a03eba36e4ce42667eeff09e10981a9d2aa4996b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKdla-B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;2e0537f786c0791d41a925f72bad2d4e7268aa6cbf15a1400a722672cec38e2c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKdlb-B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;fdc8159984bf5dbe475c0d5dfcb621ecee4dea07c38c668bd77f4c679e23b9b3&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKdlb-B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;b249eb9dcb915ab45057c5d4d7aa55ef88d0efbb092af6bae0b2d4705d139abf&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKgccs-B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;ab64c7fc5e9b2e97750cc4f269b0da14fd8649e49151b7598c8df86599bac591&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKgccs-B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;02ebdf7cdffb5395fb21091cd58a013a18ae5388922822f9dc6292ef16b98956&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKm314-B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;bfd8bbde6b36a9da4c1c902c74121a30d9807a7079a00eeea218be6adc223cef&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKm314-B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;2a64a815cfb6fdd480674a868762e3d161fda17543b20c9209978559f0667164&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKm471-B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;49d7c037758826b5b6c0fa329c35bbf25d3943197754e72ecd30c6fb04d745e6&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKm471-B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;be24c109e78aa4fe3c1f27d30aab3ed0741e783fa1b6b6c2719741072b54b132&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKscs-B5-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;08599378f41d96b40537adef6e6edcc4a787bc63f5accf47c026df4905a13914&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/HKscs-B5-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;d073542b7dad1c4cbf01c1af5f0cd13218d1281a491956e310c55702fc8705c4&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Katakana.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;3b6ca6642fbf8822da00d5e58a8aa275216d5c32dbf2bd73e934197fc9fc5c53&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSC-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;6784e16dbc5861c036c23d3e55f0d4ba0975a3e464da0ee8e49bcfff0be070c4&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSC-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;fdb36bad85e9924823d49db374067988e024cf80fc894711f2c9178951cbbe95&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;c1f6d61f1d3304fd539a65ae72624fa567ecc3853bf52e283958a7a2515b3eee&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSC-Johab-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;939993d213f68db763bf156217c217ae23af082b91a0eacecf3d11eb4ff8ef8c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSC-Johab-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;5d61967aac0e666def721e8b8d0fed8f95a879a14f2e76ce516c3d11c621e519&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;d7da5afd9f1fe74816d79c9325f0139a4efb6438664ebfdf9a7aa92f3034360f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSCms-UHC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;5b70d8f6a4fa9e2283dc649f0ff95d906d56efbee50a20e8d2faec3a8fed078e&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSCms-UHC-HW-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a5e6ba22aceb02fdedee11bfb9ed138463d89e85b87810b9f075b469d936f8ec&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSCms-UHC-HW-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;890332a6a26880d463a12f2a6ff048bf9cf7e45077cfb1ca8815b89baa7bf411&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSCms-UHC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1631b531c9a40c8cbe24c2317dba107362e49fa6e18af620414d627c111d570c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSCpc-EUC-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;709480682c55cedbb0124b9960d78e28febeee0df2e34607d61aac6601647ec7&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/KSCpc-EUC-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;031707887d6fc2378a36cdb6775334fd7a236c3f95048d8436abf43fe26fc49d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/LICENSE&quot;,
+
++    &quot;sha256&quot;: &quot;aa92ab5a472974865a96fd4a4e9c13bb41bf6fe1b309cb6b8da48bc9e19839a2&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/NWP-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;286c6c9e335da330928a01edc3c97a3a623f1f7f3c42762b0a7dc2f651b1a78f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/NWP-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;3a75fb7b59adfb172710758c425d8ac6c93fd5360a64dd4afd5dd04e60ab4b4d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/RKSJ-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a70de61a22a898f693f02cc011c3e3cff2e10aaa7cddb4661e456a21ae859f78&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/RKSJ-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;68c1a64506471a524ea5cfc3b3a9f8f70031989a6bd95427b1351f33ccf50b06&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/Roman.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1c6b3ef9d9e5cb1aa329142ce9414b90f9b6d7f9182a2a9e927378dab8f0d43f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniCNS-UCS2-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;779428116752f34e2490a1941d24e4634c71e3c22d053b811d2090ae2fb3c704&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniCNS-UCS2-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1e5cc184b850ea44abc2df8ae5674279df668e8edf5e2a1a2ea2bd77adbd280f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniCNS-UTF16-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;32ff139b3c7b91d6ad25f994701f3ce7b242906022c418fd73e6493fc228bfe5&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniCNS-UTF16-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;278eb1e68d1a236c60ef59472cf0176ee0d45f364285e76ca12419a08d46fb9a&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniCNS-UTF32-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;bf26eb67fe19ee5ba915799e80ca72408400aa8342fdf6a244a4f44de8f97336&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniCNS-UTF32-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;f7da3caf83ceb1cb37936fa10700d9ba6e9c3f72c5bc9724e3ac79bff0c0179e&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniCNS-UTF8-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;2f2a742bcd1a84a148a4a518b9eed51a8f9c6ca5ed3bc5e2e41fff97de5dc2d8&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniCNS-UTF8-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;b7c3f10780a8c62dd1c8ff6c30dc1e4e23b6cdc87c3a96fcd514cc98ffd3af9d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniGB-UCS2-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;9201569b402e81ad8860650bd86350c4fa28e5dd5971f05fcacaf40f51de18ed&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniGB-UCS2-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;f10282335e4d64203bc2a653a3a47d745ec76c8ae04549f4d50180c1899be216&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniGB-UTF16-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;386fd39581245c034da016a92d23f3df1117d169f996100050b264fc09a84e35&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniGB-UTF16-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;0473cfbba612b92dd9918f0ff8aee9112897c48e0ffdc0eb82da3144ed8ea84a&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniGB-UTF32-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;f48a145dc4e3ed1dca1dde7111716a72306a2a4191ab05c6bae3a5c3a961cd2f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniGB-UTF32-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;106acc49b7118bdef944e32107b4f348238f3929a0a15d3b7aab7b9101535993&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniGB-UTF8-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;f217b439c80ee5fa1bc2cf6d1defcc319f8d84483d166a00ee199e05a68588df&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniGB-UTF8-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a64df947632878eacc532fa193c735c92a383b7d66e6f8374ac193af7c64fc63&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UCS2-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;ad2352f40870880fbf7f8ee5abadff743fbd025fbf9830b8ada472d1c5e4da0b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UCS2-HW-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;16e87edca954177c0881c874859d6783220925d821b5cdfb8755b61ebd93f9ce&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UCS2-HW-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1973457e2c0192819947e56068625b34fb9a72ecc8a476ce6d7eaae5f73e2e5c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UCS2-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;42a133d8e2ce9dd6d2288018e01592d2bf2435b326d39b94ea0b6e6a44ac33d3&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UTF16-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;f6a89c5688978548c83fcee990e205bc63c74274d5c69b49032a3bd4c49a05ee&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UTF16-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;c67126fc7c73850855186bb0d6482ac0a365057e0b58778c4ab9f234683fef53&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UTF32-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;96195950ce0fe24443d8eb426fa6b88534ec421d7bef9046f0b2362809cfba73&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UTF32-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;ed4dafda402bdd19c4d5d8bf2ab41473c0f86f384552b4c7b963d6627daedeb1&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UTF8-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;798fb0bf06ab0788d1f6a91c2db7de581612eef03c628f10e8f7ecd8f70ab448&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS-UTF8-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;1021611424f913b2df0bfdbe94bd327c04e224ec89d8e821c6501ea3d21f4265&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS2004-UTF16-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;710a32d7cb43fd6bd9dbf30da5971f8c941590f74441e208d852c2be0e74cc97&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS2004-UTF16-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;3b149aff5c5707b57fb3215d1775852c8b1f413ec0f679ea628f25cf87fe098d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS2004-UTF32-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;8d2658e18741af7937d586a57c89729a6fec0d86121197c1f8518aa58b29cdfb&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS2004-UTF32-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;6dd475782f2897648a683c48b2fa015a15b8f06856760bddc8a17a63f418bacb&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS2004-UTF8-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;691c614ce432b3e62486efb54e5c84c6da5afe9b51b21253bde4758feb484183&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJIS2004-UTF8-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;40a8c7ea2d46711c5f78fc9a878a7db68b1543ba5cd60ecf14f519a2deb829b7&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJISPro-UCS2-HW-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;6826f94d789d7bf1960668c1c5819c34c9585c1b23152fbc19ee81c7df08524b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJISPro-UCS2-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;493de9fd1a08f7946065d8ab58f0c3c9fe489f5a0f109f2d05a3169b4bd5789f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJISPro-UTF8-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;6181d382cf736c5e09492e8be9f26f31fa25b7462253f23ab16646af432cad81&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJISX0213-UTF32-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;692044e1fb33445668632bc9fe7386805c624864be1ddeb29d65bb0c99fc630c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJISX0213-UTF32-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;dd54e16ca7bffb3a886242549b2bf7d78a277087f7c60d2636f118c21a5b0646&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJISX02132004-UTF32-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;f80ea5a989be30ccda5a8804baef6d3b4b044d2b339bf8b31c671b2466171cf6&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniJISX02132004-UTF32-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;94c22bd99e771c5fbe0dd8dc39850570d4db0075074aca13e272813edd7cc57f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniKS-UCS2-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;a1081396ab4adb6f4a5b6c15f896963c244c1c9bcb65ce5616d06096a1b9811c&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniKS-UCS2-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;6cab547431958fbdc1d401d06ebd4dd61a73f5509a10f974df32bcbca11a2e43&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniKS-UTF16-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;42d35b396286499dfae1737a07adb3a64500df37b426580bfb1d3ea872938519&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniKS-UTF16-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;5bdb7390c80dcc136cb47d41dc7460082560969c17322ee739fe3020fb642410&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniKS-UTF32-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;3a01ec51ed1b828101351e337ffb8250abe11880032e5210f881170fed2588de&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniKS-UTF32-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;dfda895eceaed081af030dbbb962b49629eea817fc3c02bae15db93d0c68acd7&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniKS-UTF8-H.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;3fac9c65145f72d7d42157a3b9c5ed6904632184e6a0888f2b828699afd2002f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/UniKS-UTF8-V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;9ecc6cf30dd354b9778ddba163b6cc7302b087ce9f39d1ba73472d2b75ed13ca&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/V.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;b9ad1c0c09ff14bca52f9a28a9767eb857ad0e8946e64ba14c7387a7eb69866a&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/cmaps/WP-Symbol.bcmap&quot;,
+
++    &quot;sha256&quot;: &quot;543923bead225732aba30976690ee89095a19628277b5863efecc2c728d5d7bf&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitDingbats.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;845c752392b6c914fb989c75a08b7792b88f542d2499042ef2889f8c814a16ed&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitFixed.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;b6c8fe53f134b8b6d4578cd2d544df4cee9624c4efa8d51a560fb40ea296101b&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitFixedBold.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;f1b7159702973f54fc86254ea38bcf3712b2a736eb3a0995751e9f4bb45ad603&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitFixedBoldItalic.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;8a000945843bd31add06aee63bf9fd41b7578b4f3242a4b7cd46349ad9d24d4d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitFixedItalic.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;5007faf8320fa1fcc08b8894b356ad976f60b992ba29ee5272578bbdebaf3876&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitSerif.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;4f57d2b9d884af8f907bf22df6019b52d86cbf6214fdbd02b1ae05472a543f35&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitSerifBold.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;0bdf4b04e964139818d51eda03d566ba999fc3ba2421b1c6c51f9dc969022e80&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitSerifBoldItalic.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;a406cac82583bf98175cb62c87ed5e95c45fbb34eece63a10b0a13e793cb2e10&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitSerifItalic.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;610ae0687198045c4db5d1a6650fd5e92536631706382eb8b72e38df578d0ae9&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/FoxitSymbol.pfb&quot;,
+
++    &quot;sha256&quot;: &quot;47967d055530e7357088a08403115425643ec2cdfd6201ba8af0fbd7116c1539&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/LiberationSans-Bold.ttf&quot;,
+
++    &quot;sha256&quot;: &quot;361c61b82d575c5c35fd9157fda8b0194bcfcd0d88ea8521a4fb5dd53d33dddc&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/LiberationSans-BoldItalic.ttf&quot;,
+
++    &quot;sha256&quot;: &quot;a224075ac17495ad0a3af3bc0a419ac0704a8b3fd1095456201fb9b095fc281d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/LiberationSans-Italic.ttf&quot;,
+
++    &quot;sha256&quot;: &quot;832b4406dbef23628800d3aaad21048534ac84d7e3ad955be83b8172ed8ef512&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/LiberationSans-Regular.ttf&quot;,
+
++    &quot;sha256&quot;: &quot;f8ace1f892b2bd9dc1792ba7f097fa7588f84fed48321480e04de5390828221f&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/LICENSE_FOXIT&quot;,
+
++    &quot;sha256&quot;: &quot;b578cdd2345840ada550bd12519533812320d5f1d21cf4c1c7e1b1b0a31c98b7&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/standard_fonts/LICENSE_LIBERATION&quot;,
+
++    &quot;sha256&quot;: &quot;d2c4d5b3e115a519cb58eb691aa64538397e2611f9ebe801392cf9667997e7dc&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/jbig2.wasm&quot;,
+
++    &quot;sha256&quot;: &quot;466f45c2a61a698152fb5400c27e56ff2ceb73dcb71fde3fc366a502308eaab0&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/jbig2_nowasm_fallback.js&quot;,
+
++    &quot;sha256&quot;: &quot;70150223396487e1ccfef7eac61fc780074ad7fcc9e843b702a8a3bc23107494&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/LICENSE_JBIG2&quot;,
+
++    &quot;sha256&quot;: &quot;9e66b7f1b934a28b37f3bc4dac97915de1674271e79a0a88182a18ed9731b4d1&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/LICENSE_OPENJPEG&quot;,
+
++    &quot;sha256&quot;: &quot;a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/LICENSE_PDFJS_JBIG2&quot;,
+
++    &quot;sha256&quot;: &quot;aad3cce09842e00e9e11ad5e8fef8cc02fbc3a3768fe2f007443b9cee37aaee5&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/LICENSE_PDFJS_OPENJPEG&quot;,
+
++    &quot;sha256&quot;: &quot;717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/LICENSE_PDFJS_QCMS&quot;,
+
++    &quot;sha256&quot;: &quot;508a77d2e7b51d98adeed32648ad124b7b30241a8e70b2e72c99f92d8e5874d1&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/LICENSE_PDFJS_QUICKJS&quot;,
+
++    &quot;sha256&quot;: &quot;7fdaed3d938f3dfce7189db07e74773c23789143a55db81a95d09dcbfda267b0&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/LICENSE_QCMS&quot;,
+
++    &quot;sha256&quot;: &quot;36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/LICENSE_QUICKJS&quot;,
+
++    &quot;sha256&quot;: &quot;598fd7fc928e4350abce36e337ba5a1346923c5c692f5be92c3d8e29ddd7c18d&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/openjpeg.wasm&quot;,
+
++    &quot;sha256&quot;: &quot;7ea4b2b04613370ad4e9c1162da750cc88b4b176eac0d0c164b3caff23fc0a46&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/openjpeg_nowasm_fallback.js&quot;,
+
++    &quot;sha256&quot;: &quot;2855f1590e7fd7abbbf204cd13a5c09d30c92fe2c9313fb72b64aa763fe8b4f3&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/qcms_bg.wasm&quot;,
+
++    &quot;sha256&quot;: &quot;663d86126d5f5fcb1c61490f94353e2a8375660b8c5498ab3ebab5a34b08800e&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/quickjs-eval.js&quot;,
+
++    &quot;sha256&quot;: &quot;fe7930418e869791ce892567dbd0bc4698152b7e550b5cefa553992c56ddc325&quot;
+
++  },
+
++  {
+
++    &quot;package&quot;: &quot;pdfjs-dist-6.5.438&quot;,
+
++    &quot;file&quot;: &quot;pdf-assets/wasm/quickjs-eval.wasm&quot;,
+
++    &quot;sha256&quot;: &quot;7bcacc9f22cacf7e9b23866d2a6d1639693d40c7f144e41b7c69ed37ba9cbe8f&quot;
+
++  }
+
++]
+
+--- /dev/null
++++ b/apps/backend/tests/helpers/database.ts
+@@ -0,0 +1,13 @@
++import app from &#x27;@adonisjs/core/services/app&#x27;
++
++export async function databaseCommand(command: string, args: string[] = []) {
++  if (!app.inTest) throw new Error(&#x27;A preparação do banco só pode ser usada em testes.&#x27;)
++  const ace = await app.container.make(&#x27;ace&#x27;)
++  const result = await ace.exec(command, args)
++  if (result.exitCode)
++    throw result.error || new Error(`${command} falhou na preparação dos testes.`)
++}
++
++export function truncateDatabase() {
++  return databaseCommand(&#x27;db:truncate&#x27;)
++}
+--- /dev/null
++++ b/apps/backend/tests/unit/reader_engine.spec.ts
+@@ -0,0 +1,57 @@
++import { readFile } from &#x27;node:fs/promises&#x27;
++import { runInNewContext } from &#x27;node:vm&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++
++test(&#x27;Leitura PDF | usa URL e Bearer, retoma página salva e informa progresso ao navegar&#x27;, async ({
++  assert,
++}) =&gt; {
++  const source = await readFile(
++    new URL(&#x27;../../public/leitor/reader-engine.js&#x27;, import.meta.url),
++    &#x27;utf8&#x27;
++  )
++  const context: any = {}
++  runInNewContext(source, context)
++  const locations: any[] = []
++  let request: any
++  let destroyed = false
++  const library = {
++    GlobalWorkerOptions: {},
++    getDocument(options: any) {
++      request = options
++      return {
++        promise: Promise.resolve({
++          numPages: 3,
++          getPage: async () =&gt; ({
++            getViewport: ({ scale }: any) =&gt; ({ width: 600 * scale, height: 800 * scale }),
++            render: () =&gt; ({ promise: Promise.resolve() }),
++          }),
++        }),
++        destroy: () =&gt; {
++          destroyed = true
++        },
++      }
++    },
++  }
++  const engine = await context.OrelhaReader.open({
++    format: &#x27;pdf&#x27;,
++    url: &#x27;http://localhost/api/v1/library/1/file?signature=sintetica&#x27;,
++    headers: { Authorization: &#x27;Bearer teste&#x27; },
++    position: &#x27;2&#x27;,
++    pdfLibrary: library,
++    host: { clientWidth: 800 },
++    canvas: { style: {}, getContext: () =&gt; ({}) },
++    onLocation: (position: any) =&gt; locations.push(position),
++  })
++  assert.equal(request.url, &#x27;http://localhost/api/v1/library/1/file?signature=sintetica&#x27;)
++  assert.equal(request.httpHeaders.Authorization, &#x27;Bearer teste&#x27;)
++  assert.isFalse(request.isEvalSupported)
++  assert.equal(locations[0].position, &#x27;2&#x27;)
++  assert.equal(locations[0].percentage, 66.67)
++  await engine.next()
++  assert.equal(locations[1].position, &#x27;3&#x27;)
++  assert.isTrue(locations[1].atEnd)
++  await engine.go(999)
++  assert.equal(locations[2].position, &#x27;3&#x27;)
++  engine.destroy()
++  assert.isTrue(destroyed)
++})
+--- /dev/null
++++ b/docs/14-leitura-retomada.md
+@@ -0,0 +1,53 @@
++# Leitura com URL assinada e retomada
++
++Corrige a prévia anterior, que dependia do plugin PDF do navegador e abria o EPUB no início. O item 5.4 do descritivo exige URL assinada de curta duração para o arquivo, retomada da posição e sincronização periódica/ao fechar. O item 3.7 define página para PDF e CFI para EPUB.
++
++## Como testar
++
++1. Em `/leitor`, entre com leitor que possua licença ativa. Abra um livro da biblioteca e clique **Ler PDF/EPUB na página**.
++2. O PDF renderiza em canvas, com página anterior/próxima e campo para ir a uma página. O EPUB usa epub.js, com paginação e seletor de capítulo.
++3. Avance algumas páginas. Aguarde **Progresso salvo** ou clique **Fechar leitura**, que aguarda o salvamento.
++4. Reabra o livro. O PDF volta à página salva; o EPUB volta ao mesmo CFI (localizador do trecho). O formulário de progresso também acompanha a leitura automaticamente.
++5. Recarregue/entre novamente e repita a abertura para conferir a posição armazenada na API. Se a licença for revogada, novas aberturas e salvamentos serão negados.
++
++Não é necessário instalar dependências adicionais ou executar novas migrations para esta correção: bibliotecas do navegador são distribuídas localmente no repositório.
++
++## Abertura protegida
++
++`POST /api/v1/library/:bookId/access` verifica licença/arquivo e retorna:
++
++```json
++{&quot;data&quot;:{&quot;url&quot;:&quot;/api/v1/library/1/file?...assinatura...&quot;,&quot;expiresIn&quot;:300,&quot;format&quot;:&quot;pdf&quot;,&quot;serverTime&quot;:&quot;2026-11-10T12:00:00.000Z&quot;,&quot;progress&quot;:{&quot;position&quot;:&quot;12&quot;,&quot;percentage&quot;:40,&quot;lastDevice&quot;:&quot;web&quot;,&quot;updatedAt&quot;:&quot;...&quot;}}}
++```
++
++`progress` é `null` antes da primeira gravação. O leitor usa diretamente essa URL assinada para obter o documento e envia Bearer no cabeçalho. A URL permanece vinculada ao usuário, licença, versão da licença e versão do arquivo. Sem token, com outro leitor, assinatura alterada/expirada ou licença revogada, o acesso continua negado. A rota de arquivo não foi tornada pública.
++
++A URL do **arquivo** expira em cinco minutos; a tela do leitor permanece em `/leitor`. Cada nova abertura solicita outra URL. A expiração não remove da memória um arquivo já carregado, coerente com o escopo sem DRM do projeto.
++
++## Renderização e posições
++
++- PDF.js renderiza o PDF sem depender de plugin/iframe do navegador. A posição é o número real da página do documento, limitado entre 1 e o total de páginas do arquivo (não o campo comercial `pageCount`).
++- epub.js renderiza os capítulos e fornece CFI em cada mudança de localização. O percentual é uma estimativa por capítulo e página; o CFI preserva o trecho, mesmo com diferenças de paginação entre telas. Uma posição numérica EPUB antiga é interpretada como capítulo; CFI incompatível com um arquivo substituído recebe aviso e começa no início.
++- O EPUB é extraído com limites e reempacotado antes do JSZip para não reutilizar tamanhos ZIP falsificados. Há limite de 1000 arquivos, 20 MiB por recurso, 64 MiB descompactados, além dos limites de texto/estrutura já existentes. Scripts/handlers e frames do livro são removidos; iframe não recebe `allow-scripts`; CSP bloqueia rede externa e formulários. Estilos, fontes e imagens internos podem ser usados.
++- **Fechar leitura** libera o documento/worker/iframe; durante a abertura também é possível cancelar sem esperar o arquivo terminar de carregar.
++
++## Salvamento e concorrência
++
++A posição muda com a navegação. Há debounce de 800 ms, conferência periódica a cada dez segundos e salvamento aguardado ao fechar o livro. Erros ficam visíveis; em falha de conexão, fechar não descarta a posição silenciosamente. Ao encerrar a aba, há envio `keepalive` de melhor esforço; navegadores podem impedir requisições no encerramento, por isso também existem os salvamentos durante a leitura.
++
++O campo opcional `capturedAt` no PUT de progresso registra o instante da mudança de página, em UTC. O cliente ajusta o relógio pelo `serverTime` da abertura e garante instantes crescentes por sessão. O serviço compara esse instante com `updated_at` sob os locks existentes: requisição atrasada/duplicada não sobrescreve posição mais recente. Horário inválido ou mais de 30 segundos no futuro é rejeitado. Clientes antigos sem `capturedAt` continuam usando o horário do servidor. Nenhuma coluna foi adicionada.
++
++## Arquivos e bibliotecas
++
++| Arquivo | Responsabilidade |
++| --- | --- |
++| `apps/backend/app/services/library_service.ts` | URL assinada, formato atual e horário do servidor |
++| `apps/backend/app/controllers/library_controller.ts` | Progresso do dono na resposta de abertura |
++| `apps/backend/app/services/reading_progress_service.ts` e `app/validators/reading_progress.ts` | Ordenação por instante capturado, mantendo compatibilidade |
++| `apps/backend/public/leitor/app.js` | Ciclo de leitura, retomada, fila de salvamento e cancelamento |
++| `apps/backend/public/leitor/reader-engine.js` | PDF.js/epub.js, navegação e localização |
++| `apps/backend/public/leitor/epub-reader.js` | Validação e normalização limitada do ZIP |
++| `apps/backend/app/controllers/reader_panel_controller.ts` e `start/routes.ts` | Assets locais dos visualizadores, com caminhos restritos |
++| `apps/backend/public/leitor/vendor/reader-libraries.json` | Versões e hashes de bibliotecas/assets |
++
++Fontes oficiais: [PDF.js](https://mozilla.github.io/pdf.js/examples/), [epub.js](https://github.com/futurepress/epub.js), [JSZip](https://github.com/Stuk/jszip), [fflate](https://github.com/101arrowz/fflate). Licenças acompanham os arquivos em `vendor/`. As bibliotecas são obtidas do registro npm; nenhuma CDN é necessária em execução.
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

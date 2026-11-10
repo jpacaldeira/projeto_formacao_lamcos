@@ -27,6 +27,8 @@ router.get('/leitor/styles.css', [ReaderPanel, 'styles'])
 router.get('/leitor/app.js', [ReaderPanel, 'script'])
 router.get('/leitor/epub-reader.js', [ReaderPanel, 'epub'])
 router.get('/leitor/fflate.js', [ReaderPanel, 'zip'])
+router.get('/leitor/engine/:asset', [ReaderPanel, 'engineAsset'])
+router.get('/leitor/pdf-assets/:group/:asset', [ReaderPanel, 'pdfAsset'])
 
 router
   .group(() => {

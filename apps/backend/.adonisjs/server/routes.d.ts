@@ -14,6 +14,8 @@ export type ScannedRoutes = {
     'reader_panel.script': { paramsTuple?: []; params?: {} }
     'reader_panel.epub': { paramsTuple?: []; params?: {} }
     'reader_panel.zip': { paramsTuple?: []; params?: {} }
+    'reader_panel.engine_asset': { paramsTuple: [ParamValue]; params: {'asset': ParamValue} }
+    'reader_panel.pdf_asset': { paramsTuple: [ParamValue,ParamValue]; params: {'group': ParamValue,'asset': ParamValue} }
     'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'catalog.index': { paramsTuple?: []; params?: {} }
     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -82,6 +84,8 @@ export type ScannedRoutes = {
     'reader_panel.script': { paramsTuple?: []; params?: {} }
     'reader_panel.epub': { paramsTuple?: []; params?: {} }
     'reader_panel.zip': { paramsTuple?: []; params?: {} }
+    'reader_panel.engine_asset': { paramsTuple: [ParamValue]; params: {'asset': ParamValue} }
+    'reader_panel.pdf_asset': { paramsTuple: [ParamValue,ParamValue]; params: {'group': ParamValue,'asset': ParamValue} }
     'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'catalog.index': { paramsTuple?: []; params?: {} }
     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -115,6 +119,8 @@ export type ScannedRoutes = {
     'reader_panel.script': { paramsTuple?: []; params?: {} }
     'reader_panel.epub': { paramsTuple?: []; params?: {} }
     'reader_panel.zip': { paramsTuple?: []; params?: {} }
+    'reader_panel.engine_asset': { paramsTuple: [ParamValue]; params: {'asset': ParamValue} }
+    'reader_panel.pdf_asset': { paramsTuple: [ParamValue,ParamValue]; params: {'group': ParamValue,'asset': ParamValue} }
     'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'catalog.index': { paramsTuple?: []; params?: {} }
     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
