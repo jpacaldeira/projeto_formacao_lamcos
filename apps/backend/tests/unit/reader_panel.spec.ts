@@ -19,6 +19,7 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any = 
           removeAttribute() {},
           reset() {},
           focus() {},
+          addEventListener() {},
         })
       return elements.get(selector)
     },
@@ -35,10 +36,10 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any = 
     confirm: () => true,
   }
   runInNewContext(
-    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook };`,
+    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook };`,
     context
   )
-  return { ...context.harness, document, handlers }
+  return { ...context.harness, document, handlers, context }
 }
 
 test('Leitor | 401 atual limpa dados pessoais e 401 antigo não apaga sessão nova', async ({
@@ -65,6 +66,54 @@ test('Leitor | 401 atual limpa dados pessoais e 401 antigo não apaga sessão no
   assert.isNull(h.state.token)
   assert.isTrue(h.document.querySelector('#workspace').hidden)
   assert.equal(h.document.querySelector('#records').innerHTML, '')
+})
+
+test('Leitor | um único arquivo no formato atual da resposta, mesmo com cadastro antigo na tela', async ({
+  assert,
+}) => {
+  for (const format of ['pdf', 'epub']) {
+    const downloads: string[] = []
+    let calls = 0
+    const content =
+      format === 'pdf' ? new TextEncoder().encode('%PDF-1.4\nconteudo') : new Uint8Array(58)
+    if (format === 'epub') {
+      content[0] = 0x50
+      content[1] = 0x4b
+      content.set(new TextEncoder().encode('mimetypeapplication/epub+zip'), 30)
+    }
+    const h = await harness(async () => {
+      calls++
+      return calls === 1
+        ? {
+            status: 200,
+            ok: true,
+            json: async () => ({ data: { url: '/api/v1/library/1/file?signature=sintetica' } }),
+          }
+        : {
+            status: 200,
+            ok: true,
+            headers: new Headers({
+              'content-type': format === 'pdf' ? 'application/pdf' : 'application/epub+zip',
+            }),
+            blob: async () => new Blob([content]),
+          }
+    })
+    h.state.token = 'sessao'
+    h.state.book = { id: 1, format: format === 'pdf' ? 'epub' : 'pdf' }
+    h.document.body = { append() {} }
+    h.document.createElement = () => ({
+      download: '',
+      click() {
+        downloads.push(this.download)
+      },
+      remove() {},
+    })
+    h.context.TextDecoder = TextDecoder
+    h.context.setTimeout = (fn: () => void) => fn()
+    await h.downloadBook()
+    assert.deepEqual(downloads, [`livro-1.${format}`])
+    assert.equal(calls, 2)
+  }
 })
 
 test('Leitor | envia token no header e payload numérico de progresso', async ({ assert }) => {

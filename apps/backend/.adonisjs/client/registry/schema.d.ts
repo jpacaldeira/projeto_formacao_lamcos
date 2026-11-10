@@ -112,6 +112,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['script']>>>
     }
   }
+  'reader_panel.epub': {
+    methods: ["GET","HEAD"]
+    pattern: '/leitor/epub-reader.js'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['epub']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['epub']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['epub']>>>
+    }
+  }
+  'reader_panel.zip': {
+    methods: ["GET","HEAD"]
+    pattern: '/leitor/fflate.js'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['zip']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['zip']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reader_panel_controller').default['zip']>>>
+    }
+  }
   'reviews.public_index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/catalog/books/:id/reviews'

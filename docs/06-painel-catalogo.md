@@ -13,7 +13,8 @@ npm run dev
 ```
 
 Abra a porta 3333 na aba **Ports/Portas** do Codespace e acrescente `/painel`
-ao endereço encaminhado. Entre com uma conta de administrador ou editor.
+ao endereço encaminhado. Administrador e editor gerenciam o catálogo. Atendimento
+também pode entrar e recebe somente a seção de moderação; administrador recebe ambas.
 Se precisar criar as contas demonstrativas de desenvolvimento:
 
 ```bash

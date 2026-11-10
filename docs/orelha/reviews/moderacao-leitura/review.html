@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — moderacao-leitura</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: moderacao-leitura</h1>
+<p>Base <code>e65df54cbbe2</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-10T16:37:43Z">2026-11-10T16:37:43Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>28</div><div class="card"><b>Grafo base</b><br>802 nós · 1706 relações</div><div class="card"><b>Grafo atual</b><br>826 nós · 1762 relações</div><div class="card"><b>Delta estrutural</b><br>24 new nodes, 58 new edges, 2 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>.graphifyignore</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/index.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/schema.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/tree.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/routes.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.prettierignore</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/reader_panel_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/eslint.config.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/app.js</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/public/leitor/epub-reader.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/index.html</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/styles.css</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/public/leitor/vendor/fflate-0.8.2.js</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/public/leitor/vendor/fflate-LICENSE.txt</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/public/leitor/vendor/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/painel/app.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/painel/index.html</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/painel/styles.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/reader_panel.spec.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/unit/epub_preview.spec.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/unit/panel_moderation.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/unit/reader_panel.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/06-painel-catalogo.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/12-interface-leitor.md</code></td></tr>
+<tr><td>adicionado</td><td><code>docs/13-moderacao-leitura.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/orelha/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/.graphifyignore b/.graphifyignore
+index 5c8d91f..bc03a3b 100644
+--- a/.graphifyignore
++++ b/.graphifyignore
+@@ -27,6 +27,7 @@
+ 
+ # Dependencies and generated output
+ **/node_modules/
++apps/backend/public/leitor/vendor/
+ **/build/
+ **/dist/
+ **/storage/
+diff --git a/README.md b/README.md
+index 1b55cad..b14e064 100644
+--- a/README.md
++++ b/README.md
+@@ -102,4 +102,5 @@ visíveis. Exemplos em `apps/backend/reviews.http`; guia em `docs/11-avaliacoes.
+ - `docs/10-anotacoes.md`: marcadores, destaques, notas e privacidade por leitor
+ - `docs/11-avaliacoes.md`: avaliações próprias, moderação e nota média dos livros
+ - `docs/12-interface-leitor.md`: interface simples em `/leitor` para testar compra, biblioteca e leitura
++- `docs/13-moderacao-leitura.md`: moderação no painel, formato do download e prévia PDF/EPUB
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index 98bbecd..88aeb97 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -56,6 +56,18 @@ const routes = {
+     tokens: [[0,&quot;leitor&quot;],[0,&quot;app.js&quot;]],
+     types: placeholder as Registry[&#x27;reader_panel.script&#x27;][&#x27;types&#x27;],
+   },
++  &#x27;reader_panel.epub&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/leitor/epub-reader.js&#x27;,
++    tokens: [[0,&quot;leitor&quot;],[0,&quot;epub-reader.js&quot;]],
++    types: placeholder as Registry[&#x27;reader_panel.epub&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;reader_panel.zip&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/leitor/fflate.js&#x27;,
++    tokens: [[0,&quot;leitor&quot;],[0,&quot;fflate.js&quot;]],
++    types: placeholder as Registry[&#x27;reader_panel.zip&#x27;][&#x27;types&#x27;],
++  },
+   &#x27;reviews.public_index&#x27;: {
+     methods: [&quot;GET&quot;,&quot;HEAD&quot;],
+     pattern: &#x27;/api/v1/catalog/books/:id/reviews&#x27;,
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 6587eed..e71025e 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -112,6 +112,32 @@ export interface Registry {
+       rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;script&#x27;]&gt;&gt;&gt;
+     }
+   }
++  &#x27;reader_panel.epub&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/leitor/epub-reader.js&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;epub&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;epub&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;epub&#x27;]&gt;&gt;&gt;
++    }
++  }
++  &#x27;reader_panel.zip&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/leitor/fflate.js&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;zip&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;zip&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reader_panel_controller&#x27;).default[&#x27;zip&#x27;]&gt;&gt;&gt;
++    }
++  }
+   &#x27;reviews.public_index&#x27;: {
+     methods: [&quot;GET&quot;,&quot;HEAD&quot;]
+     pattern: &#x27;/api/v1/catalog/books/:id/reviews&#x27;
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index a921fe3..bfbe019 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -19,6 +19,8 @@ export interface ApiDefinition {
+     index: typeof routes[&#x27;reader_panel.index&#x27;]
+     styles: typeof routes[&#x27;reader_panel.styles&#x27;]
+     script: typeof routes[&#x27;reader_panel.script&#x27;]
++    epub: typeof routes[&#x27;reader_panel.epub&#x27;]
++    zip: typeof routes[&#x27;reader_panel.zip&#x27;]
+   }
+   reviews: {
+     publicIndex: typeof routes[&#x27;reviews.public_index&#x27;]
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 7ba21a7..45cee3b 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -12,6 +12,8 @@ export type ScannedRoutes = {
+     &#x27;reader_panel.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.styles&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.script&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;reader_panel.epub&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;reader_panel.zip&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reviews.public_index&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;catalog.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;catalog.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -78,6 +80,8 @@ export type ScannedRoutes = {
+     &#x27;reader_panel.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.styles&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.script&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;reader_panel.epub&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;reader_panel.zip&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reviews.public_index&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;catalog.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;catalog.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -109,6 +113,8 @@ export type ScannedRoutes = {
+     &#x27;reader_panel.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.styles&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reader_panel.script&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;reader_panel.epub&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;reader_panel.zip&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;reviews.public_index&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;catalog.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;catalog.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+diff --git a/apps/backend/.prettierignore b/apps/backend/.prettierignore
+index 6e8173c..76cd1b0 100644
+--- a/apps/backend/.prettierignore
++++ b/apps/backend/.prettierignore
+@@ -2,3 +2,4 @@
+ database/schema.ts
+ node_modules
+ build
++public/leitor/vendor/
+diff --git a/apps/backend/app/controllers/reader_panel_controller.ts b/apps/backend/app/controllers/reader_panel_controller.ts
+index 9c47c78..d10faf8 100644
+--- a/apps/backend/app/controllers/reader_panel_controller.ts
++++ b/apps/backend/app/controllers/reader_panel_controller.ts
+@@ -19,4 +19,12 @@ export default class ReaderPanelController {
+   script({ response }: HttpContext) {
+     return this.asset(response, &#x27;app.js&#x27;, &#x27;text/javascript; charset=utf-8&#x27;)
+   }
++
++  epub({ response }: HttpContext) {
++    return this.asset(response, &#x27;epub-reader.js&#x27;, &#x27;text/javascript; charset=utf-8&#x27;)
++  }
++
++  zip({ response }: HttpContext) {
++    return this.asset(response, &#x27;vendor/fflate-0.8.2.js&#x27;, &#x27;text/javascript; charset=utf-8&#x27;)
++  }
+ }
+diff --git a/apps/backend/eslint.config.js b/apps/backend/eslint.config.js
+index 44ce0f4..39b8883 100644
+--- a/apps/backend/eslint.config.js
++++ b/apps/backend/eslint.config.js
+@@ -1,4 +1,4 @@
+ import { configApp } from &#x27;@adonisjs/eslint-config&#x27;
+ export default configApp({
+-  ignores: [&#x27;database/schema.ts&#x27;],
++  ignores: [&#x27;database/schema.ts&#x27;, &#x27;public/leitor/vendor/**&#x27;],
+ })
+diff --git a/apps/backend/public/leitor/app.js b/apps/backend/public/leitor/app.js
+index 14fcfed..9c82a2b 100644
+--- a/apps/backend/public/leitor/app.js
++++ b/apps/backend/public/leitor/app.js
+@@ -20,6 +20,8 @@ const state = {
+   annotationLastPage: 1,
+   reviewPage: 1,
+   reviewLastPage: 1,
++  viewerUrl: null,
++  chapters: [],
+ }
+ const statuses = {
+   pending: &#x27;Pendente&#x27;,
+@@ -36,6 +38,7 @@ function notice(text = &#x27;&#x27;, error = false) {
+ }
+ 
+ function resetSession() {
++  closeReading()
+   state.token = null
+   state.version++
+   state.book = null
+@@ -246,10 +249,10 @@ async function loadBook(id) {
+   state.book = book
+   $(&#x27;#book-detail&#x27;).innerHTML =
+     `&lt;button type=&quot;button&quot; data-action=&quot;back&quot; class=&quot;secondary&quot;&gt;← Voltar&lt;/button&gt;&lt;h1&gt;${escapeHtml(book.title)}&lt;/h1&gt;
+-    &lt;p class=&quot;text&quot;&gt;${escapeHtml(book.synopsis)}&lt;/p&gt;&lt;p&gt;${book.pageCount} páginas · ${escapeHtml(book.language)} · ${escapeHtml(book.format?.toUpperCase())}&lt;/p&gt;&lt;p&gt;Média: ${book.averageRating === null ? &#x27;sem avaliações&#x27; : escapeHtml(book.averageRating) + &#x27; / 5&#x27;}&lt;/p&gt;
++    &lt;p class=&quot;text&quot;&gt;${escapeHtml(book.synopsis)}&lt;/p&gt;&lt;p&gt;${book.pageCount} páginas · ${escapeHtml(book.language)} · &lt;span id=&quot;book-format&quot;&gt;${escapeHtml(book.format?.toUpperCase())}&lt;/span&gt;&lt;/p&gt;&lt;p&gt;Média: ${book.averageRating === null ? &#x27;sem avaliações&#x27; : escapeHtml(book.averageRating) + &#x27; / 5&#x27;}&lt;/p&gt;
+     ${
+       library
+-        ? `&lt;button data-action=&quot;download&quot;&gt;Baixar e-book&lt;/button&gt;&lt;p class=&quot;muted&quot;&gt;As posições são informadas manualmente para testar. O arquivo é baixado separadamente.&lt;/p&gt;
++        ? `&lt;div class=&quot;actions&quot;&gt;&lt;button type=&quot;button&quot; data-action=&quot;read&quot;&gt;Ler ${escapeHtml(book.format?.toUpperCase())} na página&lt;/button&gt;&lt;button type=&quot;button&quot; data-action=&quot;download&quot;&gt;Baixar ${escapeHtml(book.format?.toUpperCase())}&lt;/button&gt;&lt;/div&gt;&lt;p class=&quot;muted&quot;&gt;Um arquivo por livro, no formato anexado. As posições são informadas manualmente para testar.&lt;/p&gt;
+     &lt;div class=&quot;columns&quot;&gt;&lt;div&gt;&lt;form id=&quot;progress-form&quot;&gt;&lt;h2&gt;Progresso de leitura&lt;/h2&gt;&lt;label&gt;Posição atual&lt;input name=&quot;position&quot; maxlength=&quot;2048&quot; value=&quot;${escapeHtml(progress?.position)}&quot; required /&gt;&lt;/label&gt;&lt;label&gt;Percentual (0 a 100)&lt;input name=&quot;percentage&quot; type=&quot;number&quot; min=&quot;0&quot; max=&quot;100&quot; step=&quot;0.01&quot; value=&quot;${escapeHtml(progress?.percentage ?? 0)}&quot; required /&gt;&lt;/label&gt;&lt;label&gt;Dispositivo&lt;input name=&quot;lastDevice&quot; maxlength=&quot;50&quot; value=&quot;${escapeHtml(progress?.lastDevice || &#x27;web&#x27;)}&quot; required /&gt;&lt;/label&gt;&lt;button&gt;Salvar progresso&lt;/button&gt;&lt;/form&gt;
+     &lt;form id=&quot;review-form&quot; data-existing=&quot;${Boolean(review)}&quot;&gt;&lt;h2&gt;Minha avaliação&lt;/h2&gt;${review?.moderationStatus === &#x27;hidden&#x27; ? &#x27;&lt;p&gt;Esta avaliação está oculta pela moderação. Editar não a torna pública.&lt;/p&gt;&#x27; : &#x27;&#x27;}&lt;label&gt;Nota (1 a 5)&lt;input name=&quot;rating&quot; type=&quot;number&quot; min=&quot;1&quot; max=&quot;5&quot; step=&quot;1&quot; value=&quot;${escapeHtml(review?.rating ?? 5)}&quot; required /&gt;&lt;/label&gt;&lt;label&gt;Comentário (opcional)&lt;textarea name=&quot;comment&quot; maxlength=&quot;1000&quot;&gt;${escapeHtml(review?.comment)}&lt;/textarea&gt;&lt;/label&gt;&lt;div class=&quot;actions&quot;&gt;&lt;button&gt;Salvar avaliação&lt;/button&gt;${review ? &#x27;&lt;button type=&quot;button&quot; class=&quot;danger&quot; data-action=&quot;delete-review&quot;&gt;Excluir avaliação&lt;/button&gt;&#x27; : &#x27;&#x27;}&lt;/div&gt;&lt;/form&gt;&lt;/div&gt;
+     &lt;div&gt;${annotationForm()}&lt;h2&gt;Minhas marcações&lt;/h2&gt;&lt;div id=&quot;annotations&quot; class=&quot;stack&quot;&gt;&lt;/div&gt;&lt;div id=&quot;annotation-pagination&quot; class=&quot;actions&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;`
+@@ -266,7 +269,7 @@ async function loadBook(id) {
+   $(&#x27;#book-detail&#x27;).focus()
+ }
+ 
+-async function downloadBook() {
++async function fetchBookFile() {
+   const book = state.book
+   const version = state.version
+   const signed = await api(`library/${book.id}/access`, { method: &#x27;POST&#x27; })
+@@ -282,17 +285,93 @@ async function downloadBook() {
+   if (!response.ok) throw new Error(`Não foi possível baixar o livro (HTTP ${response.status}).`)
+   const blob = await response.blob()
+   if (version !== state.version) throw new Error(&#x27;A sessão mudou. Tente novamente.&#x27;)
++  const type = response.headers.get(&#x27;content-type&#x27;)?.split(&#x27;;&#x27;)[0].trim().toLowerCase()
++  const format = { &#x27;application/pdf&#x27;: &#x27;pdf&#x27;, &#x27;application/epub+zip&#x27;: &#x27;epub&#x27; }[type]
++  if (!format) throw new Error(&#x27;A API devolveu um formato de e-book inesperado.&#x27;)
++  const header = new Uint8Array(await blob.slice(0, 58).arrayBuffer())
++  const signature = new TextDecoder().decode(header)
++  if (
++    format === &#x27;pdf&#x27;
++      ? !signature.startsWith(&#x27;%PDF-&#x27;)
++      : !(
++          header[0] === 0x50 &amp;&amp;
++          header[1] === 0x4b &amp;&amp;
++          signature.slice(30) === &#x27;mimetypeapplication/epub+zip&#x27;
++        )
++  )
++    throw new Error(&#x27;O conteúdo recebido não corresponde ao formato informado pela API.&#x27;)
++  book.format = format
++  $(&#x27;#book-format&#x27;).textContent = format.toUpperCase()
++  $(&#x27;[data-action=&quot;download&quot;]&#x27;).textContent = `Baixar ${format.toUpperCase()}`
++  $(&#x27;[data-action=&quot;read&quot;]&#x27;).textContent = `Ler ${format.toUpperCase()} na página`
++  return { blob, format, bookId: book.id, version }
++}
++
++async function downloadBook() {
++  const { blob, format, bookId, version } = await fetchBookFile()
++  if (version !== state.version) throw new Error(&#x27;A sessão mudou. Tente novamente.&#x27;)
+   const objectUrl = URL.createObjectURL(blob)
+   const anchor = document.createElement(&#x27;a&#x27;)
+   anchor.href = objectUrl
+-  anchor.download = `livro-${book.id}.${book.format}`
++  anchor.download = `livro-${bookId}.${format}`
+   document.body.append(anchor)
+   anchor.click()
+   anchor.remove()
+   setTimeout(() =&gt; URL.revokeObjectURL(objectUrl), 60000)
+-  notice(&#x27;Download iniciado.&#x27;)
++  notice(`Download de um arquivo ${format.toUpperCase()} iniciado.`)
++}
++
++function clearReading() {
++  $(&#x27;#pdf-viewer&#x27;).removeAttribute(&#x27;src&#x27;)
++  if (state.viewerUrl) URL.revokeObjectURL(state.viewerUrl)
++  state.viewerUrl = null
++  state.chapters = []
++  $(&#x27;#epub-chapter&#x27;).innerHTML = &#x27;&#x27;
++  $(&#x27;#epub-text&#x27;).textContent = &#x27;&#x27;
++  $(&#x27;#reading-title&#x27;).textContent = &#x27;&#x27;
+ }
+ 
++function closeReading() {
++  if ($(&#x27;#reading-dialog&#x27;).open) $(&#x27;#reading-dialog&#x27;).close()
++  clearReading()
++}
++
++function showChapter(index) {
++  const chapter = state.chapters[index]
++  if (chapter) $(&#x27;#epub-text&#x27;).textContent = `${chapter.title}\n\n${chapter.text}`
++}
++
++async function readBook() {
++  const title = state.book.title
++  const { blob, format, version } = await fetchBookFile()
++  clearReading()
++  if (format === &#x27;pdf&#x27;) {
++    state.viewerUrl = URL.createObjectURL(blob)
++    $(&#x27;#pdf-viewer&#x27;).src = state.viewerUrl
++  } else {
++    state.chapters = globalThis.OrelhaEpub.chapters(new Uint8Array(await blob.arrayBuffer()))
++    if (version !== state.version) {
++      clearReading()
++      throw new Error(&#x27;A sessão mudou. Entre novamente.&#x27;)
++    }
++    if (!state.chapters.length)
++      throw new Error(&#x27;Não há capítulos de texto disponíveis. Use o download.&#x27;)
++    $(&#x27;#epub-chapter&#x27;).innerHTML = state.chapters
++      .map((chapter, index) =&gt; `&lt;option value=&quot;${index}&quot;&gt;${escapeHtml(chapter.title)}&lt;/option&gt;`)
++      .join(&#x27;&#x27;)
++    showChapter(0)
++  }
++  $(&#x27;#pdf-viewer&#x27;).hidden = format !== &#x27;pdf&#x27;
++  $(&#x27;#pdf-help&#x27;).hidden = format !== &#x27;pdf&#x27;
++  $(&#x27;#epub-viewer&#x27;).hidden = format !== &#x27;epub&#x27;
++  $(&#x27;#reading-title&#x27;).textContent = `${title} · ${format.toUpperCase()}`
++  $(&#x27;#reading-dialog&#x27;).showModal()
++}
++
++$(&#x27;#close-reading&#x27;).addEventListener(&#x27;click&#x27;, closeReading)
++$(&#x27;#reading-dialog&#x27;).addEventListener(&#x27;close&#x27;, clearReading)
++$(&#x27;#epub-chapter&#x27;).addEventListener(&#x27;change&#x27;, (event) =&gt; showChapter(Number(event.target.value)))
++
+ async function signIn(form, signup) {
+   const body = Object.fromEntries(new FormData(form))
+   const result = await api(signup ? &#x27;auth/signup&#x27; : &#x27;auth/login&#x27;, { method: &#x27;POST&#x27;, body })
+@@ -409,6 +488,7 @@ document.addEventListener(&#x27;click&#x27;, (event) =&gt; {
+       if (action === &#x27;book&#x27;) return loadBook(Number(id))
+       if (action === &#x27;back&#x27;) return loadList()
+       if (action === &#x27;download&#x27;) return downloadBook()
++      if (action === &#x27;read&#x27;) return readBook()
+       if ([&#x27;approve&#x27;, &#x27;refuse&#x27;, &#x27;cancel&#x27;].includes(action)) {
+         await api(`orders/${id}/${action === &#x27;cancel&#x27; ? &#x27;cancel&#x27; : &#x27;simulate-payment&#x27;}`, {
+           method: &#x27;POST&#x27;,
+diff --git a/apps/backend/public/leitor/index.html b/apps/backend/public/leitor/index.html
+index a269205..ffdfa2b 100644
+--- a/apps/backend/public/leitor/index.html
++++ b/apps/backend/public/leitor/index.html
+@@ -5,6 +5,8 @@
+     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;
+     &lt;title&gt;Orelha · Área do leitor&lt;/title&gt;
+     &lt;link rel=&quot;stylesheet&quot; href=&quot;/leitor/styles.css&quot; /&gt;
++    &lt;script src=&quot;/leitor/fflate.js&quot; defer&gt;&lt;/script&gt;
++    &lt;script src=&quot;/leitor/epub-reader.js&quot; defer&gt;&lt;/script&gt;
+     &lt;script src=&quot;/leitor/app.js&quot; defer&gt;&lt;/script&gt;
+   &lt;/head&gt;
+   &lt;body&gt;
+@@ -83,5 +85,24 @@
+         &lt;section id=&quot;book-detail&quot; tabindex=&quot;-1&quot; hidden&gt;&lt;/section&gt;
+       &lt;/section&gt;
+     &lt;/main&gt;
++    &lt;dialog id=&quot;reading-dialog&quot; aria-labelledby=&quot;reading-title&quot;&gt;
++      &lt;div class=&quot;toolbar&quot;&gt;
++        &lt;h2 id=&quot;reading-title&quot;&gt;Leitura&lt;/h2&gt;
++        &lt;button id=&quot;close-reading&quot; type=&quot;button&quot; class=&quot;secondary&quot;&gt;Fechar leitura&lt;/button&gt;
++      &lt;/div&gt;
++      &lt;p class=&quot;muted&quot;&gt;
++        A posição e o progresso continuam sendo salvos manualmente no formulário do livro.
++      &lt;/p&gt;
++      &lt;iframe id=&quot;pdf-viewer&quot; title=&quot;Leitura do PDF&quot; referrerpolicy=&quot;no-referrer&quot; hidden&gt;&lt;/iframe&gt;
++      &lt;p id=&quot;pdf-help&quot; class=&quot;muted&quot; hidden&gt;
++        Se o PDF não aparecer, use Baixar PDF na tela do livro ou abra esta página em um navegador
++        com visualizador de PDF.
++      &lt;/p&gt;
++      &lt;section id=&quot;epub-viewer&quot; hidden&gt;
++        &lt;label&gt;Capítulo&lt;select id=&quot;epub-chapter&quot;&gt;&lt;/select&gt;&lt;/label&gt;
++        &lt;p class=&quot;muted&quot;&gt;Prévia de texto: imagens, estilos e links do EPUB não são carregados.&lt;/p&gt;
++        &lt;article id=&quot;epub-text&quot; class=&quot;text&quot;&gt;&lt;/article&gt;
++      &lt;/section&gt;
++    &lt;/dialog&gt;
+   &lt;/body&gt;
+ &lt;/html&gt;
+diff --git a/apps/backend/public/leitor/styles.css b/apps/backend/public/leitor/styles.css
+index e5f93f0..a191bb5 100644
+--- a/apps/backend/public/leitor/styles.css
++++ b/apps/backend/public/leitor/styles.css
+@@ -194,3 +194,22 @@ summary {
+     margin: 0;
+   }
+ }
++#reading-dialog {
++  width: min(1000px, 95vw);
++  max-height: 92vh;
++  border: 1px solid #b9c6bd;
++  border-radius: 10px;
++}
++#reading-dialog::backdrop {
++  background: #13271dcc;
++}
++#pdf-viewer {
++  width: 100%;
++  height: 65vh;
++  border: 0;
++}
++#epub-text {
++  line-height: 1.9;
++  max-width: 70ch;
++  margin: 1.5rem auto;
++}
+diff --git a/apps/backend/public/painel/app.js b/apps/backend/public/painel/app.js
+index 4639e28..df18870 100644
+--- a/apps/backend/public/painel/app.js
++++ b/apps/backend/public/painel/app.js
+@@ -27,10 +27,18 @@ const definitions = {
+     search: &#x27;Buscar por nome ou slug&#x27;,
+     note: &#x27;As categorias aceitam dois níveis. Categorias com subcategorias ou livros vinculados não podem ser excluídas.&#x27;,
+   },
++  reviews: {
++    title: &#x27;Moderação&#x27;,
++    singular: &#x27;avaliação&#x27;,
++    description: &#x27;Revise as avaliações dos leitores e sua visibilidade no catálogo.&#x27;,
++    search: &#x27;&#x27;,
++    note: &#x27;Ocultar exige motivo. Restaurar torna a avaliação pública novamente. As duas ações são auditadas e atualizam a média do livro.&#x27;,
++  },
+ }
+ const statuses = { draft: &#x27;Rascunho&#x27;, published: &#x27;Publicado&#x27;, unavailable: &#x27;Indisponível&#x27; }
+ const state = {
+   token: null,
++  role: null,
+   section: &#x27;books&#x27;,
+   page: 1,
+   search: &#x27;&#x27;,
+@@ -41,6 +49,19 @@ const state = {
+   deleting: null,
+   busy: false,
+   media: null,
++  moderating: null,
++  reviewBook: &#x27;&#x27;,
++  reviewStatus: &#x27;&#x27;,
++}
++
++function sectionsFor(role) {
++  return role === &#x27;admin&#x27;
++    ? [&#x27;books&#x27;, &#x27;authors&#x27;, &#x27;categories&#x27;, &#x27;reviews&#x27;]
++    : role === &#x27;editor&#x27;
++      ? [&#x27;books&#x27;, &#x27;authors&#x27;, &#x27;categories&#x27;]
++      : role === &#x27;support&#x27;
++        ? [&#x27;reviews&#x27;]
++        : []
+ }
+ 
+ function message(selector, text = &#x27;&#x27;) {
+@@ -51,8 +72,14 @@ function message(selector, text = &#x27;&#x27;) {
+ 
+ function resetSession() {
+   state.token = null
++  state.role = null
+   state.request++
+   state.records = []
++  state.moderating = null
++  $(&#x27;#list-region&#x27;).innerHTML = &#x27;&#x27;
++  $(&#x27;#moderation-comment&#x27;).textContent = &#x27;&#x27;
++  $(&#x27;#moderation-summary&#x27;).textContent = &#x27;&#x27;
++  $(&#x27;#moderation-reason&#x27;).value = &#x27;&#x27;
+   $(&#x27;#workspace&#x27;).hidden = true
+   $(&#x27;#login-view&#x27;).hidden = false
+   for (const dialog of document.querySelectorAll(&#x27;dialog[open]&#x27;)) dialog.close()
+@@ -79,6 +106,8 @@ async function api(path, { method = &#x27;GET&#x27;, body } = {}) {
+     )
+   }
+   const payload = response.status === 204 ? null : await response.json().catch(() =&gt; null)
++  if (requestToken &amp;&amp; state.token !== requestToken)
++    throw new Error(&#x27;A sessão mudou. Entre novamente.&#x27;)
+   if (!response.ok) {
+     if (response.status === 401 &amp;&amp; requestToken &amp;&amp; state.token === requestToken) {
+       resetSession()
+@@ -103,7 +132,7 @@ async function api(path, { method = &#x27;GET&#x27;, body } = {}) {
+       response.status === 401
+         ? &#x27;E-mail ou senha inválidos.&#x27;
+         : response.status === 403
+-          ? &#x27;Este painel exige uma conta de administrador ou editor.&#x27;
++          ? &#x27;Seu perfil não pode realizar esta operação.&#x27;
+           : `Não foi possível concluir a operação (HTTP ${response.status}).`
+     throw new Error(
+       (details || payload?.message || explanation) +
+@@ -114,7 +143,7 @@ async function api(path, { method = &#x27;GET&#x27;, body } = {}) {
+ }
+ 
+ function setSection(section) {
+-  if (state.busy) return
++  if (state.busy || !sectionsFor(state.role).includes(section)) return
+   state.section = section
+   state.page = 1
+   state.search = &#x27;&#x27;
+@@ -127,6 +156,9 @@ function setSection(section) {
+   $(&#x27;#search&#x27;).placeholder = definition.search
+   $(&#x27;#create&#x27;).textContent =
+     `+ ${section === &#x27;categories&#x27; ? &#x27;Nova&#x27; : &#x27;Novo&#x27;} ${definition.singular}`
++  $(&#x27;#create&#x27;).hidden = section === &#x27;reviews&#x27;
++  $(&#x27;#search-form&#x27;).hidden = section === &#x27;reviews&#x27;
++  $(&#x27;#moderation-filters&#x27;).hidden = section !== &#x27;reviews&#x27;
+   document.querySelectorAll(&#x27;[data-section]&#x27;).forEach((button) =&gt; {
+     if (button.dataset.section === section) button.setAttribute(&#x27;aria-current&#x27;, &#x27;page&#x27;)
+     else button.removeAttribute(&#x27;aria-current&#x27;)
+@@ -136,6 +168,8 @@ function setSection(section) {
+ }
+ 
+ function rowContent(record) {
++  if (state.section === &#x27;reviews&#x27;)
++    return `&lt;td&gt;&lt;strong&gt;Avaliação #${record.id}&lt;/strong&gt;&lt;small&gt;Livro #${record.bookId} · Leitor #${record.userId}&lt;/small&gt;&lt;/td&gt;&lt;td&gt;${record.rating} / 5&lt;p class=&quot;review-text&quot;&gt;${escapeHtml(record.comment || &#x27;Sem comentário.&#x27;)}&lt;/p&gt;&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;badge ${record.moderationStatus === &#x27;hidden&#x27; ? &#x27;hidden-review&#x27; : &#x27;published&#x27;}&quot;&gt;${record.moderationStatus === &#x27;hidden&#x27; ? &#x27;Oculta&#x27; : &#x27;Visível&#x27;}&lt;/span&gt;&lt;p class=&quot;review-text&quot;&gt;${escapeHtml(record.hiddenReason)}&lt;/p&gt;&lt;/td&gt;`
+   if (state.section === &#x27;books&#x27;)
+     return `&lt;td&gt;&lt;div class=&quot;book-summary&quot;&gt;${record.coverUrl ? `&lt;img class=&quot;cover-thumb&quot; src=&quot;${escapeHtml(record.coverUrl)}&quot; alt=&quot;&quot; loading=&quot;lazy&quot; /&gt;` : &#x27;&lt;span class=&quot;cover-placeholder&quot; aria-hidden=&quot;true&quot;&gt;▤&lt;/span&gt;&#x27;}&lt;div&gt;&lt;strong&gt;${escapeHtml(record.title)}&lt;/strong&gt;&lt;small&gt;${escapeHtml(record.subtitle || record.publisher)}&lt;/small&gt;&lt;small&gt;${record.hasEbook ? `E-book · ${escapeHtml(record.format?.toUpperCase())}` : &#x27;Sem e-book&#x27;}&lt;/small&gt;&lt;/div&gt;&lt;/div&gt;&lt;/td&gt;&lt;td&gt;${escapeHtml(record.isbn || &#x27;—&#x27;)}&lt;/td&gt;&lt;td&gt;${money.format(record.price)}${record.promoPrice !== null ? `&lt;small&gt;Promoção: ${money.format(record.promoPrice)}&lt;/small&gt;` : &#x27;&#x27;}&lt;/td&gt;&lt;td&gt;&lt;span class=&quot;badge ${escapeHtml(record.status)}&quot;&gt;${escapeHtml(statuses[record.status] ?? record.status)}&lt;/span&gt;&lt;/td&gt;`
+   if (state.section === &#x27;authors&#x27;)
+@@ -147,15 +181,20 @@ function renderList() {
+   const headers =
+     state.section === &#x27;books&#x27;
+       ? [&#x27;Livro&#x27;, &#x27;ISBN&#x27;, &#x27;Preço&#x27;, &#x27;Status&#x27;]
+-      : state.section === &#x27;authors&#x27;
+-        ? [&#x27;Autor&#x27;, &#x27;Nacionalidade&#x27;, &#x27;Nascimento&#x27;]
+-        : [&#x27;Categoria&#x27;, &#x27;Hierarquia&#x27;, &#x27;Ordem&#x27;]
+-  if (!state.records.length) {
++      : state.section === &#x27;reviews&#x27;
++        ? [&#x27;Avaliação&#x27;, &#x27;Nota e comentário&#x27;, &#x27;Situação e motivo&#x27;]
++        : state.section === &#x27;authors&#x27;
++          ? [&#x27;Autor&#x27;, &#x27;Nacionalidade&#x27;, &#x27;Nascimento&#x27;]
++          : [&#x27;Categoria&#x27;, &#x27;Hierarquia&#x27;, &#x27;Ordem&#x27;]
++  if (!state.records.length &amp;&amp; state.section === &#x27;reviews&#x27;) {
++    $(&#x27;#list-region&#x27;).innerHTML =
++      &#x27;&lt;div class=&quot;empty&quot;&gt;&lt;h2&gt;Nenhuma avaliação encontrada&lt;/h2&gt;&lt;p&gt;Confira os filtros ou aguarde uma avaliação de leitor.&lt;/p&gt;&lt;/div&gt;&#x27;
++  } else if (!state.records.length) {
+     $(&#x27;#list-region&#x27;).innerHTML =
+       `&lt;div class=&quot;empty&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▤&lt;/span&gt;&lt;h2&gt;${state.search ? &#x27;Nenhum resultado encontrado&#x27; : &#x27;Seu catálogo começa aqui&#x27;}&lt;/h2&gt;&lt;p&gt;${state.search ? &#x27;Tente buscar por outro termo.&#x27; : `Use o botão acima para cadastrar ${definitions[state.section].singular === &#x27;categoria&#x27; ? &#x27;sua primeira categoria&#x27; : `seu primeiro ${definitions[state.section].singular}`}.`}&lt;/p&gt;&lt;/div&gt;`
+   } else {
+     $(&#x27;#list-region&#x27;).innerHTML =
+-      `&lt;div class=&quot;table-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;${headers.map((header) =&gt; `&lt;th scope=&quot;col&quot;&gt;${header}&lt;/th&gt;`).join(&#x27;&#x27;)}&lt;th scope=&quot;col&quot; class=&quot;actions&quot;&gt;Ações&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${state.records.map((record) =&gt; `&lt;tr&gt;${rowContent(record)}&lt;td class=&quot;actions&quot;&gt;${state.section === &#x27;books&#x27; ? `&lt;button data-media=&quot;${record.id}&quot; aria-label=&quot;Arquivos de ${escapeHtml(record.title)}&quot;&gt;Arquivos&lt;/button&gt;` : &#x27;&#x27;}&lt;button data-edit=&quot;${record.id}&quot; aria-label=&quot;Editar ${escapeHtml(record.title ?? record.name)}&quot;&gt;Editar&lt;/button&gt;&lt;button data-delete=&quot;${record.id}&quot; class=&quot;delete-button&quot; aria-label=&quot;Excluir ${escapeHtml(record.title ?? record.name)}&quot;&gt;Excluir&lt;/button&gt;&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;`
++      `&lt;div class=&quot;table-scroll&quot;&gt;&lt;table&gt;&lt;thead&gt;&lt;tr&gt;${headers.map((header) =&gt; `&lt;th scope=&quot;col&quot;&gt;${header}&lt;/th&gt;`).join(&#x27;&#x27;)}&lt;th scope=&quot;col&quot; class=&quot;actions&quot;&gt;Ações&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;${state.records.map((record) =&gt; `&lt;tr&gt;${rowContent(record)}&lt;td class=&quot;actions&quot;&gt;${state.section === &#x27;reviews&#x27; ? `&lt;button data-moderate=&quot;hide&quot; data-review=&quot;${record.id}&quot;&gt;${record.moderationStatus === &#x27;hidden&#x27; ? &#x27;Alterar motivo&#x27; : &#x27;Ocultar&#x27;}&lt;/button&gt;${record.moderationStatus === &#x27;hidden&#x27; ? `&lt;button data-moderate=&quot;restore&quot; data-review=&quot;${record.id}&quot;&gt;Restaurar&lt;/button&gt;` : &#x27;&#x27;}` : `${state.section === &#x27;books&#x27; ? `&lt;button data-media=&quot;${record.id}&quot; aria-label=&quot;Arquivos de ${escapeHtml(record.title)}&quot;&gt;Arquivos&lt;/button&gt;` : &#x27;&#x27;}&lt;button data-edit=&quot;${record.id}&quot; aria-label=&quot;Editar ${escapeHtml(record.title ?? record.name)}&quot;&gt;Editar&lt;/button&gt;&lt;button data-delete=&quot;${record.id}&quot; class=&quot;delete-button&quot; aria-label=&quot;Excluir ${escapeHtml(record.title ?? record.name)}&quot;&gt;Excluir&lt;/button&gt;`}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;)}&lt;/tbody&gt;&lt;/table&gt;&lt;/div&gt;`
+   }
+   const meta = state.metadata
+   $(&#x27;#page-info&#x27;).textContent =
+@@ -168,13 +207,16 @@ async function loadList() {
+   const request = ++state.request
+   message(&#x27;#list-error&#x27;)
+   $(&#x27;#list-region&#x27;).setAttribute(&#x27;aria-busy&#x27;, &#x27;true&#x27;)
+-  $(&#x27;#list-region&#x27;).innerHTML = &#x27;&lt;div class=&quot;empty&quot;&gt;&lt;p&gt;Carregando catálogo…&lt;/p&gt;&lt;/div&gt;&#x27;
++  $(&#x27;#list-region&#x27;).innerHTML = &#x27;&lt;div class=&quot;empty&quot;&gt;&lt;p&gt;Carregando registros…&lt;/p&gt;&lt;/div&gt;&#x27;
+   $(&#x27;#previous&#x27;).disabled = true
+   $(&#x27;#next&#x27;).disabled = true
+   $(&#x27;#page-info&#x27;).textContent = &#x27;Carregando…&#x27;
+   try {
+     const params = new URLSearchParams({ page: state.page, perPage: 10 })
+-    if (state.search) params.set(&#x27;search&#x27;, state.search)
++    if (state.section === &#x27;reviews&#x27;) {
++      if (state.reviewBook) params.set(&#x27;bookId&#x27;, state.reviewBook)
++      if (state.reviewStatus) params.set(&#x27;moderationStatus&#x27;, state.reviewStatus)
++    } else if (state.search) params.set(&#x27;search&#x27;, state.search)
+     const result = await api(`${state.section}?${params}`)
+     if (request !== state.request) return
+     state.records = result.data
+@@ -227,7 +269,7 @@ function checks(name, label, records, selected = []) {
+ }
+ 
+ async function openEditor(id = null) {
+-  if (state.busy) return
++  if (state.busy || ![&#x27;admin&#x27;, &#x27;editor&#x27;].includes(state.role) || state.section === &#x27;reviews&#x27;) return
+   state.busy = true
+   $(&#x27;#create&#x27;).disabled = true
+   message(&#x27;#list-error&#x27;)
+@@ -383,16 +425,27 @@ $(&#x27;#login-form&#x27;).addEventListener(&#x27;submit&#x27;, async (event) =&gt; {
+     const { data } = await api(&#x27;auth/login&#x27;, { method: &#x27;POST&#x27;, body: credentials })
+     state.token = data.token
+     $(&#x27;#login-form&#x27;).elements.password.value = &#x27;&#x27;
+-    if (![&#x27;admin&#x27;, &#x27;editor&#x27;].includes(data.user.role)) {
++    if (!sectionsFor(data.user.role).length) {
+       await api(&#x27;account/logout&#x27;, { method: &#x27;POST&#x27; }).catch(() =&gt; {})
+       resetSession()
+-      throw new Error(&#x27;Este painel exige uma conta de administrador ou editor.&#x27;)
++      throw new Error(&#x27;Este painel exige uma conta de administrador, editor ou atendimento.&#x27;)
+     }
++    state.role = data.user.role
++    state.reviewBook = &#x27;&#x27;
++    state.reviewStatus = &#x27;&#x27;
++    $(&#x27;#moderation-filters&#x27;).reset()
++    document.querySelectorAll(&#x27;[data-section]&#x27;).forEach((item) =&gt; {
++      item.hidden = !sectionsFor(state.role).includes(item.dataset.section)
++    })
+     $(&#x27;#account-name&#x27;).textContent = data.user.fullName
+-    $(&#x27;#account-role&#x27;).textContent = data.user.role === &#x27;admin&#x27; ? &#x27;Administrador&#x27; : &#x27;Editor&#x27;
++    $(&#x27;#account-role&#x27;).textContent = {
++      admin: &#x27;Administrador&#x27;,
++      editor: &#x27;Editor&#x27;,
++      support: &#x27;Atendimento&#x27;,
++    }[state.role]
+     $(&#x27;#login-view&#x27;).hidden = true
+     $(&#x27;#workspace&#x27;).hidden = false
+-    setSection(&#x27;books&#x27;)
++    setSection(state.role === &#x27;support&#x27; ? &#x27;reviews&#x27; : &#x27;books&#x27;)
+   } catch (error) {
+     message(&#x27;#login-error&#x27;, error.message)
+   } finally {
+@@ -421,6 +474,14 @@ $(&#x27;#search-form&#x27;).addEventListener(&#x27;submit&#x27;, (event) =&gt; {
+   state.page = 1
+   loadList()
+ })
++$(&#x27;#moderation-filters&#x27;).addEventListener(&#x27;submit&#x27;, (event) =&gt; {
++  event.preventDefault()
++  if (state.busy) return
++  state.reviewBook = $(&#x27;#review-book&#x27;).value.trim()
++  state.reviewStatus = $(&#x27;#review-status&#x27;).value
++  state.page = 1
++  loadList()
++})
+ $(&#x27;#refresh&#x27;).addEventListener(&#x27;click&#x27;, loadList)
+ $(&#x27;#previous&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+   state.page--
+@@ -433,6 +494,9 @@ $(&#x27;#next&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; {
+ $(&#x27;#create&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; openEditor())
+ $(&#x27;#list-region&#x27;).addEventListener(&#x27;click&#x27;, (event) =&gt; {
+   if (state.busy) return
++  const moderation = event.target.closest(&#x27;[data-moderate]&#x27;)
++  if (moderation)
++    return openModeration(Number(moderation.dataset.review), moderation.dataset.moderate)
+   const media = event.target.closest(&#x27;[data-media]&#x27;)
+   if (media) return openMedia(Number(media.dataset.media))
+   const edit = event.target.closest(&#x27;[data-edit]&#x27;)
+@@ -513,7 +577,7 @@ function renderMedia(record) {
+ }
+ 
+ async function openMedia(id) {
+-  if (state.busy) return
++  if (state.busy || ![&#x27;admin&#x27;, &#x27;editor&#x27;].includes(state.role)) return
+   state.busy = true
+   message(&#x27;#list-error&#x27;)
+   try {
+@@ -578,3 +642,64 @@ for (const kind of [&#x27;cover&#x27;, &#x27;ebook&#x27;]) {
+   })
+   $(`#remove-${kind}`).addEventListener(&#x27;click&#x27;, () =&gt; changeMedia(kind))
+ }
++
++function openModeration(id, action) {
++  if (
++    state.busy ||
++    !sectionsFor(state.role).includes(&#x27;reviews&#x27;) ||
++    ![&#x27;hide&#x27;, &#x27;restore&#x27;].includes(action)
++  )
++    return
++  const review = state.records.find((item) =&gt; item.id === id)
++  if (!review) return
++  state.moderating = { id, action }
++  $(&#x27;#moderation-title&#x27;).textContent =
++    action === &#x27;hide&#x27; ? &#x27;Ocultar avaliação&#x27; : &#x27;Restaurar avaliação&#x27;
++  $(&#x27;#moderation-summary&#x27;).textContent =
++    `Avaliação #${id} · Livro #${review.bookId} · Leitor #${review.userId} · Nota ${review.rating}/5`
++  $(&#x27;#moderation-comment&#x27;).textContent = review.comment || &#x27;Sem comentário.&#x27;
++  $(&#x27;#moderation-reason-label&#x27;).hidden = action === &#x27;restore&#x27;
++  $(&#x27;#moderation-reason&#x27;).required = action === &#x27;hide&#x27;
++  $(&#x27;#moderation-reason&#x27;).value = review.hiddenReason || &#x27;&#x27;
++  $(&#x27;#moderation-explanation&#x27;).textContent =
++    action === &#x27;hide&#x27;
++      ? &#x27;A avaliação sairá da lista pública e do cálculo da média. A alteração será auditada.&#x27;
++      : &#x27;A avaliação voltará à lista pública e ao cálculo da média. A alteração será auditada.&#x27;
++  message(&#x27;#moderation-error&#x27;)
++  $(&#x27;#moderation-dialog&#x27;).showModal()
++}
++
++async function submitModeration(event) {
++  event.preventDefault()
++  if (state.busy || !state.moderating || !sectionsFor(state.role).includes(&#x27;reviews&#x27;)) return
++  const { id, action } = state.moderating
++  const reason = $(&#x27;#moderation-reason&#x27;).value.trim()
++  if (action === &#x27;hide&#x27; &amp;&amp; !reason) {
++    message(&#x27;#moderation-error&#x27;, &#x27;Informe um motivo para ocultar.&#x27;)
++    return
++  }
++  state.busy = true
++  $(&#x27;#moderation-save&#x27;).disabled = true
++  message(&#x27;#moderation-error&#x27;)
++  try {
++    await api(`reviews/${id}/${action}`, {
++      method: &#x27;POST&#x27;,
++      ...(action === &#x27;hide&#x27; ? { body: { reason } } : {}),
++    })
++    $(&#x27;#moderation-dialog&#x27;).close()
++    state.moderating = null
++    message(
++      &#x27;#notice&#x27;,
++      action === &#x27;hide&#x27;
++        ? &#x27;Avaliação ocultada. Média atualizada e ação auditada.&#x27;
++        : &#x27;Avaliação restaurada. Média atualizada e ação auditada.&#x27;
++    )
++    await loadList()
++  } catch (error) {
++    message(&#x27;#moderation-error&#x27;, error.message)
++  } finally {
++    state.busy = false
++    $(&#x27;#moderation-save&#x27;).disabled = false
++  }
++}
++$(&#x27;#moderation-form&#x27;).addEventListener(&#x27;submit&#x27;, submitModeration)
+diff --git a/apps/backend/public/painel/index.html b/apps/backend/public/painel/index.html
+index a4ef0cd..5f1f204 100644
+--- a/apps/backend/public/painel/index.html
++++ b/apps/backend/public/painel/index.html
+@@ -3,7 +3,7 @@
+   &lt;head&gt;
+     &lt;meta charset=&quot;UTF-8&quot; /&gt;
+     &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot; /&gt;
+-    &lt;title&gt;Orelha · Catálogo&lt;/title&gt;
++    &lt;title&gt;Orelha · Gestão&lt;/title&gt;
+     &lt;link rel=&quot;stylesheet&quot; href=&quot;/painel/styles.css&quot; /&gt;
+     &lt;script type=&quot;module&quot; src=&quot;/painel/app.js&quot;&gt;&lt;/script&gt;
+   &lt;/head&gt;
+@@ -17,9 +17,9 @@
+         &lt;div class=&quot;book-art&quot; aria-hidden=&quot;true&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+       &lt;/div&gt;
+       &lt;form id=&quot;login-form&quot; class=&quot;login-card&quot;&gt;
+-        &lt;p class=&quot;eyebrow&quot;&gt;PAINEL DO CATÁLOGO&lt;/p&gt;
++        &lt;p class=&quot;eyebrow&quot;&gt;PAINEL DE GESTÃO&lt;/p&gt;
+         &lt;h2&gt;Bem-vindo de volta&lt;/h2&gt;
+-        &lt;p class=&quot;muted&quot;&gt;Entre com uma conta de administrador ou editor.&lt;/p&gt;
++        &lt;p class=&quot;muted&quot;&gt;Entre com uma conta de administrador, editor ou atendimento.&lt;/p&gt;
+         &lt;label&gt;E-mail&lt;input name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;username&quot; required /&gt;&lt;/label&gt;
+         &lt;label
+           &gt;Senha&lt;input name=&quot;password&quot; type=&quot;password&quot; autocomplete=&quot;current-password&quot; required
+@@ -35,13 +35,14 @@
+     &lt;div id=&quot;workspace&quot; class=&quot;workspace&quot; hidden&gt;
+       &lt;aside class=&quot;sidebar&quot;&gt;
+         &lt;div class=&quot;brand&quot;&gt;&lt;span class=&quot;brand-mark&quot; aria-hidden=&quot;true&quot;&gt;o.&lt;/span&gt; Orelha&lt;/div&gt;
+-        &lt;p class=&quot;nav-caption&quot;&gt;GERENCIAR CATÁLOGO&lt;/p&gt;
+-        &lt;nav aria-label=&quot;Catálogo&quot;&gt;
++        &lt;p class=&quot;nav-caption&quot;&gt;GERENCIAR LIVRARIA&lt;/p&gt;
++        &lt;nav aria-label=&quot;Gestão&quot;&gt;
+           &lt;button data-section=&quot;books&quot; aria-current=&quot;page&quot;&gt;
+             &lt;span aria-hidden=&quot;true&quot;&gt;▤&lt;/span&gt; Livros
+           &lt;/button&gt;
+           &lt;button data-section=&quot;authors&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;✎&lt;/span&gt; Autores&lt;/button&gt;
+           &lt;button data-section=&quot;categories&quot;&gt;&lt;span aria-hidden=&quot;true&quot;&gt;▦&lt;/span&gt; Categorias&lt;/button&gt;
++          &lt;button data-section=&quot;reviews&quot; hidden&gt;&lt;span aria-hidden=&quot;true&quot;&gt;☆&lt;/span&gt; Moderação&lt;/button&gt;
+         &lt;/nav&gt;
+         &lt;div class=&quot;sidebar-bottom&quot;&gt;
+           &lt;small id=&quot;account-name&quot;&gt;&lt;/small&gt;&lt;span id=&quot;account-role&quot; class=&quot;muted&quot;&gt;&lt;/span
+@@ -51,14 +52,13 @@
+       &lt;main&gt;
+         &lt;header class=&quot;topbar&quot;&gt;
+           &lt;span
+-            &gt;Catálogo &lt;span aria-hidden=&quot;true&quot;&gt;/&lt;/span&gt;
+-            &lt;strong id=&quot;breadcrumb&quot;&gt;Livros&lt;/strong&gt;&lt;/span
++            &gt;Gestão &lt;span aria-hidden=&quot;true&quot;&gt;/&lt;/span&gt; &lt;strong id=&quot;breadcrumb&quot;&gt;Livros&lt;/strong&gt;&lt;/span
+           &gt;&lt;span class=&quot;workspace-label&quot;&gt;ESPAÇO DE GESTÃO&lt;/span&gt;
+         &lt;/header&gt;
+         &lt;div class=&quot;content&quot;&gt;
+           &lt;div class=&quot;page-heading&quot;&gt;
+             &lt;div&gt;
+-              &lt;p class=&quot;eyebrow&quot;&gt;CATÁLOGO DA LIVRARIA&lt;/p&gt;
++              &lt;p class=&quot;eyebrow&quot;&gt;GESTÃO DA LIVRARIA&lt;/p&gt;
+               &lt;h1 id=&quot;section-title&quot;&gt;Livros&lt;/h1&gt;
+               &lt;p id=&quot;section-description&quot; class=&quot;muted&quot;&gt;&lt;/p&gt;
+             &lt;/div&gt;
+@@ -77,6 +77,25 @@
+                   placeholder=&quot;Buscar por título, subtítulo ou ISBN&quot;
+                 /&gt;&lt;button type=&quot;submit&quot;&gt;Buscar&lt;/button&gt;
+               &lt;/form&gt;
++              &lt;form id=&quot;moderation-filters&quot; hidden&gt;
++                &lt;label
++                  &gt;Livro (ID)&lt;input
++                    id=&quot;review-book&quot;
++                    type=&quot;number&quot;
++                    min=&quot;1&quot;
++                    max=&quot;2147483647&quot;
++                    step=&quot;1&quot;
++                    placeholder=&quot;Todos&quot;
++                /&gt;&lt;/label&gt;
++                &lt;label
++                  &gt;Situação&lt;select id=&quot;review-status&quot;&gt;
++                    &lt;option value=&quot;&quot;&gt;Todas&lt;/option&gt;
++                    &lt;option value=&quot;visible&quot;&gt;Visíveis&lt;/option&gt;
++                    &lt;option value=&quot;hidden&quot;&gt;Ocultas&lt;/option&gt;
++                  &lt;/select&gt;&lt;/label
++                &gt;
++                &lt;button type=&quot;submit&quot;&gt;Filtrar&lt;/button&gt;
++              &lt;/form&gt;
+               &lt;button id=&quot;refresh&quot; class=&quot;text-button&quot;&gt;↻ Atualizar&lt;/button&gt;
+             &lt;/div&gt;
+             &lt;div id=&quot;list-region&quot; aria-live=&quot;polite&quot; aria-busy=&quot;false&quot;&gt;&lt;/div&gt;
+@@ -174,6 +193,28 @@
+         &lt;button type=&quot;button&quot; data-close=&quot;media-dialog&quot;&gt;Concluir&lt;/button&gt;
+       &lt;/div&gt;
+     &lt;/dialog&gt;
++    &lt;dialog id=&quot;moderation-dialog&quot; aria-labelledby=&quot;moderation-title&quot;&gt;
++      &lt;form id=&quot;moderation-form&quot;&gt;
++        &lt;h2 id=&quot;moderation-title&quot;&gt;Moderar avaliação&lt;/h2&gt;
++        &lt;p id=&quot;moderation-summary&quot; class=&quot;review-text&quot;&gt;&lt;/p&gt;
++        &lt;p id=&quot;moderation-comment&quot; class=&quot;review-text&quot;&gt;&lt;/p&gt;
++        &lt;label id=&quot;moderation-reason-label&quot;
++          &gt;Motivo para ocultar&lt;textarea
++            id=&quot;moderation-reason&quot;
++            name=&quot;reason&quot;
++            maxlength=&quot;2000&quot;
++            rows=&quot;4&quot;
++            required
++          &gt;&lt;/textarea&gt;
++        &lt;/label&gt;
++        &lt;p id=&quot;moderation-explanation&quot; class=&quot;muted&quot;&gt;&lt;/p&gt;
++        &lt;p id=&quot;moderation-error&quot; class=&quot;error&quot; role=&quot;alert&quot; hidden&gt;&lt;/p&gt;
++        &lt;div class=&quot;dialog-actions&quot;&gt;
++          &lt;button type=&quot;button&quot; data-close=&quot;moderation-dialog&quot;&gt;Cancelar&lt;/button
++          &gt;&lt;button id=&quot;moderation-save&quot; class=&quot;primary&quot; type=&quot;submit&quot;&gt;Confirmar&lt;/button&gt;
++        &lt;/div&gt;
++      &lt;/form&gt;
++    &lt;/dialog&gt;
+     &lt;dialog id=&quot;confirmation&quot; aria-labelledby=&quot;confirmation-title&quot;&gt;
+       &lt;h2 id=&quot;confirmation-title&quot;&gt;Excluir registro?&lt;/h2&gt;
+       &lt;p id=&quot;confirmation-message&quot;&gt;&lt;/p&gt;
+diff --git a/apps/backend/public/painel/styles.css b/apps/backend/public/painel/styles.css
+index e68180c..267ff81 100644
+--- a/apps/backend/public/painel/styles.css
++++ b/apps/backend/public/painel/styles.css
+@@ -709,3 +709,21 @@ legend {
+     padding: 20px;
+   }
+ }
++.review-text {
++  white-space: pre-wrap;
++  overflow-wrap: anywhere;
++  max-width: 42ch;
++}
++.badge.hidden-review {
++  background: #fff0e2;
++  color: #854519;
++}
++#moderation-filters {
++  display: flex;
++  gap: 10px;
++  align-items: end;
++  flex-wrap: wrap;
++}
++#moderation-filters label {
++  font-size: 12px;
++}
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index eb668ca..243804b 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -25,6 +25,8 @@ const ReaderPanel = () =&gt; import(&#x27;#controllers/reader_panel_controller&#x27;)
+ router.get(&#x27;/leitor&#x27;, [ReaderPanel, &#x27;index&#x27;])
+ router.get(&#x27;/leitor/styles.css&#x27;, [ReaderPanel, &#x27;styles&#x27;])
+ router.get(&#x27;/leitor/app.js&#x27;, [ReaderPanel, &#x27;script&#x27;])
++router.get(&#x27;/leitor/epub-reader.js&#x27;, [ReaderPanel, &#x27;epub&#x27;])
++router.get(&#x27;/leitor/fflate.js&#x27;, [ReaderPanel, &#x27;zip&#x27;])
+ 
+ router
+   .group(() =&gt; {
+diff --git a/apps/backend/tests/functional/reader_panel.spec.ts b/apps/backend/tests/functional/reader_panel.spec.ts
+index 3913d26..6bdd8bf 100644
+--- a/apps/backend/tests/functional/reader_panel.spec.ts
++++ b/apps/backend/tests/functional/reader_panel.spec.ts
+@@ -15,6 +15,11 @@ test(&#x27;Leitor | entrega página e assets sem expor os recursos pessoais&#x27;, async (
+   const styles = await client.get(&#x27;/leitor/styles.css&#x27;)
+   styles.assertStatus(200)
+   assert.include(styles.header(&#x27;content-type&#x27;), &#x27;text/css&#x27;)
++  for (const asset of [&#x27;fflate.js&#x27;, &#x27;epub-reader.js&#x27;]) {
++    const scriptAsset = await client.get(`/leitor/${asset}`)
++    scriptAsset.assertStatus(200)
++    assert.include(scriptAsset.header(&#x27;content-type&#x27;), &#x27;javascript&#x27;)
++  }
+   for (const path of [
+     &#x27;library&#x27;,
+     &#x27;orders&#x27;,
+diff --git a/apps/backend/tests/unit/reader_panel.spec.ts b/apps/backend/tests/unit/reader_panel.spec.ts
+index 56fb3fb..b9e1636 100644
+--- a/apps/backend/tests/unit/reader_panel.spec.ts
++++ b/apps/backend/tests/unit/reader_panel.spec.ts
+@@ -19,6 +19,7 @@ async function harness(fetch: (...args: any[]) =&gt; Promise&lt;any&gt;, formData: any =
+           removeAttribute() {},
+           reset() {},
+           focus() {},
++          addEventListener() {},
+         })
+       return elements.get(selector)
+     },
+@@ -35,10 +36,10 @@ async function harness(fetch: (...args: any[]) =&gt; Promise&lt;any&gt;, formData: any =
+     confirm: () =&gt; true,
+   }
+   runInNewContext(
+-    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook };`,
++    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook };`,
+     context
+   )
+-  return { ...context.harness, document, handlers }
++  return { ...context.harness, document, handlers, context }
+ }
+ 
+ test(&#x27;Leitor | 401 atual limpa dados pessoais e 401 antigo não apaga sessão nova&#x27;, async ({
+@@ -67,6 +68,54 @@ test(&#x27;Leitor | 401 atual limpa dados pessoais e 401 antigo não apaga sessão no
+   assert.equal(h.document.querySelector(&#x27;#records&#x27;).innerHTML, &#x27;&#x27;)
+ })
+ 
++test(&#x27;Leitor | um único arquivo no formato atual da resposta, mesmo com cadastro antigo na tela&#x27;, async ({
++  assert,
++}) =&gt; {
++  for (const format of [&#x27;pdf&#x27;, &#x27;epub&#x27;]) {
++    const downloads: string[] = []
++    let calls = 0
++    const content =
++      format === &#x27;pdf&#x27; ? new TextEncoder().encode(&#x27;%PDF-1.4\nconteudo&#x27;) : new Uint8Array(58)
++    if (format === &#x27;epub&#x27;) {
++      content[0] = 0x50
++      content[1] = 0x4b
++      content.set(new TextEncoder().encode(&#x27;mimetypeapplication/epub+zip&#x27;), 30)
++    }
++    const h = await harness(async () =&gt; {
++      calls++
++      return calls === 1
++        ? {
++            status: 200,
++            ok: true,
++            json: async () =&gt; ({ data: { url: &#x27;/api/v1/library/1/file?signature=sintetica&#x27; } }),
++          }
++        : {
++            status: 200,
++            ok: true,
++            headers: new Headers({
++              &#x27;content-type&#x27;: format === &#x27;pdf&#x27; ? &#x27;application/pdf&#x27; : &#x27;application/epub+zip&#x27;,
++            }),
++            blob: async () =&gt; new Blob([content]),
++          }
++    })
++    h.state.token = &#x27;sessao&#x27;
++    h.state.book = { id: 1, format: format === &#x27;pdf&#x27; ? &#x27;epub&#x27; : &#x27;pdf&#x27; }
++    h.document.body = { append() {} }
++    h.document.createElement = () =&gt; ({
++      download: &#x27;&#x27;,
++      click() {
++        downloads.push(this.download)
++      },
++      remove() {},
++    })
++    h.context.TextDecoder = TextDecoder
++    h.context.setTimeout = (fn: () =&gt; void) =&gt; fn()
++    await h.downloadBook()
++    assert.deepEqual(downloads, [`livro-1.${format}`])
++    assert.equal(calls, 2)
++  }
++})
++
+ test(&#x27;Leitor | envia token no header e payload numérico de progresso&#x27;, async ({ assert }) =&gt; {
+   const requests: any[] = []
+   const h = await harness(async (url, options) =&gt; {
+diff --git a/docs/06-painel-catalogo.md b/docs/06-painel-catalogo.md
+index 938f4d4..fbf78d9 100644
+--- a/docs/06-painel-catalogo.md
++++ b/docs/06-painel-catalogo.md
+@@ -13,7 +13,8 @@ npm run dev
+ ```
+ 
+ Abra a porta 3333 na aba **Ports/Portas** do Codespace e acrescente `/painel`
+-ao endereço encaminhado. Entre com uma conta de administrador ou editor.
++ao endereço encaminhado. Administrador e editor gerenciam o catálogo. Atendimento
++também pode entrar e recebe somente a seção de moderação; administrador recebe ambas.
+ Se precisar criar as contas demonstrativas de desenvolvimento:
+ 
+ ```bash
+diff --git a/docs/12-interface-leitor.md b/docs/12-interface-leitor.md
+index 0e01299..b0d9cfa 100644
+--- a/docs/12-interface-leitor.md
++++ b/docs/12-interface-leitor.md
+@@ -10,7 +10,7 @@ Entre com uma conta de leitor ou use o cadastro da página. Com o seeder de dese
+ 2. Crie um pedido, escolhendo Pix ou cartão. É uma simulação, sem cobrança real.
+ 3. Em **Meus pedidos**, aprove ou recuse o pagamento; pedidos pendentes também podem ser cancelados.
+ 4. Após a aprovação, abra o título em **Minha biblioteca**.
+-5. Teste **Baixar e-book**, salve posição/percentual/dispositivo e reabra o livro para conferir os dados.
++5. Teste **Ler PDF/EPUB na página** e **Baixar PDF/EPUB**, salve posição/percentual/dispositivo e reabra o livro para conferir os dados.
+ 6. Crie um marcador com posição inicial, cor e nota opcional. Edite para destaque preenchendo também posição final e texto destacado. Exclua pela lista quando desejar.
+ 7. Envie uma nota de 1 a 5, edite ou exclua a avaliação. A média e a lista pública são atualizadas após salvar.
+ 
+@@ -18,7 +18,7 @@ O catálogo depende de livros publicados pelo painel de gestão, com os arquivos
+ 
+ ## Limites desta etapa
+ 
+-Interface simples em HTML/CSS/JavaScript, sem dependências novas. As posições são digitadas manualmente: não há leitor PDF/EPUB integrado. A compra usa um livro por pedido; a API continua aceitando múltiplos livros. Moderação, reembolso e concessão/revogação de licenças continuam nas APIs administrativas. Nenhuma regra de domínio foi alterada.
++Interface simples em HTML/CSS/JavaScript. PDF usa o visualizador nativo do navegador (quando disponível). EPUB tem prévia do texto dos capítulos, usando a biblioteca fflate distribuída localmente; imagens, estilos e scripts do livro não são carregados. As posições e o progresso continuam manuais. A compra usa um livro por pedido; a API continua aceitando múltiplos livros. Moderação está no painel de gestão; reembolso e concessão/revogação de licenças continuam nas APIs administrativas. Nenhuma regra de domínio foi alterada.
+ 
+ O token fica na memória da aba, não é gravado em localStorage/cookies e é enviado no cabeçalho Authorization. Recarregar exige novo login. Sair revoga o token atual na API e limpa os dados da tela. O download obtém um link assinado e baixa com Bearer; a interface rejeita outra origem ou rota inesperada. As APIs continuam responsáveis por autenticação, permissões e licença ativa.
+ 
+@@ -30,7 +30,7 @@ O token fica na memória da aba, não é gravado em localStorage/cookies e é en
+ | `apps/backend/public/leitor/styles.css` | Layout simples e adaptação a telas menores |
+ | `apps/backend/public/leitor/app.js` | Consumo das APIs e formulários |
+ | `apps/backend/app/controllers/reader_panel_controller.ts` | Entrega da página e dos assets com no-store |
+-| `apps/backend/start/routes.ts` | Três rotas de entrega em `/leitor` |
++| `apps/backend/start/routes.ts` | Rotas da página e assets em `/leitor` |
+ | `apps/backend/tests/unit/reader_panel.spec.ts` | Sessão, navegação após erro, escape, envio e download |
+ | `apps/backend/tests/functional/reader_panel.spec.ts` | Entrega HTTP e proteção dos recursos pessoais |
+ 
+diff --git a/docs/orelha/README.md b/docs/orelha/README.md
+index e392022..a6ebc51 100644
+--- a/docs/orelha/README.md
++++ b/docs/orelha/README.md
+@@ -49,6 +49,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido
+ - Marcações e anotações têm [resultados de verificação](reviews/anotacoes/VERIFICACAO.md) e [revisão Git/Graphify](reviews/anotacoes/review.html).
+ - Avaliações têm [resultados de verificação](reviews/avaliacoes/VERIFICACAO.md) e [revisão Git/Graphify](reviews/avaliacoes/review.html).
+ - Interface do leitor tem [guia de uso](../12-interface-leitor.md), [verificação](reviews/interface-leitor/VERIFICACAO.md) e [revisão Git/Graphify](reviews/interface-leitor/review.html).
++- Moderação e leitura têm [guia de uso](../13-moderacao-leitura.md), [verificação](reviews/moderacao-leitura/VERIFICACAO.md) e [revisão Git/Graphify](reviews/moderacao-leitura/review.html).
+ - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
+ - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
+ - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.
+--- /dev/null
++++ b/apps/backend/public/leitor/epub-reader.js
+@@ -0,0 +1,100 @@
++/* global fflate */
++// O EPUB é lido como XML e exibido como texto: nenhum HTML do arquivo entra na página.
++globalThis.OrelhaEpub = (() =&gt; {
++  function resolvePath(base, href) {
++    if (!href || /[\\\u0000-\u001f]/.test(href)) throw new Error(&#x27;Caminho de capítulo inválido.&#x27;)
++    const url = new URL(href, `https://epub.invalid/${base}`)
++    if (url.origin !== &#x27;https://epub.invalid&#x27;)
++      throw new Error(&#x27;Recursos externos não são abertos pelo leitor.&#x27;)
++    return decodeURIComponent(url.pathname.slice(1))
++  }
++
++  function unpack(bytes) {
++    let count = 0
++    let total = 0
++    const files = fflate.unzipSync(bytes, {
++      filter(file) {
++        if (++count &gt; 1000) throw new Error(&#x27;O EPUB tem arquivos demais para a prévia simples.&#x27;)
++        if (!/\.(xml|opf|xhtml|html|htm)$/i.test(file.name)) return false
++        if (file.compression === 0 &amp;&amp; file.size !== file.originalSize)
++          throw new Error(&#x27;O EPUB informa tamanhos inconsistentes para um arquivo interno.&#x27;)
++        const size = Math.max(file.size, file.originalSize)
++        total += size
++        if (size &gt; 2 * 1024 * 1024 || total &gt; 16 * 1024 * 1024)
++          throw new Error(&#x27;O texto do EPUB excede o limite da prévia. Use o download.&#x27;)
++        return true
++      },
++    })
++    let extracted = 0
++    for (const file of Object.values(files)) {
++      extracted += file.length
++      if (file.length &gt; 2 * 1024 * 1024 || extracted &gt; 16 * 1024 * 1024)
++        throw new Error(&#x27;O texto extraído do EPUB excede o limite da prévia.&#x27;)
++    }
++    return files
++  }
++
++  function xml(files, path) {
++    if (!Object.hasOwn(files, path))
++      throw new Error(&#x27;Capítulo ou estrutura não encontrada no EPUB.&#x27;)
++    let source = new TextDecoder(&#x27;utf-8&#x27;, { fatal: true }).decode(files[path])
++    if (/&lt;!ENTITY|&lt;!DOCTYPE[^&gt;]*\[/i.test(source))
++      throw new Error(&#x27;Este EPUB usa uma estrutura não suportada pela prévia simples.&#x27;)
++    source = source.replace(/&lt;!DOCTYPE[^&gt;]*&gt;/gi, &#x27;&#x27;)
++    const document = new DOMParser().parseFromString(source, &#x27;application/xhtml+xml&#x27;)
++    if (document.getElementsByTagName(&#x27;parsererror&#x27;).length)
++      throw new Error(&#x27;Não foi possível interpretar o XML do EPUB.&#x27;)
++    return document
++  }
++
++  function chapters(bytes) {
++    const files = unpack(bytes)
++    const container = xml(files, &#x27;META-INF/container.xml&#x27;)
++    const root = container.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;rootfile&#x27;)[0]?.getAttribute(&#x27;full-path&#x27;)
++    const packagePath = resolvePath(&#x27;&#x27;, root)
++    const document = xml(files, packagePath)
++    const manifest = new Map(
++      [...document.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;item&#x27;)].map((item) =&gt; [
++        item.getAttribute(&#x27;id&#x27;),
++        item,
++      ])
++    )
++    const spine = [...document.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;itemref&#x27;)]
++    if (!spine.length) throw new Error(&#x27;Este EPUB não possui capítulos de leitura.&#x27;)
++    if (spine.length &gt; 500) throw new Error(&#x27;O EPUB tem capítulos demais para a prévia simples.&#x27;)
++    const seen = new Set()
++    let textSize = 0
++    return spine
++      .filter((item) =&gt; item.getAttribute(&#x27;linear&#x27;) !== &#x27;no&#x27;)
++      .map((item, index) =&gt; {
++        const entry = manifest.get(item.getAttribute(&#x27;idref&#x27;))
++        if (
++          !entry ||
++          ![&#x27;application/xhtml+xml&#x27;, &#x27;text/html&#x27;].includes(entry.getAttribute(&#x27;media-type&#x27;))
++        )
++          throw new Error(&#x27;Um capítulo usa formato não suportado. Use o download do EPUB.&#x27;)
++        const path = resolvePath(packagePath, entry.getAttribute(&#x27;href&#x27;))
++        if (seen.has(path))
++          throw new Error(&#x27;O EPUB repete capítulos na estrutura de leitura. Use o download.&#x27;)
++        seen.add(path)
++        const chapter = xml(files, path)
++        const body = chapter.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;body&#x27;)[0]
++        if (!body) throw new Error(&#x27;Capítulo sem texto de leitura.&#x27;)
++        for (const node of [...body.querySelectorAll(&#x27;script, style, iframe, object, embed&#x27;)])
++          node.remove()
++        const blocks = [...body.querySelectorAll(&#x27;p, h1, h2, h3, h4, h5, h6, li, pre&#x27;)].filter(
++          (node) =&gt; !node.parentElement?.closest(&#x27;p, li, pre&#x27;)
++        )
++        const text = (
++          blocks.length ? blocks.map((node) =&gt; node.textContent).join(&#x27;\n\n&#x27;) : body.textContent
++        ).trim()
++        textSize += text.length
++        if (textSize &gt; 16 * 1024 * 1024)
++          throw new Error(&#x27;O texto dos capítulos excede o limite da prévia.&#x27;)
++        const title =
++          body.querySelector(&#x27;h1, h2, h3&#x27;)?.textContent?.trim() || `Capítulo ${index + 1}`
++        return { title, text }
++      })
++  }
++  return { chapters, unpack, resolvePath }
++})()
+--- /dev/null
++++ b/apps/backend/public/leitor/vendor/fflate-0.8.2.js
+@@ -0,0 +1 @@
++!function(f){typeof module!=&#x27;undefined&#x27;&amp;&amp;typeof exports==&#x27;object&#x27;?module.exports=f():typeof define!=&#x27;undefined&#x27;&amp;&amp;define.amd?define(f):(typeof self!=&#x27;undefined&#x27;?self:this).fflate=f()}(function(){var _e={};&quot;use strict&quot;;var t=(typeof module!=&#x27;undefined&#x27;&amp;&amp;typeof exports==&#x27;object&#x27;?function(_f){&quot;use strict&quot;;var e,t=&quot;;var __w=require(&#x27;worker_threads&#x27;);__w.parentPort.on(&#x27;message&#x27;,function(m){onmessage({data:m})}),postMessage=function(m,t){__w.parentPort.postMessage(m,t)},close=process.exit;self=global&quot;;try{e=require(&quot;worker_threads&quot;).Worker}catch(e){}exports.default=e?function(r,n,o,a,s){var u=!1,i=new e(r+t,{eval:!0}).on(&quot;error&quot;,(function(e){return s(e,null)})).on(&quot;message&quot;,(function(e){return s(null,e)})).on(&quot;exit&quot;,(function(e){e&amp;&amp;!u&amp;&amp;s(Error(&quot;exited with code &quot;+e),null)}));return i.postMessage(o,a),i.terminate=function(){return u=!0,e.prototype.terminate.call(i)},i}:function(e,t,r,n,o){setImmediate((function(){return o(Error(&quot;async operations unsupported - update to Node 12+ (or Node 10-11 with the --experimental-worker CLI flag)&quot;),null)}));var a=function(){};return{terminate:a,postMessage:a}};return _f}:function(_f){&quot;use strict&quot;;var e={};_f.default=function(r,t,s,a,n){var o=new Worker(e[t]||(e[t]=URL.createObjectURL(new Blob([r+&#x27;;addEventListener(&quot;error&quot;,function(e){e=e.error;postMessage({$e$:[e.message,e.code,e.stack]})})&#x27;],{type:&quot;text/javascript&quot;}))));return o.onmessage=function(e){var r=e.data,t=r.$e$;if(t){var s=Error(t[0]);s.code=t[1],s.stack=t[2],n(s,null)}else n(null,r)},o.postMessage(s,a),o};return _f})({}),n=Uint8Array,r=Uint16Array,e=Int32Array,i=new n([0,0,0,0,0,0,0,0,1,1,1,1,2,2,2,2,3,3,3,3,4,4,4,4,5,5,5,5,0,0,0,0]),o=new n([0,0,0,0,1,1,2,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11,12,12,13,13,0,0]),s=new n([16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15]),a=function(t,n){for(var i=new r(31),o=0;o&lt;31;++o)i[o]=n+=1&lt;&lt;t[o-1];var s=new e(i[30]);for(o=1;o&lt;30;++o)for(var a=i[o];a&lt;i[o+1];++a)s[a]=a-i[o]&lt;&lt;5|o;return{b:i,r:s}},u=a(i,2),h=u.b,f=u.r;h[28]=258,f[258]=28;for(var l=a(o,0),c=l.b,p=l.r,v=new r(32768),d=0;d&lt;32768;++d){var g=(43690&amp;d)&gt;&gt;1|(21845&amp;d)&lt;&lt;1;v[d]=((65280&amp;(g=(61680&amp;(g=(52428&amp;g)&gt;&gt;2|(13107&amp;g)&lt;&lt;2))&gt;&gt;4|(3855&amp;g)&lt;&lt;4))&gt;&gt;8|(255&amp;g)&lt;&lt;8)&gt;&gt;1}var y=function(t,n,e){for(var i=t.length,o=0,s=new r(n);o&lt;i;++o)t[o]&amp;&amp;++s[t[o]-1];var a,u=new r(n);for(o=1;o&lt;n;++o)u[o]=u[o-1]+s[o-1]&lt;&lt;1;if(e){a=new r(1&lt;&lt;n);var h=15-n;for(o=0;o&lt;i;++o)if(t[o])for(var f=o&lt;&lt;4|t[o],l=n-t[o],c=u[t[o]-1]++&lt;&lt;l,p=c|(1&lt;&lt;l)-1;c&lt;=p;++c)a[v[c]&gt;&gt;h]=f}else for(a=new r(i),o=0;o&lt;i;++o)t[o]&amp;&amp;(a[o]=v[u[t[o]-1]++]&gt;&gt;15-t[o]);return a},m=new n(288);for(d=0;d&lt;144;++d)m[d]=8;for(d=144;d&lt;256;++d)m[d]=9;for(d=256;d&lt;280;++d)m[d]=7;for(d=280;d&lt;288;++d)m[d]=8;var b=new n(32);for(d=0;d&lt;32;++d)b[d]=5;var w=y(m,9,0),x=y(m,9,1),z=y(b,5,0),k=y(b,5,1),M=function(t){for(var n=t[0],r=1;r&lt;t.length;++r)t[r]&gt;n&amp;&amp;(n=t[r]);return n},S=function(t,n,r){var e=n/8|0;return(t[e]|t[e+1]&lt;&lt;8)&gt;&gt;(7&amp;n)&amp;r},A=function(t,n){var r=n/8|0;return(t[r]|t[r+1]&lt;&lt;8|t[r+2]&lt;&lt;16)&gt;&gt;(7&amp;n)},T=function(t){return(t+7)/8|0},D=function(t,r,e){return(null==r||r&lt;0)&amp;&amp;(r=0),(null==e||e&gt;t.length)&amp;&amp;(e=t.length),new n(t.subarray(r,e))};_e.FlateErrorCode={UnexpectedEOF:0,InvalidBlockType:1,InvalidLengthLiteral:2,InvalidDistance:3,StreamFinished:4,NoStreamHandler:5,InvalidHeader:6,NoCallback:7,InvalidUTF8:8,ExtraFieldTooLong:9,InvalidDate:10,FilenameTooLong:11,StreamFinishing:12,InvalidZipData:13,UnknownCompressionMethod:14};var C=[&quot;unexpected EOF&quot;,&quot;invalid block type&quot;,&quot;invalid length/literal&quot;,&quot;invalid distance&quot;,&quot;stream finished&quot;,&quot;no stream handler&quot;,,&quot;no callback&quot;,&quot;invalid UTF-8 data&quot;,&quot;extra field too long&quot;,&quot;date not in range 1980-2099&quot;,&quot;filename too long&quot;,&quot;stream finishing&quot;,&quot;invalid zip data&quot;],I=function(t,n,r){var e=Error(n||C[t]);if(e.code=t,Error.captureStackTrace&amp;&amp;Error.captureStackTrace(e,I),!r)throw e;return e},U=function(t,r,e,a){var u=t.length,f=a?a.length:0;if(!u||r.f&amp;&amp;!r.l)return e||new n(0);var l=!e,p=l||2!=r.i,v=r.i;l&amp;&amp;(e=new n(3*u));var d=function(t){var r=e.length;if(t&gt;r){var i=new n(Math.max(2*r,t));i.set(e),e=i}},g=r.f||0,m=r.p||0,b=r.b||0,w=r.l,z=r.d,C=r.m,U=r.n,F=8*u;do{if(!w){g=S(t,m,1);var E=S(t,m+1,3);if(m+=3,!E){var Z=t[(J=T(m)+4)-4]|t[J-3]&lt;&lt;8,q=J+Z;if(q&gt;u){v&amp;&amp;I(0);break}p&amp;&amp;d(b+Z),e.set(t.subarray(J,q),b),r.b=b+=Z,r.p=m=8*q,r.f=g;continue}if(1==E)w=x,z=k,C=9,U=5;else if(2==E){var O=S(t,m,31)+257,G=S(t,m+10,15)+4,L=O+S(t,m+5,31)+1;m+=14;for(var H=new n(L),j=new n(19),N=0;N&lt;G;++N)j[s[N]]=S(t,m+3*N,7);m+=3*G;var P=M(j),B=(1&lt;&lt;P)-1,Y=y(j,P,1);for(N=0;N&lt;L;){var J,K=Y[S(t,m,B)];if(m+=15&amp;K,(J=K&gt;&gt;4)&lt;16)H[N++]=J;else{var Q=0,R=0;for(16==J?(R=3+S(t,m,3),m+=2,Q=H[N-1]):17==J?(R=3+S(t,m,7),m+=3):18==J&amp;&amp;(R=11+S(t,m,127),m+=7);R--;)H[N++]=Q}}var V=H.subarray(0,O),W=H.subarray(O);C=M(V),U=M(W),w=y(V,C,1),z=y(W,U,1)}else I(1);if(m&gt;F){v&amp;&amp;I(0);break}}p&amp;&amp;d(b+131072);for(var X=(1&lt;&lt;C)-1,$=(1&lt;&lt;U)-1,_=m;;_=m){var tt=(Q=w[A(t,m)&amp;X])&gt;&gt;4;if((m+=15&amp;Q)&gt;F){v&amp;&amp;I(0);break}if(Q||I(2),tt&lt;256)e[b++]=tt;else{if(256==tt){_=m,w=null;break}var nt=tt-254;tt&gt;264&amp;&amp;(nt=S(t,m,(1&lt;&lt;(it=i[N=tt-257]))-1)+h[N],m+=it);var rt=z[A(t,m)&amp;$],et=rt&gt;&gt;4;if(rt||I(3),m+=15&amp;rt,W=c[et],et&gt;3){var it=o[et];W+=A(t,m)&amp;(1&lt;&lt;it)-1,m+=it}if(m&gt;F){v&amp;&amp;I(0);break}p&amp;&amp;d(b+131072);var ot=b+nt;if(b&lt;W){var st=f-W,at=Math.min(W,ot);for(st+b&lt;0&amp;&amp;I(3);b&lt;at;++b)e[b]=a[st+b]}for(;b&lt;ot;++b)e[b]=e[b-W]}}r.l=w,r.p=_,r.b=b,r.f=g,w&amp;&amp;(g=1,r.m=C,r.d=z,r.n=U)}while(!g);return b!=e.length&amp;&amp;l?D(e,0,b):e.subarray(0,b)},F=function(t,n,r){var e=n/8|0;t[e]|=r&lt;&lt;=7&amp;n,t[e+1]|=r&gt;&gt;8},E=function(t,n,r){var e=n/8|0;t[e]|=r&lt;&lt;=7&amp;n,t[e+1]|=r&gt;&gt;8,t[e+2]|=r&gt;&gt;16},Z=function(t,e){for(var i=[],o=0;o&lt;t.length;++o)t[o]&amp;&amp;i.push({s:o,f:t[o]});var s=i.length,a=i.slice();if(!s)return{t:N,l:0};if(1==s){var u=new n(i[0].s+1);return u[i[0].s]=1,{t:u,l:1}}i.sort((function(t,n){return t.f-n.f})),i.push({s:-1,f:25001});var h=i[0],f=i[1],l=0,c=1,p=2;for(i[0]={s:-1,f:h.f+f.f,l:h,r:f};c!=s-1;)h=i[i[l].f&lt;i[p].f?l++:p++],f=i[l!=c&amp;&amp;i[l].f&lt;i[p].f?l++:p++],i[c++]={s:-1,f:h.f+f.f,l:h,r:f};var v=a[0].s;for(o=1;o&lt;s;++o)a[o].s&gt;v&amp;&amp;(v=a[o].s);var d=new r(v+1),g=q(i[c-1],d,0);if(g&gt;e){o=0;var y=0,m=g-e,b=1&lt;&lt;m;for(a.sort((function(t,n){return d[n.s]-d[t.s]||t.f-n.f}));o&lt;s;++o){var w=a[o].s;if(!(d[w]&gt;e))break;y+=b-(1&lt;&lt;g-d[w]),d[w]=e}for(y&gt;&gt;=m;y&gt;0;){var x=a[o].s;d[x]&lt;e?y-=1&lt;&lt;e-d[x]++-1:++o}for(;o&gt;=0&amp;&amp;y;--o){var z=a[o].s;d[z]==e&amp;&amp;(--d[z],++y)}g=e}return{t:new n(d),l:g}},q=function(t,n,r){return-1==t.s?Math.max(q(t.l,n,r+1),q(t.r,n,r+1)):n[t.s]=r},O=function(t){for(var n=t.length;n&amp;&amp;!t[--n];);for(var e=new r(++n),i=0,o=t[0],s=1,a=function(t){e[i++]=t},u=1;u&lt;=n;++u)if(t[u]==o&amp;&amp;u!=n)++s;else{if(!o&amp;&amp;s&gt;2){for(;s&gt;138;s-=138)a(32754);s&gt;2&amp;&amp;(a(s&gt;10?s-11&lt;&lt;5|28690:s-3&lt;&lt;5|12305),s=0)}else if(s&gt;3){for(a(o),--s;s&gt;6;s-=6)a(8304);s&gt;2&amp;&amp;(a(s-3&lt;&lt;5|8208),s=0)}for(;s--;)a(o);s=1,o=t[u]}return{c:e.subarray(0,i),n:n}},G=function(t,n){for(var r=0,e=0;e&lt;n.length;++e)r+=t[e]*n[e];return r},L=function(t,n,r){var e=r.length,i=T(n+2);t[i]=255&amp;e,t[i+1]=e&gt;&gt;8,t[i+2]=255^t[i],t[i+3]=255^t[i+1];for(var o=0;o&lt;e;++o)t[i+o+4]=r[o];return 8*(i+4+e)},H=function(t,n,e,a,u,h,f,l,c,p,v){F(n,v++,e),++u[256];for(var d=Z(u,15),g=d.t,x=d.l,k=Z(h,15),M=k.t,S=k.l,A=O(g),T=A.c,D=A.n,C=O(M),I=C.c,U=C.n,q=new r(19),H=0;H&lt;T.length;++H)++q[31&amp;T[H]];for(H=0;H&lt;I.length;++H)++q[31&amp;I[H]];for(var j=Z(q,7),N=j.t,P=j.l,B=19;B&gt;4&amp;&amp;!N[s[B-1]];--B);var Y,J,K,Q,R=p+5&lt;&lt;3,V=G(u,m)+G(h,b)+f,W=G(u,g)+G(h,M)+f+14+3*B+G(q,N)+2*q[16]+3*q[17]+7*q[18];if(c&gt;=0&amp;&amp;R&lt;=V&amp;&amp;R&lt;=W)return L(n,v,t.subarray(c,c+p));if(F(n,v,1+(W&lt;V)),v+=2,W&lt;V){Y=y(g,x,0),J=g,K=y(M,S,0),Q=M;var X=y(N,P,0);for(F(n,v,D-257),F(n,v+5,U-1),F(n,v+10,B-4),v+=14,H=0;H&lt;B;++H)F(n,v+3*H,N[s[H]]);v+=3*B;for(var $=[T,I],_=0;_&lt;2;++_){var tt=$[_];for(H=0;H&lt;tt.length;++H)F(n,v,X[rt=31&amp;tt[H]]),v+=N[rt],rt&gt;15&amp;&amp;(F(n,v,tt[H]&gt;&gt;5&amp;127),v+=tt[H]&gt;&gt;12)}}else Y=w,J=m,K=z,Q=b;for(H=0;H&lt;l;++H){var nt=a[H];if(nt&gt;255){var rt;E(n,v,Y[257+(rt=nt&gt;&gt;18&amp;31)]),v+=J[rt+257],rt&gt;7&amp;&amp;(F(n,v,nt&gt;&gt;23&amp;31),v+=i[rt]);var et=31&amp;nt;E(n,v,K[et]),v+=Q[et],et&gt;3&amp;&amp;(E(n,v,nt&gt;&gt;5&amp;8191),v+=o[et])}else E(n,v,Y[nt]),v+=J[nt]}return E(n,v,Y[256]),v+J[256]},j=new e([65540,131080,131088,131104,262176,1048704,1048832,2114560,2117632]),N=new n(0),P=function(t,s,a,u,h,l){var c=l.z||t.length,v=new n(u+c+5*(1+Math.ceil(c/7e3))+h),d=v.subarray(u,v.length-h),g=l.l,y=7&amp;(l.r||0);if(s){y&amp;&amp;(d[0]=l.r&gt;&gt;3);for(var m=j[s-1],b=m&gt;&gt;13,w=8191&amp;m,x=(1&lt;&lt;a)-1,z=l.p||new r(32768),k=l.h||new r(x+1),M=Math.ceil(a/3),S=2*M,A=function(n){return(t[n]^t[n+1]&lt;&lt;M^t[n+2]&lt;&lt;S)&amp;x},C=new e(25e3),I=new r(288),U=new r(32),F=0,E=0,Z=l.i||0,q=0,O=l.w||0,G=0;Z+2&lt;c;++Z){var N=A(Z),P=32767&amp;Z,B=k[N];if(z[P]=B,k[N]=P,O&lt;=Z){var Y=c-Z;if((F&gt;7e3||q&gt;24576)&amp;&amp;(Y&gt;423||!g)){y=H(t,d,0,C,I,U,E,q,G,Z-G,y),q=F=E=0,G=Z;for(var J=0;J&lt;286;++J)I[J]=0;for(J=0;J&lt;30;++J)U[J]=0}var K=2,Q=0,R=w,V=P-B&amp;32767;if(Y&gt;2&amp;&amp;N==A(Z-V))for(var W=Math.min(b,Y)-1,X=Math.min(32767,Z),$=Math.min(258,Y);V&lt;=X&amp;&amp;--R&amp;&amp;P!=B;){if(t[Z+K]==t[Z+K-V]){for(var _=0;_&lt;$&amp;&amp;t[Z+_]==t[Z+_-V];++_);if(_&gt;K){if(K=_,Q=V,_&gt;W)break;var tt=Math.min(V,_-2),nt=0;for(J=0;J&lt;tt;++J){var rt=Z-V+J&amp;32767,et=rt-z[rt]&amp;32767;et&gt;nt&amp;&amp;(nt=et,B=rt)}}}V+=(P=B)-(B=z[P])&amp;32767}if(Q){C[q++]=268435456|f[K]&lt;&lt;18|p[Q];var it=31&amp;f[K],ot=31&amp;p[Q];E+=i[it]+o[ot],++I[257+it],++U[ot],O=Z+K,++F}else C[q++]=t[Z],++I[t[Z]]}}for(Z=Math.max(Z,O);Z&lt;c;++Z)C[q++]=t[Z],++I[t[Z]];y=H(t,d,g,C,I,U,E,q,G,Z-G,y),g||(l.r=7&amp;y|d[y/8|0]&lt;&lt;3,y-=7,l.h=k,l.p=z,l.i=Z,l.w=O)}else{for(Z=l.w||0;Z&lt;c+g;Z+=65535){var st=Z+65535;st&gt;=c&amp;&amp;(d[y/8|0]=g,st=c),y=L(d,y+1,t.subarray(Z,st))}l.i=c}return D(v,0,u+T(y)+h)},B=function(){for(var t=new Int32Array(256),n=0;n&lt;256;++n){for(var r=n,e=9;--e;)r=(1&amp;r&amp;&amp;-306674912)^r&gt;&gt;&gt;1;t[n]=r}return t}(),Y=function(){var t=-1;return{p:function(n){for(var r=t,e=0;e&lt;n.length;++e)r=B[255&amp;r^n[e]]^r&gt;&gt;&gt;8;t=r},d:function(){return~t}}},J=function(){var t=1,n=0;return{p:function(r){for(var e=t,i=n,o=0|r.length,s=0;s!=o;){for(var a=Math.min(s+2655,o);s&lt;a;++s)i+=e+=r[s];e=(65535&amp;e)+15*(e&gt;&gt;16),i=(65535&amp;i)+15*(i&gt;&gt;16)}t=e,n=i},d:function(){return(255&amp;(t%=65521))&lt;&lt;24|(65280&amp;t)&lt;&lt;8|(255&amp;(n%=65521))&lt;&lt;8|n&gt;&gt;8}}},K=function(t,r,e,i,o){if(!o&amp;&amp;(o={l:1},r.dictionary)){var s=r.dictionary.subarray(-32768),a=new n(s.length+t.length);a.set(s),a.set(t,s.length),t=a,o.w=s.length}return P(t,null==r.level?6:r.level,null==r.mem?o.l?Math.ceil(1.5*Math.max(8,Math.min(13,Math.log(t.length)))):20:12+r.mem,e,i,o)},Q=function(t,n){var r={};for(var e in t)r[e]=t[e];for(var e in n)r[e]=n[e];return r},R=function(t,n,r){for(var e=t(),i=&quot;&quot;+t,o=i.slice(i.indexOf(&quot;[&quot;)+1,i.lastIndexOf(&quot;]&quot;)).replace(/\s+/g,&quot;&quot;).split(&quot;,&quot;),s=0;s&lt;e.length;++s){var a=e[s],u=o[s];if(&quot;function&quot;==typeof a){n+=&quot;;&quot;+u+&quot;=&quot;;var h=&quot;&quot;+a;if(a.prototype)if(-1!=h.indexOf(&quot;[native code]&quot;)){var f=h.indexOf(&quot; &quot;,8)+1;n+=h.slice(f,h.indexOf(&quot;(&quot;,f))}else for(var l in n+=h,a.prototype)n+=&quot;;&quot;+u+&quot;.prototype.&quot;+l+&quot;=&quot;+a.prototype[l];else n+=h}else r[u]=a}return n},V=[],W=function(t){var n=[];for(var r in t)t[r].buffer&amp;&amp;n.push((t[r]=new t[r].constructor(t[r])).buffer);return n},X=function(n,r,e,i){if(!V[e]){for(var o=&quot;&quot;,s={},a=n.length-1,u=0;u&lt;a;++u)o=R(n[u],o,s);V[e]={c:R(n[a],o,s),e:s}}var h=Q({},V[e].e);return(0,t.default)(V[e].c+&quot;;onmessage=function(e){for(var k in e.data)self[k]=e.data[k];onmessage=&quot;+r+&quot;}&quot;,e,h,W(h),i)},$=function(){return[n,r,e,i,o,s,h,c,x,k,v,C,y,M,S,A,T,D,I,U,Tt,it,ot]},_=function(){return[n,r,e,i,o,s,f,p,w,m,z,b,v,j,N,y,F,E,Z,q,O,G,L,H,T,D,P,K,kt,it]},tt=function(){return[pt,gt,ct,Y,B]},nt=function(){return[vt,dt]},rt=function(){return[yt,ct,J]},et=function(){return[mt]},it=function(t){return postMessage(t,[t.buffer])},ot=function(t){return t&amp;&amp;{out:t.size&amp;&amp;new n(t.size),dictionary:t.dictionary}},st=function(t,n,r,e,i,o){var s=X(r,e,i,(function(t,n){s.terminate(),o(t,n)}));return s.postMessage([t,n],n.consume?[t.buffer]:[]),function(){s.terminate()}},at=function(t){return t.ondata=function(t,n){return postMessage([t,n],[t.buffer])},function(n){n.data.length?(t.push(n.data[0],n.data[1]),postMessage([n.data[0].length])):t.flush()}},ut=function(t,n,r,e,i,o,s){var a,u=X(t,e,i,(function(t,r){t?(u.terminate(),n.ondata.call(n,t)):Array.isArray(r)?1==r.length?(n.queuedSize-=r[0],n.ondrain&amp;&amp;n.ondrain(r[0])):(r[1]&amp;&amp;u.terminate(),n.ondata.call(n,t,r[0],r[1])):s(r)}));u.postMessage(r),n.queuedSize=0,n.push=function(t,r){n.ondata||I(5),a&amp;&amp;n.ondata(I(4,0,1),null,!!r),n.queuedSize+=t.length,u.postMessage([t,a=r],[t.buffer])},n.terminate=function(){u.terminate()},o&amp;&amp;(n.flush=function(){u.postMessage([])})},ht=function(t,n){return t[n]|t[n+1]&lt;&lt;8},ft=function(t,n){return(t[n]|t[n+1]&lt;&lt;8|t[n+2]&lt;&lt;16|t[n+3]&lt;&lt;24)&gt;&gt;&gt;0},lt=function(t,n){return ft(t,n)+4294967296*ft(t,n+4)},ct=function(t,n,r){for(;r;++n)t[n]=r,r&gt;&gt;&gt;=8},pt=function(t,n){var r=n.filename;if(t[0]=31,t[1]=139,t[2]=8,t[8]=n.level&lt;2?4:9==n.level?2:0,t[9]=3,0!=n.mtime&amp;&amp;ct(t,4,Math.floor(new Date(n.mtime||Date.now())/1e3)),r){t[3]=8;for(var e=0;e&lt;=r.length;++e)t[e+10]=r.charCodeAt(e)}},vt=function(t){31==t[0]&amp;&amp;139==t[1]&amp;&amp;8==t[2]||I(6,&quot;invalid gzip data&quot;);var n=t[3],r=10;4&amp;n&amp;&amp;(r+=2+(t[10]|t[11]&lt;&lt;8));for(var e=(n&gt;&gt;3&amp;1)+(n&gt;&gt;4&amp;1);e&gt;0;e-=!t[r++]);return r+(2&amp;n)},dt=function(t){var n=t.length;return(t[n-4]|t[n-3]&lt;&lt;8|t[n-2]&lt;&lt;16|t[n-1]&lt;&lt;24)&gt;&gt;&gt;0},gt=function(t){return 10+(t.filename?t.filename.length+1:0)},yt=function(t,n){var r=n.level,e=0==r?0:r&lt;6?1:9==r?3:2;if(t[0]=120,t[1]=e&lt;&lt;6|(n.dictionary&amp;&amp;32),t[1]|=31-(t[0]&lt;&lt;8|t[1])%31,n.dictionary){var i=J();i.p(n.dictionary),ct(t,2,i.d())}},mt=function(t,n){return(8!=(15&amp;t[0])||t[0]&gt;&gt;4&gt;7||(t[0]&lt;&lt;8|t[1])%31)&amp;&amp;I(6,&quot;invalid zlib data&quot;),(t[1]&gt;&gt;5&amp;1)==+!n&amp;&amp;I(6,&quot;invalid zlib data: &quot;+(32&amp;t[1]?&quot;need&quot;:&quot;unexpected&quot;)+&quot; dictionary&quot;),2+(t[1]&gt;&gt;3&amp;4)};function bt(t,n){return&quot;function&quot;==typeof t&amp;&amp;(n=t,t={}),this.ondata=n,t}var wt=function(){function t(t,r){if(&quot;function&quot;==typeof t&amp;&amp;(r=t,t={}),this.ondata=r,this.o=t||{},this.s={l:0,i:32768,w:32768,z:32768},this.b=new n(98304),this.o.dictionary){var e=this.o.dictionary.subarray(-32768);this.b.set(e,32768-e.length),this.s.i=32768-e.length}}return t.prototype.p=function(t,n){this.ondata(K(t,this.o,0,0,this.s),n)},t.prototype.push=function(t,r){this.ondata||I(5),this.s.l&amp;&amp;I(4);var e=t.length+this.s.z;if(e&gt;this.b.length){if(e&gt;2*this.b.length-32768){var i=new n(-32768&amp;e);i.set(this.b.subarray(0,this.s.z)),this.b=i}var o=this.b.length-this.s.z;this.b.set(t.subarray(0,o),this.s.z),this.s.z=this.b.length,this.p(this.b,!1),this.b.set(this.b.subarray(-32768)),this.b.set(t.subarray(o),32768),this.s.z=t.length-o+32768,this.s.i=32766,this.s.w=32768}else this.b.set(t,this.s.z),this.s.z+=t.length;this.s.l=1&amp;r,(this.s.z&gt;this.s.w+8191||r)&amp;&amp;(this.p(this.b,r||!1),this.s.w=this.s.i,this.s.i-=2)},t.prototype.flush=function(){this.ondata||I(5),this.s.l&amp;&amp;I(4),this.p(this.b,!1),this.s.w=this.s.i,this.s.i-=2},t}();_e.Deflate=wt;var xt=function(){return function(t,n){ut([_,function(){return[at,wt]}],this,bt.call(this,t,n),(function(t){var n=new wt(t.data);onmessage=at(n)}),6,1)}}();function zt(t,n,r){return r||(r=n,n={}),&quot;function&quot;!=typeof r&amp;&amp;I(7),st(t,n,[_],(function(t){return it(kt(t.data[0],t.data[1]))}),0,r)}function kt(t,n){return K(t,n||{},0,0)}_e.AsyncDeflate=xt,_e.deflate=zt,_e.deflateSync=kt;var Mt=function(){function t(t,r){&quot;function&quot;==typeof t&amp;&amp;(r=t,t={}),this.ondata=r;var e=t&amp;&amp;t.dictionary&amp;&amp;t.dictionary.subarray(-32768);this.s={i:0,b:e?e.length:0},this.o=new n(32768),this.p=new n(0),e&amp;&amp;this.o.set(e)}return t.prototype.e=function(t){if(this.ondata||I(5),this.d&amp;&amp;I(4),this.p.length){if(t.length){var r=new n(this.p.length+t.length);r.set(this.p),r.set(t,this.p.length),this.p=r}}else this.p=t},t.prototype.c=function(t){this.s.i=+(this.d=t||!1);var n=this.s.b,r=U(this.p,this.s,this.o);this.ondata(D(r,n,this.s.b),this.d),this.o=D(r,this.s.b-32768),this.s.b=this.o.length,this.p=D(this.p,this.s.p/8|0),this.s.p&amp;=7},t.prototype.push=function(t,n){this.e(t),this.c(n)},t}();_e.Inflate=Mt;var St=function(){return function(t,n){ut([$,function(){return[at,Mt]}],this,bt.call(this,t,n),(function(t){var n=new Mt(t.data);onmessage=at(n)}),7,0)}}();function At(t,n,r){return r||(r=n,n={}),&quot;function&quot;!=typeof r&amp;&amp;I(7),st(t,n,[$],(function(t){return it(Tt(t.data[0],ot(t.data[1])))}),1,r)}function Tt(t,n){return U(t,{i:2},n&amp;&amp;n.out,n&amp;&amp;n.dictionary)}_e.AsyncInflate=St,_e.inflate=At,_e.inflateSync=Tt;var Dt=function(){function t(t,n){this.c=Y(),this.l=0,this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),this.l+=t.length,wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&amp;&amp;gt(this.o),n&amp;&amp;8,this.s);this.v&amp;&amp;(pt(r,this.o),this.v=0),n&amp;&amp;(ct(r,r.length-8,this.c.d()),ct(r,r.length-4,this.l)),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Gzip=Dt,_e.Compress=Dt;var Ct=function(){return function(t,n){ut([_,tt,function(){return[at,wt,Dt]}],this,bt.call(this,t,n),(function(t){var n=new Dt(t.data);onmessage=at(n)}),8,1)}}();function It(t,n,r){return r||(r=n,n={}),&quot;function&quot;!=typeof r&amp;&amp;I(7),st(t,n,[_,tt,function(){return[Ut]}],(function(t){return it(Ut(t.data[0],t.data[1]))}),2,r)}function Ut(t,n){n||(n={});var r=Y(),e=t.length;r.p(t);var i=K(t,n,gt(n),8),o=i.length;return pt(i,n),ct(i,o-8,r.d()),ct(i,o-4,e),i}_e.AsyncGzip=Ct,_e.AsyncCompress=Ct,_e.gzip=It,_e.compress=It,_e.gzipSync=Ut,_e.compressSync=Ut;var Ft=function(){function t(t,n){this.v=1,this.r=0,Mt.call(this,t,n)}return t.prototype.push=function(t,r){if(Mt.prototype.e.call(this,t),this.r+=t.length,this.v){var e=this.p.subarray(this.v-1),i=e.length&gt;3?vt(e):4;if(i&gt;e.length){if(!r)return}else this.v&gt;1&amp;&amp;this.onmember&amp;&amp;this.onmember(this.r-e.length);this.p=e.subarray(i),this.v=0}Mt.prototype.c.call(this,r),!this.s.f||this.s.l||r||(this.v=T(this.s.p)+9,this.s={i:0},this.o=new n(0),this.push(new n(0),r))},t}();_e.Gunzip=Ft;var Et=function(){return function(t,n){var r=this;ut([$,nt,function(){return[at,Mt,Ft]}],this,bt.call(this,t,n),(function(t){var n=new Ft(t.data);n.onmember=function(t){return postMessage(t)},onmessage=at(n)}),9,0,(function(t){return r.onmember&amp;&amp;r.onmember(t)}))}}();function Zt(t,n,r){return r||(r=n,n={}),&quot;function&quot;!=typeof r&amp;&amp;I(7),st(t,n,[$,nt,function(){return[qt]}],(function(t){return it(qt(t.data[0],t.data[1]))}),3,r)}function qt(t,r){var e=vt(t);return e+8&gt;t.length&amp;&amp;I(6,&quot;invalid gzip data&quot;),U(t.subarray(e,-8),{i:2},r&amp;&amp;r.out||new n(dt(t)),r&amp;&amp;r.dictionary)}_e.AsyncGunzip=Et,_e.gunzip=Zt,_e.gunzipSync=qt;var Ot=function(){function t(t,n){this.c=J(),this.v=1,wt.call(this,t,n)}return t.prototype.push=function(t,n){this.c.p(t),wt.prototype.push.call(this,t,n)},t.prototype.p=function(t,n){var r=K(t,this.o,this.v&amp;&amp;(this.o.dictionary?6:2),n&amp;&amp;4,this.s);this.v&amp;&amp;(yt(r,this.o),this.v=0),n&amp;&amp;ct(r,r.length-4,this.c.d()),this.ondata(r,n)},t.prototype.flush=function(){wt.prototype.flush.call(this)},t}();_e.Zlib=Ot;var Gt=function(){return function(t,n){ut([_,rt,function(){return[at,wt,Ot]}],this,bt.call(this,t,n),(function(t){var n=new Ot(t.data);onmessage=at(n)}),10,1)}}();function Lt(t,n,r){return r||(r=n,n={}),&quot;function&quot;!=typeof r&amp;&amp;I(7),st(t,n,[_,rt,function(){return[Ht]}],(function(t){return it(Ht(t.data[0],t.data[1]))}),4,r)}function Ht(t,n){n||(n={});var r=J();r.p(t);var e=K(t,n,n.dictionary?6:2,4);return yt(e,n),ct(e,e.length-4,r.d()),e}_e.AsyncZlib=Gt,_e.zlib=Lt,_e.zlibSync=Ht;var jt=function(){function t(t,n){Mt.call(this,t,n),this.v=t&amp;&amp;t.dictionary?2:1}return t.prototype.push=function(t,n){if(Mt.prototype.e.call(this,t),this.v){if(this.p.length&lt;6&amp;&amp;!n)return;this.p=this.p.subarray(mt(this.p,this.v-1)),this.v=0}n&amp;&amp;(this.p.length&lt;4&amp;&amp;I(6,&quot;invalid zlib data&quot;),this.p=this.p.subarray(0,-4)),Mt.prototype.c.call(this,n)},t}();_e.Unzlib=jt;var Nt=function(){return function(t,n){ut([$,et,function(){return[at,Mt,jt]}],this,bt.call(this,t,n),(function(t){var n=new jt(t.data);onmessage=at(n)}),11,0)}}();function Pt(t,n,r){return r||(r=n,n={}),&quot;function&quot;!=typeof r&amp;&amp;I(7),st(t,n,[$,et,function(){return[Bt]}],(function(t){return it(Bt(t.data[0],ot(t.data[1])))}),5,r)}function Bt(t,n){return U(t.subarray(mt(t,n&amp;&amp;n.dictionary),-4),{i:2},n&amp;&amp;n.out,n&amp;&amp;n.dictionary)}_e.AsyncUnzlib=Nt,_e.unzlib=Pt,_e.unzlibSync=Bt;var Yt=function(){function t(t,n){this.o=bt.call(this,t,n)||{},this.G=Ft,this.I=Mt,this.Z=jt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r){t.ondata(n,r)}},t.prototype.push=function(t,r){if(this.ondata||I(5),this.s)this.s.push(t,r);else{if(this.p&amp;&amp;this.p.length){var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length)}else this.p=t;this.p.length&gt;2&amp;&amp;(this.s=31==this.p[0]&amp;&amp;139==this.p[1]&amp;&amp;8==this.p[2]?new this.G(this.o):8!=(15&amp;this.p[0])||this.p[0]&gt;&gt;4&gt;7||(this.p[0]&lt;&lt;8|this.p[1])%31?new this.I(this.o):new this.Z(this.o),this.i(),this.s.push(this.p,r),this.p=null)}},t}();_e.Decompress=Yt;var Jt=function(){function t(t,n){Yt.call(this,t,n),this.queuedSize=0,this.G=Et,this.I=St,this.Z=Nt}return t.prototype.i=function(){var t=this;this.s.ondata=function(n,r,e){t.ondata(n,r,e)},this.s.ondrain=function(n){t.queuedSize-=n,t.ondrain&amp;&amp;t.ondrain(n)}},t.prototype.push=function(t,n){this.queuedSize+=t.length,Yt.prototype.push.call(this,t,n)},t}();function Kt(t,n,r){return r||(r=n,n={}),&quot;function&quot;!=typeof r&amp;&amp;I(7),31==t[0]&amp;&amp;139==t[1]&amp;&amp;8==t[2]?Zt(t,n,r):8!=(15&amp;t[0])||t[0]&gt;&gt;4&gt;7||(t[0]&lt;&lt;8|t[1])%31?At(t,n,r):Pt(t,n,r)}function Qt(t,n){return 31==t[0]&amp;&amp;139==t[1]&amp;&amp;8==t[2]?qt(t,n):8!=(15&amp;t[0])||t[0]&gt;&gt;4&gt;7||(t[0]&lt;&lt;8|t[1])%31?Tt(t,n):Bt(t,n)}_e.AsyncDecompress=Jt,_e.decompress=Kt,_e.decompressSync=Qt;var Rt=function(t,r,e,i){for(var o in t){var s=t[o],a=r+o,u=i;Array.isArray(s)&amp;&amp;(u=Q(i,s[1]),s=s[0]),s instanceof n?e[a]=[s,u]:(e[a+=&quot;/&quot;]=[new n(0),u],Rt(s,a,e,i))}},Vt=&quot;undefined&quot;!=typeof TextEncoder&amp;&amp;new TextEncoder,Wt=&quot;undefined&quot;!=typeof TextDecoder&amp;&amp;new TextDecoder,Xt=0;try{Wt.decode(N,{stream:!0}),Xt=1}catch(t){}var $t=function(t){for(var n=&quot;&quot;,r=0;;){var e=t[r++],i=(e&gt;127)+(e&gt;223)+(e&gt;239);if(r+i&gt;t.length)return{s:n,r:D(t,r-1)};i?3==i?(e=((15&amp;e)&lt;&lt;18|(63&amp;t[r++])&lt;&lt;12|(63&amp;t[r++])&lt;&lt;6|63&amp;t[r++])-65536,n+=String.fromCharCode(55296|e&gt;&gt;10,56320|1023&amp;e)):n+=String.fromCharCode(1&amp;i?(31&amp;e)&lt;&lt;6|63&amp;t[r++]:(15&amp;e)&lt;&lt;12|(63&amp;t[r++])&lt;&lt;6|63&amp;t[r++]):n+=String.fromCharCode(e)}},_t=function(){function t(t){this.ondata=t,Xt?this.t=new TextDecoder:this.p=N}return t.prototype.push=function(t,r){if(this.ondata||I(5),r=!!r,this.t)return this.ondata(this.t.decode(t,{stream:!0}),r),void(r&amp;&amp;(this.t.decode().length&amp;&amp;I(8),this.t=null));this.p||I(4);var e=new n(this.p.length+t.length);e.set(this.p),e.set(t,this.p.length);var i=$t(e),o=i.s,s=i.r;r?(s.length&amp;&amp;I(8),this.p=null):this.p=s,this.ondata(o,r)},t}();_e.DecodeUTF8=_t;var tn=function(){function t(t){this.ondata=t}return t.prototype.push=function(t,n){this.ondata||I(5),this.d&amp;&amp;I(4),this.ondata(nn(t),this.d=n||!1)},t}();function nn(t,r){if(r){for(var e=new n(t.length),i=0;i&lt;t.length;++i)e[i]=t.charCodeAt(i);return e}if(Vt)return Vt.encode(t);var o=t.length,s=new n(t.length+(t.length&gt;&gt;1)),a=0,u=function(t){s[a++]=t};for(i=0;i&lt;o;++i){if(a+5&gt;s.length){var h=new n(a+8+(o-i&lt;&lt;1));h.set(s),s=h}var f=t.charCodeAt(i);f&lt;128||r?u(f):f&lt;2048?(u(192|f&gt;&gt;6),u(128|63&amp;f)):f&gt;55295&amp;&amp;f&lt;57344?(u(240|(f=65536+(1047552&amp;f)|1023&amp;t.charCodeAt(++i))&gt;&gt;18),u(128|f&gt;&gt;12&amp;63),u(128|f&gt;&gt;6&amp;63),u(128|63&amp;f)):(u(224|f&gt;&gt;12),u(128|f&gt;&gt;6&amp;63),u(128|63&amp;f))}return D(s,0,a)}function rn(t,n){if(n){for(var r=&quot;&quot;,e=0;e&lt;t.length;e+=16384)r+=String.fromCharCode.apply(null,t.subarray(e,e+16384));return r}if(Wt)return Wt.decode(t);var i=$t(t),o=i.s;return(r=i.r).length&amp;&amp;I(8),o}_e.EncodeUTF8=tn,_e.strToU8=nn,_e.strFromU8=rn;var en=function(t){return 1==t?3:t&lt;6?2:9==t?1:0},on=function(t,n){return n+30+ht(t,n+26)+ht(t,n+28)},sn=function(t,n,r){var e=ht(t,n+28),i=rn(t.subarray(n+46,n+46+e),!(2048&amp;ht(t,n+8))),o=n+46+e,s=ft(t,n+20),a=r&amp;&amp;4294967295==s?an(t,o):[s,ft(t,n+24),ft(t,n+42)],u=a[0],h=a[1],f=a[2];return[ht(t,n+10),u,h,i,o+ht(t,n+30)+ht(t,n+32),f]},an=function(t,n){for(;1!=ht(t,n);n+=4+ht(t,n+2));return[lt(t,n+12),lt(t,n+4),lt(t,n+20)]},un=function(t){var n=0;if(t)for(var r in t){var e=t[r].length;e&gt;65535&amp;&amp;I(9),n+=e+4}return n},hn=function(t,n,r,e,i,o,s,a){var u=e.length,h=r.extra,f=a&amp;&amp;a.length,l=un(h);ct(t,n,null!=s?33639248:67324752),n+=4,null!=s&amp;&amp;(t[n++]=20,t[n++]=r.os),t[n]=20,n+=2,t[n++]=r.flag&lt;&lt;1|(o&lt;0&amp;&amp;8),t[n++]=i&amp;&amp;8,t[n++]=255&amp;r.compression,t[n++]=r.compression&gt;&gt;8;var c=new Date(null==r.mtime?Date.now():r.mtime),p=c.getFullYear()-1980;if((p&lt;0||p&gt;119)&amp;&amp;I(10),ct(t,n,p&lt;&lt;25|c.getMonth()+1&lt;&lt;21|c.getDate()&lt;&lt;16|c.getHours()&lt;&lt;11|c.getMinutes()&lt;&lt;5|c.getSeconds()&gt;&gt;1),n+=4,-1!=o&amp;&amp;(ct(t,n,r.crc),ct(t,n+4,o&lt;0?-o-2:o),ct(t,n+8,r.size)),ct(t,n+12,u),ct(t,n+14,l),n+=16,null!=s&amp;&amp;(ct(t,n,f),ct(t,n+6,r.attrs),ct(t,n+10,s),n+=14),t.set(e,n),n+=u,l)for(var v in h){var d=h[v],g=d.length;ct(t,n,+v),ct(t,n+2,g),t.set(d,n+4),n+=4+g}return f&amp;&amp;(t.set(a,n),n+=f),n},fn=function(t,n,r,e,i){ct(t,n,101010256),ct(t,n+8,r),ct(t,n+10,r),ct(t,n+12,e),ct(t,n+16,i)},ln=function(){function t(t){this.filename=t,this.c=Y(),this.size=0,this.compression=0}return t.prototype.process=function(t,n){this.ondata(null,t,n)},t.prototype.push=function(t,n){this.ondata||I(5),this.c.p(t),this.size+=t.length,n&amp;&amp;(this.crc=this.c.d()),this.process(t,n||!1)},t}();_e.ZipPassThrough=ln;var cn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new wt(n,(function(t,n){r.ondata(null,t,n)})),this.compression=8,this.flag=en(n.level)}return t.prototype.process=function(t,n){try{this.d.push(t,n)}catch(t){this.ondata(t,null,n)}},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.ZipDeflate=cn;var pn=function(){function t(t,n){var r=this;n||(n={}),ln.call(this,t),this.d=new xt(n,(function(t,n,e){r.ondata(t,n,e)})),this.compression=8,this.flag=en(n.level),this.terminate=this.d.terminate}return t.prototype.process=function(t,n){this.d.push(t,n)},t.prototype.push=function(t,n){ln.prototype.push.call(this,t,n)},t}();_e.AsyncZipDeflate=pn;var vn=function(){function t(t){this.ondata=t,this.u=[],this.d=1}return t.prototype.add=function(t){var r=this;if(this.ondata||I(5),2&amp;this.d)this.ondata(I(4+8*(1&amp;this.d),0,1),null,!1);else{var e=nn(t.filename),i=e.length,o=t.comment,s=o&amp;&amp;nn(o),a=i!=t.filename.length||s&amp;&amp;o.length!=s.length,u=i+un(t.extra)+30;i&gt;65535&amp;&amp;this.ondata(I(11,0,1),null,!1);var h=new n(u);hn(h,0,t,e,a,-1);var f=[h],l=function(){for(var t=0,n=f;t&lt;n.length;t++)r.ondata(null,n[t],!1);f=[]},c=this.d;this.d=0;var p=this.u.length,v=Q(t,{f:e,u:a,o:s,t:function(){t.terminate&amp;&amp;t.terminate()},r:function(){if(l(),c){var t=r.u[p+1];t?t.r():r.d=1}c=1}}),d=0;t.ondata=function(e,i,o){if(e)r.ondata(e,i,o),r.terminate();else if(d+=i.length,f.push(i),o){var s=new n(16);ct(s,0,134695760),ct(s,4,t.crc),ct(s,8,d),ct(s,12,t.size),f.push(s),v.c=d,v.b=u+d+16,v.crc=t.crc,v.size=t.size,c&amp;&amp;v.r(),c=1}else c&amp;&amp;l()},this.u.push(v)}},t.prototype.end=function(){var t=this;2&amp;this.d?this.ondata(I(4+8*(1&amp;this.d),0,1),null,!0):(this.d?this.e():this.u.push({r:function(){1&amp;t.d&amp;&amp;(t.u.splice(-1,1),t.e())},t:function(){}}),this.d=3)},t.prototype.e=function(){for(var t=0,r=0,e=0,i=0,o=this.u;i&lt;o.length;i++)e+=46+(h=o[i]).f.length+un(h.extra)+(h.o?h.o.length:0);for(var s=new n(e+22),a=0,u=this.u;a&lt;u.length;a++){var h;hn(s,t,h=u[a],h.f,h.u,-h.c-2,r,h.o),t+=46+h.f.length+un(h.extra)+(h.o?h.o.length:0),r+=h.b}fn(s,t,this.u.length,e,r),this.ondata(null,s,!0),this.d=2},t.prototype.terminate=function(){for(var t=0,n=this.u;t&lt;n.length;t++)n[t].t();this.d=2},t}();function dn(t,r,e){e||(e=r,r={}),&quot;function&quot;!=typeof e&amp;&amp;I(7);var i={};Rt(t,&quot;&quot;,i,r);var o=Object.keys(i),s=o.length,a=0,u=0,h=s,f=Array(s),l=[],c=function(){for(var t=0;t&lt;l.length;++t)l[t]()},p=function(t,n){xn((function(){e(t,n)}))};xn((function(){p=e}));var v=function(){var t=new n(u+22),r=a,e=u-a;u=0;for(var i=0;i&lt;h;++i){var o=f[i];try{var s=o.c.length;hn(t,u,o,o.f,o.u,s);var l=30+o.f.length+un(o.extra),c=u+l;t.set(o.c,c),hn(t,a,o,o.f,o.u,s,u,o.m),a+=16+l+(o.m?o.m.length:0),u=c+s}catch(t){return p(t,null)}}fn(t,a,f.length,e,r),p(null,t)};s||v();for(var d=function(t){var n=o[t],r=i[n],e=r[0],h=r[1],d=Y(),g=e.length;d.p(e);var y=nn(n),m=y.length,b=h.comment,w=b&amp;&amp;nn(b),x=w&amp;&amp;w.length,z=un(h.extra),k=0==h.level?0:8,M=function(r,e){if(r)c(),p(r,null);else{var i=e.length;f[t]=Q(h,{size:g,crc:d.d(),c:e,f:y,m:w,u:m!=n.length||w&amp;&amp;b.length!=x,compression:k}),a+=30+m+z+i,u+=76+2*(m+z)+(x||0)+i,--s||v()}};if(m&gt;65535&amp;&amp;M(I(11,0,1),null),k)if(g&lt;16e4)try{M(null,kt(e,h))}catch(t){M(t,null)}else l.push(zt(e,h,M));else M(null,e)},g=0;g&lt;h;++g)d(g);return c}function gn(t,r){r||(r={});var e={},i=[];Rt(t,&quot;&quot;,e,r);var o=0,s=0;for(var a in e){var u=e[a],h=u[0],f=u[1],l=0==f.level?0:8,c=(M=nn(a)).length,p=f.comment,v=p&amp;&amp;nn(p),d=v&amp;&amp;v.length,g=un(f.extra);c&gt;65535&amp;&amp;I(11);var y=l?kt(h,f):h,m=y.length,b=Y();b.p(h),i.push(Q(f,{size:h.length,crc:b.d(),c:y,f:M,m:v,u:c!=a.length||v&amp;&amp;p.length!=d,o:o,compression:l})),o+=30+c+g+m,s+=76+2*(c+g)+(d||0)+m}for(var w=new n(s+22),x=o,z=s-o,k=0;k&lt;i.length;++k){var M;hn(w,(M=i[k]).o,M,M.f,M.u,M.c.length);var S=30+M.f.length+un(M.extra);w.set(M.c,M.o+S),hn(w,o,M,M.f,M.u,M.c.length,M.o,M.m),o+=16+S+(M.m?M.m.length:0)}return fn(w,o,i.length,z,x),w}_e.Zip=vn,_e.zip=dn,_e.zipSync=gn;var yn=function(){function t(){}return t.prototype.push=function(t,n){this.ondata(null,t,n)},t.compression=0,t}();_e.UnzipPassThrough=yn;var mn=function(){function t(){var t=this;this.i=new Mt((function(n,r){t.ondata(null,n,r)}))}return t.prototype.push=function(t,n){try{this.i.push(t,n)}catch(t){this.ondata(t,null,n)}},t.compression=8,t}();_e.UnzipInflate=mn;var bn=function(){function t(t,n){var r=this;n&lt;32e4?this.i=new Mt((function(t,n){r.ondata(null,t,n)})):(this.i=new St((function(t,n,e){r.ondata(t,n,e)})),this.terminate=this.i.terminate)}return t.prototype.push=function(t,n){this.i.terminate&amp;&amp;(t=D(t,0)),this.i.push(t,n)},t.compression=8,t}();_e.AsyncUnzipInflate=bn;var wn=function(){function t(t){this.onfile=t,this.k=[],this.o={0:yn},this.p=N}return t.prototype.push=function(t,r){var e=this;if(this.onfile||I(5),this.p||I(4),this.c&gt;0){var i=Math.min(this.c,t.length),o=t.subarray(0,i);if(this.c-=i,this.d?this.d.push(o,!this.c):this.k[0].push(o),(t=t.subarray(i)).length)return this.push(t,r)}else{var s=0,a=0,u=void 0,h=void 0;this.p.length?t.length?((h=new n(this.p.length+t.length)).set(this.p),h.set(t,this.p.length)):h=this.p:h=t;for(var f=h.length,l=this.c,c=l&amp;&amp;this.d,p=function(){var t,n=ft(h,a);if(67324752==n){s=1,u=a,v.d=null,v.c=0;var r=ht(h,a+6),i=ht(h,a+8),o=2048&amp;r,c=8&amp;r,p=ht(h,a+26),d=ht(h,a+28);if(f&gt;a+30+p+d){var g=[];v.k.unshift(g),s=2;var y,m=ft(h,a+18),b=ft(h,a+22),w=rn(h.subarray(a+30,a+=30+p),!o);4294967295==m?(t=c?[-2]:an(h,a),m=t[0],b=t[1]):c&amp;&amp;(m=-1),a+=d,v.c=m;var x={name:w,compression:i,start:function(){if(x.ondata||I(5),m){var t=e.o[i];t||x.ondata(I(14,&quot;unknown compression type &quot;+i,1),null,!1),(y=m&lt;0?new t(w):new t(w,m,b)).ondata=function(t,n,r){x.ondata(t,n,r)};for(var n=0,r=g;n&lt;r.length;n++)y.push(r[n],!1);e.k[0]==g&amp;&amp;e.c?e.d=y:y.push(N,!0)}else x.ondata(null,N,!0)},terminate:function(){y&amp;&amp;y.terminate&amp;&amp;y.terminate()}};m&gt;=0&amp;&amp;(x.size=m,x.originalSize=b),v.onfile(x)}return&quot;break&quot;}if(l){if(134695760==n)return u=a+=12+(-2==l&amp;&amp;8),s=3,v.c=0,&quot;break&quot;;if(33639248==n)return u=a-=4,s=3,v.c=0,&quot;break&quot;}},v=this;a&lt;f-4&amp;&amp;&quot;break&quot;!==p();++a);if(this.p=N,l&lt;0){var d=h.subarray(0,s?u-12-(-2==l&amp;&amp;8)-(134695760==ft(h,u-16)&amp;&amp;4):a);c?c.push(d,!!s):this.k[+(2==s)].push(d)}if(2&amp;s)return this.push(h.subarray(a),r);this.p=h.subarray(a)}r&amp;&amp;(this.c&amp;&amp;I(13),this.p=null)},t.prototype.register=function(t){this.o[t.compression]=t},t}();_e.Unzip=wn;var xn=&quot;function&quot;==typeof queueMicrotask?queueMicrotask:&quot;function&quot;==typeof setTimeout?setTimeout:function(t){t()};function zn(t,r,e){e||(e=r,r={}),&quot;function&quot;!=typeof e&amp;&amp;I(7);var i=[],o=function(){for(var t=0;t&lt;i.length;++t)i[t]()},s={},a=function(t,n){xn((function(){e(t,n)}))};xn((function(){a=e}));for(var u=t.length-22;101010256!=ft(t,u);--u)if(!u||t.length-u&gt;65558)return a(I(13,0,1),null),o;var h=ht(t,u+8);if(h){var f=h,l=ft(t,u+16),c=4294967295==l||65535==f;if(c){var p=ft(t,u-12);(c=101075792==ft(t,p))&amp;&amp;(f=h=ft(t,p+32),l=ft(t,p+48))}for(var v=r&amp;&amp;r.filter,d=function(r){var e=sn(t,l,c),u=e[0],f=e[1],p=e[2],d=e[3],g=e[4],y=on(t,e[5]);l=g;var m=function(t,n){t?(o(),a(t,null)):(n&amp;&amp;(s[d]=n),--h||a(null,s))};if(!v||v({name:d,size:f,originalSize:p,compression:u}))if(u)if(8==u){var b=t.subarray(y,y+f);if(p&lt;524288||f&gt;.8*p)try{m(null,Tt(b,{out:new n(p)}))}catch(t){m(t,null)}else i.push(At(b,{size:p},m))}else m(I(14,&quot;unknown compression type &quot;+u,1),null);else m(null,D(t,y,y+f));else m(null,null)},g=0;g&lt;f;++g)d()}else a(null,{});return o}function kn(t,r){for(var e={},i=t.length-22;101010256!=ft(t,i);--i)(!i||t.length-i&gt;65558)&amp;&amp;I(13);var o=ht(t,i+8);if(!o)return{};var s=ft(t,i+16),a=4294967295==s||65535==o;if(a){var u=ft(t,i-12);(a=101075792==ft(t,u))&amp;&amp;(o=ft(t,u+32),s=ft(t,u+48))}for(var h=r&amp;&amp;r.filter,f=0;f&lt;o;++f){var l=sn(t,s,a),c=l[0],p=l[1],v=l[2],d=l[3],g=l[4],y=on(t,l[5]);s=g,h&amp;&amp;!h({name:d,size:p,originalSize:v,compression:c})||(c?8==c?e[d]=Tt(t.subarray(y,y+p),{out:new n(v)}):I(14,&quot;unknown compression type &quot;+c):e[d]=D(t,y,y+p))}return e}_e.unzip=zn,_e.unzipSync=kn;return _e});
+--- /dev/null
++++ b/apps/backend/public/leitor/vendor/fflate-LICENSE.txt
+@@ -0,0 +1,21 @@
++MIT License
++
++Copyright (c) 2023 Arjun Barrett
++
++Permission is hereby granted, free of charge, to any person obtaining a copy
++of this software and associated documentation files (the &quot;Software&quot;), to deal
++in the Software without restriction, including without limitation the rights
++to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
++copies of the Software, and to permit persons to whom the Software is
++furnished to do so, subject to the following conditions:
++
++The above copyright notice and this permission notice shall be included in all
++copies or substantial portions of the Software.
++
++THE SOFTWARE IS PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
++IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
++FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
++AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
++LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
++OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
++SOFTWARE.
+--- /dev/null
++++ b/apps/backend/public/leitor/vendor/README.md
+@@ -0,0 +1,10 @@
++# fflate
++
++Distribuição UMD de **fflate 0.8.2**, obtida de `fflate@0.8.2` no registro npm. Nenhuma CDN é usada em execução.
++
++- Fonte oficial: https://github.com/101arrowz/fflate
++- Arquivo original: `package/umd/index.js` no pacote npm.
++- SHA-256 do JavaScript: `c3b34f2e9f5e74d4d7d64e01cac7a0c01954c6c406414d42185c7b53d6875ddf`.
++- Licença MIT em `fflate-LICENSE.txt`.
++
++Usada somente para descompactar os XMLs e capítulos de texto do EPUB. O leitor aplica limites de tamanho e renderiza apenas texto, sem inserir HTML do livro na página.
+--- /dev/null
++++ b/apps/backend/tests/unit/epub_preview.spec.ts
+@@ -0,0 +1,84 @@
++import { readFile } from &#x27;node:fs/promises&#x27;
++import { runInNewContext } from &#x27;node:vm&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++
++async function harness() {
++  const context: any = { URL, TextDecoder, Uint8Array, Uint16Array, Uint32Array, Int32Array }
++  for (const path of [&#x27;vendor/fflate-0.8.2.js&#x27;, &#x27;epub-reader.js&#x27;]) {
++    runInNewContext(
++      await readFile(new URL(`../../public/leitor/${path}`, import.meta.url), &#x27;utf8&#x27;),
++      context
++    )
++  }
++  return context
++}
++
++test(&#x27;EPUB | não resolve capítulo em outra origem e decodifica caminhos locais&#x27;, async ({
++  assert,
++}) =&gt; {
++  const h = await harness()
++  assert.equal(
++    h.OrelhaEpub.resolvePath(&#x27;OEBPS/package.opf&#x27;, &#x27;text/cap%20um.xhtml&#x27;),
++    &#x27;OEBPS/text/cap um.xhtml&#x27;
++  )
++  assert.throws(() =&gt;
++    h.OrelhaEpub.resolvePath(&#x27;OEBPS/package.opf&#x27;, &#x27;https://externo.test/cap.xhtml&#x27;)
++  )
++  assert.throws(() =&gt; h.OrelhaEpub.resolvePath(&#x27;OEBPS/package.opf&#x27;, &#x27;//externo.test/cap.xhtml&#x27;))
++})
++
++test(&#x27;EPUB | limita descompressão de texto e não extrai imagens ou scripts&#x27;, async ({ assert }) =&gt; {
++  const h = await harness()
++  const zip = h.fflate.zipSync({
++    &#x27;capitulo.xhtml&#x27;: h.fflate.strToU8(&#x27;&lt;html&gt;&lt;body&gt;Texto&lt;/body&gt;&lt;/html&gt;&#x27;),
++    &#x27;imagem.png&#x27;: new Uint8Array(10),
++    &#x27;script.js&#x27;: h.fflate.strToU8(&#x27;alert(1)&#x27;),
++  })
++  const files = h.OrelhaEpub.unpack(zip)
++  assert.deepEqual(Object.keys(files), [&#x27;capitulo.xhtml&#x27;])
++  const oversized = h.fflate.zipSync({ &#x27;grande.xhtml&#x27;: new Uint8Array(2 * 1024 * 1024 + 1) })
++  assert.throws(
++    () =&gt; h.OrelhaEpub.unpack(oversized),
++    &#x27;O texto do EPUB excede o limite da prévia. Use o download.&#x27;
++  )
++})
++
++test(&#x27;EPUB | tamanho original falsificado não contorna o limite de texto&#x27;, async ({ assert }) =&gt; {
++  const h = await harness()
++  const zip: Uint8Array = h.fflate.zipSync({
++    &#x27;grande.xhtml&#x27;: [new Uint8Array(2 * 1024 * 1024 + 1), { level: 0 }],
++  })
++  const view = new DataView(zip.buffer, zip.byteOffset, zip.byteLength)
++  for (let offset = 0; offset &lt; zip.length - 46; offset++) {
++    if (view.getUint32(offset, true) === 0x02014b50) {
++      view.setUint32(offset + 24, 1, true)
++      break
++    }
++  }
++  assert.throws(() =&gt; h.OrelhaEpub.unpack(zip))
++})
++
++test(&#x27;EPUB | spine não multiplica capítulos indefinidamente&#x27;, async ({ assert }) =&gt; {
++  const h = await harness()
++  h.DOMParser = class {
++    parseFromString(source: string) {
++      return {
++        getElementsByTagName: () =&gt; [],
++        getElementsByTagNameNS: (_ns: string, name: string) =&gt; {
++          if (name === &#x27;rootfile&#x27;) return [{ getAttribute: () =&gt; &#x27;package.opf&#x27; }]
++          if (source === &#x27;package&#x27; &amp;&amp; name === &#x27;itemref&#x27;)
++            return new Array(1001).fill({ getAttribute: () =&gt; &#x27;cap&#x27; })
++          return []
++        },
++      }
++    }
++  }
++  const zip = h.fflate.zipSync({
++    &#x27;META-INF/container.xml&#x27;: h.fflate.strToU8(&#x27;container&#x27;),
++    &#x27;package.opf&#x27;: h.fflate.strToU8(&#x27;package&#x27;),
++  })
++  assert.throws(
++    () =&gt; h.OrelhaEpub.chapters(zip),
++    &#x27;O EPUB tem capítulos demais para a prévia simples.&#x27;
++  )
++})
+--- /dev/null
++++ b/apps/backend/tests/unit/panel_moderation.spec.ts
+@@ -0,0 +1,110 @@
++import { readFile } from &#x27;node:fs/promises&#x27;
++import { runInNewContext } from &#x27;node:vm&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++
++async function harness() {
++  const requests: any[] = []
++  const elements = new Map()
++  const document = {
++    querySelector(selector: string) {
++      if (!elements.has(selector))
++        elements.set(selector, {
++          value: &#x27;&#x27;,
++          textContent: &#x27;&#x27;,
++          innerHTML: &#x27;&#x27;,
++          hidden: false,
++          disabled: false,
++          setAttribute() {},
++          addEventListener() {},
++          showModal() {},
++          close() {},
++        })
++      return elements.get(selector)
++    },
++    querySelectorAll: () =&gt; [],
++  }
++  const source = await readFile(new URL(&#x27;../../public/painel/app.js&#x27;, import.meta.url), &#x27;utf8&#x27;)
++  const context: any = {
++    document,
++    URLSearchParams,
++    fetch: async (url: string, options: any) =&gt; {
++      requests.push({ url, ...options })
++      return {
++        status: 200,
++        ok: true,
++        json: async () =&gt; ({ data: [], metadata: { total: 0, lastPage: 1 } }),
++      }
++    },
++  }
++  runInNewContext(
++    source +
++      &#x27;\nglobalThis.harness = { state, sectionsFor, loadList, rowContent, openModeration, submitModeration };&#x27;,
++    context
++  )
++  return { ...context.harness, document, requests }
++}
++
++test(&#x27;Moderação | atendimento só recebe moderação; editor só catálogo; admin recebe ambos&#x27;, async ({
++  assert,
++}) =&gt; {
++  const h = await harness()
++  assert.deepEqual(Array.from(h.sectionsFor(&#x27;support&#x27;)), [&#x27;reviews&#x27;])
++  assert.deepEqual(Array.from(h.sectionsFor(&#x27;editor&#x27;)), [&#x27;books&#x27;, &#x27;authors&#x27;, &#x27;categories&#x27;])
++  assert.deepEqual(Array.from(h.sectionsFor(&#x27;admin&#x27;)), [
++    &#x27;books&#x27;,
++    &#x27;authors&#x27;,
++    &#x27;categories&#x27;,
++    &#x27;reviews&#x27;,
++  ])
++  assert.lengthOf(h.sectionsFor(&#x27;reader&#x27;), 0)
++  h.state.role = &#x27;editor&#x27;
++  h.state.moderating = { id: 1, action: &#x27;hide&#x27; }
++  h.document.querySelector(&#x27;#moderation-reason&#x27;).value = &#x27;Motivo&#x27;
++  await h.submitModeration({ preventDefault() {} })
++  assert.lengthOf(h.requests, 0)
++})
++
++test(&#x27;Moderação | exige motivo, envia hide/restore e mantém filtros na listagem&#x27;, async ({
++  assert,
++}) =&gt; {
++  const h = await harness()
++  Object.assign(h.state, {
++    role: &#x27;support&#x27;,
++    token: &#x27;token-sintetico&#x27;,
++    section: &#x27;reviews&#x27;,
++    reviewBook: &#x27;4&#x27;,
++    reviewStatus: &#x27;hidden&#x27;,
++    moderating: { id: 8, action: &#x27;hide&#x27; },
++  })
++  await h.submitModeration({ preventDefault() {} })
++  assert.lengthOf(h.requests, 0)
++  h.document.querySelector(&#x27;#moderation-reason&#x27;).value = &#x27;  Conteúdo inadequado  &#x27;
++  await h.submitModeration({ preventDefault() {} })
++  assert.equal(h.requests[0].url, &#x27;/api/v1/reviews/8/hide&#x27;)
++  assert.equal(h.requests[0].headers.Authorization, &#x27;Bearer token-sintetico&#x27;)
++  assert.equal(JSON.parse(h.requests[0].body).reason, &#x27;Conteúdo inadequado&#x27;)
++  assert.include(h.requests[1].url, &#x27;bookId=4&#x27;)
++  assert.include(h.requests[1].url, &#x27;moderationStatus=hidden&#x27;)
++  h.state.moderating = { id: 8, action: &#x27;restore&#x27; }
++  await h.submitModeration({ preventDefault() {} })
++  assert.equal(h.requests[2].url, &#x27;/api/v1/reviews/8/restore&#x27;)
++  assert.notProperty(h.requests[2], &#x27;body&#x27;)
++})
++
++test(&#x27;Moderação | comentário e motivo são texto, sem executar HTML&#x27;, async ({ assert }) =&gt; {
++  const h = await harness()
++  h.state.section = &#x27;reviews&#x27;
++  const html = h.rowContent({
++    id: 1,
++    bookId: 2,
++    userId: 3,
++    rating: 4,
++    moderationStatus: &#x27;hidden&#x27;,
++    comment: &#x27;&lt;img src=x onerror=alert(1)&gt;&#x27;,
++    hiddenReason: &#x27;&lt;script&gt;ataque&lt;/script&gt;&#x27;,
++  })
++  assert.notInclude(html, &#x27;&lt;img&#x27;)
++  assert.notInclude(html, &#x27;&lt;script&gt;&#x27;)
++  assert.include(html, &#x27;&amp;lt;img&#x27;)
++  assert.include(html, &#x27;&amp;lt;script&amp;gt;&#x27;)
++})
+--- /dev/null
++++ b/docs/13-moderacao-leitura.md
+@@ -0,0 +1,38 @@
++# Moderação visual e leitura simples
++
++## Moderação
++
++Abra `/painel`. Administrador (`admin`) vê catálogo e moderação; editor (`editor`) vê catálogo; atendimento (`support`) vê apenas moderação. Leitor continua em `/leitor`.
++
++Na seção **Moderação**, filtre pelo ID do livro e pela situação. A tabela mostra os IDs da avaliação, livro e leitor, nota, comentário, situação e motivo. **Ocultar** exige motivo de até 2000 caracteres. **Alterar motivo** atualiza a justificativa de uma avaliação já oculta. **Restaurar** confirma a publicação novamente.
++
++São chamadas às APIs existentes: `GET reviews`, `POST reviews/:id/hide`, `POST reviews/:id/restore`. As permissões permanecem no servidor; a interface apenas apresenta as ações autorizadas. A auditoria e a média continuam sendo atualizadas pela mesma transação do serviço. Não foi criada listagem de usuários.
++
++Para testar com o seeder de desenvolvimento existente, use `support@livraria.test` ou `admin@livraria.test`, senha inicial `DevAutores123!` (o seeder preserva senhas já alteradas).
++
++## Arquivo único e leitura
++
++Cada livro continua com um único anexo. Não há conversão PDF↔EPUB nem geração dos dois formatos. Na biblioteca, o botão identifica o formato. Cada ação de download cria um único link temporário. O nome/extensão agora vem do MIME da resposta atual, validado com o cabeçalho do arquivo; não usa mais o formato possivelmente antigo da tela. Se o administrador substitui o anexo com a página aberta, o arquivo recebido conserva seu formato real e os rótulos são atualizados.
++
++O relato de dois arquivos em um só clique **não foi reproduzido** na verificação local. Foi reproduzido e corrigido o caso verificável de extensão errada com a tela desatualizada. Os testes verificam PDF e EPUB separadamente e um arquivo por ação.
++
++**Ler na página** usa a mesma autenticação, licença e link assinado do download:
++
++- PDF: blob privado no visualizador do navegador. Se o navegador não oferecer visualizador embutido, use o download. O navegador embutido da ferramenta de teste não exibiu o PDF; o download e o destino do iframe foram verificados, sem afirmar validação visual do conteúdo PDF.
++- EPUB: texto dos capítulos na ordem do spine, com seletor de capítulo. O conteúdo é interpretado em um documento XML separado e apresentado com `textContent`; HTML, scripts, imagens e links do e-book não são inseridos na página.
++- Limites da prévia EPUB: 1000 entradas ZIP; 2 MiB por arquivo de texto; 16 MiB no conjunto de arquivos e texto materializado; 500 capítulos. Tamanhos incoerentes e capítulos repetidos são recusados. Formatos/codificações/estruturas não suportados continuam disponíveis para download.
++- Fechar a leitura limpa o conteúdo e libera o blob; sair da conta também. Não há persistência do e-book em localStorage/cookies nem sincronização automática da posição com o visualizador.
++
++O leitor usa a distribuição UMD local de [fflate 0.8.2](https://github.com/101arrowz/fflate), com licença e hash em `apps/backend/public/leitor/vendor/README.md`. O parsing usa a API [DOMParser](https://developer.mozilla.org/en-US/docs/Web/API/DOMParser/parseFromString). Nenhum asset dessa funcionalidade é carregado de CDN.
++
++## Arquivos principais
++
++| Arquivo | Alteração |
++| --- | --- |
++| `apps/backend/public/painel/index.html`, `app.js`, `styles.css` | Navegação por perfil, filtros, tabela e confirmação de moderação |
++| `apps/backend/public/leitor/app.js`, `index.html`, `styles.css` | Arquivo pelo formato atual, leitura e limpeza do visualizador |
++| `apps/backend/public/leitor/epub-reader.js` | Extração limitada e leitura de texto dos capítulos |
++| `apps/backend/app/controllers/reader_panel_controller.ts`, `start/routes.ts` | Entrega local do código EPUB e fflate |
++| `apps/backend/tests/unit/panel_moderation.spec.ts`, `epub_preview.spec.ts`, `reader_panel.spec.ts` | Perfis, comandos, escape, limites e formato do arquivo |
++
++Nenhuma migration ou alteração do modelo de dados foi necessária.
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

@@ -20,6 +20,8 @@ const state = {
   annotationLastPage: 1,
   reviewPage: 1,
   reviewLastPage: 1,
+  viewerUrl: null,
+  chapters: [],
 }
 const statuses = {
   pending: 'Pendente',
@@ -36,6 +38,7 @@ function notice(text = '', error = false) {
 }
 
 function resetSession() {
+  closeReading()
   state.token = null
   state.version++
   state.book = null
@@ -246,10 +249,10 @@ async function loadBook(id) {
   state.book = book
   $('#book-detail').innerHTML =
     `<button type="button" data-action="back" class="secondary">← Voltar</button><h1>${escapeHtml(book.title)}</h1>
-    <p class="text">${escapeHtml(book.synopsis)}</p><p>${book.pageCount} páginas · ${escapeHtml(book.language)} · ${escapeHtml(book.format?.toUpperCase())}</p><p>Média: ${book.averageRating === null ? 'sem avaliações' : escapeHtml(book.averageRating) + ' / 5'}</p>
+    <p class="text">${escapeHtml(book.synopsis)}</p><p>${book.pageCount} páginas · ${escapeHtml(book.language)} · <span id="book-format">${escapeHtml(book.format?.toUpperCase())}</span></p><p>Média: ${book.averageRating === null ? 'sem avaliações' : escapeHtml(book.averageRating) + ' / 5'}</p>
     ${
       library
-        ? `<button data-action="download">Baixar e-book</button><p class="muted">As posições são informadas manualmente para testar. O arquivo é baixado separadamente.</p>
+        ? `<div class="actions"><button type="button" data-action="read">Ler ${escapeHtml(book.format?.toUpperCase())} na página</button><button type="button" data-action="download">Baixar ${escapeHtml(book.format?.toUpperCase())}</button></div><p class="muted">Um arquivo por livro, no formato anexado. As posições são informadas manualmente para testar.</p>
     <div class="columns"><div><form id="progress-form"><h2>Progresso de leitura</h2><label>Posição atual<input name="position" maxlength="2048" value="${escapeHtml(progress?.position)}" required /></label><label>Percentual (0 a 100)<input name="percentage" type="number" min="0" max="100" step="0.01" value="${escapeHtml(progress?.percentage ?? 0)}" required /></label><label>Dispositivo<input name="lastDevice" maxlength="50" value="${escapeHtml(progress?.lastDevice || 'web')}" required /></label><button>Salvar progresso</button></form>
     <form id="review-form" data-existing="${Boolean(review)}"><h2>Minha avaliação</h2>${review?.moderationStatus === 'hidden' ? '<p>Esta avaliação está oculta pela moderação. Editar não a torna pública.</p>' : ''}<label>Nota (1 a 5)<input name="rating" type="number" min="1" max="5" step="1" value="${escapeHtml(review?.rating ?? 5)}" required /></label><label>Comentário (opcional)<textarea name="comment" maxlength="1000">${escapeHtml(review?.comment)}</textarea></label><div class="actions"><button>Salvar avaliação</button>${review ? '<button type="button" class="danger" data-action="delete-review">Excluir avaliação</button>' : ''}</div></form></div>
     <div>${annotationForm()}<h2>Minhas marcações</h2><div id="annotations" class="stack"></div><div id="annotation-pagination" class="actions"></div></div></div>`
@@ -266,7 +269,7 @@ async function loadBook(id) {
   $('#book-detail').focus()
 }
 
-async function downloadBook() {
+async function fetchBookFile() {
   const book = state.book
   const version = state.version
   const signed = await api(`library/${book.id}/access`, { method: 'POST' })
@@ -282,16 +285,92 @@ async function downloadBook() {
   if (!response.ok) throw new Error(`Não foi possível baixar o livro (HTTP ${response.status}).`)
   const blob = await response.blob()
   if (version !== state.version) throw new Error('A sessão mudou. Tente novamente.')
+  const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase()
+  const format = { 'application/pdf': 'pdf', 'application/epub+zip': 'epub' }[type]
+  if (!format) throw new Error('A API devolveu um formato de e-book inesperado.')
+  const header = new Uint8Array(await blob.slice(0, 58).arrayBuffer())
+  const signature = new TextDecoder().decode(header)
+  if (
+    format === 'pdf'
+      ? !signature.startsWith('%PDF-')
+      : !(
+          header[0] === 0x50 &&
+          header[1] === 0x4b &&
+          signature.slice(30) === 'mimetypeapplication/epub+zip'
+        )
+  )
+    throw new Error('O conteúdo recebido não corresponde ao formato informado pela API.')
+  book.format = format
+  $('#book-format').textContent = format.toUpperCase()
+  $('[data-action="download"]').textContent = `Baixar ${format.toUpperCase()}`
+  $('[data-action="read"]').textContent = `Ler ${format.toUpperCase()} na página`
+  return { blob, format, bookId: book.id, version }
+}
+
+async function downloadBook() {
+  const { blob, format, bookId, version } = await fetchBookFile()
+  if (version !== state.version) throw new Error('A sessão mudou. Tente novamente.')
   const objectUrl = URL.createObjectURL(blob)
   const anchor = document.createElement('a')
   anchor.href = objectUrl
-  anchor.download = `livro-${book.id}.${book.format}`
+  anchor.download = `livro-${bookId}.${format}`
   document.body.append(anchor)
   anchor.click()
   anchor.remove()
   setTimeout(() => URL.revokeObjectURL(objectUrl), 60000)
-  notice('Download iniciado.')
+  notice(`Download de um arquivo ${format.toUpperCase()} iniciado.`)
 }
+
+function clearReading() {
+  $('#pdf-viewer').removeAttribute('src')
+  if (state.viewerUrl) URL.revokeObjectURL(state.viewerUrl)
+  state.viewerUrl = null
+  state.chapters = []
+  $('#epub-chapter').innerHTML = ''
+  $('#epub-text').textContent = ''
+  $('#reading-title').textContent = ''
+}
+
+function closeReading() {
+  if ($('#reading-dialog').open) $('#reading-dialog').close()
+  clearReading()
+}
+
+function showChapter(index) {
+  const chapter = state.chapters[index]
+  if (chapter) $('#epub-text').textContent = `${chapter.title}\n\n${chapter.text}`
+}
+
+async function readBook() {
+  const title = state.book.title
+  const { blob, format, version } = await fetchBookFile()
+  clearReading()
+  if (format === 'pdf') {
+    state.viewerUrl = URL.createObjectURL(blob)
+    $('#pdf-viewer').src = state.viewerUrl
+  } else {
+    state.chapters = globalThis.OrelhaEpub.chapters(new Uint8Array(await blob.arrayBuffer()))
+    if (version !== state.version) {
+      clearReading()
+      throw new Error('A sessão mudou. Entre novamente.')
+    }
+    if (!state.chapters.length)
+      throw new Error('Não há capítulos de texto disponíveis. Use o download.')
+    $('#epub-chapter').innerHTML = state.chapters
+      .map((chapter, index) => `<option value="${index}">${escapeHtml(chapter.title)}</option>`)
+      .join('')
+    showChapter(0)
+  }
+  $('#pdf-viewer').hidden = format !== 'pdf'
+  $('#pdf-help').hidden = format !== 'pdf'
+  $('#epub-viewer').hidden = format !== 'epub'
+  $('#reading-title').textContent = `${title} · ${format.toUpperCase()}`
+  $('#reading-dialog').showModal()
+}
+
+$('#close-reading').addEventListener('click', closeReading)
+$('#reading-dialog').addEventListener('close', clearReading)
+$('#epub-chapter').addEventListener('change', (event) => showChapter(Number(event.target.value)))
 
 async function signIn(form, signup) {
   const body = Object.fromEntries(new FormData(form))
@@ -409,6 +488,7 @@ document.addEventListener('click', (event) => {
       if (action === 'book') return loadBook(Number(id))
       if (action === 'back') return loadList()
       if (action === 'download') return downloadBook()
+      if (action === 'read') return readBook()
       if (['approve', 'refuse', 'cancel'].includes(action)) {
         await api(`orders/${id}/${action === 'cancel' ? 'cancel' : 'simulate-payment'}`, {
           method: 'POST',

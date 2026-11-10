@@ -19,4 +19,12 @@ export default class ReaderPanelController {
   script({ response }: HttpContext) {
     return this.asset(response, 'app.js', 'text/javascript; charset=utf-8')
   }
+
+  epub({ response }: HttpContext) {
+    return this.asset(response, 'epub-reader.js', 'text/javascript; charset=utf-8')
+  }
+
+  zip({ response }: HttpContext) {
+    return this.asset(response, 'vendor/fflate-0.8.2.js', 'text/javascript; charset=utf-8')
+  }
 }

@@ -12,6 +12,8 @@ export type ScannedRoutes = {
     'reader_panel.index': { paramsTuple?: []; params?: {} }
     'reader_panel.styles': { paramsTuple?: []; params?: {} }
     'reader_panel.script': { paramsTuple?: []; params?: {} }
+    'reader_panel.epub': { paramsTuple?: []; params?: {} }
+    'reader_panel.zip': { paramsTuple?: []; params?: {} }
     'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'catalog.index': { paramsTuple?: []; params?: {} }
     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -78,6 +80,8 @@ export type ScannedRoutes = {
     'reader_panel.index': { paramsTuple?: []; params?: {} }
     'reader_panel.styles': { paramsTuple?: []; params?: {} }
     'reader_panel.script': { paramsTuple?: []; params?: {} }
+    'reader_panel.epub': { paramsTuple?: []; params?: {} }
+    'reader_panel.zip': { paramsTuple?: []; params?: {} }
     'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'catalog.index': { paramsTuple?: []; params?: {} }
     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -109,6 +113,8 @@ export type ScannedRoutes = {
     'reader_panel.index': { paramsTuple?: []; params?: {} }
     'reader_panel.styles': { paramsTuple?: []; params?: {} }
     'reader_panel.script': { paramsTuple?: []; params?: {} }
+    'reader_panel.epub': { paramsTuple?: []; params?: {} }
+    'reader_panel.zip': { paramsTuple?: []; params?: {} }
     'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'catalog.index': { paramsTuple?: []; params?: {} }
     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

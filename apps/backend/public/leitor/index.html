@@ -5,6 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Orelha · Área do leitor</title>
     <link rel="stylesheet" href="/leitor/styles.css" />
+    <script src="/leitor/fflate.js" defer></script>
+    <script src="/leitor/epub-reader.js" defer></script>
     <script src="/leitor/app.js" defer></script>
   </head>
   <body>
@@ -83,5 +85,24 @@
         <section id="book-detail" tabindex="-1" hidden></section>
       </section>
     </main>
+    <dialog id="reading-dialog" aria-labelledby="reading-title">
+      <div class="toolbar">
+        <h2 id="reading-title">Leitura</h2>
+        <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
+      </div>
+      <p class="muted">
+        A posição e o progresso continuam sendo salvos manualmente no formulário do livro.
+      </p>
+      <iframe id="pdf-viewer" title="Leitura do PDF" referrerpolicy="no-referrer" hidden></iframe>
+      <p id="pdf-help" class="muted" hidden>
+        Se o PDF não aparecer, use Baixar PDF na tela do livro ou abra esta página em um navegador
+        com visualizador de PDF.
+      </p>
+      <section id="epub-viewer" hidden>
+        <label>Capítulo<select id="epub-chapter"></select></label>
+        <p class="muted">Prévia de texto: imagens, estilos e links do EPUB não são carregados.</p>
+        <article id="epub-text" class="text"></article>
+      </section>
+    </dialog>
   </body>
 </html>

@@ -56,6 +56,18 @@ const routes = {
     tokens: [[0,"leitor"],[0,"app.js"]],
     types: placeholder as Registry['reader_panel.script']['types'],
   },
+  'reader_panel.epub': {
+    methods: ["GET","HEAD"],
+    pattern: '/leitor/epub-reader.js',
+    tokens: [[0,"leitor"],[0,"epub-reader.js"]],
+    types: placeholder as Registry['reader_panel.epub']['types'],
+  },
+  'reader_panel.zip': {
+    methods: ["GET","HEAD"],
+    pattern: '/leitor/fflate.js',
+    tokens: [[0,"leitor"],[0,"fflate.js"]],
+    types: placeholder as Registry['reader_panel.zip']['types'],
+  },
   'reviews.public_index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/catalog/books/:id/reviews',

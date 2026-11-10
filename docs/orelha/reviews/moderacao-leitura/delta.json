@@ -1,0 +1,466 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_epub",
+      "label": ".epub()"
+    },
+    {
+      "id": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_zip",
+      "label": ".zip()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_clearreading",
+      "label": "clearReading()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_closereading",
+      "label": "closeReading()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_fetchbookfile",
+      "label": "fetchBookFile()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_readbook",
+      "label": "readBook()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_showchapter",
+      "label": "showChapter()"
+    },
+    {
+      "id": "apps_backend_public_leitor_epub_reader",
+      "label": "epub-reader.js"
+    },
+    {
+      "id": "apps_backend_public_leitor_epub_reader_chapters",
+      "label": "chapters()"
+    },
+    {
+      "id": "apps_backend_public_leitor_epub_reader_resolvepath",
+      "label": "resolvePath()"
+    },
+    {
+      "id": "apps_backend_public_leitor_epub_reader_unpack",
+      "label": "unpack()"
+    },
+    {
+      "id": "apps_backend_public_leitor_epub_reader_xml",
+      "label": "xml()"
+    },
+    {
+      "id": "apps_backend_public_painel_app_openmoderation",
+      "label": "openModeration()"
+    },
+    {
+      "id": "apps_backend_public_painel_app_sectionsfor",
+      "label": "sectionsFor()"
+    },
+    {
+      "id": "apps_backend_public_painel_app_submitmoderation",
+      "label": "submitModeration()"
+    },
+    {
+      "id": "apps_backend_tests_unit_epub_preview_spec",
+      "label": "epub_preview.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_unit_epub_preview_spec_harness",
+      "label": "harness()"
+    },
+    {
+      "id": "apps_backend_tests_unit_epub_preview_spec_parsefromstring",
+      "label": "parseFromString()"
+    },
+    {
+      "id": "apps_backend_tests_unit_panel_moderation_spec",
+      "label": "panel_moderation.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_unit_panel_moderation_spec_harness",
+      "label": "harness()"
+    },
+    {
+      "id": "apps_backend_tests_unit_panel_moderation_spec_preventdefault",
+      "label": "preventDefault()"
+    },
+    {
+      "id": "apps_backend_tests_unit_reader_panel_spec_append",
+      "label": "append()"
+    },
+    {
+      "id": "apps_backend_tests_unit_reader_panel_spec_click",
+      "label": "click()"
+    },
+    {
+      "id": "apps_backend_tests_unit_reader_panel_spec_remove",
+      "label": "remove()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_epub",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_asset",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_zip",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_asset",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_readbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_showchapter",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_closereading",
+      "target": "apps_backend_public_leitor_app_clearreading",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_downloadbook",
+      "target": "apps_backend_public_leitor_app_fetchbookfile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_fetchbookfile",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_fetchbookfile",
+      "target": "apps_backend_public_leitor_app_resetsession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_readbook",
+      "target": "apps_backend_public_leitor_app_clearreading",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_readbook",
+      "target": "apps_backend_public_leitor_app_escapehtml",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_readbook",
+      "target": "apps_backend_public_leitor_app_fetchbookfile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_readbook",
+      "target": "apps_backend_public_leitor_app_showchapter",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_resetsession",
+      "target": "apps_backend_public_leitor_app_closereading",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_epub_reader_chapters",
+      "target": "apps_backend_public_leitor_epub_reader_resolvepath",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_epub_reader_chapters",
+      "target": "apps_backend_public_leitor_epub_reader_unpack",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_epub_reader_chapters",
+      "target": "apps_backend_public_leitor_epub_reader_xml",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_openmoderation",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_sectionsfor",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_openmoderation",
+      "target": "apps_backend_public_painel_app_message",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_openmoderation",
+      "target": "apps_backend_public_painel_app_sectionsfor",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_setsection",
+      "target": "apps_backend_public_painel_app_sectionsfor",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_submitmoderation",
+      "target": "apps_backend_public_painel_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_submitmoderation",
+      "target": "apps_backend_public_painel_app_loadlist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_submitmoderation",
+      "target": "apps_backend_public_painel_app_message",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app_submitmoderation",
+      "target": "apps_backend_public_painel_app_sectionsfor",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_epub_preview_spec",
+      "target": "apps_backend_tests_unit_epub_preview_spec_harness",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_panel_moderation_spec",
+      "target": "apps_backend_tests_unit_panel_moderation_spec_harness",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "apps_backend_tests_unit_reader_panel_spec_click",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_clearreading",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_closereading",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_fetchbookfile",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_readbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_showchapter",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_epub_reader",
+      "target": "apps_backend_public_leitor_epub_reader_chapters",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_epub_reader",
+      "target": "apps_backend_public_leitor_epub_reader_resolvepath",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_epub_reader",
+      "target": "apps_backend_public_leitor_epub_reader_unpack",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_epub_reader",
+      "target": "apps_backend_public_leitor_epub_reader_xml",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_openmoderation",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_sectionsfor",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_submitmoderation",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_epub_preview_spec",
+      "target": "apps_backend_tests_unit_epub_preview_spec_harness",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_epub_preview_spec",
+      "target": "apps_backend_tests_unit_epub_preview_spec_parsefromstring",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_panel_moderation_spec",
+      "target": "apps_backend_tests_unit_panel_moderation_spec_harness",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_panel_moderation_spec",
+      "target": "apps_backend_tests_unit_panel_moderation_spec_preventdefault",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "apps_backend_tests_unit_reader_panel_spec_append",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "apps_backend_tests_unit_reader_panel_spec_click",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_reader_panel_spec",
+      "target": "apps_backend_tests_unit_reader_panel_spec_remove",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_epub_preview_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_epub_preview_spec",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_epub_preview_spec",
+      "target": "ref_node_vm",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_panel_moderation_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_panel_moderation_spec",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_panel_moderation_spec",
+      "target": "ref_node_vm",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_epub",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_zip",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_clearreading",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_closereading",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_public_painel_app",
+      "target": "apps_backend_public_painel_app_submitmoderation",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_backend_public_leitor_app_downloadbook",
+      "target": "apps_backend_public_leitor_app_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_downloadbook",
+      "target": "apps_backend_public_leitor_app_resetsession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "24 new nodes, 58 new edges, 2 edges removed"
+}

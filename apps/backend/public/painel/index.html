@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Orelha · Catálogo</title>
+    <title>Orelha · Gestão</title>
     <link rel="stylesheet" href="/painel/styles.css" />
     <script type="module" src="/painel/app.js"></script>
   </head>
@@ -17,9 +17,9 @@
         <div class="book-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       </div>
       <form id="login-form" class="login-card">
-        <p class="eyebrow">PAINEL DO CATÁLOGO</p>
+        <p class="eyebrow">PAINEL DE GESTÃO</p>
         <h2>Bem-vindo de volta</h2>
-        <p class="muted">Entre com uma conta de administrador ou editor.</p>
+        <p class="muted">Entre com uma conta de administrador, editor ou atendimento.</p>
         <label>E-mail<input name="email" type="email" autocomplete="username" required /></label>
         <label
           >Senha<input name="password" type="password" autocomplete="current-password" required
@@ -35,13 +35,14 @@
     <div id="workspace" class="workspace" hidden>
       <aside class="sidebar">
         <div class="brand"><span class="brand-mark" aria-hidden="true">o.</span> Orelha</div>
-        <p class="nav-caption">GERENCIAR CATÁLOGO</p>
-        <nav aria-label="Catálogo">
+        <p class="nav-caption">GERENCIAR LIVRARIA</p>
+        <nav aria-label="Gestão">
           <button data-section="books" aria-current="page">
             <span aria-hidden="true">▤</span> Livros
           </button>
           <button data-section="authors"><span aria-hidden="true">✎</span> Autores</button>
           <button data-section="categories"><span aria-hidden="true">▦</span> Categorias</button>
+          <button data-section="reviews" hidden><span aria-hidden="true">☆</span> Moderação</button>
         </nav>
         <div class="sidebar-bottom">
           <small id="account-name"></small><span id="account-role" class="muted"></span
@@ -51,14 +52,13 @@
       <main>
         <header class="topbar">
           <span
-            >Catálogo <span aria-hidden="true">/</span>
-            <strong id="breadcrumb">Livros</strong></span
+            >Gestão <span aria-hidden="true">/</span> <strong id="breadcrumb">Livros</strong></span
           ><span class="workspace-label">ESPAÇO DE GESTÃO</span>
         </header>
         <div class="content">
           <div class="page-heading">
             <div>
-              <p class="eyebrow">CATÁLOGO DA LIVRARIA</p>
+              <p class="eyebrow">GESTÃO DA LIVRARIA</p>
               <h1 id="section-title">Livros</h1>
               <p id="section-description" class="muted"></p>
             </div>
@@ -76,6 +76,25 @@
                   maxlength="255"
                   placeholder="Buscar por título, subtítulo ou ISBN"
                 /><button type="submit">Buscar</button>
+              </form>
+              <form id="moderation-filters" hidden>
+                <label
+                  >Livro (ID)<input
+                    id="review-book"
+                    type="number"
+                    min="1"
+                    max="2147483647"
+                    step="1"
+                    placeholder="Todos"
+                /></label>
+                <label
+                  >Situação<select id="review-status">
+                    <option value="">Todas</option>
+                    <option value="visible">Visíveis</option>
+                    <option value="hidden">Ocultas</option>
+                  </select></label
+                >
+                <button type="submit">Filtrar</button>
               </form>
               <button id="refresh" class="text-button">↻ Atualizar</button>
             </div>
@@ -173,6 +192,28 @@
       <div class="dialog-actions">
         <button type="button" data-close="media-dialog">Concluir</button>
       </div>
+    </dialog>
+    <dialog id="moderation-dialog" aria-labelledby="moderation-title">
+      <form id="moderation-form">
+        <h2 id="moderation-title">Moderar avaliação</h2>
+        <p id="moderation-summary" class="review-text"></p>
+        <p id="moderation-comment" class="review-text"></p>
+        <label id="moderation-reason-label"
+          >Motivo para ocultar<textarea
+            id="moderation-reason"
+            name="reason"
+            maxlength="2000"
+            rows="4"
+            required
+          ></textarea>
+        </label>
+        <p id="moderation-explanation" class="muted"></p>
+        <p id="moderation-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" data-close="moderation-dialog">Cancelar</button
+          ><button id="moderation-save" class="primary" type="submit">Confirmar</button>
+        </div>
+      </form>
     </dialog>
     <dialog id="confirmation" aria-labelledby="confirmation-title">
       <h2 id="confirmation-title">Excluir registro?</h2>

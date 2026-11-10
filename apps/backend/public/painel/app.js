@@ -27,10 +27,18 @@ const definitions = {
     search: 'Buscar por nome ou slug',
     note: 'As categorias aceitam dois níveis. Categorias com subcategorias ou livros vinculados não podem ser excluídas.',
   },
+  reviews: {
+    title: 'Moderação',
+    singular: 'avaliação',
+    description: 'Revise as avaliações dos leitores e sua visibilidade no catálogo.',
+    search: '',
+    note: 'Ocultar exige motivo. Restaurar torna a avaliação pública novamente. As duas ações são auditadas e atualizam a média do livro.',
+  },
 }
 const statuses = { draft: 'Rascunho', published: 'Publicado', unavailable: 'Indisponível' }
 const state = {
   token: null,
+  role: null,
   section: 'books',
   page: 1,
   search: '',
@@ -41,6 +49,19 @@ const state = {
   deleting: null,
   busy: false,
   media: null,
+  moderating: null,
+  reviewBook: '',
+  reviewStatus: '',
+}
+
+function sectionsFor(role) {
+  return role === 'admin'
+    ? ['books', 'authors', 'categories', 'reviews']
+    : role === 'editor'
+      ? ['books', 'authors', 'categories']
+      : role === 'support'
+        ? ['reviews']
+        : []
 }
 
 function message(selector, text = '') {
@@ -51,8 +72,14 @@ function message(selector, text = '') {
 
 function resetSession() {
   state.token = null
+  state.role = null
   state.request++
   state.records = []
+  state.moderating = null
+  $('#list-region').innerHTML = ''
+  $('#moderation-comment').textContent = ''
+  $('#moderation-summary').textContent = ''
+  $('#moderation-reason').value = ''
   $('#workspace').hidden = true
   $('#login-view').hidden = false
   for (const dialog of document.querySelectorAll('dialog[open]')) dialog.close()
@@ -79,6 +106,8 @@ async function api(path, { method = 'GET', body } = {}) {
     )
   }
   const payload = response.status === 204 ? null : await response.json().catch(() => null)
+  if (requestToken && state.token !== requestToken)
+    throw new Error('A sessão mudou. Entre novamente.')
   if (!response.ok) {
     if (response.status === 401 && requestToken && state.token === requestToken) {
       resetSession()
@@ -103,7 +132,7 @@ async function api(path, { method = 'GET', body } = {}) {
       response.status === 401
         ? 'E-mail ou senha inválidos.'
         : response.status === 403
-          ? 'Este painel exige uma conta de administrador ou editor.'
+          ? 'Seu perfil não pode realizar esta operação.'
           : `Não foi possível concluir a operação (HTTP ${response.status}).`
     throw new Error(
       (details || payload?.message || explanation) +
@@ -114,7 +143,7 @@ async function api(path, { method = 'GET', body } = {}) {
 }
 
 function setSection(section) {
-  if (state.busy) return
+  if (state.busy || !sectionsFor(state.role).includes(section)) return
   state.section = section
   state.page = 1
   state.search = ''
@@ -127,6 +156,9 @@ function setSection(section) {
   $('#search').placeholder = definition.search
   $('#create').textContent =
     `+ ${section === 'categories' ? 'Nova' : 'Novo'} ${definition.singular}`
+  $('#create').hidden = section === 'reviews'
+  $('#search-form').hidden = section === 'reviews'
+  $('#moderation-filters').hidden = section !== 'reviews'
   document.querySelectorAll('[data-section]').forEach((button) => {
     if (button.dataset.section === section) button.setAttribute('aria-current', 'page')
     else button.removeAttribute('aria-current')
@@ -136,6 +168,8 @@ function setSection(section) {
 }
 
 function rowContent(record) {
+  if (state.section === 'reviews')
+    return `<td><strong>Avaliação #${record.id}</strong><small>Livro #${record.bookId} · Leitor #${record.userId}</small></td><td>${record.rating} / 5<p class="review-text">${escapeHtml(record.comment || 'Sem comentário.')}</p></td><td><span class="badge ${record.moderationStatus === 'hidden' ? 'hidden-review' : 'published'}">${record.moderationStatus === 'hidden' ? 'Oculta' : 'Visível'}</span><p class="review-text">${escapeHtml(record.hiddenReason)}</p></td>`
   if (state.section === 'books')
     return `<td><div class="book-summary">${record.coverUrl ? `<img class="cover-thumb" src="${escapeHtml(record.coverUrl)}" alt="" loading="lazy" />` : '<span class="cover-placeholder" aria-hidden="true">▤</span>'}<div><strong>${escapeHtml(record.title)}</strong><small>${escapeHtml(record.subtitle || record.publisher)}</small><small>${record.hasEbook ? `E-book · ${escapeHtml(record.format?.toUpperCase())}` : 'Sem e-book'}</small></div></div></td><td>${escapeHtml(record.isbn || '—')}</td><td>${money.format(record.price)}${record.promoPrice !== null ? `<small>Promoção: ${money.format(record.promoPrice)}</small>` : ''}</td><td><span class="badge ${escapeHtml(record.status)}">${escapeHtml(statuses[record.status] ?? record.status)}</span></td>`
   if (state.section === 'authors')
@@ -147,15 +181,20 @@ function renderList() {
   const headers =
     state.section === 'books'
       ? ['Livro', 'ISBN', 'Preço', 'Status']
-      : state.section === 'authors'
-        ? ['Autor', 'Nacionalidade', 'Nascimento']
-        : ['Categoria', 'Hierarquia', 'Ordem']
-  if (!state.records.length) {
+      : state.section === 'reviews'
+        ? ['Avaliação', 'Nota e comentário', 'Situação e motivo']
+        : state.section === 'authors'
+          ? ['Autor', 'Nacionalidade', 'Nascimento']
+          : ['Categoria', 'Hierarquia', 'Ordem']
+  if (!state.records.length && state.section === 'reviews') {
+    $('#list-region').innerHTML =
+      '<div class="empty"><h2>Nenhuma avaliação encontrada</h2><p>Confira os filtros ou aguarde uma avaliação de leitor.</p></div>'
+  } else if (!state.records.length) {
     $('#list-region').innerHTML =
       `<div class="empty"><span aria-hidden="true">▤</span><h2>${state.search ? 'Nenhum resultado encontrado' : 'Seu catálogo começa aqui'}</h2><p>${state.search ? 'Tente buscar por outro termo.' : `Use o botão acima para cadastrar ${definitions[state.section].singular === 'categoria' ? 'sua primeira categoria' : `seu primeiro ${definitions[state.section].singular}`}.`}</p></div>`
   } else {
     $('#list-region').innerHTML =
-      `<div class="table-scroll"><table><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join('')}<th scope="col" class="actions">Ações</th></tr></thead><tbody>${state.records.map((record) => `<tr>${rowContent(record)}<td class="actions">${state.section === 'books' ? `<button data-media="${record.id}" aria-label="Arquivos de ${escapeHtml(record.title)}">Arquivos</button>` : ''}<button data-edit="${record.id}" aria-label="Editar ${escapeHtml(record.title ?? record.name)}">Editar</button><button data-delete="${record.id}" class="delete-button" aria-label="Excluir ${escapeHtml(record.title ?? record.name)}">Excluir</button></td></tr>`).join('')}</tbody></table></div>`
+      `<div class="table-scroll"><table><thead><tr>${headers.map((header) => `<th scope="col">${header}</th>`).join('')}<th scope="col" class="actions">Ações</th></tr></thead><tbody>${state.records.map((record) => `<tr>${rowContent(record)}<td class="actions">${state.section === 'reviews' ? `<button data-moderate="hide" data-review="${record.id}">${record.moderationStatus === 'hidden' ? 'Alterar motivo' : 'Ocultar'}</button>${record.moderationStatus === 'hidden' ? `<button data-moderate="restore" data-review="${record.id}">Restaurar</button>` : ''}` : `${state.section === 'books' ? `<button data-media="${record.id}" aria-label="Arquivos de ${escapeHtml(record.title)}">Arquivos</button>` : ''}<button data-edit="${record.id}" aria-label="Editar ${escapeHtml(record.title ?? record.name)}">Editar</button><button data-delete="${record.id}" class="delete-button" aria-label="Excluir ${escapeHtml(record.title ?? record.name)}">Excluir</button>`}</td></tr>`).join('')}</tbody></table></div>`
   }
   const meta = state.metadata
   $('#page-info').textContent =
@@ -168,13 +207,16 @@ async function loadList() {
   const request = ++state.request
   message('#list-error')
   $('#list-region').setAttribute('aria-busy', 'true')
-  $('#list-region').innerHTML = '<div class="empty"><p>Carregando catálogo…</p></div>'
+  $('#list-region').innerHTML = '<div class="empty"><p>Carregando registros…</p></div>'
   $('#previous').disabled = true
   $('#next').disabled = true
   $('#page-info').textContent = 'Carregando…'
   try {
     const params = new URLSearchParams({ page: state.page, perPage: 10 })
-    if (state.search) params.set('search', state.search)
+    if (state.section === 'reviews') {
+      if (state.reviewBook) params.set('bookId', state.reviewBook)
+      if (state.reviewStatus) params.set('moderationStatus', state.reviewStatus)
+    } else if (state.search) params.set('search', state.search)
     const result = await api(`${state.section}?${params}`)
     if (request !== state.request) return
     state.records = result.data
@@ -227,7 +269,7 @@ function checks(name, label, records, selected = []) {
 }
 
 async function openEditor(id = null) {
-  if (state.busy) return
+  if (state.busy || !['admin', 'editor'].includes(state.role) || state.section === 'reviews') return
   state.busy = true
   $('#create').disabled = true
   message('#list-error')
@@ -383,16 +425,27 @@ $('#login-form').addEventListener('submit', async (event) => {
     const { data } = await api('auth/login', { method: 'POST', body: credentials })
     state.token = data.token
     $('#login-form').elements.password.value = ''
-    if (!['admin', 'editor'].includes(data.user.role)) {
+    if (!sectionsFor(data.user.role).length) {
       await api('account/logout', { method: 'POST' }).catch(() => {})
       resetSession()
-      throw new Error('Este painel exige uma conta de administrador ou editor.')
+      throw new Error('Este painel exige uma conta de administrador, editor ou atendimento.')
     }
+    state.role = data.user.role
+    state.reviewBook = ''
+    state.reviewStatus = ''
+    $('#moderation-filters').reset()
+    document.querySelectorAll('[data-section]').forEach((item) => {
+      item.hidden = !sectionsFor(state.role).includes(item.dataset.section)
+    })
     $('#account-name').textContent = data.user.fullName
-    $('#account-role').textContent = data.user.role === 'admin' ? 'Administrador' : 'Editor'
+    $('#account-role').textContent = {
+      admin: 'Administrador',
+      editor: 'Editor',
+      support: 'Atendimento',
+    }[state.role]
     $('#login-view').hidden = true
     $('#workspace').hidden = false
-    setSection('books')
+    setSection(state.role === 'support' ? 'reviews' : 'books')
   } catch (error) {
     message('#login-error', error.message)
   } finally {
@@ -421,6 +474,14 @@ $('#search-form').addEventListener('submit', (event) => {
   state.page = 1
   loadList()
 })
+$('#moderation-filters').addEventListener('submit', (event) => {
+  event.preventDefault()
+  if (state.busy) return
+  state.reviewBook = $('#review-book').value.trim()
+  state.reviewStatus = $('#review-status').value
+  state.page = 1
+  loadList()
+})
 $('#refresh').addEventListener('click', loadList)
 $('#previous').addEventListener('click', () => {
   state.page--
@@ -433,6 +494,9 @@ $('#next').addEventListener('click', () => {
 $('#create').addEventListener('click', () => openEditor())
 $('#list-region').addEventListener('click', (event) => {
   if (state.busy) return
+  const moderation = event.target.closest('[data-moderate]')
+  if (moderation)
+    return openModeration(Number(moderation.dataset.review), moderation.dataset.moderate)
   const media = event.target.closest('[data-media]')
   if (media) return openMedia(Number(media.dataset.media))
   const edit = event.target.closest('[data-edit]')
@@ -513,7 +577,7 @@ function renderMedia(record) {
 }
 
 async function openMedia(id) {
-  if (state.busy) return
+  if (state.busy || !['admin', 'editor'].includes(state.role)) return
   state.busy = true
   message('#list-error')
   try {
@@ -578,3 +642,64 @@ for (const kind of ['cover', 'ebook']) {
   })
   $(`#remove-${kind}`).addEventListener('click', () => changeMedia(kind))
 }
+
+function openModeration(id, action) {
+  if (
+    state.busy ||
+    !sectionsFor(state.role).includes('reviews') ||
+    !['hide', 'restore'].includes(action)
+  )
+    return
+  const review = state.records.find((item) => item.id === id)
+  if (!review) return
+  state.moderating = { id, action }
+  $('#moderation-title').textContent =
+    action === 'hide' ? 'Ocultar avaliação' : 'Restaurar avaliação'
+  $('#moderation-summary').textContent =
+    `Avaliação #${id} · Livro #${review.bookId} · Leitor #${review.userId} · Nota ${review.rating}/5`
+  $('#moderation-comment').textContent = review.comment || 'Sem comentário.'
+  $('#moderation-reason-label').hidden = action === 'restore'
+  $('#moderation-reason').required = action === 'hide'
+  $('#moderation-reason').value = review.hiddenReason || ''
+  $('#moderation-explanation').textContent =
+    action === 'hide'
+      ? 'A avaliação sairá da lista pública e do cálculo da média. A alteração será auditada.'
+      : 'A avaliação voltará à lista pública e ao cálculo da média. A alteração será auditada.'
+  message('#moderation-error')
+  $('#moderation-dialog').showModal()
+}
+
+async function submitModeration(event) {
+  event.preventDefault()
+  if (state.busy || !state.moderating || !sectionsFor(state.role).includes('reviews')) return
+  const { id, action } = state.moderating
+  const reason = $('#moderation-reason').value.trim()
+  if (action === 'hide' && !reason) {
+    message('#moderation-error', 'Informe um motivo para ocultar.')
+    return
+  }
+  state.busy = true
+  $('#moderation-save').disabled = true
+  message('#moderation-error')
+  try {
+    await api(`reviews/${id}/${action}`, {
+      method: 'POST',
+      ...(action === 'hide' ? { body: { reason } } : {}),
+    })
+    $('#moderation-dialog').close()
+    state.moderating = null
+    message(
+      '#notice',
+      action === 'hide'
+        ? 'Avaliação ocultada. Média atualizada e ação auditada.'
+        : 'Avaliação restaurada. Média atualizada e ação auditada.'
+    )
+    await loadList()
+  } catch (error) {
+    message('#moderation-error', error.message)
+  } finally {
+    state.busy = false
+    $('#moderation-save').disabled = false
+  }
+}
+$('#moderation-form').addEventListener('submit', submitModeration)

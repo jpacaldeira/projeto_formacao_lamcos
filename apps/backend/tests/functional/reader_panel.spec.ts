@@ -15,6 +15,11 @@ test('Leitor | entrega página e assets sem expor os recursos pessoais', async (
   const styles = await client.get('/leitor/styles.css')
   styles.assertStatus(200)
   assert.include(styles.header('content-type'), 'text/css')
+  for (const asset of ['fflate.js', 'epub-reader.js']) {
+    const scriptAsset = await client.get(`/leitor/${asset}`)
+    scriptAsset.assertStatus(200)
+    assert.include(scriptAsset.header('content-type'), 'javascript')
+  }
   for (const path of [
     'library',
     'orders',

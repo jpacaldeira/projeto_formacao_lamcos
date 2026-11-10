@@ -19,6 +19,8 @@ export interface ApiDefinition {
     index: typeof routes['reader_panel.index']
     styles: typeof routes['reader_panel.styles']
     script: typeof routes['reader_panel.script']
+    epub: typeof routes['reader_panel.epub']
+    zip: typeof routes['reader_panel.zip']
   }
   reviews: {
     publicIndex: typeof routes['reviews.public_index']

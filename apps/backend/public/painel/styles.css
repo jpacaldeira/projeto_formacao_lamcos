@@ -709,3 +709,21 @@ legend {
     padding: 20px;
   }
 }
+.review-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 42ch;
+}
+.badge.hidden-review {
+  background: #fff0e2;
+  color: #854519;
+}
+#moderation-filters {
+  display: flex;
+  gap: 10px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+#moderation-filters label {
+  font-size: 12px;
+}
