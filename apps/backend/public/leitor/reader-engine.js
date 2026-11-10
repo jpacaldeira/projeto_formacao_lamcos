@@ -103,10 +103,40 @@ globalThis.OrelhaReader = (() => {
     }
   }
 
+  // Espera fontes e imagens do capítulo antes de o epub.js medir as colunas.
+  // Tem teto de tempo para um recurso quebrado não travar a leitura.
+  function settleLayout(contents) {
+    const doc = contents.document
+    const waits = []
+    if (doc.fonts?.ready) waits.push(doc.fonts.ready)
+    for (const img of doc.images || []) {
+      if (!img.complete)
+        waits.push(
+          new Promise((resolve) => {
+            img.addEventListener('load', resolve, { once: true })
+            img.addEventListener('error', resolve, { once: true })
+          })
+        )
+    }
+    if (!waits.length) return undefined
+    return Promise.race([
+      Promise.all(waits).catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 3000)),
+    ])
+  }
+
+  // Largura inteira e par: evita scrollWidth arredondado para baixo, que
+  // faz a última coluna do capítulo ficar de fora.
+  function pageWidth(host) {
+    const width = Math.floor(host.clientWidth / 2) * 2
+    return width > 0 ? width : '100%'
+  }
+
   async function epub(options) {
     if (options.signal?.aborted) throw new Error('Abertura cancelada.')
     let rendition
     let destroyed = false
+    const height = 520
     const book = ePub(undefined, {
       replacements: 'blobUrl',
       requestMethod: async (url) => {
@@ -141,9 +171,10 @@ globalThis.OrelhaReader = (() => {
     try {
       await book.open(options.url, 'epub')
       if (destroyed) throw new Error('Abertura cancelada.')
+      const width = pageWidth(options.host)
       rendition = book.renderTo(options.host, {
-        width: '100%',
-        height: 520,
+        width,
+        height,
         flow: 'paginated',
         spread: 'none',
         allowScriptedContent: false,
@@ -157,6 +188,8 @@ globalThis.OrelhaReader = (() => {
           },
           true
         )
+        // Retornar a promise faz o epub.js esperar antes de medir/paginar.
+        return settleLayout(contents)
       })
       function located(location) {
         if (destroyed || !location?.start?.cfi) return
@@ -167,6 +200,15 @@ globalThis.OrelhaReader = (() => {
         const percentage = location.atEnd
           ? 100
           : Math.min(100, ((start.index + (page - 1) / pages) / total) * 100)
+        // Diagnóstico: no console, rode  OrelhaReaderDebug = true
+        if (globalThis.OrelhaReaderDebug)
+          console.log('[reader]', {
+            index: start.index,
+            start: start.displayed,
+            end: location.end?.displayed,
+            atStart: location.atStart,
+            atEnd: location.atEnd,
+          })
         options.onLocation({
           position: start.cfi,
           percentage: Number(percentage.toFixed(2)),
@@ -194,6 +236,9 @@ globalThis.OrelhaReader = (() => {
         )
         await rendition.display()
       }
+      // Re-mede depois do primeiro display, já com o layout assentado.
+      const settled = pageWidth(options.host)
+      if (!destroyed && settled !== width) rendition.resize(settled, height)
       located(rendition.currentLocation())
       return {
         next: () => rendition.next(),
