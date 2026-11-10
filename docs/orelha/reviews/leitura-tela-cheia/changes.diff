@@ -1,0 +1,131 @@
+diff --git a/apps/backend/public/leitor/app.js b/apps/backend/public/leitor/app.js
+index 8aa944e..ab2a0e5 100644
+--- a/apps/backend/public/leitor/app.js
++++ b/apps/backend/public/leitor/app.js
+@@ -332,6 +332,29 @@ function readerControls() {
+   $('#reading-next').disabled = state.busy || !session?.engine || session.location?.atEnd
+ }
+ 
++async function toggleReadingFullscreen() {
++  const dialog = $('#reading-dialog')
++  if (!dialog.open) return
++
++  try {
++    if (document.fullscreenElement === dialog) await document.exitFullscreen()
++    else if (dialog.requestFullscreen) await dialog.requestFullscreen()
++    else readingMessage('Tela cheia não está disponível neste navegador.', true)
++  } catch {
++    readingMessage('Não foi possível ativar a tela cheia neste navegador.', true)
++  }
++}
++
++function updateFullscreenButton() {
++  const active = document.fullscreenElement === $('#reading-dialog')
++  const button = $('#reading-fullscreen')
++  button.textContent = active ? 'Sair da tela cheia' : 'Tela cheia'
++  button.setAttribute('aria-pressed', String(active))
++  void Promise.resolve(state.reader?.engine?.resize?.()).catch(() => {
++    if (state.reader) readingMessage('Não foi possível ajustar o livro à tela.', true)
++  })
++}
++
+ function disposeReading() {
+   const session = state.reader
+   state.reader = null
+@@ -341,6 +364,8 @@ function disposeReading() {
+     if (session.engine) session.engine.destroy()
+     else session.controller?.abort()
+   }
++  if (document.fullscreenElement === $('#reading-dialog'))
++    void document.exitFullscreen().catch(() => {})
+   if ($('#reading-dialog').open) $('#reading-dialog').close()
+   $('#epub-viewer').innerHTML = ''
+   $('#pdf-canvas').width = 0
+@@ -512,6 +537,8 @@ async function readBook() {
+ $('#close-reading').addEventListener('click', () =>
+   state.reader?.opening ? disposeReading() : run(closeReading)
+ )
++$('#reading-fullscreen').addEventListener('click', () => void toggleReadingFullscreen())
++document.addEventListener('fullscreenchange', updateFullscreenButton)
+ $('#reading-dialog').addEventListener('cancel', (event) => {
+   event.preventDefault()
+   if (state.reader?.opening) disposeReading()
+diff --git a/apps/backend/public/leitor/index.html b/apps/backend/public/leitor/index.html
+index 7369e74..df6020c 100644
+--- a/apps/backend/public/leitor/index.html
++++ b/apps/backend/public/leitor/index.html
+@@ -91,7 +91,12 @@
+     <dialog id="reading-dialog" aria-labelledby="reading-title">
+       <div class="toolbar">
+         <h2 id="reading-title">Leitura</h2>
+-        <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
++        <div class="actions">
++          <button id="reading-fullscreen" type="button" class="secondary" aria-pressed="false">
++            Tela cheia
++          </button>
++          <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
++        </div>
+       </div>
+       <p class="muted">
+         Arquivo liberado por URL assinada de 5 minutos. O progresso é salvo durante a leitura e ao
+diff --git a/apps/backend/public/leitor/reader-engine.js b/apps/backend/public/leitor/reader-engine.js
+index 0091f02..8a3a145 100644
+--- a/apps/backend/public/leitor/reader-engine.js
++++ b/apps/backend/public/leitor/reader-engine.js
+@@ -91,6 +91,7 @@ globalThis.OrelhaReader = (() => {
+         next: () => display(page + 1),
+         previous: () => display(page - 1),
+         go: display,
++        resize: () => display(page),
+         chapters: [],
+         destroy() {
+           destroyed = true
+@@ -244,6 +245,8 @@ globalThis.OrelhaReader = (() => {
+         next: () => rendition.next(),
+         previous: () => rendition.prev(),
+         go: (target) => rendition.display(target),
++        resize: () =>
++          rendition.resize(pageWidth(options.host), options.host.clientHeight || height),
+         chapters,
+         destroy() {
+           destroyed = true
+@@ -263,4 +266,4 @@ globalThis.OrelhaReader = (() => {
+     clampPage,
+     protectChapter,
+   }
+-})()
+\ No newline at end of file
++})()
+diff --git a/apps/backend/public/leitor/styles.css b/apps/backend/public/leitor/styles.css
+index 3c91cdd..d55793e 100644
+--- a/apps/backend/public/leitor/styles.css
++++ b/apps/backend/public/leitor/styles.css
+@@ -200,6 +200,18 @@ summary {
+   border: 1px solid #b9c6bd;
+   border-radius: 10px;
+ }
++#reading-dialog:fullscreen {
++  width: 100vw;
++  height: 100vh;
++  height: 100dvh;
++  max-width: none;
++  max-height: none;
++  margin: 0;
++  padding: 1rem;
++  overflow: auto;
++  border: 0;
++  border-radius: 0;
++}
+ #reading-dialog::backdrop {
+   background: #13271dcc;
+ }
+@@ -219,6 +231,9 @@ summary {
+   height: 520px;
+   overflow: hidden;
+ }
++#reading-dialog:fullscreen #epub-viewer {
++  height: calc(100dvh - 250px) !important;
++}
+ #reading-chapter-label {
+   margin-bottom: 1rem;
+ }

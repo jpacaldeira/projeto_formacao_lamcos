@@ -332,6 +332,29 @@ function readerControls() {
   $('#reading-next').disabled = state.busy || !session?.engine || session.location?.atEnd
 }
 
+async function toggleReadingFullscreen() {
+  const dialog = $('#reading-dialog')
+  if (!dialog.open) return
+
+  try {
+    if (document.fullscreenElement === dialog) await document.exitFullscreen()
+    else if (dialog.requestFullscreen) await dialog.requestFullscreen()
+    else readingMessage('Tela cheia não está disponível neste navegador.', true)
+  } catch {
+    readingMessage('Não foi possível ativar a tela cheia neste navegador.', true)
+  }
+}
+
+function updateFullscreenButton() {
+  const active = document.fullscreenElement === $('#reading-dialog')
+  const button = $('#reading-fullscreen')
+  button.textContent = active ? 'Sair da tela cheia' : 'Tela cheia'
+  button.setAttribute('aria-pressed', String(active))
+  void Promise.resolve(state.reader?.engine?.resize?.()).catch(() => {
+    if (state.reader) readingMessage('Não foi possível ajustar o livro à tela.', true)
+  })
+}
+
 function disposeReading() {
   const session = state.reader
   state.reader = null
@@ -341,6 +364,8 @@ function disposeReading() {
     if (session.engine) session.engine.destroy()
     else session.controller?.abort()
   }
+  if (document.fullscreenElement === $('#reading-dialog'))
+    void document.exitFullscreen().catch(() => {})
   if ($('#reading-dialog').open) $('#reading-dialog').close()
   $('#epub-viewer').innerHTML = ''
   $('#pdf-canvas').width = 0
@@ -512,6 +537,8 @@ async function readBook() {
 $('#close-reading').addEventListener('click', () =>
   state.reader?.opening ? disposeReading() : run(closeReading)
 )
+$('#reading-fullscreen').addEventListener('click', () => void toggleReadingFullscreen())
+document.addEventListener('fullscreenchange', updateFullscreenButton)
 $('#reading-dialog').addEventListener('cancel', (event) => {
   event.preventDefault()
   if (state.reader?.opening) disposeReading()

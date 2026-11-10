@@ -91,6 +91,7 @@ globalThis.OrelhaReader = (() => {
         next: () => display(page + 1),
         previous: () => display(page - 1),
         go: display,
+        resize: () => display(page),
         chapters: [],
         destroy() {
           destroyed = true
@@ -244,6 +245,8 @@ globalThis.OrelhaReader = (() => {
         next: () => rendition.next(),
         previous: () => rendition.prev(),
         go: (target) => rendition.display(target),
+        resize: () =>
+          rendition.resize(pageWidth(options.host), options.host.clientHeight || height),
         chapters,
         destroy() {
           destroyed = true

@@ -1,0 +1,53 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_public_leitor_app_togglereadingfullscreen",
+      "label": "toggleReadingFullscreen()"
+    },
+    {
+      "id": "apps_backend_public_leitor_app_updatefullscreenbutton",
+      "label": "updateFullscreenButton()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_togglereadingfullscreen",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_togglereadingfullscreen",
+      "target": "apps_backend_public_leitor_app_readingmessage",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app_updatefullscreenbutton",
+      "target": "apps_backend_public_leitor_app_readingmessage",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_togglereadingfullscreen",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_updatefullscreenbutton",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_app",
+      "target": "apps_backend_public_leitor_app_updatefullscreenbutton",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "2 new nodes, 6 new edges"
+}

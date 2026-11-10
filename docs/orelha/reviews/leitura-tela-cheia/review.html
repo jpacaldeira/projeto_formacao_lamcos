@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — leitura-tela-cheia</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: leitura-tela-cheia</h1>
+<p>Base <code>bbeceef41f85</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-10T18:51:55Z">2026-11-10T18:51:55Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>4</div><div class="card"><b>Grafo base</b><br>848 nós · 1822 relações</div><div class="card"><b>Grafo atual</b><br>850 nós · 1828 relações</div><div class="card"><b>Delta estrutural</b><br>2 new nodes, 6 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/public/leitor/app.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/index.html</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/reader-engine.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/leitor/styles.css</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/public/leitor/app.js b/apps/backend/public/leitor/app.js
+index 8aa944e..ab2a0e5 100644
+--- a/apps/backend/public/leitor/app.js
++++ b/apps/backend/public/leitor/app.js
+@@ -332,6 +332,29 @@ function readerControls() {
+   $(&#x27;#reading-next&#x27;).disabled = state.busy || !session?.engine || session.location?.atEnd
+ }
+ 
++async function toggleReadingFullscreen() {
++  const dialog = $(&#x27;#reading-dialog&#x27;)
++  if (!dialog.open) return
++
++  try {
++    if (document.fullscreenElement === dialog) await document.exitFullscreen()
++    else if (dialog.requestFullscreen) await dialog.requestFullscreen()
++    else readingMessage(&#x27;Tela cheia não está disponível neste navegador.&#x27;, true)
++  } catch {
++    readingMessage(&#x27;Não foi possível ativar a tela cheia neste navegador.&#x27;, true)
++  }
++}
++
++function updateFullscreenButton() {
++  const active = document.fullscreenElement === $(&#x27;#reading-dialog&#x27;)
++  const button = $(&#x27;#reading-fullscreen&#x27;)
++  button.textContent = active ? &#x27;Sair da tela cheia&#x27; : &#x27;Tela cheia&#x27;
++  button.setAttribute(&#x27;aria-pressed&#x27;, String(active))
++  void Promise.resolve(state.reader?.engine?.resize?.()).catch(() =&gt; {
++    if (state.reader) readingMessage(&#x27;Não foi possível ajustar o livro à tela.&#x27;, true)
++  })
++}
++
+ function disposeReading() {
+   const session = state.reader
+   state.reader = null
+@@ -341,6 +364,8 @@ function disposeReading() {
+     if (session.engine) session.engine.destroy()
+     else session.controller?.abort()
+   }
++  if (document.fullscreenElement === $(&#x27;#reading-dialog&#x27;))
++    void document.exitFullscreen().catch(() =&gt; {})
+   if ($(&#x27;#reading-dialog&#x27;).open) $(&#x27;#reading-dialog&#x27;).close()
+   $(&#x27;#epub-viewer&#x27;).innerHTML = &#x27;&#x27;
+   $(&#x27;#pdf-canvas&#x27;).width = 0
+@@ -512,6 +537,8 @@ async function readBook() {
+ $(&#x27;#close-reading&#x27;).addEventListener(&#x27;click&#x27;, () =&gt;
+   state.reader?.opening ? disposeReading() : run(closeReading)
+ )
++$(&#x27;#reading-fullscreen&#x27;).addEventListener(&#x27;click&#x27;, () =&gt; void toggleReadingFullscreen())
++document.addEventListener(&#x27;fullscreenchange&#x27;, updateFullscreenButton)
+ $(&#x27;#reading-dialog&#x27;).addEventListener(&#x27;cancel&#x27;, (event) =&gt; {
+   event.preventDefault()
+   if (state.reader?.opening) disposeReading()
+diff --git a/apps/backend/public/leitor/index.html b/apps/backend/public/leitor/index.html
+index 7369e74..df6020c 100644
+--- a/apps/backend/public/leitor/index.html
++++ b/apps/backend/public/leitor/index.html
+@@ -91,7 +91,12 @@
+     &lt;dialog id=&quot;reading-dialog&quot; aria-labelledby=&quot;reading-title&quot;&gt;
+       &lt;div class=&quot;toolbar&quot;&gt;
+         &lt;h2 id=&quot;reading-title&quot;&gt;Leitura&lt;/h2&gt;
+-        &lt;button id=&quot;close-reading&quot; type=&quot;button&quot; class=&quot;secondary&quot;&gt;Fechar leitura&lt;/button&gt;
++        &lt;div class=&quot;actions&quot;&gt;
++          &lt;button id=&quot;reading-fullscreen&quot; type=&quot;button&quot; class=&quot;secondary&quot; aria-pressed=&quot;false&quot;&gt;
++            Tela cheia
++          &lt;/button&gt;
++          &lt;button id=&quot;close-reading&quot; type=&quot;button&quot; class=&quot;secondary&quot;&gt;Fechar leitura&lt;/button&gt;
++        &lt;/div&gt;
+       &lt;/div&gt;
+       &lt;p class=&quot;muted&quot;&gt;
+         Arquivo liberado por URL assinada de 5 minutos. O progresso é salvo durante a leitura e ao
+diff --git a/apps/backend/public/leitor/reader-engine.js b/apps/backend/public/leitor/reader-engine.js
+index 0091f02..8a3a145 100644
+--- a/apps/backend/public/leitor/reader-engine.js
++++ b/apps/backend/public/leitor/reader-engine.js
+@@ -91,6 +91,7 @@ globalThis.OrelhaReader = (() =&gt; {
+         next: () =&gt; display(page + 1),
+         previous: () =&gt; display(page - 1),
+         go: display,
++        resize: () =&gt; display(page),
+         chapters: [],
+         destroy() {
+           destroyed = true
+@@ -244,6 +245,8 @@ globalThis.OrelhaReader = (() =&gt; {
+         next: () =&gt; rendition.next(),
+         previous: () =&gt; rendition.prev(),
+         go: (target) =&gt; rendition.display(target),
++        resize: () =&gt;
++          rendition.resize(pageWidth(options.host), options.host.clientHeight || height),
+         chapters,
+         destroy() {
+           destroyed = true
+@@ -263,4 +266,4 @@ globalThis.OrelhaReader = (() =&gt; {
+     clampPage,
+     protectChapter,
+   }
+-})()
+\ No newline at end of file
++})()
+diff --git a/apps/backend/public/leitor/styles.css b/apps/backend/public/leitor/styles.css
+index 3c91cdd..d55793e 100644
+--- a/apps/backend/public/leitor/styles.css
++++ b/apps/backend/public/leitor/styles.css
+@@ -200,6 +200,18 @@ summary {
+   border: 1px solid #b9c6bd;
+   border-radius: 10px;
+ }
++#reading-dialog:fullscreen {
++  width: 100vw;
++  height: 100vh;
++  height: 100dvh;
++  max-width: none;
++  max-height: none;
++  margin: 0;
++  padding: 1rem;
++  overflow: auto;
++  border: 0;
++  border-radius: 0;
++}
+ #reading-dialog::backdrop {
+   background: #13271dcc;
+ }
+@@ -219,6 +231,9 @@ summary {
+   height: 520px;
+   overflow: hidden;
+ }
++#reading-dialog:fullscreen #epub-viewer {
++  height: calc(100dvh - 250px) !important;
++}
+ #reading-chapter-label {
+   margin-bottom: 1rem;
+ }
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

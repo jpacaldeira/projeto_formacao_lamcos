@@ -91,7 +91,12 @@
     <dialog id="reading-dialog" aria-labelledby="reading-title">
       <div class="toolbar">
         <h2 id="reading-title">Leitura</h2>
-        <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
+        <div class="actions">
+          <button id="reading-fullscreen" type="button" class="secondary" aria-pressed="false">
+            Tela cheia
+          </button>
+          <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
+        </div>
       </div>
       <p class="muted">
         Arquivo liberado por URL assinada de 5 minutos. O progresso é salvo durante a leitura e ao
