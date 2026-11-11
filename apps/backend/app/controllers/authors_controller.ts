@@ -1,7 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { randomUUID } from 'node:crypto'
 import Author from '#models/author'
-import AuthorService from '#services/author_service'
+import AuthorService, { AuthorHasBooksError } from '#services/author_service'
 import AuthorTransformer from '#transformers/author_transformer'
 import {
   authorIdValidator,
@@ -86,12 +86,7 @@ export default class AuthorsController {
       await this.deletePhoto(result.photoPath, logger)
       return response.noContent()
     } catch (error) {
-      if (
-        typeof error === 'object' &&
-        error !== null &&
-        'code' in error &&
-        (error.code === '23503' || error.code === '23001')
-      ) {
+      if (error instanceof AuthorHasBooksError) {
         return response.conflict({
           code: 'AUTHOR_HAS_BOOKS',
           message: 'Não é possível excluir um autor vinculado a livros.',

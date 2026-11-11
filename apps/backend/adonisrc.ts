@@ -112,7 +112,10 @@ export default defineConfig({
       indexEntities({
         transformers: { enabled: true },
       }),
-      generateRegistry(),
+      generateRegistry({
+        validationErrorType:
+          "{ code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] }",
+      }),
     ],
   },
 })

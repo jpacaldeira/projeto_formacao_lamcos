@@ -42,16 +42,7 @@ export const plugins: Config['plugins'] = [
  * The teardown functions are executed after all the tests
  */
 export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
-  setup: [
-    async () => {
-      // Uma suíte usa um banco isolado e não executa migrations concorrentes.
-      // Advisory locks por sessão não podem circular entre conexões do pool.
-      const args = ['--compact-output', '--no-schema-generate', '--disable-locks']
-      await databaseCommand('migration:run', args)
-      await truncateDatabase()
-      return () => databaseCommand('migration:reset', args)
-    },
-  ],
+  setup: [],
   teardown: [],
 }
 
@@ -61,6 +52,14 @@ export const runnerHooks: Required<Pick<Config, 'setup' | 'teardown'>> = {
  */
 export const configureSuite: Config['configureSuite'] = (suite) => {
   if (['browser', 'functional', 'e2e'].includes(suite.name)) {
+    suite.setup(async () => {
+      // Apenas suítes com banco preparam tabelas; databaseCommand confere a conexão.
+      // Advisory locks por sessão não podem circular entre conexões do pool.
+      const args = ['--compact-output', '--no-schema-generate', '--disable-locks']
+      await databaseCommand('migration:run', args)
+      await truncateDatabase()
+      return () => databaseCommand('migration:reset', args)
+    })
     return suite.setup(() => testUtils.httpServer().start())
   }
 }

@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — integridade-backend</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: integridade-backend</h1>
+<p>Base <code>531bf8f98496</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-11T18:31:55Z">2026-11-11T18:31:55Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>13</div><div class="card"><b>Grafo base</b><br>850 nós · 1828 relações</div><div class="card"><b>Grafo atual</b><br>857 nós · 1856 relações</div><div class="card"><b>Delta estrutural</b><br>7 new nodes, 28 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/schema.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.gitignore</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/adonisrc.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/authors_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/new_account_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/exceptions/handler.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/author_service.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/validators/user.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/bootstrap.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/functional/backend_integrity.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/helpers/database.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/unit/backend_integrity.spec.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/unit/test_database.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 5e0d6e4..13e1c5c 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -2,7 +2,7 @@
+ /// &lt;reference path=&quot;../manifest.d.ts&quot; /&gt;
+ 
+ import type { ExtractBody, ExtractErrorResponse, ExtractQuery, ExtractQueryForGet, ExtractRawResponse, ExtractResponse, Method, PathWithRegistry, PatternsByMethod, RouteWithRegistry } from &#x27;@tuyau/core/types&#x27;
+-import type { InferInput, SimpleError } from &#x27;@vinejs/vine/types&#x27;
++import type { InferInput } from &#x27;@vinejs/vine/types&#x27;
+ import type { routes } from &#x27;./index.ts&#x27;
+ 
+ export type ParamValue = string | number | bigint | boolean
+@@ -173,8 +173,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/review&#x27;).reviewPageValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/review&#x27;).reviewIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;publicIndex&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;publicIndex&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;publicIndex&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;publicIndex&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;publicIndex&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;catalog.index&#x27;: {
+@@ -186,8 +186,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).catalogValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;catalog.show&#x27;: {
+@@ -199,8 +199,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/catalog_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;reviews.own&#x27;: {
+@@ -212,8 +212,8 @@ export interface Registry {
+       params: { bookId: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/review&#x27;).reviewBookValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;own&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;own&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;own&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;own&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;own&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;reviews.store&#x27;: {
+@@ -225,8 +225,8 @@ export interface Registry {
+       params: { bookId: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/review&#x27;).createReviewValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;reviews.update&#x27;: {
+@@ -238,8 +238,8 @@ export interface Registry {
+       params: { bookId: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/review&#x27;).updateReviewValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;reviews.destroy&#x27;: {
+@@ -264,8 +264,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/review&#x27;).listReviewsValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;reviews.hide&#x27;: {
+@@ -277,8 +277,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/review&#x27;).hideReviewValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;hide&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;hide&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;hide&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;hide&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reviews_controller&#x27;).default[&#x27;hide&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;reviews.restore&#x27;: {
+@@ -303,8 +303,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).listOrdersValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;orders.show&#x27;: {
+@@ -316,8 +316,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;orders.store&#x27;: {
+@@ -329,8 +329,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).createOrderValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;orders.simulate&#x27;: {
+@@ -342,8 +342,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).simulatePaymentValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;simulate&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;simulate&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;simulate&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;simulate&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;simulate&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;orders.cancel&#x27;: {
+@@ -355,8 +355,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;cancel&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;cancel&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;cancel&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;cancel&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;cancel&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;orders.refund&#x27;: {
+@@ -368,8 +368,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).refundValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;refund&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;refund&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;refund&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;refund&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/orders_controller&#x27;).default[&#x27;refund&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;licenses.index&#x27;: {
+@@ -381,8 +381,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).listLicensesValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;licenses.courtesy&#x27;: {
+@@ -394,8 +394,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).courtesyValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;courtesy&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;courtesy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;courtesy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;courtesy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;courtesy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;licenses.revoke&#x27;: {
+@@ -407,8 +407,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/commerce&#x27;).commerceIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;revoke&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;revoke&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;revoke&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;revoke&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/licenses_controller&#x27;).default[&#x27;revoke&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;library.index&#x27;: {
+@@ -446,8 +446,8 @@ export interface Registry {
+       params: { bookId: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/reading_progress&#x27;).readingProgressBookValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;reading_progress.save&#x27;: {
+@@ -459,8 +459,8 @@ export interface Registry {
+       params: { bookId: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/reading_progress&#x27;).saveReadingProgressValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/reading_progress&#x27;).readingProgressBookValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;save&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;save&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;save&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;save&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/reading_progress_controller&#x27;).default[&#x27;save&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;annotations.index&#x27;: {
+@@ -472,8 +472,8 @@ export interface Registry {
+       params: { bookId: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).listAnnotationsValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationBookValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;annotations.store&#x27;: {
+@@ -485,8 +485,8 @@ export interface Registry {
+       params: { bookId: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).createAnnotationValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationBookValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;annotations.show&#x27;: {
+@@ -498,8 +498,8 @@ export interface Registry {
+       params: { bookId: ParamValue; id: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;annotations.update&#x27;: {
+@@ -511,8 +511,8 @@ export interface Registry {
+       params: { bookId: ParamValue; id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).updateAnnotationValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;annotations.partial_update&#x27;: {
+@@ -524,8 +524,8 @@ export interface Registry {
+       params: { bookId: ParamValue; id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).updateAnnotationValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;annotations.destroy&#x27;: {
+@@ -537,8 +537,8 @@ export interface Registry {
+       params: { bookId: ParamValue; id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/annotation&#x27;).annotationIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/annotations_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;library.access&#x27;: {
+@@ -576,8 +576,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorPhotoValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;photo&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;photo&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;photo&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;photo&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;photo&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;authors.remove_photo&#x27;: {
+@@ -589,8 +589,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;removePhoto&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;removePhoto&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;removePhoto&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;removePhoto&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;removePhoto&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;authors.index&#x27;: {
+@@ -602,8 +602,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).listAuthorsValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;authors.store&#x27;: {
+@@ -615,8 +615,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).createAuthorValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;authors.show&#x27;: {
+@@ -628,8 +628,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;authors.update&#x27;: {
+@@ -641,8 +641,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).updateAuthorValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;authors.destroy&#x27;: {
+@@ -654,8 +654,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/author&#x27;).authorIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/authors_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;categories.index&#x27;: {
+@@ -667,8 +667,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).listCategoriesValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;categories.store&#x27;: {
+@@ -680,8 +680,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).createCategoryValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;categories.show&#x27;: {
+@@ -693,8 +693,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).categoryIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;categories.update&#x27;: {
+@@ -706,8 +706,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).updateCategoryValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).categoryIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;categories.destroy&#x27;: {
+@@ -719,8 +719,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/category&#x27;).categoryIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;book_media.cover&#x27;: {
+@@ -784,8 +784,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).listBooksValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;index&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;books.store&#x27;: {
+@@ -797,8 +797,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).createBookValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;books.show&#x27;: {
+@@ -810,8 +810,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQueryForGet&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;show&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;books.update&#x27;: {
+@@ -823,8 +823,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).updateBookValidator)&gt;|InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;update&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;books.destroy&#x27;: {
+@@ -836,8 +836,8 @@ export interface Registry {
+       params: { id: ParamValue }
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookIdValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;auth.new_account.store&#x27;: {
+@@ -849,8 +849,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/user&#x27;).signupValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/new_account_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/new_account_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/new_account_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/new_account_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/new_account_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;auth.access_tokens.store&#x27;: {
+@@ -862,8 +862,8 @@ export interface Registry {
+       params: {}
+       query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/user&#x27;).loginValidator)&gt;&gt;
+       response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/access_tokens_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt;
+-      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/access_tokens_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
+-      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/access_tokens_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { errors: SimpleError[] } }
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/access_tokens_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/access_tokens_controller&#x27;).default[&#x27;store&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
+   &#x27;profile.profile.show&#x27;: {
+diff --git a/apps/backend/.gitignore b/apps/backend/.gitignore
+index 0c82bdd..d9d31b9 100644
+--- a/apps/backend/.gitignore
++++ b/apps/backend/.gitignore
+@@ -6,10 +6,9 @@ tmp/*
+ !tmp/.gitkeep
+ 
+ # Secrets
+-.env
+-.env.local
+-.env.production.local
+-.env.development.local
++.env*
++!.env.example
++!.env.test
+ 
+ # Frontend assets compiled code
+ public/assets
+diff --git a/apps/backend/adonisrc.ts b/apps/backend/adonisrc.ts
+index 6aa77ce..13fb99b 100644
+--- a/apps/backend/adonisrc.ts
++++ b/apps/backend/adonisrc.ts
+@@ -112,7 +112,10 @@ export default defineConfig({
+       indexEntities({
+         transformers: { enabled: true },
+       }),
+-      generateRegistry(),
++      generateRegistry({
++        validationErrorType:
++          &quot;{ code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] }&quot;,
++      }),
+     ],
+   },
+ })
+diff --git a/apps/backend/app/controllers/authors_controller.ts b/apps/backend/app/controllers/authors_controller.ts
+index 67dc9ef..4dbe545 100644
+--- a/apps/backend/app/controllers/authors_controller.ts
++++ b/apps/backend/app/controllers/authors_controller.ts
+@@ -1,7 +1,7 @@
+ import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
+ import { randomUUID } from &#x27;node:crypto&#x27;
+ import Author from &#x27;#models/author&#x27;
+-import AuthorService from &#x27;#services/author_service&#x27;
++import AuthorService, { AuthorHasBooksError } from &#x27;#services/author_service&#x27;
+ import AuthorTransformer from &#x27;#transformers/author_transformer&#x27;
+ import {
+   authorIdValidator,
+@@ -86,12 +86,7 @@ export default class AuthorsController {
+       await this.deletePhoto(result.photoPath, logger)
+       return response.noContent()
+     } catch (error) {
+-      if (
+-        typeof error === &#x27;object&#x27; &amp;&amp;
+-        error !== null &amp;&amp;
+-        &#x27;code&#x27; in error &amp;&amp;
+-        (error.code === &#x27;23503&#x27; || error.code === &#x27;23001&#x27;)
+-      ) {
++      if (error instanceof AuthorHasBooksError) {
+         return response.conflict({
+           code: &#x27;AUTHOR_HAS_BOOKS&#x27;,
+           message: &#x27;Não é possível excluir um autor vinculado a livros.&#x27;,
+diff --git a/apps/backend/app/controllers/new_account_controller.ts b/apps/backend/app/controllers/new_account_controller.ts
+index 1251fb7..d290641 100644
+--- a/apps/backend/app/controllers/new_account_controller.ts
++++ b/apps/backend/app/controllers/new_account_controller.ts
+@@ -7,7 +7,7 @@ export default class NewAccountController {
+   async store({ request, serialize }: HttpContext) {
+     const { fullName, email, password } = await request.validateUsing(signupValidator)
+ 
+-    const user = await User.create({ fullName, email, password })
++    const user = await User.create({ fullName, email, password, role: &#x27;reader&#x27;, isActive: true })
+     const token = await User.accessTokens.create(user)
+ 
+     return serialize({
+diff --git a/apps/backend/app/exceptions/handler.ts b/apps/backend/app/exceptions/handler.ts
+index f2289ad..876349e 100644
+--- a/apps/backend/app/exceptions/handler.ts
++++ b/apps/backend/app/exceptions/handler.ts
+@@ -21,6 +21,23 @@ export default class HttpExceptionHandler extends ExceptionHandler {
+         fields: error.messages,
+       })
+     }
++    // A consulta de unicidade do validator não elimina a corrida entre dois cadastros.
++    if (
++      typeof error === &#x27;object&#x27; &amp;&amp;
++      error !== null &amp;&amp;
++      &#x27;code&#x27; in error &amp;&amp;
++      error.code === &#x27;23505&#x27; &amp;&amp;
++      &#x27;constraint&#x27; in error &amp;&amp;
++      error.constraint === &#x27;users_email_unique&#x27;
++    ) {
++      return ctx.response.unprocessableEntity({
++        code: &#x27;VALIDATION_ERROR&#x27;,
++        message: &#x27;Confira os dados enviados.&#x27;,
++        fields: [
++          { field: &#x27;email&#x27;, rule: &#x27;database.unique&#x27;, message: &#x27;Este e-mail já está em uso.&#x27; },
++        ],
++      })
++    }
+     return super.handle(error, ctx)
+   }
+ 
+diff --git a/apps/backend/app/services/author_service.ts b/apps/backend/app/services/author_service.ts
+index 35b8dd7..24c9d8f 100644
+--- a/apps/backend/app/services/author_service.ts
++++ b/apps/backend/app/services/author_service.ts
+@@ -4,6 +4,8 @@ import type { createAuthorValidator, updateAuthorValidator } from &#x27;#validators/a
+ import type { Infer } from &#x27;@vinejs/vine/types&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
+ 
++export class AuthorHasBooksError extends Error {}
++
+ export default class AuthorService {
+   static async create(data: Infer&lt;typeof createAuthorValidator&gt;, userId: number) {
+     return db.transaction(async (trx) =&gt; {
+@@ -47,8 +49,22 @@ export default class AuthorService {
+ 
+       const oldValues = author.toJSON()
+       const photoPath = author.photoPath
+-      // A FK da futura pivô author_book impede a exclusão quando houver livros.
+-      await author.delete()
++      // A FK de author_book impede a exclusão quando houver livros vinculados.
++      try {
++        await author.delete()
++      } catch (error) {
++        if (
++          typeof error === &#x27;object&#x27; &amp;&amp;
++          error !== null &amp;&amp;
++          &#x27;code&#x27; in error &amp;&amp;
++          (error.code === &#x27;23503&#x27; || error.code === &#x27;23001&#x27;)
++        ) {
++          throw new AuthorHasBooksError(&#x27;Autor possui vínculos que impedem a exclusão.&#x27;, {
++            cause: error,
++          })
++        }
++        throw error
++      }
+       await recordAudit(trx, {
+         userId,
+         action: &#x27;delete&#x27;,
+diff --git a/apps/backend/app/validators/user.ts b/apps/backend/app/validators/user.ts
+index 5c4ff9a..12951d3 100644
+--- a/apps/backend/app/validators/user.ts
++++ b/apps/backend/app/validators/user.ts
+@@ -10,7 +10,7 @@ const password = () =&gt; vine.string().minLength(8).maxLength(32)
+  * Validator to use when performing self-signup
+  */
+ export const signupValidator = vine.create({
+-  fullName: vine.string().nullable(),
++  fullName: vine.string().maxLength(255).nullable(),
+   email: email().unique({ table: &#x27;users&#x27;, column: &#x27;email&#x27; }),
+   password: password(),
+   passwordConfirmation: password().sameAs(&#x27;password&#x27;),
+diff --git a/apps/backend/tests/bootstrap.ts b/apps/backend/tests/bootstrap.ts
+index 7ae49e1..562a472 100644
+--- a/apps/backend/tests/bootstrap.ts
++++ b/apps/backend/tests/bootstrap.ts
+@@ -42,16 +42,7 @@ export const plugins: Config[&#x27;plugins&#x27;] = [
+  * The teardown functions are executed after all the tests
+  */
+ export const runnerHooks: Required&lt;Pick&lt;Config, &#x27;setup&#x27; | &#x27;teardown&#x27;&gt;&gt; = {
+-  setup: [
+-    async () =&gt; {
+-      // Uma suíte usa um banco isolado e não executa migrations concorrentes.
+-      // Advisory locks por sessão não podem circular entre conexões do pool.
+-      const args = [&#x27;--compact-output&#x27;, &#x27;--no-schema-generate&#x27;, &#x27;--disable-locks&#x27;]
+-      await databaseCommand(&#x27;migration:run&#x27;, args)
+-      await truncateDatabase()
+-      return () =&gt; databaseCommand(&#x27;migration:reset&#x27;, args)
+-    },
+-  ],
++  setup: [],
+   teardown: [],
+ }
+ 
+@@ -61,6 +52,14 @@ export const runnerHooks: Required&lt;Pick&lt;Config, &#x27;setup&#x27; | &#x27;teardown&#x27;&gt;&gt; = {
+  */
+ export const configureSuite: Config[&#x27;configureSuite&#x27;] = (suite) =&gt; {
+   if ([&#x27;browser&#x27;, &#x27;functional&#x27;, &#x27;e2e&#x27;].includes(suite.name)) {
++    suite.setup(async () =&gt; {
++      // Apenas suítes com banco preparam tabelas; databaseCommand confere a conexão.
++      // Advisory locks por sessão não podem circular entre conexões do pool.
++      const args = [&#x27;--compact-output&#x27;, &#x27;--no-schema-generate&#x27;, &#x27;--disable-locks&#x27;]
++      await databaseCommand(&#x27;migration:run&#x27;, args)
++      await truncateDatabase()
++      return () =&gt; databaseCommand(&#x27;migration:reset&#x27;, args)
++    })
+     return suite.setup(() =&gt; testUtils.httpServer().start())
+   }
+ }
+diff --git a/apps/backend/tests/helpers/database.ts b/apps/backend/tests/helpers/database.ts
+index eceef4a..220b35b 100644
+--- a/apps/backend/tests/helpers/database.ts
++++ b/apps/backend/tests/helpers/database.ts
+@@ -1,7 +1,33 @@
+ import app from &#x27;@adonisjs/core/services/app&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++
++export function assertSafeTestDatabase(inTest: boolean, config: unknown): void {
++  const settings = config as
++    | {
++        client?: unknown
++        connection?: { database?: unknown; connectionString?: unknown }
++        replicas?: unknown
++      }
++    | undefined
++  const connection = settings?.connection
++  if (
++    !inTest ||
++    settings?.client !== &#x27;pg&#x27; ||
++    !connection ||
++    typeof connection !== &#x27;object&#x27; ||
++    &#x27;connectionString&#x27; in connection ||
++    settings.replicas !== undefined ||
++    typeof connection.database !== &#x27;string&#x27; ||
++    !/^livraria(?:_[a-z0-9]+)*_test$/.test(connection.database)
++  ) {
++    throw new Error(
++      &#x27;Operação destrutiva bloqueada: use NODE_ENV=test e um banco PostgreSQL dedicado livraria_test ou livraria_&lt;etapa&gt;_test.&#x27;
++    )
++  }
++}
+ 
+ export async function databaseCommand(command: string, args: string[] = []) {
+-  if (!app.inTest) throw new Error(&#x27;A preparação do banco só pode ser usada em testes.&#x27;)
++  assertSafeTestDatabase(app.inTest, db.getRawConnection(db.primaryConnectionName)?.config)
+   const ace = await app.container.make(&#x27;ace&#x27;)
+   const result = await ace.exec(command, args)
+   if (result.exitCode)
+--- /dev/null
++++ b/apps/backend/tests/functional/backend_integrity.spec.ts
+@@ -0,0 +1,45 @@
++import { randomUUID } from &#x27;node:crypto&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++import User from &#x27;#models/user&#x27;
++import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
++
++const password = &#x27;SenhaIntegridade123!&#x27;
++
++test.group(&#x27;Integridade | cadastro&#x27;, (group) =&gt; {
++  group.each.setup(() =&gt; truncateDatabase())
++
++  test(&#x27;nome maior que a coluna retorna validação sem criar conta&#x27;, async ({ client, assert }) =&gt; {
++    const response = await client.post(&#x27;/api/v1/auth/signup&#x27;).json({
++      fullName: &#x27;a&#x27;.repeat(256),
++      email: `${randomUUID()}@livraria.test`,
++      password,
++      passwordConfirmation: password,
++    })
++    response.assertStatus(422)
++    response.assertBodyContains({ code: &#x27;VALIDATION_ERROR&#x27; })
++    assert.isEmpty(await User.all())
++  })
++
++  test(&#x27;cadastro devolve os defaults reais e ignora perfil e status enviados&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const payload = {
++      fullName: &#x27;a&#x27;.repeat(255),
++      email: `${randomUUID()}@livraria.test`,
++      password,
++      passwordConfirmation: password,
++      role: &#x27;admin&#x27;,
++      isActive: false,
++    }
++    const signup = await client.post(&#x27;/api/v1/auth/signup&#x27;).json(payload)
++    signup.assertStatus(200)
++    signup.assertBodyContains({ data: { user: { role: &#x27;reader&#x27;, isActive: true } } })
++    const profile = await client
++      .get(&#x27;/api/v1/account/profile&#x27;)
++      .header(&#x27;Authorization&#x27;, `Bearer ${signup.body().data.token}`)
++    profile.assertStatus(200)
++    assert.equal(profile.body().data.role, signup.body().data.user.role)
++    assert.equal(profile.body().data.isActive, signup.body().data.user.isActive)
++  })
++})
+--- /dev/null
++++ b/apps/backend/tests/unit/backend_integrity.spec.ts
+@@ -0,0 +1,73 @@
++import { mock } from &#x27;node:test&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++import { HttpContextFactory } from &#x27;@adonisjs/core/factories/http&#x27;
++import { ExceptionHandler } from &#x27;@adonisjs/core/http&#x27;
++import HttpExceptionHandler from &#x27;#exceptions/handler&#x27;
++import AuthorsController from &#x27;#controllers/authors_controller&#x27;
++import AuthorService from &#x27;#services/author_service&#x27;
++
++test.group(&#x27;Integridade | classificação dos erros de banco&#x27;, () =&gt; {
++  test(&#x27;constraint de e-mail duplicado retorna o contrato de validação&#x27;, async ({ assert }) =&gt; {
++    const ctx = new HttpContextFactory().create()
++    await new HttpExceptionHandler().handle(
++      Object.assign(new Error(&#x27;duplicate key&#x27;), {
++        code: &#x27;23505&#x27;,
++        constraint: &#x27;users_email_unique&#x27;,
++      }),
++      ctx
++    )
++    assert.equal(ctx.response.getStatus(), 422)
++    const body = ctx.response.getBody()
++    assert.equal(body.code, &#x27;VALIDATION_ERROR&#x27;)
++    assert.equal(body.fields[0].field, &#x27;email&#x27;)
++    assert.equal(body.fields[0].rule, &#x27;database.unique&#x27;)
++  })
++
++  test(&#x27;outra constraint única continua com o tratamento original&#x27;, async ({ assert }) =&gt; {
++    const failure = Object.assign(new Error(&#x27;unrelated unique&#x27;), {
++      code: &#x27;23505&#x27;,
++      constraint: &#x27;categories_slug_unique&#x27;,
++    })
++    const delegated = mock.method(
++      ExceptionHandler.prototype,
++      &#x27;handle&#x27;,
++      async (error: unknown) =&gt; error
++    )
++    try {
++      const result = await new HttpExceptionHandler().handle(
++        failure,
++        new HttpContextFactory().create()
++      )
++      assert.strictEqual(result, failure)
++    } finally {
++      delegated.mock.restore()
++    }
++  })
++
++  test(&#x27;FK da auditoria não se transforma em livro vinculado&#x27;, async ({ assert }) =&gt; {
++    for (const code of [&#x27;23503&#x27;, &#x27;23001&#x27;]) {
++      const failure = Object.assign(new Error(&#x27;audit actor missing&#x27;), {
++        code,
++        table: &#x27;audit_logs&#x27;,
++        constraint: &#x27;audit_logs_user_id_foreign&#x27;,
++      })
++      const mutation = mock.method(AuthorService, &#x27;destroy&#x27;, async () =&gt; {
++        throw failure
++      })
++      try {
++        const ctx = new HttpContextFactory().create()
++        ctx.params = { id: &#x27;1&#x27; }
++        Object.assign(ctx, { auth: { getUserOrFail: () =&gt; ({ id: 1 }) } })
++        let propagated: unknown
++        try {
++          await new AuthorsController().destroy(ctx)
++        } catch (error) {
++          propagated = error
++        }
++        assert.strictEqual(propagated, failure)
++      } finally {
++        mutation.mock.restore()
++      }
++    }
++  })
++})
+--- /dev/null
++++ b/apps/backend/tests/unit/test_database.spec.ts
+@@ -0,0 +1,31 @@
++import { test } from &#x27;@japa/runner&#x27;
++import { assertSafeTestDatabase } from &#x27;../helpers/database.js&#x27;
++
++test.group(&#x27;Integridade | segurança do banco de testes&#x27;, () =&gt; {
++  test(&#x27;aceita os bancos dedicados documentados em ambiente de testes&#x27;, ({ assert }) =&gt; {
++    for (const database of [&#x27;livraria_test&#x27;, &#x27;livraria_books_test&#x27;, &#x27;livraria_integrity_test&#x27;]) {
++      assert.doesNotThrow(() =&gt;
++        assertSafeTestDatabase(true, { client: &#x27;pg&#x27;, connection: { database } })
++      )
++    }
++  })
++
++  test(&#x27;bloqueia outro ambiente e conexões sem identidade segura&#x27;, ({ assert }) =&gt; {
++    const dedicated = { client: &#x27;pg&#x27;, connection: { database: &#x27;livraria_test&#x27; } }
++    assert.throws(() =&gt; assertSafeTestDatabase(false, dedicated))
++    for (const config of [
++      undefined,
++      { client: &#x27;pg&#x27;, connection: { database: &#x27;livraria&#x27; } },
++      { client: &#x27;pg&#x27;, connection: { database: &#x27;livraria_test_backup&#x27; } },
++      { client: &#x27;pg&#x27;, connection: &#x27;postgres://localhost/livraria_test&#x27; },
++      {
++        client: &#x27;pg&#x27;,
++        connection: { database: &#x27;livraria_test&#x27;, connectionString: &#x27;postgres://other/db&#x27; },
++      },
++      { client: &#x27;sqlite3&#x27;, connection: { database: &#x27;livraria_test&#x27; } },
++      { ...dedicated, replicas: { read: [] } },
++    ]) {
++      assert.throws(() =&gt; assertSafeTestDatabase(true, config))
++    }
++  })
++})
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

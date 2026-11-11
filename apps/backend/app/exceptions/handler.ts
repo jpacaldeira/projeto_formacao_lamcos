@@ -21,6 +21,23 @@ export default class HttpExceptionHandler extends ExceptionHandler {
         fields: error.messages,
       })
     }
+    // A consulta de unicidade do validator não elimina a corrida entre dois cadastros.
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === '23505' &&
+      'constraint' in error &&
+      error.constraint === 'users_email_unique'
+    ) {
+      return ctx.response.unprocessableEntity({
+        code: 'VALIDATION_ERROR',
+        message: 'Confira os dados enviados.',
+        fields: [
+          { field: 'email', rule: 'database.unique', message: 'Este e-mail já está em uso.' },
+        ],
+      })
+    }
     return super.handle(error, ctx)
   }
 

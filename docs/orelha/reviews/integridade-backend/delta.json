@@ -1,0 +1,205 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_services_author_service_authorhasbookserror",
+      "label": "AuthorHasBooksError"
+    },
+    {
+      "id": "apps_backend_tests_functional_backend_integrity_spec",
+      "label": "functional/backend_integrity.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_helpers_database_assertsafetestdatabase",
+      "label": "assertSafeTestDatabase()"
+    },
+    {
+      "id": "apps_backend_tests_unit_backend_integrity_spec",
+      "label": "unit/backend_integrity.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_unit_test_database_spec",
+      "label": "test_database.spec.ts"
+    },
+    {
+      "id": "ref_node_test",
+      "label": "ref_node_test"
+    },
+    {
+      "id": "vinejs_vine",
+      "label": "@vinejs/vine"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_services_author_service_authorservice_destroy",
+      "target": "apps_backend_app_services_author_service_authorhasbookserror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_bootstrap_configuresuite",
+      "target": "apps_backend_tests_helpers_database_databasecommand",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_bootstrap_configuresuite",
+      "target": "apps_backend_tests_helpers_database_truncatedatabase",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_helpers_database_databasecommand",
+      "target": "apps_backend_tests_helpers_database_assertsafetestdatabase",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_author_service",
+      "target": "apps_backend_app_services_author_service_authorhasbookserror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_helpers_database",
+      "target": "apps_backend_tests_helpers_database_assertsafetestdatabase",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_adonisrc",
+      "target": "vinejs_vine",
+      "relation": "dynamic_import",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_authors_controller",
+      "target": "apps_backend_app_services_author_service_authorhasbookserror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_backend_integrity_spec",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_backend_integrity_spec",
+      "target": "apps_backend_tests_helpers_database_truncatedatabase",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_backend_integrity_spec",
+      "target": "apps_backend_app_controllers_authors_controller_authorscontroller",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_backend_integrity_spec",
+      "target": "apps_backend_app_exceptions_handler_httpexceptionhandler",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_backend_integrity_spec",
+      "target": "apps_backend_app_services_author_service_authorservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_test_database_spec",
+      "target": "apps_backend_tests_helpers_database_assertsafetestdatabase",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_backend_integrity_spec",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_backend_integrity_spec",
+      "target": "apps_backend_tests_helpers_database",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_backend_integrity_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_backend_integrity_spec",
+      "target": "ref_node_crypto",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_helpers_database",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_backend_integrity_spec",
+      "target": "apps_backend_app_controllers_authors_controller",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_backend_integrity_spec",
+      "target": "apps_backend_app_exceptions_handler",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_backend_integrity_spec",
+      "target": "apps_backend_app_services_author_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_backend_integrity_spec",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_backend_integrity_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_backend_integrity_spec",
+      "target": "ref_node_test",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_test_database_spec",
+      "target": "apps_backend_tests_helpers_database",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_test_database_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_backend_integrity_spec",
+      "target": "apps_backend_app_validators_user_password",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "7 new nodes, 28 new edges"
+}

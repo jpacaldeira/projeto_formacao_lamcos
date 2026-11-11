@@ -4,6 +4,8 @@ import type { createAuthorValidator, updateAuthorValidator } from '#validators/a
 import type { Infer } from '@vinejs/vine/types'
 import db from '@adonisjs/lucid/services/db'
 
+export class AuthorHasBooksError extends Error {}
+
 export default class AuthorService {
   static async create(data: Infer<typeof createAuthorValidator>, userId: number) {
     return db.transaction(async (trx) => {
@@ -47,8 +49,22 @@ export default class AuthorService {
 
       const oldValues = author.toJSON()
       const photoPath = author.photoPath
-      // A FK da futura pivô author_book impede a exclusão quando houver livros.
-      await author.delete()
+      // A FK de author_book impede a exclusão quando houver livros vinculados.
+      try {
+        await author.delete()
+      } catch (error) {
+        if (
+          typeof error === 'object' &&
+          error !== null &&
+          'code' in error &&
+          (error.code === '23503' || error.code === '23001')
+        ) {
+          throw new AuthorHasBooksError('Autor possui vínculos que impedem a exclusão.', {
+            cause: error,
+          })
+        }
+        throw error
+      }
       await recordAudit(trx, {
         userId,
         action: 'delete',
