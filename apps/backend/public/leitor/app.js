@@ -335,24 +335,33 @@ function readerControls() {
 async function toggleReadingFullscreen() {
   const dialog = $('#reading-dialog')
   if (!dialog.open) return
+  // A Fullscreen API rejeita <dialog>; o conteúdo é um alvo permitido.
+  const content = $('#reading-content')
 
   try {
-    if (document.fullscreenElement === dialog) await document.exitFullscreen()
-    else if (dialog.requestFullscreen) await dialog.requestFullscreen()
-    else readingMessage('Tela cheia não está disponível neste navegador.', true)
+    if (document.fullscreenElement === content) await document.exitFullscreen()
+    else if (!content.requestFullscreen || document.fullscreenEnabled === false)
+      readingMessage('Tela cheia indisponível neste contexto de navegação.', true)
+    else await content.requestFullscreen()
   } catch {
-    readingMessage('Não foi possível ativar a tela cheia neste navegador.', true)
+    readingMessage('Não foi possível abrir a tela cheia. Tente novamente.', true)
   }
 }
 
 function updateFullscreenButton() {
-  const active = document.fullscreenElement === $('#reading-dialog')
+  const active = document.fullscreenElement === $('#reading-content')
   const button = $('#reading-fullscreen')
   button.textContent = active ? 'Sair da tela cheia' : 'Tela cheia'
   button.setAttribute('aria-pressed', String(active))
-  void Promise.resolve(state.reader?.engine?.resize?.()).catch(() => {
-    if (state.reader) readingMessage('Não foi possível ajustar o livro à tela.', true)
-  })
+  const session = state.reader
+  void Promise.resolve()
+    .then(() => {
+      if (session && session === state.reader) return session.engine?.resize?.()
+    })
+    .catch(() => {
+      if (session && session === state.reader)
+        readingMessage('Não foi possível ajustar o livro à tela.', true)
+    })
 }
 
 function disposeReading() {
@@ -364,7 +373,7 @@ function disposeReading() {
     if (session.engine) session.engine.destroy()
     else session.controller?.abort()
   }
-  if (document.fullscreenElement === $('#reading-dialog'))
+  if (document.fullscreenElement === $('#reading-content'))
     void document.exitFullscreen().catch(() => {})
   if ($('#reading-dialog').open) $('#reading-dialog').close()
   $('#epub-viewer').innerHTML = ''
@@ -541,6 +550,10 @@ $('#reading-fullscreen').addEventListener('click', () => void toggleReadingFulls
 document.addEventListener('fullscreenchange', updateFullscreenButton)
 $('#reading-dialog').addEventListener('cancel', (event) => {
   event.preventDefault()
+  if (document.fullscreenElement === $('#reading-content')) {
+    void toggleReadingFullscreen()
+    return
+  }
   if (state.reader?.opening) disposeReading()
   else void run(closeReading)
 })

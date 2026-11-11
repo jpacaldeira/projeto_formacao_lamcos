@@ -1,0 +1,836 @@
+diff --git a/apps/backend/public/leitor/app.js b/apps/backend/public/leitor/app.js
+index ab2a0e5..99c4b51 100644
+--- a/apps/backend/public/leitor/app.js
++++ b/apps/backend/public/leitor/app.js
+@@ -335,24 +335,33 @@ function readerControls() {
+ async function toggleReadingFullscreen() {
+   const dialog = $('#reading-dialog')
+   if (!dialog.open) return
++  // A Fullscreen API rejeita <dialog>; o conteúdo é um alvo permitido.
++  const content = $('#reading-content')
+ 
+   try {
+-    if (document.fullscreenElement === dialog) await document.exitFullscreen()
+-    else if (dialog.requestFullscreen) await dialog.requestFullscreen()
+-    else readingMessage('Tela cheia não está disponível neste navegador.', true)
++    if (document.fullscreenElement === content) await document.exitFullscreen()
++    else if (!content.requestFullscreen || document.fullscreenEnabled === false)
++      readingMessage('Tela cheia indisponível neste contexto de navegação.', true)
++    else await content.requestFullscreen()
+   } catch {
+-    readingMessage('Não foi possível ativar a tela cheia neste navegador.', true)
++    readingMessage('Não foi possível abrir a tela cheia. Tente novamente.', true)
+   }
+ }
+ 
+ function updateFullscreenButton() {
+-  const active = document.fullscreenElement === $('#reading-dialog')
++  const active = document.fullscreenElement === $('#reading-content')
+   const button = $('#reading-fullscreen')
+   button.textContent = active ? 'Sair da tela cheia' : 'Tela cheia'
+   button.setAttribute('aria-pressed', String(active))
+-  void Promise.resolve(state.reader?.engine?.resize?.()).catch(() => {
+-    if (state.reader) readingMessage('Não foi possível ajustar o livro à tela.', true)
+-  })
++  const session = state.reader
++  void Promise.resolve()
++    .then(() => {
++      if (session && session === state.reader) return session.engine?.resize?.()
++    })
++    .catch(() => {
++      if (session && session === state.reader)
++        readingMessage('Não foi possível ajustar o livro à tela.', true)
++    })
+ }
+ 
+ function disposeReading() {
+@@ -364,7 +373,7 @@ function disposeReading() {
+     if (session.engine) session.engine.destroy()
+     else session.controller?.abort()
+   }
+-  if (document.fullscreenElement === $('#reading-dialog'))
++  if (document.fullscreenElement === $('#reading-content'))
+     void document.exitFullscreen().catch(() => {})
+   if ($('#reading-dialog').open) $('#reading-dialog').close()
+   $('#epub-viewer').innerHTML = ''
+@@ -541,6 +550,10 @@ $('#reading-fullscreen').addEventListener('click', () => void toggleReadingFulls
+ document.addEventListener('fullscreenchange', updateFullscreenButton)
+ $('#reading-dialog').addEventListener('cancel', (event) => {
+   event.preventDefault()
++  if (document.fullscreenElement === $('#reading-content')) {
++    void toggleReadingFullscreen()
++    return
++  }
+   if (state.reader?.opening) disposeReading()
+   else void run(closeReading)
+ })
+diff --git a/apps/backend/public/leitor/index.html b/apps/backend/public/leitor/index.html
+index df6020c..3cf9fc0 100644
+--- a/apps/backend/public/leitor/index.html
++++ b/apps/backend/public/leitor/index.html
+@@ -89,44 +89,46 @@
+       </section>
+     </main>
+     <dialog id="reading-dialog" aria-labelledby="reading-title">
+-      <div class="toolbar">
+-        <h2 id="reading-title">Leitura</h2>
+-        <div class="actions">
+-          <button id="reading-fullscreen" type="button" class="secondary" aria-pressed="false">
+-            Tela cheia
+-          </button>
+-          <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
++      <div id="reading-content">
++        <div class="toolbar">
++          <h2 id="reading-title">Leitura</h2>
++          <div class="actions">
++            <button id="reading-fullscreen" type="button" class="secondary" aria-pressed="false">
++              Tela cheia
++            </button>
++            <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
++          </div>
+         </div>
++        <p class="muted">
++          Arquivo liberado por URL assinada de 5 minutos. O progresso é salvo durante a leitura e ao
++          fechar.
++        </p>
++        <p id="reading-status" role="status" aria-live="polite"></p>
++        <p id="reading-error" class="error" role="alert" hidden></p>
++        <div class="toolbar">
++          <button id="reading-previous" type="button">← Página anterior</button>
++          <span id="reading-position"></span>
++          <button id="reading-next" type="button">Próxima página →</button>
++        </div>
++        <form id="reading-page-form" class="toolbar" hidden>
++          <label
++            >Página<input
++              name="page"
++              id="reading-page"
++              type="number"
++              min="1"
++              step="1"
++              required /></label
++          ><button>Ir para página</button>
++        </form>
++        <label id="reading-chapter-label" hidden
++          >Capítulo<select id="reading-chapter"></select
++        ></label>
++        <div id="pdf-viewer" hidden>
++          <canvas id="pdf-canvas" aria-label="Página do livro PDF"></canvas>
++        </div>
++        <div id="epub-viewer" hidden></div>
+       </div>
+-      <p class="muted">
+-        Arquivo liberado por URL assinada de 5 minutos. O progresso é salvo durante a leitura e ao
+-        fechar.
+-      </p>
+-      <p id="reading-status" role="status" aria-live="polite"></p>
+-      <p id="reading-error" class="error" role="alert" hidden></p>
+-      <div class="toolbar">
+-        <button id="reading-previous" type="button">← Página anterior</button>
+-        <span id="reading-position"></span>
+-        <button id="reading-next" type="button">Próxima página →</button>
+-      </div>
+-      <form id="reading-page-form" class="toolbar" hidden>
+-        <label
+-          >Página<input
+-            name="page"
+-            id="reading-page"
+-            type="number"
+-            min="1"
+-            step="1"
+-            required /></label
+-        ><button>Ir para página</button>
+-      </form>
+-      <label id="reading-chapter-label" hidden
+-        >Capítulo<select id="reading-chapter"></select
+-      ></label>
+-      <div id="pdf-viewer" hidden>
+-        <canvas id="pdf-canvas" aria-label="Página do livro PDF"></canvas>
+-      </div>
+-      <div id="epub-viewer" hidden></div>
+     </dialog>
+   </body>
+ </html>
+diff --git a/apps/backend/public/leitor/styles.css b/apps/backend/public/leitor/styles.css
+index d55793e..f5d768b 100644
+--- a/apps/backend/public/leitor/styles.css
++++ b/apps/backend/public/leitor/styles.css
+@@ -1,8 +1,18 @@
+ :root {
+-  font-family: system-ui, sans-serif;
+-  color: #24332c;
+-  background: #f6f5f0;
+-  line-height: 1.5;
++  color-scheme: light;
++  --ink: #243c34;
++  --muted: #6c7870;
++  --green: #285a45;
++  --border: #e1e6df;
++  --canvas: #f7f8f4;
++  font-family:
++    Inter,
++    ui-sans-serif,
++    system-ui,
++    -apple-system,
++    sans-serif;
++  color: var(--ink);
++  background: var(--canvas);
+ }
+ * {
+   box-sizing: border-box;
+@@ -12,100 +22,186 @@
+ }
+ body {
+   margin: 0;
++  font-size: 14px;
++  line-height: 1.55;
+ }
++h1,
++h2,
++p {
++  margin-top: 0;
++}
++h1 {
++  font-size: 32px;
++  letter-spacing: -1.2px;
++  line-height: 1.18;
++  font-weight: 600;
++  margin-bottom: 12px;
++}
++h2 {
++  font-size: 20px;
++  letter-spacing: -0.6px;
++  font-weight: 600;
++  margin-bottom: 12px;
++}
++a {
++  color: var(--green);
++}
++
++/* topo */
+ header {
+-  background: #183d31;
+-  padding: 1.2rem 5%;
++  height: 76px;
++  padding: 0 40px;
+   display: flex;
+   align-items: center;
+   justify-content: space-between;
+   gap: 1rem;
++  background: #fcfcf9;
++  border-bottom: 1px solid var(--border);
++  font-size: 12px;
+ }
+ header a {
+-  color: white;
++  color: var(--muted);
++  text-decoration: none;
++}
++header a:hover {
++  color: var(--ink);
+ }
+ .brand {
+-  font-size: 1.4rem;
+-  font-weight: 750;
+-  text-decoration: none;
++  display: flex;
++  align-items: center;
++  gap: 10px;
++  font-size: 23px;
++  letter-spacing: -0.8px;
++  font-weight: 650;
++  color: var(--ink) !important;
++}
++.brand::before {
++  content: 'O';
++  display: grid;
++  place-items: center;
++  width: 36px;
++  height: 36px;
++  padding-bottom: 5px;
++  border-radius: 9px;
++  background: var(--green);
++  color: #f5f3dc;
++  font-family: Georgia, serif;
++  font-size: 30px;
++  letter-spacing: 0;
+ }
+ .brand span {
+-  font-size: 0.85rem;
++  margin: 4px 0 0 2px;
++  font-size: 12px;
+   font-weight: 400;
+-  margin-left: 0.6rem;
++  letter-spacing: 0;
++  color: var(--muted);
+ }
++
+ main {
+-  max-width: 1120px;
+-  margin: 2rem auto;
+-  padding: 0 1rem 3rem;
+-}
+-.auth {
+-  max-width: 450px;
++  max-width: 1440px;
+   margin: auto;
++  padding: 44px 40px;
+ }
+-h1 {
+-  font-size: 1.8rem;
++.auth {
++  max-width: 400px;
++  margin: 40px auto;
+ }
+-h2 {
+-  font-size: 1.2rem;
++.auth h1 {
++  font-family: Georgia, serif;
++  font-weight: 400;
++  font-size: clamp(34px, 4vw, 44px);
+ }
++
++/* cartões e formulários */
+ form,
+ article,
+ .box {
+-  padding: 1.2rem;
++  padding: 20px;
+   background: white;
+-  border: 1px solid #d7dfd8;
++  border: 1px solid var(--border);
+   border-radius: 10px;
+ }
+ form {
+   display: grid;
+-  gap: 0.8rem;
++  gap: 14px;
+   margin: 1rem 0;
+ }
++form.toolbar {
++  display: flex;
++  align-items: flex-end;
++  padding: 16px 20px;
++}
+ label {
+-  display: grid;
+-  gap: 0.25rem;
+-  font-size: 0.9rem;
++  display: flex;
++  flex-direction: column;
++  gap: 7px;
++  font-size: 13px;
++  font-weight: 550;
+ }
+ input,
+ textarea,
+-select,
+-button {
++select {
++  width: 100%;
++  min-width: 0;
++  max-width: 100%;
++  padding: 10px 12px;
+   font: inherit;
+-  padding: 0.65rem 0.8rem;
+-  border: 1px solid #b9c6bd;
++  color: var(--ink);
++  background: white;
++  border: 1px solid #d7dfd5;
+   border-radius: 6px;
+-  max-width: 100%;
++}
++input[type='search'] {
++  background: #fafbf8;
+ }
+ textarea {
+   min-height: 85px;
+   resize: vertical;
+ }
+ button {
++  font: inherit;
++  font-weight: 550;
++  padding: 9px 14px;
+   color: white;
+-  background: #24543f;
++  background: var(--green);
++  border: 1px solid var(--green);
++  border-radius: 7px;
+   cursor: pointer;
+ }
++button:hover {
++  background: #1f4736;
++}
+ button.secondary {
+-  color: #24543f;
++  color: var(--ink);
+   background: white;
++  border-color: var(--border);
++}
++button.secondary:hover {
++  background: #eef2ec;
+ }
+ button.danger {
+-  background: #8c3434;
++  color: white;
++  background: #a23e34;
++  border-color: #a23e34;
++}
++button.danger:hover {
++  background: #8c3329;
+ }
+ button:disabled {
+-  cursor: wait;
+-  opacity: 0.55;
++  cursor: default;
++  opacity: 0.5;
+ }
+ :focus-visible {
+-  outline: 3px solid #c77927;
++  outline: 3px solid #99bda4;
+   outline-offset: 3px;
+ }
++
++/* barra, menu e ações */
+ nav,
+ .toolbar,
+ .actions {
+   display: flex;
+-  gap: 0.75rem;
++  gap: 12px;
+   flex-wrap: wrap;
+   align-items: center;
+ }
+@@ -114,64 +210,125 @@ nav,
+   margin: 1rem 0;
+ }
+ nav {
+-  border-bottom: 1px solid #cbd6ce;
+-  padding-bottom: 1rem;
++  gap: 6px;
++  margin-bottom: 28px;
++  padding-bottom: 16px;
++  border-bottom: 1px solid var(--border);
+ }
+ nav button {
++  color: #65755f;
+   background: transparent;
+-  color: #24543f;
++  border: 0;
++  padding: 11px 16px;
++}
++nav button:hover {
++  background: #eef2ec;
+ }
+ nav [aria-current] {
+-  background: #24543f;
+-  color: white;
++  color: #274a37;
++  background: #dfe8d6;
++}
++.actions button {
++  font-size: 12px;
++  padding: 7px 11px;
++}
++.actions .danger {
++  color: #a4584d;
++  background: transparent;
++  border-color: transparent;
+ }
++.actions .danger:hover {
++  background: #fbefeb;
++}
++#greeting {
++  margin: 0;
++  color: var(--muted);
++  font-size: 12px;
++}
++
++/* catálogo */
+ .grid {
+   display: grid;
+   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+-  gap: 1rem;
++  gap: 20px;
+ }
+ article {
+   display: flex;
+   flex-direction: column;
+-  gap: 0.6rem;
++  gap: 8px;
++  overflow: hidden;
+   overflow-wrap: anywhere;
+ }
+ article h2,
+ article p {
+   margin: 0;
+ }
++article h2 {
++  font-size: 17px;
++  letter-spacing: -0.3px;
++}
+ article .actions {
+   margin-top: auto;
++  padding-top: 8px;
+ }
+ .cover {
++  display: block;
+   width: 100%;
+   height: 210px;
+   object-fit: contain;
+-  background: #eef1e9;
++  background: #eef1e8;
+   border-radius: 6px;
+ }
+ .muted,
+ small {
+-  color: #58685d;
++  color: var(--muted);
+ }
+-#notice {
+-  padding: 1rem;
+-  border: 1px solid #9cb5a2;
+-  background: #e8f1e9;
++small {
++  font-size: 11px;
++}
++#section-title {
++  margin-bottom: 20px;
++}
++#page-label {
++  color: var(--muted);
++  font-size: 11px;
++}
++#listing > .toolbar:last-child {
++  padding-top: 16px;
++  border-top: 1px solid var(--border);
++}
++
++/* avisos */
++#notice,
++#reading-error {
++  padding: 12px 16px;
++  font-size: 13px;
++  border-radius: 7px;
+   white-space: pre-line;
++  overflow-wrap: anywhere;
++  color: #385e37;
++  background: #eaf2e5;
++  border: 1px solid #d6e3cf;
++}
++#notice.error,
++#reading-error {
++  color: #8c3b32;
++  background: #fbefeb;
++  border-color: #efd8d1;
+ }
+-#notice.error {
+-  background: #fff0eb;
+-  border-color: #d09a86;
++
++/* detalhe do livro */
++#book-detail > button {
++  margin-bottom: 20px;
+ }
+ .columns {
+   display: grid;
+   grid-template-columns: repeat(2, minmax(0, 1fr));
+-  gap: 1.25rem;
++  gap: 24px;
+ }
+ .stack {
+   display: grid;
+-  gap: 1rem;
++  gap: 12px;
+   margin: 1rem 0;
+ }
+ .text {
+@@ -180,27 +337,57 @@ small {
+ }
+ summary {
+   cursor: pointer;
+-  padding: 0.5rem 0;
++  padding: 10px 0;
++  color: var(--green);
++  font-weight: 550;
++}
++details form {
++  margin-top: 4px;
++}
++
++@media (max-width: 900px) {
++  header {
++    padding: 0 20px;
++  }
++  main {
++    padding: 28px 20px;
++  }
+ }
+ @media (max-width: 650px) {
++  header {
++    height: 64px;
++  }
++  main {
++    padding: 25px 14px;
++  }
++  h1 {
++    font-size: 28px;
++  }
+   .columns {
+     grid-template-columns: 1fr;
+   }
+-  header {
+-    align-items: start;
+-  }
+   .brand span {
+-    display: block;
+-    margin: 0;
++    display: none;
++  }
++  nav button {
++    flex: 1;
++    padding: 9px;
+   }
+ }
++
++/* leitura */
+ #reading-dialog {
+   width: min(1000px, 95vw);
+   max-height: 92vh;
+-  border: 1px solid #b9c6bd;
+-  border-radius: 10px;
+-}
+-#reading-dialog:fullscreen {
++  padding: 28px;
++  color: var(--ink);
++  border: 1px solid var(--border);
++  border-radius: 13px;
++  box-shadow: 0 20px 80px #1b30252e;
++}
++#reading-content:fullscreen {
++  color: var(--ink);
++  background: white;
+   width: 100vw;
+   height: 100vh;
+   height: 100dvh;
+@@ -213,13 +400,39 @@ summary {
+   border-radius: 0;
+ }
+ #reading-dialog::backdrop {
+-  background: #13271dcc;
++  background: #172c2466;
++  backdrop-filter: blur(2px);
++}
++#reading-dialog .toolbar {
++  margin: 0 0 16px;
++}
++#reading-dialog h2 {
++  margin: 0;
++}
++#reading-dialog form {
++  padding: 0;
++  border: 0;
++  background: transparent;
++}
++#reading-status {
++  min-height: 1.5em;
++  color: var(--muted);
++  font-size: 12px;
++}
++#reading-position {
++  color: var(--muted);
++  font-size: 12px;
++}
++#reading-chapter-label {
++  margin-bottom: 16px;
+ }
+ #pdf-viewer {
+   width: 100%;
+   min-height: 300px;
+   overflow: auto;
+-  border: 0;
++  background: #f0f3e9;
++  border: 1px solid var(--border);
++  border-radius: 8px;
+ }
+ #pdf-canvas {
+   display: block;
+@@ -230,19 +443,15 @@ summary {
+   width: 100%;
+   height: 520px;
+   overflow: hidden;
++  background: white;
++  border: 1px solid var(--border);
++  border-radius: 8px;
+ }
+-#reading-dialog:fullscreen #epub-viewer {
++#reading-content:fullscreen #epub-viewer {
+   height: calc(100dvh - 250px) !important;
+ }
+-#reading-chapter-label {
+-  margin-bottom: 1rem;
+-}
+-#reading-error {
+-  background: #fff0eb;
+-  padding: 0.75rem;
+-}
+ #epub-text {
+-  line-height: 1.9;
+   max-width: 70ch;
+   margin: 1.5rem auto;
++  line-height: 1.9;
+ }
+diff --git a/apps/backend/tests/unit/reader_panel.spec.ts b/apps/backend/tests/unit/reader_panel.spec.ts
+index 681fca5..7483a41 100644
+--- a/apps/backend/tests/unit/reader_panel.spec.ts
++++ b/apps/backend/tests/unit/reader_panel.spec.ts
+@@ -51,6 +51,11 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any =
+   const elements = new Map()
+   const handlers = new Map()
+   const document = {
++    fullscreenElement: null as any,
++    fullscreenEnabled: true,
++    async exitFullscreen() {
++      this.fullscreenElement = null
++    },
+     querySelector(selector: string) {
+       if (!elements.has(selector))
+         elements.set(selector, {
+@@ -59,11 +64,20 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any =
+           innerHTML: '',
+           disabled: false,
+           classList: { toggle() {} },
+-          setAttribute() {},
++          attributes: new Map<string, string>(),
++          listeners: new Map<string, (...args: any[]) => unknown>(),
++          setAttribute(name: string, value: string) {
++            this.attributes.set(name, value)
++          },
++          getAttribute(name: string) {
++            return this.attributes.get(name)
++          },
+           removeAttribute() {},
+           reset() {},
+           focus() {},
+-          addEventListener() {},
++          addEventListener(type: string, handler: (...args: any[]) => unknown) {
++            this.listeners.set(type, handler)
++          },
+           showModal() {
+             this.open = true
+           },
+@@ -96,12 +110,101 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any =
+     confirm: () => true,
+   }
+   runInNewContext(
+-    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook, closeReading, saveReading };`,
++    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook, closeReading, saveReading, toggleReadingFullscreen, updateFullscreenButton };`,
+     context
+   )
+   return { ...context.harness, document, handlers, context }
+ }
+ 
++test('Leitor | tela cheia usa o conteúdo e mantém o diálogo ao entrar e sair', async ({
++  assert,
++}) => {
++  const h = await harness(async () => {
++    throw new Error('Tela cheia não precisa consultar a API')
++  })
++  const dialog = h.document.querySelector('#reading-dialog')
++  const content = h.document.querySelector('#reading-content')
++  const button = h.document.querySelector('#reading-fullscreen')
++  dialog.open = true
++  dialog.requestFullscreen = () => {
++    throw new TypeError('Dialog elements are invalid')
++  }
++  content.requestFullscreen = async () => {
++    h.document.fullscreenElement = content
++  }
++  await h.toggleReadingFullscreen()
++  h.updateFullscreenButton()
++  assert.strictEqual(h.document.fullscreenElement, content)
++  assert.equal(button.getAttribute('aria-pressed'), 'true')
++  assert.equal(button.textContent, 'Sair da tela cheia')
++  assert.isTrue(dialog.open)
++  await h.toggleReadingFullscreen()
++  h.updateFullscreenButton()
++  assert.isNull(h.document.fullscreenElement)
++  assert.equal(button.getAttribute('aria-pressed'), 'false')
++  assert.isTrue(dialog.open)
++})
++
++test('Leitor | Escape sai da tela cheia e fechar a leitura encerra ambos', async ({ assert }) => {
++  const h = await harness(async () => {
++    throw new Error('Sem posição nova, não deve gravar progresso')
++  })
++  const dialog = h.document.querySelector('#reading-dialog')
++  const content = h.document.querySelector('#reading-content')
++  let destroyed = false
++  const session = { version: h.state.version, engine: { destroy: () => (destroyed = true) } }
++  h.state.reader = session
++  h.document.fullscreenElement = content
++  dialog.open = true
++  let prevented = false
++  dialog.listeners.get('cancel')({ preventDefault: () => (prevented = true) })
++  await new Promise(setImmediate)
++  assert.isTrue(prevented)
++  assert.isNull(h.document.fullscreenElement)
++  assert.isTrue(dialog.open)
++  assert.strictEqual(h.state.reader, session)
++  assert.isFalse(destroyed)
++  h.document.fullscreenElement = content
++  await h.closeReading()
++  assert.isNull(h.document.fullscreenElement)
++  assert.isFalse(dialog.open)
++  assert.isTrue(destroyed)
++})
++
++test('Leitor | rejeição de tela cheia preserva a leitura e explica a falha sem atribuí-la ao navegador', async ({
++  assert,
++}) => {
++  const h = await harness(async () => ({}))
++  const dialog = h.document.querySelector('#reading-dialog')
++  const content = h.document.querySelector('#reading-content')
++  const session = { location: { position: '3' } }
++  h.state.reader = session
++  dialog.open = true
++  content.requestFullscreen = async () => {
++    throw new TypeError('Rejeitado')
++  }
++  await h.toggleReadingFullscreen()
++  assert.isTrue(dialog.open)
++  assert.strictEqual(h.state.reader, session)
++  assert.isFalse(h.document.querySelector('#reading-error').hidden)
++  assert.equal(
++    h.document.querySelector('#reading-error').textContent,
++    'Não foi possível abrir a tela cheia. Tente novamente.'
++  )
++})
++
++test('Leitor | mudança de tela cheia não redimensiona uma sessão já encerrada', async ({
++  assert,
++}) => {
++  const h = await harness(async () => ({}))
++  let resized = false
++  h.state.reader = { engine: { resize: () => (resized = true) } }
++  h.updateFullscreenButton()
++  h.state.reader = null
++  await new Promise(setImmediate)
++  assert.isFalse(resized)
++})
++
+ test('Leitor | 401 atual limpa dados pessoais e 401 antigo não apaga sessão nova', async ({
+   assert,
+ }) => {
+diff --git a/docs/orelha/README.md b/docs/orelha/README.md
+index ede300b..d3ab468 100644
+--- a/docs/orelha/README.md
++++ b/docs/orelha/README.md
+@@ -51,6 +51,7 @@ O relatório traz lista de arquivos e diff do Git, o delta estrutural produzido
+ - Interface do leitor tem [guia de uso](../12-interface-leitor.md), [verificação](reviews/interface-leitor/VERIFICACAO.md) e [revisão Git/Graphify](reviews/interface-leitor/review.html).
+ - Moderação e leitura têm [guia de uso](../13-moderacao-leitura.md), [verificação](reviews/moderacao-leitura/VERIFICACAO.md) e [revisão Git/Graphify](reviews/moderacao-leitura/review.html).
+ - Leitura com retomada tem [guia](../14-leitura-retomada.md), [verificação](reviews/leitura-retomada/VERIFICACAO.md) e [revisão Git/Graphify](reviews/leitura-retomada/review.html).
++- A correção da tela cheia e o CSS do leitor têm [diagnóstico e verificação](reviews/correcao-tela-cheia-css-leitor/VERIFICACAO.md) e [revisão Git/Graphify](reviews/correcao-tela-cheia-css-leitor/review.html).
+ - O guia de cada relatório lista como abrir os HTML no PC ou no Codespaces e declara o que o Graphify não conseguiu inferir.
+ - As fontes, versões, licenças e hashes estão em [`tools/orelha/vendor/SOURCES.md`](../../tools/orelha/vendor/SOURCES.md).
+ - O Graphify não determina sozinho o fluxo dinâmico do Adonis. O grafo mostra relações extraídas de arquivos e símbolos; confirme rotas, middleware, serviço, banco e auditoria no código e no diff.

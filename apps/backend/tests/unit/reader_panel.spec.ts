@@ -51,6 +51,11 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any = 
   const elements = new Map()
   const handlers = new Map()
   const document = {
+    fullscreenElement: null as any,
+    fullscreenEnabled: true,
+    async exitFullscreen() {
+      this.fullscreenElement = null
+    },
     querySelector(selector: string) {
       if (!elements.has(selector))
         elements.set(selector, {
@@ -59,11 +64,20 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any = 
           innerHTML: '',
           disabled: false,
           classList: { toggle() {} },
-          setAttribute() {},
+          attributes: new Map<string, string>(),
+          listeners: new Map<string, (...args: any[]) => unknown>(),
+          setAttribute(name: string, value: string) {
+            this.attributes.set(name, value)
+          },
+          getAttribute(name: string) {
+            return this.attributes.get(name)
+          },
           removeAttribute() {},
           reset() {},
           focus() {},
-          addEventListener() {},
+          addEventListener(type: string, handler: (...args: any[]) => unknown) {
+            this.listeners.set(type, handler)
+          },
           showModal() {
             this.open = true
           },
@@ -96,11 +110,100 @@ async function harness(fetch: (...args: any[]) => Promise<any>, formData: any = 
     confirm: () => true,
   }
   runInNewContext(
-    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook, closeReading, saveReading };`,
+    `${source}\nglobalThis.harness = { state, api, resetSession, bookCard, downloadBook, readBook, closeReading, saveReading, toggleReadingFullscreen, updateFullscreenButton };`,
     context
   )
   return { ...context.harness, document, handlers, context }
 }
+
+test('Leitor | tela cheia usa o conteúdo e mantém o diálogo ao entrar e sair', async ({
+  assert,
+}) => {
+  const h = await harness(async () => {
+    throw new Error('Tela cheia não precisa consultar a API')
+  })
+  const dialog = h.document.querySelector('#reading-dialog')
+  const content = h.document.querySelector('#reading-content')
+  const button = h.document.querySelector('#reading-fullscreen')
+  dialog.open = true
+  dialog.requestFullscreen = () => {
+    throw new TypeError('Dialog elements are invalid')
+  }
+  content.requestFullscreen = async () => {
+    h.document.fullscreenElement = content
+  }
+  await h.toggleReadingFullscreen()
+  h.updateFullscreenButton()
+  assert.strictEqual(h.document.fullscreenElement, content)
+  assert.equal(button.getAttribute('aria-pressed'), 'true')
+  assert.equal(button.textContent, 'Sair da tela cheia')
+  assert.isTrue(dialog.open)
+  await h.toggleReadingFullscreen()
+  h.updateFullscreenButton()
+  assert.isNull(h.document.fullscreenElement)
+  assert.equal(button.getAttribute('aria-pressed'), 'false')
+  assert.isTrue(dialog.open)
+})
+
+test('Leitor | Escape sai da tela cheia e fechar a leitura encerra ambos', async ({ assert }) => {
+  const h = await harness(async () => {
+    throw new Error('Sem posição nova, não deve gravar progresso')
+  })
+  const dialog = h.document.querySelector('#reading-dialog')
+  const content = h.document.querySelector('#reading-content')
+  let destroyed = false
+  const session = { version: h.state.version, engine: { destroy: () => (destroyed = true) } }
+  h.state.reader = session
+  h.document.fullscreenElement = content
+  dialog.open = true
+  let prevented = false
+  dialog.listeners.get('cancel')({ preventDefault: () => (prevented = true) })
+  await new Promise(setImmediate)
+  assert.isTrue(prevented)
+  assert.isNull(h.document.fullscreenElement)
+  assert.isTrue(dialog.open)
+  assert.strictEqual(h.state.reader, session)
+  assert.isFalse(destroyed)
+  h.document.fullscreenElement = content
+  await h.closeReading()
+  assert.isNull(h.document.fullscreenElement)
+  assert.isFalse(dialog.open)
+  assert.isTrue(destroyed)
+})
+
+test('Leitor | rejeição de tela cheia preserva a leitura e explica a falha sem atribuí-la ao navegador', async ({
+  assert,
+}) => {
+  const h = await harness(async () => ({}))
+  const dialog = h.document.querySelector('#reading-dialog')
+  const content = h.document.querySelector('#reading-content')
+  const session = { location: { position: '3' } }
+  h.state.reader = session
+  dialog.open = true
+  content.requestFullscreen = async () => {
+    throw new TypeError('Rejeitado')
+  }
+  await h.toggleReadingFullscreen()
+  assert.isTrue(dialog.open)
+  assert.strictEqual(h.state.reader, session)
+  assert.isFalse(h.document.querySelector('#reading-error').hidden)
+  assert.equal(
+    h.document.querySelector('#reading-error').textContent,
+    'Não foi possível abrir a tela cheia. Tente novamente.'
+  )
+})
+
+test('Leitor | mudança de tela cheia não redimensiona uma sessão já encerrada', async ({
+  assert,
+}) => {
+  const h = await harness(async () => ({}))
+  let resized = false
+  h.state.reader = { engine: { resize: () => (resized = true) } }
+  h.updateFullscreenButton()
+  h.state.reader = null
+  await new Promise(setImmediate)
+  assert.isFalse(resized)
+})
 
 test('Leitor | 401 atual limpa dados pessoais e 401 antigo não apaga sessão nova', async ({
   assert,

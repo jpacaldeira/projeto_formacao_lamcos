@@ -89,44 +89,46 @@
       </section>
     </main>
     <dialog id="reading-dialog" aria-labelledby="reading-title">
-      <div class="toolbar">
-        <h2 id="reading-title">Leitura</h2>
-        <div class="actions">
-          <button id="reading-fullscreen" type="button" class="secondary" aria-pressed="false">
-            Tela cheia
-          </button>
-          <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
+      <div id="reading-content">
+        <div class="toolbar">
+          <h2 id="reading-title">Leitura</h2>
+          <div class="actions">
+            <button id="reading-fullscreen" type="button" class="secondary" aria-pressed="false">
+              Tela cheia
+            </button>
+            <button id="close-reading" type="button" class="secondary">Fechar leitura</button>
+          </div>
         </div>
+        <p class="muted">
+          Arquivo liberado por URL assinada de 5 minutos. O progresso é salvo durante a leitura e ao
+          fechar.
+        </p>
+        <p id="reading-status" role="status" aria-live="polite"></p>
+        <p id="reading-error" class="error" role="alert" hidden></p>
+        <div class="toolbar">
+          <button id="reading-previous" type="button">← Página anterior</button>
+          <span id="reading-position"></span>
+          <button id="reading-next" type="button">Próxima página →</button>
+        </div>
+        <form id="reading-page-form" class="toolbar" hidden>
+          <label
+            >Página<input
+              name="page"
+              id="reading-page"
+              type="number"
+              min="1"
+              step="1"
+              required /></label
+          ><button>Ir para página</button>
+        </form>
+        <label id="reading-chapter-label" hidden
+          >Capítulo<select id="reading-chapter"></select
+        ></label>
+        <div id="pdf-viewer" hidden>
+          <canvas id="pdf-canvas" aria-label="Página do livro PDF"></canvas>
+        </div>
+        <div id="epub-viewer" hidden></div>
       </div>
-      <p class="muted">
-        Arquivo liberado por URL assinada de 5 minutos. O progresso é salvo durante a leitura e ao
-        fechar.
-      </p>
-      <p id="reading-status" role="status" aria-live="polite"></p>
-      <p id="reading-error" class="error" role="alert" hidden></p>
-      <div class="toolbar">
-        <button id="reading-previous" type="button">← Página anterior</button>
-        <span id="reading-position"></span>
-        <button id="reading-next" type="button">Próxima página →</button>
-      </div>
-      <form id="reading-page-form" class="toolbar" hidden>
-        <label
-          >Página<input
-            name="page"
-            id="reading-page"
-            type="number"
-            min="1"
-            step="1"
-            required /></label
-        ><button>Ir para página</button>
-      </form>
-      <label id="reading-chapter-label" hidden
-        >Capítulo<select id="reading-chapter"></select
-      ></label>
-      <div id="pdf-viewer" hidden>
-        <canvas id="pdf-canvas" aria-label="Página do livro PDF"></canvas>
-      </div>
-      <div id="epub-viewer" hidden></div>
     </dialog>
   </body>
 </html>
