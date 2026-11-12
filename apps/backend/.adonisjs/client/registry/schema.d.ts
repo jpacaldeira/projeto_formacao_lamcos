@@ -840,6 +840,110 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/books_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
     }
   }
+  'users.index': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/users'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user_management').listUsersValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['index']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['index']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['index']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'users.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/users'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user_management').createUserValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').createUserValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['store']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['store']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'users.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/users/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'users.update': {
+    methods: ["PUT","PATCH"]
+    pattern: '/api/v1/users/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user_management').updateUserValidator)>|InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').updateUserValidator)>|InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['update']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['update']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'users.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/users/:id'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'user_avatars.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/users/:id/avatar'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'user_avatars.store': {
+    methods: ["POST"]
+    pattern: '/api/v1/users/:id/avatar'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user_management').userAvatarValidator)>|InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').userAvatarValidator)>|InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['store']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['store']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['store']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'user_avatars.destroy': {
+    methods: ["DELETE"]
+    pattern: '/api/v1/users/:id/avatar'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['destroy']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
   'auth.new_account.store': {
     methods: ["POST"]
     pattern: '/api/v1/auth/signup'
@@ -877,6 +981,32 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['show']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['show']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['show']>>>
+    }
+  }
+  'profile.profile.update': {
+    methods: ["PATCH"]
+    pattern: '/api/v1/account/profile'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user_management').updateProfileValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').updateProfileValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['update']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['update']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['update']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'profile.profile.password': {
+    methods: ["POST"]
+    pattern: '/api/v1/account/password'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/user_management').changePasswordValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').changePasswordValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['password']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['password']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['password']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
     }
   }
   'profile.access_tokens.destroy': {

@@ -1,0 +1,1677 @@
+diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index ca7ac7a..5c22624 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -392,6 +392,54 @@ const routes = {
+     tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"]],
+     types: placeholder as Registry['books.destroy']['types'],
+   },
++  'users.index': {
++    methods: ["GET","HEAD"],
++    pattern: '/api/v1/users',
++    tokens: [[0,"api"],[0,"v1"],[0,"users"]],
++    types: placeholder as Registry['users.index']['types'],
++  },
++  'users.store': {
++    methods: ["POST"],
++    pattern: '/api/v1/users',
++    tokens: [[0,"api"],[0,"v1"],[0,"users"]],
++    types: placeholder as Registry['users.store']['types'],
++  },
++  'users.show': {
++    methods: ["GET","HEAD"],
++    pattern: '/api/v1/users/:id',
++    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"]],
++    types: placeholder as Registry['users.show']['types'],
++  },
++  'users.update': {
++    methods: ["PUT","PATCH"],
++    pattern: '/api/v1/users/:id',
++    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"]],
++    types: placeholder as Registry['users.update']['types'],
++  },
++  'users.destroy': {
++    methods: ["DELETE"],
++    pattern: '/api/v1/users/:id',
++    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"]],
++    types: placeholder as Registry['users.destroy']['types'],
++  },
++  'user_avatars.show': {
++    methods: ["GET","HEAD"],
++    pattern: '/api/v1/users/:id/avatar',
++    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"],[0,"avatar"]],
++    types: placeholder as Registry['user_avatars.show']['types'],
++  },
++  'user_avatars.store': {
++    methods: ["POST"],
++    pattern: '/api/v1/users/:id/avatar',
++    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"],[0,"avatar"]],
++    types: placeholder as Registry['user_avatars.store']['types'],
++  },
++  'user_avatars.destroy': {
++    methods: ["DELETE"],
++    pattern: '/api/v1/users/:id/avatar',
++    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"],[0,"avatar"]],
++    types: placeholder as Registry['user_avatars.destroy']['types'],
++  },
+   'auth.new_account.store': {
+     methods: ["POST"],
+     pattern: '/api/v1/auth/signup',
+@@ -410,6 +458,18 @@ const routes = {
+     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"profile"]],
+     types: placeholder as Registry['profile.profile.show']['types'],
+   },
++  'profile.profile.update': {
++    methods: ["PATCH"],
++    pattern: '/api/v1/account/profile',
++    tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"profile"]],
++    types: placeholder as Registry['profile.profile.update']['types'],
++  },
++  'profile.profile.password': {
++    methods: ["POST"],
++    pattern: '/api/v1/account/password',
++    tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"password"]],
++    types: placeholder as Registry['profile.profile.password']['types'],
++  },
+   'profile.access_tokens.destroy': {
+     methods: ["POST"],
+     pattern: '/api/v1/account/logout',
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 13e1c5c..6a516fb 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -840,6 +840,110 @@ export interface Registry {
+       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/books_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+     }
+   }
++  'users.index': {
++    methods: ["GET","HEAD"]
++    pattern: '/api/v1/users'
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user_management').listUsersValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['index']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['index']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['index']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
++  'users.store': {
++    methods: ["POST"]
++    pattern: '/api/v1/users'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/user_management').createUserValidator)>>
++      paramsTuple: []
++      params: {}
++      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').createUserValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['store']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['store']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['store']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
++  'users.show': {
++    methods: ["GET","HEAD"]
++    pattern: '/api/v1/users/:id'
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['show']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
++  'users.update': {
++    methods: ["PUT","PATCH"]
++    pattern: '/api/v1/users/:id'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/user_management').updateUserValidator)>|InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').updateUserValidator)>|InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['update']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['update']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['update']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
++  'users.destroy': {
++    methods: ["DELETE"]
++    pattern: '/api/v1/users/:id'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/users_controller').default['destroy']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/users_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/users_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
++  'user_avatars.show': {
++    methods: ["GET","HEAD"]
++    pattern: '/api/v1/users/:id/avatar'
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['show']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
++  'user_avatars.store': {
++    methods: ["POST"]
++    pattern: '/api/v1/users/:id/avatar'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/user_management').userAvatarValidator)>|InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').userAvatarValidator)>|InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['store']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['store']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['store']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
++  'user_avatars.destroy': {
++    methods: ["DELETE"]
++    pattern: '/api/v1/users/:id/avatar'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['destroy']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
+   'auth.new_account.store': {
+     methods: ["POST"]
+     pattern: '/api/v1/auth/signup'
+@@ -879,6 +983,32 @@ export interface Registry {
+       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['show']>>>
+     }
+   }
++  'profile.profile.update': {
++    methods: ["PATCH"]
++    pattern: '/api/v1/account/profile'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/user_management').updateProfileValidator)>>
++      paramsTuple: []
++      params: {}
++      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').updateProfileValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['update']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['update']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['update']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
++  'profile.profile.password': {
++    methods: ["POST"]
++    pattern: '/api/v1/account/password'
++    types: {
++      body: ExtractBody<InferInput<(typeof import('#validators/user_management').changePasswordValidator)>>
++      paramsTuple: []
++      params: {}
++      query: ExtractQuery<InferInput<(typeof import('#validators/user_management').changePasswordValidator)>>
++      response: ExtractResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['password']>>>
++      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['password']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/profile_controller').default['password']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
++    }
++  }
+   'profile.access_tokens.destroy': {
+     methods: ["POST"]
+     pattern: '/api/v1/account/logout'
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index 6ddc1bf..37ae622 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -98,6 +98,18 @@ export interface ApiDefinition {
+     update: typeof routes['books.update']
+     destroy: typeof routes['books.destroy']
+   }
++  users: {
++    index: typeof routes['users.index']
++    store: typeof routes['users.store']
++    show: typeof routes['users.show']
++    update: typeof routes['users.update']
++    destroy: typeof routes['users.destroy']
++  }
++  userAvatars: {
++    show: typeof routes['user_avatars.show']
++    store: typeof routes['user_avatars.store']
++    destroy: typeof routes['user_avatars.destroy']
++  }
+   auth: {
+     newAccount: {
+       store: typeof routes['auth.new_account.store']
+@@ -109,6 +121,8 @@ export interface ApiDefinition {
+   profile: {
+     profile: {
+       show: typeof routes['profile.profile.show']
++      update: typeof routes['profile.profile.update']
++      password: typeof routes['profile.profile.password']
+     }
+     accessTokens: {
+       destroy: typeof routes['profile.access_tokens.destroy']
+diff --git a/apps/backend/.adonisjs/server/controllers.ts b/apps/backend/.adonisjs/server/controllers.ts
+index d0a39f8..26ebdbd 100644
+--- a/apps/backend/.adonisjs/server/controllers.ts
++++ b/apps/backend/.adonisjs/server/controllers.ts
+@@ -20,4 +20,6 @@ export const controllers = {
+   ReaderPanel: () => import('#controllers/reader_panel_controller'),
+   ReadingProgress: () => import('#controllers/reading_progress_controller'),
+   Reviews: () => import('#controllers/reviews_controller'),
++  UserAvatars: () => import('#controllers/user_avatars_controller'),
++  Users: () => import('#controllers/users_controller'),
+ }
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index c69ec35..729fc1c 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -68,9 +68,19 @@ export type ScannedRoutes = {
+     'books.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'users.index': { paramsTuple?: []; params?: {} }
++    'users.store': { paramsTuple?: []; params?: {} }
++    'users.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'users.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'user_avatars.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'user_avatars.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'user_avatars.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'auth.new_account.store': { paramsTuple?: []; params?: {} }
+     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
+     'profile.profile.show': { paramsTuple?: []; params?: {} }
++    'profile.profile.update': { paramsTuple?: []; params?: {} }
++    'profile.profile.password': { paramsTuple?: []; params?: {} }
+     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
+   }
+   GET: {
+@@ -106,6 +116,9 @@ export type ScannedRoutes = {
+     'categories.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.index': { paramsTuple?: []; params?: {} }
+     'books.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'users.index': { paramsTuple?: []; params?: {} }
++    'users.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'user_avatars.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'profile.profile.show': { paramsTuple?: []; params?: {} }
+   }
+   HEAD: {
+@@ -141,6 +154,9 @@ export type ScannedRoutes = {
+     'categories.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.index': { paramsTuple?: []; params?: {} }
+     'books.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'users.index': { paramsTuple?: []; params?: {} }
++    'users.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'user_avatars.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'profile.profile.show': { paramsTuple?: []; params?: {} }
+   }
+   POST: {
+@@ -161,8 +177,11 @@ export type ScannedRoutes = {
+     'book_media.cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'book_media.ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.store': { paramsTuple?: []; params?: {} }
++    'users.store': { paramsTuple?: []; params?: {} }
++    'user_avatars.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'auth.new_account.store': { paramsTuple?: []; params?: {} }
+     'auth.access_tokens.store': { paramsTuple?: []; params?: {} }
++    'profile.profile.password': { paramsTuple?: []; params?: {} }
+     'profile.access_tokens.destroy': { paramsTuple?: []; params?: {} }
+   }
+   PATCH: {
+@@ -171,6 +190,8 @@ export type ScannedRoutes = {
+     'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'users.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'profile.profile.update': { paramsTuple?: []; params?: {} }
+   }
+   DELETE: {
+     'reviews.destroy': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+@@ -181,6 +202,8 @@ export type ScannedRoutes = {
+     'book_media.remove_cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'book_media.remove_ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'users.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'user_avatars.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+   }
+   PUT: {
+     'reading_progress.save': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
+@@ -188,6 +211,7 @@ export type ScannedRoutes = {
+     'authors.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'books.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'users.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+   }
+ }
+ declare module '@adonisjs/core/types/http' {
+diff --git a/apps/backend/app/controllers/access_tokens_controller.ts b/apps/backend/app/controllers/access_tokens_controller.ts
+index ae24ec7..dbda7d9 100644
+--- a/apps/backend/app/controllers/access_tokens_controller.ts
++++ b/apps/backend/app/controllers/access_tokens_controller.ts
+@@ -1,17 +1,15 @@
+ import User from '#models/user'
++import UserService from '#services/user_service'
+ import { loginValidator } from '#validators/user'
+ import type { HttpContext } from '@adonisjs/core/http'
+ import UserTransformer from '#transformers/user_transformer'
+ 
+ export default class AccessTokensController {
+-  async store({ request, response, serialize }: HttpContext) {
++  async store({ request, serialize }: HttpContext) {
+     const { email, password } = await request.validateUsing(loginValidator)
+ 
+-    const user = await User.verifyCredentials(email, password)
+-    if (!user.isActive) {
+-      return response.forbidden({ code: 'ACCOUNT_INACTIVE', message: 'Esta conta está inativa.' })
+-    }
+-    const token = await User.accessTokens.create(user)
++    const verified = await User.verifyCredentials(email, password)
++    const { user, token } = await UserService.issueAccessToken(verified, password)
+ 
+     return serialize({
+       user: UserTransformer.transform(user),
+diff --git a/apps/backend/app/controllers/profile_controller.ts b/apps/backend/app/controllers/profile_controller.ts
+index 1fe82f2..8100a04 100644
+--- a/apps/backend/app/controllers/profile_controller.ts
++++ b/apps/backend/app/controllers/profile_controller.ts
+@@ -1,8 +1,23 @@
+ import UserTransformer from '#transformers/user_transformer'
++import UserService from '#services/user_service'
++import { updateProfileValidator, changePasswordValidator } from '#validators/user_management'
+ import type { HttpContext } from '@adonisjs/core/http'
+ 
+ export default class ProfileController {
+-  async show({ auth, serialize }: HttpContext) {
++  async show({ auth, response, serialize }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
+     return serialize(UserTransformer.transform(auth.getUserOrFail()))
+   }
++  async update({ auth, request, response, serialize }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
++    const data = await request.validateUsing(updateProfileValidator)
++    return serialize(
++      UserTransformer.transform(await UserService.updateProfile(auth.getUserOrFail().id, data))
++    )
++  }
++  async password({ auth, request, response }: HttpContext) {
++    const data = await request.validateUsing(changePasswordValidator)
++    await UserService.changePassword(auth.getUserOrFail().id, data.currentPassword, data.password)
++    return response.noContent()
++  }
+ }
+diff --git a/apps/backend/app/exceptions/handler.ts b/apps/backend/app/exceptions/handler.ts
+index 876349e..3de07c8 100644
+--- a/apps/backend/app/exceptions/handler.ts
++++ b/apps/backend/app/exceptions/handler.ts
+@@ -1,6 +1,7 @@
+ import app from '@adonisjs/core/services/app'
+ import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
+ import { errors } from '@vinejs/vine'
++import { UserError } from '#exceptions/user_error'
+ 
+ export default class HttpExceptionHandler extends ExceptionHandler {
+   /**
+@@ -21,6 +22,13 @@ export default class HttpExceptionHandler extends ExceptionHandler {
+         fields: error.messages,
+       })
+     }
++    if (error instanceof UserError) {
++      return ctx.response.status(error.status).send({
++        code: error.code,
++        message: error.message,
++        fields: error.fields,
++      })
++    }
+     // A consulta de unicidade do validator não elimina a corrida entre dois cadastros.
+     if (
+       typeof error === 'object' &&
+diff --git a/apps/backend/app/models/user.ts b/apps/backend/app/models/user.ts
+index a3447d4..e754e65 100644
+--- a/apps/backend/app/models/user.ts
++++ b/apps/backend/app/models/user.ts
+@@ -2,10 +2,12 @@ import { UserSchema } from '#database/schema'
+ import hash from '@adonisjs/core/services/hash'
+ import { compose } from '@adonisjs/core/helpers'
+ import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
+-import { type AccessToken, DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
++import type { AccessToken } from '@adonisjs/auth/access_tokens'
++import TransactionalAccessTokensProvider from '#services/transactional_access_tokens_provider'
+ 
+ export default class User extends compose(UserSchema, withAuthFinder(hash)) {
+-  static accessTokens = DbAccessTokensProvider.forModel(User, {
++  static accessTokens = new TransactionalAccessTokensProvider<typeof User>({
++    tokenableModel: User,
+     expiresIn: '7 days',
+   })
+   declare currentAccessToken?: AccessToken
+diff --git a/apps/backend/app/transformers/user_transformer.ts b/apps/backend/app/transformers/user_transformer.ts
+index 75c5135..e763917 100644
+--- a/apps/backend/app/transformers/user_transformer.ts
++++ b/apps/backend/app/transformers/user_transformer.ts
+@@ -3,15 +3,18 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
+ 
+ export default class UserTransformer extends BaseTransformer<User> {
+   toObject() {
+-    return this.pick(this.resource, [
+-      'id',
+-      'fullName',
+-      'email',
+-      'role',
+-      'isActive',
+-      'createdAt',
+-      'updatedAt',
+-      'initials',
+-    ])
++    return {
++      ...this.pick(this.resource, [
++        'id',
++        'fullName',
++        'email',
++        'role',
++        'isActive',
++        'createdAt',
++        'updatedAt',
++        'initials',
++      ]),
++      avatarUrl: this.resource.avatarPath ? `/api/v1/users/${this.resource.id}/avatar` : null,
++    }
+   }
+ }
+diff --git a/apps/backend/config/drive.ts b/apps/backend/config/drive.ts
+index d83f435..fad5215 100644
+--- a/apps/backend/config/drive.ts
++++ b/apps/backend/config/drive.ts
+@@ -18,6 +18,11 @@ const driveConfig = defineConfig({
+       routeBasePath: '/uploads/book-covers',
+       visibility: 'public',
+     }),
++    avatars: services.fs({
++      location: app.makePath('storage/avatars'),
++      serveFiles: false,
++      visibility: 'private',
++    }),
+     ebooks: services.fs({
+       location: app.makePath('storage/ebooks'),
+       serveFiles: false,
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index 76a1af5..e2dad01 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -281,8 +281,10 @@ export class ReviewSchema extends BaseModel {
+ }
+ 
+ export class UserSchema extends BaseModel {
+-  static $columns = ['createdAt', 'email', 'fullName', 'id', 'isActive', 'password', 'role', 'updatedAt'] as const
++  static $columns = ['avatarPath', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'password', 'role', 'updatedAt'] as const
+   $columns = UserSchema.$columns
++  @column()
++  declare avatarPath: string | null
+   @column.dateTime({ autoCreate: true })
+   declare createdAt: DateTime
+   @column()
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index e44f8ca..94e77c7 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -99,6 +99,22 @@ router
+       .use(middleware.auth())
+       .use(middleware.catalog())
+ 
++    const Users = () => import('#controllers/users_controller')
++    const UserAvatars = () => import('#controllers/user_avatars_controller')
++    router
++      .group(() => {
++        router.resource('users', Users).apiOnly()
++      })
++      .use(middleware.auth())
++      .use(middleware.role({ allow: ['admin'] }))
++    router
++      .group(() => {
++        router.get('users/:id/avatar', [UserAvatars, 'show'])
++        router.post('users/:id/avatar', [UserAvatars, 'store'])
++        router.delete('users/:id/avatar', [UserAvatars, 'destroy'])
++      })
++      .use(middleware.auth())
++
+     router
+       .group(() => {
+         router.post('signup', [controllers.NewAccount, 'store'])
+@@ -110,6 +126,8 @@ router
+     router
+       .group(() => {
+         router.get('profile', [controllers.Profile, 'show'])
++        router.patch('profile', [controllers.Profile, 'update'])
++        router.post('password', [controllers.Profile, 'password'])
+         router.post('logout', [controllers.AccessTokens, 'destroy'])
+       })
+       .prefix('account')
+--- /dev/null
++++ b/apps/backend/app/controllers/user_avatars_controller.ts
+@@ -0,0 +1,105 @@
++import { randomUUID } from 'node:crypto'
++import { open } from 'node:fs/promises'
++import { extname } from 'node:path'
++import type { HttpContext } from '@adonisjs/core/http'
++import type { MultipartFile } from '@adonisjs/core/bodyparser'
++import drive from '@adonisjs/drive/services/main'
++import UserService from '#services/user_service'
++import UserTransformer from '#transformers/user_transformer'
++import { UserError } from '#exceptions/user_error'
++import { userIdValidator, userAvatarValidator } from '#validators/user_management'
++
++async function extension(file: MultipartFile) {
++  if (!file.tmpPath) return null
++  const handle = await open(file.tmpPath, 'r')
++  const header = Buffer.alloc(12)
++  let bytes: Buffer
++  try {
++    const result = await handle.read(header, 0, header.length, 0)
++    bytes = header.subarray(0, result.bytesRead)
++  } finally {
++    await handle.close()
++  }
++  const ext = extname(file.clientName).slice(1).toLowerCase()
++  if (ext === 'png' && bytes.subarray(0, 8).equals(Buffer.from('89504e470d0a1a0a', 'hex')))
++    return 'png'
++  if (['jpg', 'jpeg'].includes(ext) && bytes.subarray(0, 3).equals(Buffer.from('ffd8ff', 'hex')))
++    return 'jpg'
++  if (
++    ext === 'webp' &&
++    bytes.toString('ascii', 0, 4) === 'RIFF' &&
++    bytes.toString('ascii', 8, 12) === 'WEBP'
++  )
++    return 'webp'
++  return null
++}
++
++export default class UserAvatarsController {
++  async show({ params, request, response, auth }: HttpContext) {
++    response
++      .header('Cache-Control', 'private, no-store')
++      .header('X-Content-Type-Options', 'nosniff')
++    const { id } = await userIdValidator.validate(params)
++    const user = await UserService.avatarOwner(auth.getUserOrFail().id, id)
++    const disk = drive.use('avatars')
++    if (!user.avatarPath || !(await disk.exists(user.avatarPath))) return this.missing(response)
++    const type = {
++      '.jpg': 'image/jpeg',
++      '.jpeg': 'image/jpeg',
++      '.png': 'image/png',
++      '.webp': 'image/webp',
++    }[extname(user.avatarPath)]
++    if (!type) return this.missing(response)
++    const metadata = await disk.getMetaData(user.avatarPath)
++    response.header('Content-Type', type).header('Content-Length', String(metadata.contentLength))
++    return request.method() === 'HEAD'
++      ? response.send(null)
++      : response.stream(await disk.getStream(user.avatarPath))
++  }
++  async store({ params, request, response, auth, serialize, logger }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
++    const { id } = await userIdValidator.validate(params)
++    const actorId = auth.getUserOrFail().id
++    await UserService.avatarOwner(actorId, id)
++    const { avatar } = await request.validateUsing(userAvatarValidator)
++    const ext = await extension(avatar)
++    if (!ext)
++      throw new UserError(
++        'INVALID_USER_AVATAR',
++        'O conteúdo da imagem não corresponde ao formato permitido.',
++        422
++      )
++    const key = `${randomUUID()}.${ext}`
++    let result
++    try {
++      await avatar.moveToDisk(key, 'avatars')
++      result = await UserService.setAvatar(actorId, id, key)
++    } catch (error) {
++      await this.cleanup(key, logger)
++      throw error
++    }
++    await this.cleanup(result.previousPath, logger)
++    return serialize(UserTransformer.transform(result.user))
++  }
++  async destroy({ params, response, auth, logger }: HttpContext) {
++    const { id } = await userIdValidator.validate(params)
++    const result = await UserService.setAvatar(auth.getUserOrFail().id, id, null)
++    await this.cleanup(result.previousPath, logger)
++    return response.noContent()
++  }
++  private missing(response: HttpContext['response']) {
++    return response.notFound({
++      code: 'USER_AVATAR_NOT_FOUND',
++      message: 'Avatar não encontrado.',
++      fields: [],
++    })
++  }
++  private async cleanup(key: string | null, logger: HttpContext['logger']) {
++    if (!key) return
++    try {
++      await drive.use('avatars').delete(key)
++    } catch (error) {
++      logger.warn({ err: error }, 'Não foi possível concluir a limpeza de um avatar.')
++    }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/controllers/users_controller.ts
+@@ -0,0 +1,61 @@
++import type { HttpContext } from '@adonisjs/core/http'
++import User from '#models/user'
++import UserService from '#services/user_service'
++import UserTransformer from '#transformers/user_transformer'
++import {
++  createUserValidator,
++  updateUserValidator,
++  listUsersValidator,
++  userIdValidator,
++} from '#validators/user_management'
++
++export default class UsersController {
++  async index({ request, response, serialize }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
++    const filters = await request.validateUsing(listUsersValidator)
++    const query = User.query().orderBy('id', 'desc')
++    if (filters.role) query.where('role', filters.role)
++    if (filters.isActive !== undefined) query.where('is_active', filters.isActive)
++    if (filters.search) {
++      const text = `%${filters.search.replace(/[\\%_]/g, '\\$&')}%`
++      query.where((builder) => builder.whereILike('full_name', text).orWhereILike('email', text))
++    }
++    const users = await query.paginate(filters.page ?? 1, filters.perPage ?? 20)
++    const qs = { ...filters }
++    delete qs.page
++    users.baseUrl('/api/v1/users')
++    users.queryString({ ...qs, perPage: filters.perPage ?? 20 })
++    return serialize(UserTransformer.paginate(users.all(), users.getMeta()))
++  }
++  async show({ params, response, serialize }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
++    const { id } = await userIdValidator.validate(params)
++    const user = await User.find(id)
++    if (!user)
++      return response.notFound({
++        code: 'USER_NOT_FOUND',
++        message: 'Usuário não encontrado.',
++        fields: [],
++      })
++    return serialize(UserTransformer.transform(user))
++  }
++  async store({ request, response, auth, serialize }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
++    const data = await request.validateUsing(createUserValidator)
++    const user = await UserService.create(auth.getUserOrFail().id, data)
++    return response.created(await serialize(UserTransformer.transform(user)))
++  }
++  async update({ params, request, response, auth, serialize }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
++    const { id } = await userIdValidator.validate(params)
++    const data = await request.validateUsing(updateUserValidator)
++    return serialize(
++      UserTransformer.transform(await UserService.update(auth.getUserOrFail().id, id, data))
++    )
++  }
++  async destroy({ params, response, auth }: HttpContext) {
++    const { id } = await userIdValidator.validate(params)
++    await UserService.update(auth.getUserOrFail().id, id, { isActive: false })
++    return response.noContent()
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/exceptions/user_error.ts
+@@ -0,0 +1,11 @@
++export class UserError extends Error {
++  constructor(
++    readonly code: string,
++    message: string,
++    readonly status: 403 | 404 | 409 | 422 = 409,
++    readonly fields: { field: string; rule: string }[] = []
++  ) {
++    super(message)
++    this.name = 'UserError'
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/services/transactional_access_tokens_provider.ts
+@@ -0,0 +1,24 @@
++import { DbAccessTokensProvider } from '@adonisjs/auth/access_tokens'
++import type { DbAccessTokensProviderOptions } from '@adonisjs/auth/types/access_tokens'
++import type { LucidModel } from '@adonisjs/lucid/types/model'
++import type { QueryClientContract, TransactionClientContract } from '@adonisjs/lucid/types/database'
++
++/** Um provider por transação, sem alterar o provider compartilhado entre requisições. */
++export default class TransactionalAccessTokensProvider<
++  T extends LucidModel,
++> extends DbAccessTokensProvider<T> {
++  constructor(
++    options: DbAccessTokensProviderOptions<T>,
++    private readonly transactionClient?: TransactionClientContract
++  ) {
++    super(options)
++  }
++
++  usingTransaction(trx: TransactionClientContract) {
++    return new TransactionalAccessTokensProvider<T>(this.options, trx)
++  }
++
++  protected async getDb(): Promise<QueryClientContract> {
++    return this.transactionClient ?? super.getDb()
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/services/user_service.ts
+@@ -0,0 +1,205 @@
++import User from '#models/user'
++import { UserError } from '#exceptions/user_error'
++import { recordAudit } from '#services/audit_service'
++import db from '@adonisjs/lucid/services/db'
++import { errors as authErrors } from '@adonisjs/auth'
++import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
++import type { Infer } from '@vinejs/vine/types'
++import type {
++  createUserValidator,
++  updateUserValidator,
++  updateProfileValidator,
++} from '#validators/user_management'
++
++type Trx = TransactionClientContract
++function snapshot(user: User) {
++  // Lista explícita: nunca registrar senha, hash, token ou chave privada de arquivo.
++  return {
++    id: user.id,
++    fullName: user.fullName,
++    email: user.email,
++    role: user.role,
++    isActive: user.isActive,
++    hasAvatar: Boolean(user.avatarPath),
++    createdAt: user.createdAt.toISO(),
++    updatedAt: user.updatedAt?.toISO() ?? null,
++  }
++}
++function missing(): never {
++  throw new UserError('USER_NOT_FOUND', 'Usuário não encontrado.', 404)
++}
++async function lockUsers(trx: Trx, actorId: number, targetId = actorId) {
++  const ids = [...new Set([actorId, targetId])].sort((a, b) => a - b)
++  // Ordem global de IDs e NO KEY UPDATE: compatível com KEY SHARE das FKs de auditoria.
++  await trx.rawQuery(
++    `SELECT id FROM users WHERE id IN (${ids.map(() => '?').join(',')}) ORDER BY id FOR NO KEY UPDATE`,
++    ids
++  )
++  const users = await User.query({ client: trx }).whereIn('id', ids)
++  const actor = users.find((user) => user.id === actorId)
++  if (!actor?.isActive) throw new UserError('ACCOUNT_INACTIVE', 'Esta conta está inativa.', 403)
++  return { actor, target: users.find((user) => user.id === targetId) }
++}
++function requireAdmin(user: User) {
++  if (user.role !== 'admin')
++    throw new UserError(
++      'USER_ADMIN_REQUIRED',
++      'Somente administradores podem gerenciar usuários.',
++      403
++    )
++}
++function requireAvatarAccess(actor: User, targetId: number) {
++  if (actor.id !== targetId && actor.role !== 'admin') return missing()
++}
++async function revokeTokens(trx: Trx, userId: number) {
++  await trx.from('auth_access_tokens').where('tokenable_id', userId).delete()
++}
++async function audit(
++  trx: Trx,
++  actorId: number,
++  user: User,
++  oldValues: Record<string, unknown> | null,
++  extra = {}
++) {
++  await recordAudit(trx, {
++    userId: actorId,
++    action: oldValues ? 'update' : 'create',
++    entityType: 'users',
++    entityId: user.id,
++    oldValues,
++    newValues: { ...snapshot(user), ...extra },
++  })
++}
++async function requirePassword(user: User, currentPassword?: string) {
++  if (!currentPassword)
++    throw new UserError('CURRENT_PASSWORD_REQUIRED', 'Informe sua senha atual.', 422, [
++      { field: 'currentPassword', rule: 'required' },
++    ])
++  if (!(await user.verifyPassword(currentPassword)))
++    throw new UserError('INVALID_CURRENT_PASSWORD', 'A senha atual não confere.', 422, [
++      { field: 'currentPassword', rule: 'invalid' },
++    ])
++}
++
++export default class UserService {
++  static async issueAccessToken(verified: User, password: string) {
++    return db.transaction(async (trx) => {
++      const { actor } = await lockUsers(trx, verified.id)
++      if (
++        actor.email !== verified.email ||
++        (actor.password !== verified.password && !(await actor.verifyPassword(password)))
++      ) {
++        throw new authErrors.E_INVALID_CREDENTIALS('Invalid user credentials')
++      }
++      // Token e lock usam a mesma conexão: commit atômico e sem esgotar o pool.
++      // A política/expiração continua definida em User.accessTokens.
++      const token = await User.accessTokens.usingTransaction(trx).create(actor)
++      return { user: actor, token }
++    })
++  }
++
++  static async create(actorId: number, data: Infer<typeof createUserValidator>) {
++    return db.transaction(async (trx) => {
++      const { actor } = await lockUsers(trx, actorId)
++      requireAdmin(actor)
++      const user = await User.create(
++        {
++          fullName: data.fullName,
++          email: data.email,
++          password: data.password,
++          role: data.role ?? 'reader',
++          isActive: data.isActive ?? true,
++          avatarPath: null,
++        },
++        { client: trx }
++      )
++      await audit(trx, actor.id, user, null)
++      return user
++    })
++  }
++
++  static async update(actorId: number, id: number, data: Infer<typeof updateUserValidator>) {
++    if (Object.keys(data).length === 0)
++      throw new UserError('EMPTY_USER_UPDATE', 'Envie ao menos um campo para alterar.', 422)
++    return db.transaction(async (trx) => {
++      const { actor, target } = await lockUsers(trx, actorId, id)
++      requireAdmin(actor)
++      if (!target) return missing()
++      if (
++        actor.id === id &&
++        ((data.role !== undefined && data.role !== actor.role) || data.isActive === false)
++      ) {
++        throw new UserError(
++          'USER_SELF_ACCESS_CHANGE',
++          'Um administrador não pode remover o próprio acesso. Use outro administrador.'
++        )
++      }
++      const old = snapshot(target)
++      target.merge(data)
++      await target.save()
++      if (
++        old.role !== target.role ||
++        old.email !== target.email ||
++        old.isActive !== target.isActive ||
++        !target.isActive
++      )
++        await revokeTokens(trx, id)
++      await audit(trx, actor.id, target, old)
++      return target
++    })
++  }
++
++  static async updateProfile(id: number, data: Infer<typeof updateProfileValidator>) {
++    if (data.fullName === undefined && data.email === undefined)
++      throw new UserError('EMPTY_PROFILE_UPDATE', 'Envie nome ou e-mail para alterar.', 422)
++    return db.transaction(async (trx) => {
++      const { actor } = await lockUsers(trx, id)
++      const old = snapshot(actor)
++      if (data.email !== undefined && data.email !== actor.email)
++        await requirePassword(actor, data.currentPassword)
++      actor.merge({
++        ...(data.fullName !== undefined ? { fullName: data.fullName } : {}),
++        ...(data.email !== undefined ? { email: data.email } : {}),
++      })
++      await actor.save()
++      if (old.email !== actor.email) await revokeTokens(trx, id)
++      await audit(trx, id, actor, old)
++      return actor
++    })
++  }
++
++  static async changePassword(id: number, currentPassword: string, password: string) {
++    return db.transaction(async (trx) => {
++      const { actor } = await lockUsers(trx, id)
++      await requirePassword(actor, currentPassword)
++      const old = snapshot(actor)
++      actor.password = password
++      await actor.save()
++      await revokeTokens(trx, id)
++      await audit(trx, id, actor, old, { passwordChanged: true })
++    })
++  }
++
++  static async avatarOwner(actorId: number, id: number) {
++    const actor = await User.find(actorId)
++    if (!actor?.isActive) throw new UserError('ACCOUNT_INACTIVE', 'Esta conta está inativa.', 403)
++    requireAvatarAccess(actor, id)
++    const target = actorId === id ? actor : await User.find(id)
++    return target ?? missing()
++  }
++
++  static async setAvatar(actorId: number, id: number, key: string | null) {
++    return db.transaction(async (trx) => {
++      const { actor, target } = await lockUsers(trx, actorId, id)
++      requireAvatarAccess(actor, id)
++      if (!target) return missing()
++      const previousPath = target.avatarPath
++      if (previousPath === key) return { user: target, previousPath: null }
++      const old = snapshot(target)
++      target.avatarPath = key
++      await target.save()
++      await audit(trx, actor.id, target, old, { avatarChanged: true })
++      return { user: target, previousPath }
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/validators/user_management.ts
+@@ -0,0 +1,57 @@
++import vine from '@vinejs/vine'
++
++export const USER_ROLES = ['admin', 'editor', 'support', 'reader'] as const
++const id = () => vine.number().min(1).max(2_147_483_647).withoutDecimals()
++const name = () => vine.string().trim().minLength(1).maxLength(255)
++const email = () => vine.string().email().maxLength(254)
++const password = () => vine.string().minLength(8).maxLength(32)
++
++export const userIdValidator = vine.create({ id: id() })
++export const listUsersValidator = vine.create({
++  page: id().optional(),
++  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
++  search: vine.string().trim().maxLength(255).optional(),
++  role: vine.enum(USER_ROLES).optional(),
++  isActive: vine.boolean().optional(),
++})
++export const createUserValidator = vine.create({
++  fullName: name(),
++  email: email(),
++  password: password(),
++  passwordConfirmation: password().sameAs('password'),
++  role: vine.enum(USER_ROLES).optional(),
++  isActive: vine.boolean().optional(),
++})
++export const updateUserValidator = vine.create({
++  fullName: name()
++    .optional()
++    .requiredWhen((field) => field.value !== undefined),
++  email: email()
++    .optional()
++    .requiredWhen((field) => field.value !== undefined),
++  role: vine
++    .enum(USER_ROLES)
++    .optional()
++    .requiredWhen((field) => field.value !== undefined),
++  isActive: vine
++    .boolean()
++    .optional()
++    .requiredWhen((field) => field.value !== undefined),
++})
++export const updateProfileValidator = vine.create({
++  fullName: name()
++    .optional()
++    .requiredWhen((field) => field.value !== undefined),
++  email: email()
++    .optional()
++    .requiredWhen((field) => field.value !== undefined),
++  currentPassword: vine.string().maxLength(32).optional(),
++})
++export const changePasswordValidator = vine.create({
++  currentPassword: vine.string().maxLength(32),
++  password: password(),
++  passwordConfirmation: password().sameAs('password'),
++})
++export const userAvatarValidator = vine.create({
++  avatar: vine.file({ size: '2mb', extnames: ['jpg', 'jpeg', 'png', 'webp'] }),
++})
+--- /dev/null
++++ b/apps/backend/database/migrations/1794427200000_add_avatar_to_users_table.ts
+@@ -0,0 +1,15 @@
++import { BaseSchema } from '@adonisjs/lucid/schema'
++
++export default class extends BaseSchema {
++  async up() {
++    this.schema.alterTable('users', (table) => {
++      table.string('avatar_path', 500).nullable()
++    })
++  }
++
++  async down() {
++    this.schema.alterTable('users', (table) => {
++      table.dropColumn('avatar_path')
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/tests/functional/users.spec.ts
+@@ -0,0 +1,532 @@
++import { randomUUID } from 'node:crypto'
++import { mock } from 'node:test'
++import { test } from '@japa/runner'
++import User from '#models/user'
++import Order from '#models/order'
++import Book from '#models/book'
++import License from '#models/license'
++import db from '@adonisjs/lucid/services/db'
++import drive from '@adonisjs/drive/services/main'
++import { truncateDatabase } from '../helpers/database.js'
++
++const base: string = '/api/v1/users'
++const password = 'SenhaUsuarios123!'
++const png = Buffer.from(
++  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6xR8AAAAASUVORK5CYII=',
++  'base64'
++)
++function input() {
++  return {
++    fullName: 'Pessoa nova',
++    email: `${randomUUID()}@livraria.test`,
++    password,
++    passwordConfirmation: password,
++  }
++}
++async function user(role: User['role'] = 'reader') {
++  const data = input()
++  return User.create({ fullName: data.fullName, email: data.email, password, role, isActive: true })
++}
++async function token(owner: User) {
++  const access = await User.accessTokens.create(owner)
++  return access.value!.release()
++}
++
++async function expectStatus(
++  request: PromiseLike<{ assertStatus: (status: number) => void }>,
++  status: number
++) {
++  const response = await request
++  response.assertStatus(status)
++}
++function userPayload(response: { body: () => unknown }) {
++  return (response.body() as { data: { id: number } }).data
++}
++function userPage(response: { body: () => unknown }) {
++  return (response.body() as { data: { id: number }[] }).data
++}
++
++test.group('Usuários | gestão e conta própria', (group) => {
++  group.each.setup(() => truncateDatabase())
++
++  test('exige autenticação e somente admin gerencia contas', async ({ client }) => {
++    await expectStatus(client.get(base), 401)
++    const target = await user()
++    for (const role of ['reader', 'editor', 'support'] as const) {
++      const actor = await user(role)
++      await expectStatus(client.get(base).loginAs(actor), 403)
++      await expectStatus(client.get(`${base}/${target.id}`).loginAs(actor), 403)
++      await expectStatus(client.post(base).loginAs(actor).json(input()), 403)
++      await expectStatus(
++        client.patch(`${base}/${target.id}`).loginAs(actor).json({ role: 'admin' }),
++        403
++      )
++      await expectStatus(client.delete(`${base}/${target.id}`).loginAs(actor), 403)
++    }
++  })
++
++  test('admin cadastra os quatro perfis sem vazar senha ou emitir token', async ({
++    client,
++    assert,
++  }) => {
++    const admin = await user('admin')
++    for (const role of ['admin', 'editor', 'support', 'reader'] as const) {
++      const payload = { ...input(), role, avatarPath: '../../nao-permitido' }
++      const created = await client.post(base).loginAs(admin).json(payload)
++      created.assertStatus(201)
++      created.assertBodyContains({ data: { role, isActive: true, avatarUrl: null } })
++      assert.notProperty(userPayload(created), 'password')
++      assert.notProperty(userPayload(created), 'avatarPath')
++      assert.notProperty(userPayload(created), 'token')
++      const saved = await User.findOrFail(userPayload(created).id)
++      assert.isTrue(await saved.verifyPassword(password))
++      const audit = await db
++        .from('audit_logs')
++        .where({ entity_type: 'users', entity_id: saved.id })
++        .firstOrFail()
++      assert.equal(audit.user_id, admin.id)
++      assert.notProperty(audit.new_values, 'password')
++      assert.isEmpty(await db.from('auth_access_tokens').where('tokenable_id', saved.id))
++    }
++  })
++
++  test('lista, filtra e consulta sem dar dados de gestão a leitores', async ({
++    client,
++    assert,
++  }) => {
++    const admin = await user('admin')
++    const target = await user('support')
++    const response = await client
++      .get(base)
++      .loginAs(admin)
++      .qs({ role: 'support', search: target.email, perPage: 1 })
++    response.assertStatus(200)
++    assert.lengthOf(userPage(response), 1)
++    assert.equal(userPage(response)[0].id, target.id)
++    await expectStatus(client.get(`${base}/${target.id}`).loginAs(admin), 200)
++    await expectStatus(client.get(`${base}/2147483647`).loginAs(admin), 404)
++    await expectStatus(client.get(`${base}/abc`).loginAs(admin), 422)
++    await expectStatus(client.get(base).loginAs(admin).qs({ perPage: 101 }), 422)
++  })
++
++  test('inativa e reativa preservando pedidos/licenças sem reviver tokens', async ({
++    client,
++    assert,
++  }) => {
++    const admin = await user('admin')
++    const target = await user()
++    const access = await token(target)
++    const book = await Book.create({
++      title: 'Histórico',
++      synopsis: 'Teste',
++      language: 'pt',
++      pageCount: 1,
++      publicationYear: 2020,
++      publisher: 'Teste',
++      price: '0.00',
++      status: 'draft',
++    })
++    const order = await Order.create({
++      orderNumber: randomUUID().slice(0, 24),
++      userId: target.id,
++      status: 'pending',
++      paymentMethod: 'pix',
++      totalAmount: '0.00',
++      refundReason: null,
++    })
++    const license = await License.create({
++      userId: target.id,
++      bookId: book.id,
++      origin: 'courtesy',
++      orderId: null,
++      status: 'active',
++      grantedAt: book.createdAt,
++      revokedAt: null,
++      accessVersion: 1,
++    })
++    await expectStatus(client.delete(`${base}/${target.id}`).loginAs(admin), 204)
++    await target.refresh()
++    assert.isFalse(target.isActive)
++    assert.isNotNull(await Order.find(order.id))
++    assert.isNotNull(await License.find(license.id))
++    await expectStatus(
++      client.get('/api/v1/account/profile').header('Authorization', `Bearer ${access}`),
++      401
++    )
++    await expectStatus(
++      client.patch(`${base}/${target.id}`).loginAs(admin).json({ isActive: true }),
++      200
++    )
++    await expectStatus(
++      client.get('/api/v1/account/profile').header('Authorization', `Bearer ${access}`),
++      401
++    )
++  })
++
++  test('impede mudança do próprio papel ou auto-inativação administrativa', async ({
++    client,
++    assert,
++  }) => {
++    const admin = await user('admin')
++    for (const patch of [{ role: 'reader' }, { isActive: false }]) {
++      await expectStatus(client.patch(`${base}/${admin.id}`).loginAs(admin).json(patch), 409)
++    }
++    await expectStatus(client.delete(`${base}/${admin.id}`).loginAs(admin), 409)
++    await admin.refresh()
++    assert.equal(admin.role, 'admin')
++    assert.isTrue(admin.isActive)
++  })
++
++  test('dois admins concorrentes não removem todo acesso administrativo', async ({
++    client,
++    assert,
++  }) => {
++    const first = await user('admin')
++    const second = await user('admin')
++    const responses = await Promise.all([
++      client.patch(`${base}/${second.id}`).loginAs(first).json({ role: 'reader' }),
++      client.patch(`${base}/${first.id}`).loginAs(second).json({ role: 'reader' }),
++    ])
++    assert.deepEqual(responses.map((response) => response.status()).sort(), [200, 403])
++    const remaining = await User.query().where({ role: 'admin', isActive: true })
++    assert.lengthOf(remaining, 1)
++  })
++
++  test('conta própria altera nome mas não papel/status; e-mail exige senha atual', async ({
++    client,
++    assert,
++  }) => {
++    const owner = await user()
++    const payload = { fullName: 'Nome próprio', role: 'admin', isActive: false }
++    const changed = await client.patch('/api/v1/account/profile').loginAs(owner).json(payload)
++    changed.assertStatus(200)
++    changed.assertBodyContains({
++      data: { fullName: 'Nome próprio', role: 'reader', isActive: true },
++    })
++    const email = `${randomUUID()}@livraria.test`
++    await expectStatus(client.patch('/api/v1/account/profile').loginAs(owner).json({ email }), 422)
++    await expectStatus(
++      client
++        .patch('/api/v1/account/profile')
++        .loginAs(owner)
++        .json({ email, currentPassword: 'errada' }),
++      422
++    )
++    await expectStatus(
++      client
++        .patch('/api/v1/account/profile')
++        .loginAs(owner)
++        .json({ email, currentPassword: password }),
++      200
++    )
++    await owner.refresh()
++    assert.equal(owner.email, email)
++    await expectStatus(client.patch('/api/v1/account/profile').loginAs(owner).json({}), 422)
++  })
++
++  test('troca de senha exige a atual, revoga tokens e não registra credenciais', async ({
++    client,
++    assert,
++  }) => {
++    const owner = await user()
++    const access = await token(owner)
++    const next = 'SenhaNovaUsuarios123!'
++    await expectStatus(
++      client
++        .post('/api/v1/account/password')
++        .header('Authorization', `Bearer ${access}`)
++        .json({ currentPassword: 'errada', password: next, passwordConfirmation: next }),
++      422
++    )
++    await expectStatus(
++      client
++        .post('/api/v1/account/password')
++        .header('Authorization', `Bearer ${access}`)
++        .json({ currentPassword: password, password: next, passwordConfirmation: next }),
++      204
++    )
++    await owner.refresh()
++    assert.isTrue(await owner.verifyPassword(next))
++    assert.isFalse(await owner.verifyPassword(password))
++    await expectStatus(
++      client.get('/api/v1/account/profile').header('Authorization', `Bearer ${access}`),
++      401
++    )
++    for (const audit of await db
++      .from('audit_logs')
++      .where({ entity_type: 'users', entity_id: owner.id })) {
++      for (const values of [audit.old_values, audit.new_values]) {
++        if (values) {
++          assert.notProperty(values, 'password')
++          assert.notProperty(values, 'currentPassword')
++        }
++      }
++    }
++  })
++
++  test('unicidade e validação não deixam alteração parcial', async ({ client, assert }) => {
++    const admin = await user('admin')
++    const target = await user()
++    await expectStatus(
++      client
++        .post(base)
++        .loginAs(admin)
++        .json({ ...input(), email: target.email }),
++      422
++    )
++    await expectStatus(
++      client
++        .post(base)
++        .loginAs(admin)
++        .json({ ...input(), fullName: 'a'.repeat(256) }),
++      422
++    )
++    await expectStatus(
++      client.patch(`${base}/${target.id}`).loginAs(admin).json({ email: admin.email }),
++      422
++    )
++    await expectStatus(client.patch(`${base}/${target.id}`).loginAs(admin).json({}), 422)
++    await target.refresh()
++    assert.notEqual(target.email, admin.email)
++  })
++
++  test('falha da auditoria reverte criação, papel e revogação de token', async ({
++    client,
++    assert,
++  }) => {
++    const admin = await user('admin')
++    const target = await user()
++    const access = await token(target)
++    const data = input()
++    await db.rawQuery(
++      "ALTER TABLE audit_logs ADD CONSTRAINT users_test_audit_failure CHECK (entity_type <> 'users') NOT VALID"
++    )
++    try {
++      await expectStatus(client.post(base).loginAs(admin).json(data), 500)
++      assert.isNull(await User.findBy('email', data.email))
++      await expectStatus(
++        client.patch(`${base}/${target.id}`).loginAs(admin).json({ role: 'support' }),
++        500
++      )
++      await target.refresh()
++      assert.equal(target.role, 'reader')
++      await expectStatus(
++        client.get('/api/v1/account/profile').header('Authorization', `Bearer ${access}`),
++        200
++      )
++    } finally {
++      await db.rawQuery('ALTER TABLE audit_logs DROP CONSTRAINT users_test_audit_failure')
++    }
++  })
++
++  test('avatar privado permite dono/admin, substitui e limpa arquivos', async ({
++    client,
++    assert,
++  }) => {
++    const owner = await user()
++    const admin = await user('admin')
++    const other = await user('editor')
++    const keys: string[] = []
++    try {
++      const created = await client
++        .post(`${base}/${owner.id}/avatar`)
++        .loginAs(owner)
++        .file('avatar', png, { filename: 'foto.png' })
++      created.assertStatus(200)
++      await owner.refresh()
++      keys.push(owner.avatarPath!)
++      assert.notProperty(userPayload(created), 'avatarPath')
++      assert.equal(
++        (created.body() as { data: { avatarUrl: string } }).data.avatarUrl,
++        `${base}/${owner.id}/avatar`
++      )
++      await expectStatus(
++        client
++          .get((created.body() as { data: { avatarUrl: string } }).data.avatarUrl)
++          .loginAs(owner),
++        200
++      )
++      const image = await client
++        .get((created.body() as { data: { avatarUrl: string } }).data.avatarUrl)
++        .loginAs(admin)
++      image.assertStatus(200)
++      image.assertHeader('content-type', 'image/png')
++      image.assertHeader('cache-control', 'private, no-store')
++      await expectStatus(
++        client
++          .get((created.body() as { data: { avatarUrl: string } }).data.avatarUrl)
++          .loginAs(other),
++        404
++      )
++      await expectStatus(client.get(`/uploads/avatars/${keys[0]}`), 404)
++      await expectStatus(
++        client
++          .post(`${base}/${owner.id}/avatar`)
++          .loginAs(other)
++          .file('avatar', png, { filename: 'foto.png' }),
++        404
++      )
++      await expectStatus(
++        client
++          .post(`${base}/${owner.id}/avatar`)
++          .loginAs(admin)
++          .file('avatar', png, { filename: 'nova.png' }),
++        200
++      )
++      await owner.refresh()
++      keys.push(owner.avatarPath!)
++      assert.isFalse(await drive.use('avatars').exists(keys[0]))
++      await expectStatus(client.delete(`${base}/${owner.id}/avatar`).loginAs(owner), 204)
++      assert.isFalse(await drive.use('avatars').exists(keys[1]))
++      await expectStatus(client.get(`${base}/${owner.id}/avatar`).loginAs(owner), 404)
++    } finally {
++      for (const key of keys) await drive.use('avatars').delete(key)
++    }
++  })
++
++  test('mudança de papel revoga tokens e não aceita senha/chave de arquivo no PATCH', async ({
++    client,
++    assert,
++  }) => {
++    const admin = await user('admin')
++    const target = await user()
++    const access = await token(target)
++    const payload = {
++      role: 'support',
++      fullName: 'Atendimento',
++      password: 'nao-permitida',
++      avatarPath: '../../interno',
++    }
++    await expectStatus(client.patch(`${base}/${target.id}`).loginAs(admin).json(payload), 200)
++    await target.refresh()
++    assert.equal(target.role, 'support')
++    assert.isTrue(await target.verifyPassword(password))
++    assert.isNull(target.avatarPath)
++    await expectStatus(
++      client.get('/api/v1/account/profile').header('Authorization', `Bearer ${access}`),
++      401
++    )
++  })
++
++  test('falha na auditoria do avatar preserva o anterior e limpa o novo', async ({
++    client,
++    assert,
++  }) => {
++    using fake = drive.fake('avatars')
++    const owner = await user()
++    const url = `${base}/${owner.id}/avatar`
++    await expectStatus(
++      client.post(url).loginAs(owner).file('avatar', png, { filename: 'original.png' }),
++      200
++    )
++    await owner.refresh()
++    const original = owner.avatarPath!
++    await db.rawQuery(
++      "ALTER TABLE audit_logs ADD CONSTRAINT users_avatar_audit_failure CHECK (entity_type <> 'users') NOT VALID"
++    )
++    try {
++      await expectStatus(
++        client.post(url).loginAs(owner).file('avatar', png, { filename: 'nova.png' }),
++        500
++      )
++      await owner.refresh()
++      assert.equal(owner.avatarPath, original)
++      fake.assertExists(original)
++      const files = await fake.listAll()
++      assert.lengthOf([...files.objects], 1)
++      for (const audit of await db.from('audit_logs').where('entity_type', 'users')) {
++        assert.notProperty(audit.new_values, 'avatarPath')
++        assert.notProperty(audit.new_values, 'password')
++      }
++    } finally {
++      await db.rawQuery('ALTER TABLE audit_logs DROP CONSTRAINT users_avatar_audit_failure')
++    }
++  })
++
++  test('login pendente não emite token após inativação concorrente', async ({ client, assert }) => {
++    const admin = await user('admin')
++    const target = await user()
++    let ready!: () => void
++    let release!: () => void
++    const verified = new Promise<void>((resolve) => {
++      ready = resolve
++    })
++    const gate = new Promise<void>((resolve) => {
++      release = resolve
++    })
++    const original = User.verifyCredentials.bind(User)
++    const paused = mock.method(
++      User,
++      'verifyCredentials',
++      async (email: string, supplied: string) => {
++        const found = await original(email, supplied)
++        ready()
++        await gate
++        return found
++      }
++    )
++    const login = client
++      .post('/api/v1/auth/login')
++      .json({ email: target.email, password })
++      .then((response) => response)
++    try {
++      await verified
++      await expectStatus(client.delete(`${base}/${target.id}`).loginAs(admin), 204)
++      release()
++      await expectStatus(login, 403)
++      assert.isEmpty(await db.from('auth_access_tokens').where('tokenable_id', target.id))
++    } finally {
++      release()
++      await login
++      paused.mock.restore()
++    }
++  })
++
++  test('logins concorrentes funcionam com uma única conexão no pool', async ({
++    client,
++    assert,
++  }) => {
++    const first = await user()
++    const second = await user()
++    const name = db.primaryConnectionName
++    const original = db.getRawConnection(name)!.config
++    db.manager.patch(name, { ...original, pool: { min: 0, max: 1, acquireTimeoutMillis: 1500 } })
++    try {
++      const responses = await Promise.all(
++        [first, second].map((owner) =>
++          client.post('/api/v1/auth/login').json({ email: owner.email, password })
++        )
++      )
++      assert.deepEqual(
++        responses.map((response) => response.status()),
++        [200, 200]
++      )
++      assert.lengthOf(await db.from('auth_access_tokens'), 2)
++    } finally {
++      await db.manager.close(name)
++      db.manager.patch(name, original)
++    }
++  })
++
++  test('avatar rejeita ausência, conteúdo falso e tamanho acima de 2 MB', async ({ client }) => {
++    const owner = await user()
++    const url = `${base}/${owner.id}/avatar`
++    await expectStatus(client.post(url).loginAs(owner), 422)
++    await expectStatus(
++      client
++        .post(url)
++        .loginAs(owner)
++        .file('avatar', Buffer.from('falsa'), { filename: 'foto.png' }),
++      422
++    )
++    await expectStatus(
++      client
++        .post(url)
++        .loginAs(owner)
++        .file('avatar', Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)]), {
++          filename: 'grande.png',
++        }),
++      422
++    )
++  })
++})
+--- /dev/null
++++ b/apps/backend/users.http
+@@ -0,0 +1,88 @@
++@baseUrl = http://127.0.0.1:3333/api/v1
++@adminToken = COLE_O_TOKEN_ADMIN
++@ownToken = COLE_O_TOKEN_DA_PROPRIA_CONTA
++@userId = 1
++
++### Listar contas (admin)
++GET {{baseUrl}}/users?page=1&perPage=20&isActive=true
++Authorization: Bearer {{adminToken}}
++
++### Criar conta (admin); não gera token para a nova conta
++POST {{baseUrl}}/users
++Authorization: Bearer {{adminToken}}
++Content-Type: application/json
++
++{
++  "fullName": "Pessoa de atendimento",
++  "email": "pessoa@livraria.test",
++  "password": "SenhaDeTeste123!",
++  "passwordConfirmation": "SenhaDeTeste123!",
++  "role": "support"
++}
++
++### Consultar conta (admin)
++GET {{baseUrl}}/users/{{userId}}
++Authorization: Bearer {{adminToken}}
++
++### Alterar perfil de acesso de OUTRA conta (admin); revoga tokens da conta
++PATCH {{baseUrl}}/users/{{userId}}
++Authorization: Bearer {{adminToken}}
++Content-Type: application/json
++
++{ "role": "reader" }
++
++### Inativar OUTRA conta preservando relações (admin)
++DELETE {{baseUrl}}/users/{{userId}}
++Authorization: Bearer {{adminToken}}
++
++### Reativar (admin); tokens anteriores continuam inválidos
++PATCH {{baseUrl}}/users/{{userId}}
++Authorization: Bearer {{adminToken}}
++Content-Type: application/json
++
++{ "isActive": true }
++
++### Alterar nome próprio
++PATCH {{baseUrl}}/account/profile
++Authorization: Bearer {{ownToken}}
++Content-Type: application/json
++
++{ "fullName": "Nome atualizado" }
++
++### Alterar e-mail próprio; exige novo login depois
++PATCH {{baseUrl}}/account/profile
++Authorization: Bearer {{ownToken}}
++Content-Type: application/json
++
++{ "email": "novo@livraria.test", "currentPassword": "SenhaDeTeste123!" }
++
++### Trocar senha própria; exige novo login depois
++POST {{baseUrl}}/account/password
++Authorization: Bearer {{ownToken}}
++Content-Type: application/json
++
++{
++  "currentPassword": "SenhaDeTeste123!",
++  "password": "OutraSenha123!",
++  "passwordConfirmation": "OutraSenha123!"
++}
++
++### Avatar privado: userId deve ser o próprio ou use token admin
++GET {{baseUrl}}/users/{{userId}}/avatar
++Authorization: Bearer {{ownToken}}
++
++### Enviar avatar: ajuste o caminho local antes de executar
++POST {{baseUrl}}/users/{{userId}}/avatar
++Authorization: Bearer {{ownToken}}
++Content-Type: multipart/form-data; boundary=AvatarBoundary
++
++--AvatarBoundary
++Content-Disposition: form-data; name="avatar"; filename="avatar.png"
++Content-Type: image/png
++
++< ./avatar-exemplo.png
++--AvatarBoundary--
++
++### Remover avatar próprio
++DELETE {{baseUrl}}/users/{{userId}}/avatar
++Authorization: Bearer {{ownToken}}

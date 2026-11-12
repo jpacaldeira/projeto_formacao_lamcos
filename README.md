@@ -88,6 +88,11 @@ consulte `docs/10-anotacoes.md`.
 Avaliações incluem nota, comentário, moderação auditada e média das avaliações
 visíveis. Exemplos em `apps/backend/reviews.http`; guia em `docs/11-avaliacoes.md`.
 
+A gestão administrativa de usuários e os avatares privados estão disponíveis pela API.
+Inclui inativação sem apagar histórico, edição do próprio perfil/senha e revogação de
+tokens. A migration nova de avatar precisa ser aplicada ao banco local antes de usar
+esta versão. Consulte `docs/15-gestao-usuarios-avatares.md` e `apps/backend/users.http`.
+
 ## Documentação
 
 - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
@@ -104,4 +109,5 @@ visíveis. Exemplos em `apps/backend/reviews.http`; guia em `docs/11-avaliacoes.
 - `docs/12-interface-leitor.md`: interface simples em `/leitor` para testar compra, biblioteca e leitura
 - `docs/13-moderacao-leitura.md`: moderação no painel, formato do download e prévia PDF/EPUB
 - `docs/14-leitura-retomada.md`: URL assinada, renderização PDF/EPUB e retomada automática de página/CFI
+- `docs/15-gestao-usuarios-avatares.md`: gestão administrativa, perfil/senha próprios, avatares privados e explicação dos seeders/storage pendentes
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

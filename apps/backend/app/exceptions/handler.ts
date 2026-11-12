@@ -1,6 +1,7 @@
 import app from '@adonisjs/core/services/app'
 import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
 import { errors } from '@vinejs/vine'
+import { UserError } from '#exceptions/user_error'
 
 export default class HttpExceptionHandler extends ExceptionHandler {
   /**
@@ -19,6 +20,13 @@ export default class HttpExceptionHandler extends ExceptionHandler {
         code: 'VALIDATION_ERROR',
         message: 'Confira os dados enviados.',
         fields: error.messages,
+      })
+    }
+    if (error instanceof UserError) {
+      return ctx.response.status(error.status).send({
+        code: error.code,
+        message: error.message,
+        fields: error.fields,
       })
     }
     // A consulta de unicidade do validator não elimina a corrida entre dois cadastros.

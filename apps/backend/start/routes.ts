@@ -99,6 +99,22 @@ router
       .use(middleware.auth())
       .use(middleware.catalog())
 
+    const Users = () => import('#controllers/users_controller')
+    const UserAvatars = () => import('#controllers/user_avatars_controller')
+    router
+      .group(() => {
+        router.resource('users', Users).apiOnly()
+      })
+      .use(middleware.auth())
+      .use(middleware.role({ allow: ['admin'] }))
+    router
+      .group(() => {
+        router.get('users/:id/avatar', [UserAvatars, 'show'])
+        router.post('users/:id/avatar', [UserAvatars, 'store'])
+        router.delete('users/:id/avatar', [UserAvatars, 'destroy'])
+      })
+      .use(middleware.auth())
+
     router
       .group(() => {
         router.post('signup', [controllers.NewAccount, 'store'])
@@ -110,6 +126,8 @@ router
     router
       .group(() => {
         router.get('profile', [controllers.Profile, 'show'])
+        router.patch('profile', [controllers.Profile, 'update'])
+        router.post('password', [controllers.Profile, 'password'])
         router.post('logout', [controllers.AccessTokens, 'destroy'])
       })
       .prefix('account')

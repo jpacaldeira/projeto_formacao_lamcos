@@ -98,6 +98,18 @@ export interface ApiDefinition {
     update: typeof routes['books.update']
     destroy: typeof routes['books.destroy']
   }
+  users: {
+    index: typeof routes['users.index']
+    store: typeof routes['users.store']
+    show: typeof routes['users.show']
+    update: typeof routes['users.update']
+    destroy: typeof routes['users.destroy']
+  }
+  userAvatars: {
+    show: typeof routes['user_avatars.show']
+    store: typeof routes['user_avatars.store']
+    destroy: typeof routes['user_avatars.destroy']
+  }
   auth: {
     newAccount: {
       store: typeof routes['auth.new_account.store']
@@ -109,6 +121,8 @@ export interface ApiDefinition {
   profile: {
     profile: {
       show: typeof routes['profile.profile.show']
+      update: typeof routes['profile.profile.update']
+      password: typeof routes['profile.profile.password']
     }
     accessTokens: {
       destroy: typeof routes['profile.access_tokens.destroy']

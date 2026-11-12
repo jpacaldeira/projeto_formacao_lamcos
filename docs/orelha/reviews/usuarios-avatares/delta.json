@@ -1,0 +1,1460 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_profile_controller_profilecontroller_password",
+      "label": ".password()"
+    },
+    {
+      "id": "apps_backend_app_controllers_profile_controller_profilecontroller_update",
+      "label": ".update()"
+    },
+    {
+      "id": "apps_backend_app_controllers_user_avatars_controller",
+      "label": "user_avatars_controller.ts"
+    },
+    {
+      "id": "apps_backend_app_controllers_user_avatars_controller_extension",
+      "label": "extension()"
+    },
+    {
+      "id": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller",
+      "label": "UserAvatarsController"
+    },
+    {
+      "id": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_cleanup",
+      "label": ".cleanup()"
+    },
+    {
+      "id": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_destroy",
+      "label": ".destroy()"
+    },
+    {
+      "id": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_missing",
+      "label": ".missing()"
+    },
+    {
+      "id": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_show",
+      "label": ".show()"
+    },
+    {
+      "id": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_store",
+      "label": ".store()"
+    },
+    {
+      "id": "apps_backend_app_controllers_users_controller",
+      "label": "users_controller.ts"
+    },
+    {
+      "id": "apps_backend_app_controllers_users_controller_userscontroller",
+      "label": "UsersController"
+    },
+    {
+      "id": "apps_backend_app_controllers_users_controller_userscontroller_destroy",
+      "label": ".destroy()"
+    },
+    {
+      "id": "apps_backend_app_controllers_users_controller_userscontroller_index",
+      "label": ".index()"
+    },
+    {
+      "id": "apps_backend_app_controllers_users_controller_userscontroller_show",
+      "label": ".show()"
+    },
+    {
+      "id": "apps_backend_app_controllers_users_controller_userscontroller_store",
+      "label": ".store()"
+    },
+    {
+      "id": "apps_backend_app_controllers_users_controller_userscontroller_update",
+      "label": ".update()"
+    },
+    {
+      "id": "apps_backend_app_exceptions_user_error",
+      "label": "user_error.ts"
+    },
+    {
+      "id": "apps_backend_app_exceptions_user_error_usererror",
+      "label": "UserError"
+    },
+    {
+      "id": "apps_backend_app_exceptions_user_error_usererror_constructor",
+      "label": ".constructor()"
+    },
+    {
+      "id": "apps_backend_app_services_transactional_access_tokens_provider",
+      "label": "transactional_access_tokens_provider.ts"
+    },
+    {
+      "id": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider",
+      "label": "TransactionalAccessTokensProvider"
+    },
+    {
+      "id": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider_constructor",
+      "label": ".constructor()"
+    },
+    {
+      "id": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider_getdb",
+      "label": ".getDb()"
+    },
+    {
+      "id": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider_usingtransaction",
+      "label": ".usingTransaction()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service",
+      "label": "user_service.ts"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_audit",
+      "label": "audit()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_lockusers",
+      "label": "lockUsers()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_missing",
+      "label": "missing()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_requireadmin",
+      "label": "requireAdmin()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_requireavataraccess",
+      "label": "requireAvatarAccess()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_requirepassword",
+      "label": "requirePassword()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_revoketokens",
+      "label": "revokeTokens()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_snapshot",
+      "label": "snapshot()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_trx",
+      "label": "Trx"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_userservice",
+      "label": "UserService"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_userservice_avatarowner",
+      "label": ".avatarOwner()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_userservice_changepassword",
+      "label": ".changePassword()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_userservice_create",
+      "label": ".create()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_userservice_issueaccesstoken",
+      "label": ".issueAccessToken()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_userservice_setavatar",
+      "label": ".setAvatar()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_userservice_update",
+      "label": ".update()"
+    },
+    {
+      "id": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "label": ".updateProfile()"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management",
+      "label": "user_management.ts"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_changepasswordvalidator",
+      "label": "changePasswordValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_createuservalidator",
+      "label": "createUserValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_email",
+      "label": "email()"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_id",
+      "label": "id()"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_listusersvalidator",
+      "label": "listUsersValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_name",
+      "label": "name()"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_password",
+      "label": "password()"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_updateprofilevalidator",
+      "label": "updateProfileValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_updateuservalidator",
+      "label": "updateUserValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_user_roles",
+      "label": "USER_ROLES"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_useravatarvalidator",
+      "label": "userAvatarValidator"
+    },
+    {
+      "id": "apps_backend_app_validators_user_management_useridvalidator",
+      "label": "userIdValidator"
+    },
+    {
+      "id": "apps_backend_database_migrations_1794427200000_add_avatar_to_users_table",
+      "label": "1794427200000_add_avatar_to_users_table.ts"
+    },
+    {
+      "id": "apps_backend_database_migrations_1794427200000_add_avatar_to_users_table_down",
+      "label": "down()"
+    },
+    {
+      "id": "apps_backend_database_migrations_1794427200000_add_avatar_to_users_table_up",
+      "label": "up()"
+    },
+    {
+      "id": "apps_backend_tests_functional_users_spec",
+      "label": "users.spec.ts"
+    },
+    {
+      "id": "apps_backend_tests_functional_users_spec_expectstatus",
+      "label": "expectStatus()"
+    },
+    {
+      "id": "apps_backend_tests_functional_users_spec_input",
+      "label": "input()"
+    },
+    {
+      "id": "apps_backend_tests_functional_users_spec_png",
+      "label": "png"
+    },
+    {
+      "id": "apps_backend_tests_functional_users_spec_token",
+      "label": "token()"
+    },
+    {
+      "id": "apps_backend_tests_functional_users_spec_user",
+      "label": "user()"
+    },
+    {
+      "id": "apps_backend_tests_functional_users_spec_userpage",
+      "label": "userPage()"
+    },
+    {
+      "id": "apps_backend_tests_functional_users_spec_userpayload",
+      "label": "userPayload()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_access_tokens_controller_accesstokenscontroller_store",
+      "target": "apps_backend_app_services_user_service_userservice_issueaccesstoken",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_profile_controller_profilecontroller_password",
+      "target": "apps_backend_app_services_user_service_userservice_changepassword",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_profile_controller_profilecontroller_update",
+      "target": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_destroy",
+      "target": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_cleanup",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_destroy",
+      "target": "apps_backend_app_services_user_service_userservice_setavatar",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_show",
+      "target": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_missing",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_show",
+      "target": "apps_backend_app_services_user_service_userservice_avatarowner",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_store",
+      "target": "apps_backend_app_controllers_user_avatars_controller_extension",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_store",
+      "target": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_cleanup",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_store",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_store",
+      "target": "apps_backend_app_services_user_service_userservice_avatarowner",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_store",
+      "target": "apps_backend_app_services_user_service_userservice_setavatar",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller_userscontroller_destroy",
+      "target": "apps_backend_app_services_user_service_userservice_update",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller_userscontroller_store",
+      "target": "apps_backend_app_services_user_service_userservice_create",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller_userscontroller_update",
+      "target": "apps_backend_app_services_user_service_userservice_update",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider_usingtransaction",
+      "target": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_audit",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_audit",
+      "target": "apps_backend_app_services_user_service_snapshot",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_lockusers",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_missing",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_requireadmin",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_requireavataraccess",
+      "target": "apps_backend_app_services_user_service_missing",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_requirepassword",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_avatarowner",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_avatarowner",
+      "target": "apps_backend_app_services_user_service_missing",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_avatarowner",
+      "target": "apps_backend_app_services_user_service_requireavataraccess",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_changepassword",
+      "target": "apps_backend_app_services_user_service_audit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_changepassword",
+      "target": "apps_backend_app_services_user_service_lockusers",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_changepassword",
+      "target": "apps_backend_app_services_user_service_requirepassword",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_changepassword",
+      "target": "apps_backend_app_services_user_service_revoketokens",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_changepassword",
+      "target": "apps_backend_app_services_user_service_snapshot",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_create",
+      "target": "apps_backend_app_services_user_service_audit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_create",
+      "target": "apps_backend_app_services_user_service_lockusers",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_create",
+      "target": "apps_backend_app_services_user_service_requireadmin",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_issueaccesstoken",
+      "target": "apps_backend_app_services_user_service_lockusers",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_setavatar",
+      "target": "apps_backend_app_services_user_service_audit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_setavatar",
+      "target": "apps_backend_app_services_user_service_lockusers",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_setavatar",
+      "target": "apps_backend_app_services_user_service_missing",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_setavatar",
+      "target": "apps_backend_app_services_user_service_requireavataraccess",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_setavatar",
+      "target": "apps_backend_app_services_user_service_snapshot",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_update",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_update",
+      "target": "apps_backend_app_services_user_service_audit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_update",
+      "target": "apps_backend_app_services_user_service_lockusers",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_update",
+      "target": "apps_backend_app_services_user_service_missing",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_update",
+      "target": "apps_backend_app_services_user_service_requireadmin",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_update",
+      "target": "apps_backend_app_services_user_service_revoketokens",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_update",
+      "target": "apps_backend_app_services_user_service_snapshot",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "target": "apps_backend_app_services_user_service_audit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "target": "apps_backend_app_services_user_service_lockusers",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "target": "apps_backend_app_services_user_service_requirepassword",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "target": "apps_backend_app_services_user_service_revoketokens",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "target": "apps_backend_app_services_user_service_snapshot",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_expectstatus",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_input",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_token",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_user",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_userpage",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_userpayload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec_user",
+      "target": "apps_backend_tests_functional_users_spec_input",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_controllers_user_avatars_controller_extension",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_controllers_users_controller_userscontroller",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_exceptions_user_error",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_transactional_access_tokens_provider",
+      "target": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_audit",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_lockusers",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_missing",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_requireadmin",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_requireavataraccess",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_requirepassword",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_revoketokens",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_snapshot",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_trx",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_user_service_userservice",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_changepasswordvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_createuservalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_email",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_id",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_listusersvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_name",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_password",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_updateprofilevalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_updateuservalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_user_roles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_useravatarvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "apps_backend_app_validators_user_management_useridvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1794427200000_add_avatar_to_users_table",
+      "target": "apps_backend_database_migrations_1794427200000_add_avatar_to_users_table_down",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1794427200000_add_avatar_to_users_table",
+      "target": "apps_backend_database_migrations_1794427200000_add_avatar_to_users_table_up",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_expectstatus",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_input",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_png",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_token",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_user",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_userpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_functional_users_spec_userpayload",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_access_tokens_controller",
+      "target": "apps_backend_app_services_user_service_userservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_profile_controller",
+      "target": "apps_backend_app_services_user_service_userservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_profile_controller",
+      "target": "apps_backend_app_validators_user_management_changepasswordvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_profile_controller",
+      "target": "apps_backend_app_validators_user_management_updateprofilevalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_services_user_service_userservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_transformers_user_transformer_usertransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_validators_user_management_useravatarvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_validators_user_management_useridvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_services_user_service_userservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_transformers_user_transformer_usertransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_validators_user_management_createuservalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_validators_user_management_listusersvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_validators_user_management_updateuservalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_validators_user_management_useridvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_exceptions_handler",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_user",
+      "target": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_exceptions_user_error_usererror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_validators_user_management_createuservalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_validators_user_management_updateprofilevalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_validators_user_management_updateuservalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_app_models_license_license",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_app_models_order_order",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_helpers_database_truncatedatabase",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_access_tokens_controller",
+      "target": "apps_backend_app_services_user_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_profile_controller",
+      "target": "apps_backend_app_services_user_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_profile_controller",
+      "target": "apps_backend_app_validators_user_management",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_exceptions_user_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_services_user_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_transformers_user_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "apps_backend_app_validators_user_management",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "ref_adonisjs_drive",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "ref_node_crypto",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_services_user_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_transformers_user_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "apps_backend_app_validators_user_management",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_exceptions_handler",
+      "target": "apps_backend_app_exceptions_user_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_user",
+      "target": "apps_backend_app_services_transactional_access_tokens_provider",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_transactional_access_tokens_provider",
+      "target": "ref_adonisjs_auth",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_transactional_access_tokens_provider",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_exceptions_user_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_services_audit_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "apps_backend_app_validators_user_management",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "ref_adonisjs_auth",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_user_management",
+      "target": "ref_vinejs_vine",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1794427200000_add_avatar_to_users_table",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "apps_backend_app_controllers_user_avatars_controller",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_start_routes",
+      "target": "apps_backend_app_controllers_users_controller",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_app_models_license",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_app_models_order",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "apps_backend_tests_helpers_database",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "ref_adonisjs_drive",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "ref_node_crypto",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_users_spec",
+      "target": "ref_node_test",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_profile_controller_profilecontroller",
+      "target": "apps_backend_app_controllers_profile_controller_profilecontroller_password",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_profile_controller_profilecontroller",
+      "target": "apps_backend_app_controllers_profile_controller_profilecontroller_update",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller",
+      "target": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_cleanup",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller",
+      "target": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_destroy",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller",
+      "target": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_missing",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller",
+      "target": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_show",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller",
+      "target": "apps_backend_app_controllers_user_avatars_controller_useravatarscontroller_store",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller_userscontroller",
+      "target": "apps_backend_app_controllers_users_controller_userscontroller_destroy",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller_userscontroller",
+      "target": "apps_backend_app_controllers_users_controller_userscontroller_index",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller_userscontroller",
+      "target": "apps_backend_app_controllers_users_controller_userscontroller_show",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller_userscontroller",
+      "target": "apps_backend_app_controllers_users_controller_userscontroller_store",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_users_controller_userscontroller",
+      "target": "apps_backend_app_controllers_users_controller_userscontroller_update",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_exceptions_user_error_usererror",
+      "target": "apps_backend_app_exceptions_user_error_usererror_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider",
+      "target": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider",
+      "target": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider_getdb",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider",
+      "target": "apps_backend_app_services_transactional_access_tokens_provider_transactionalaccesstokensprovider_usingtransaction",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice",
+      "target": "apps_backend_app_services_user_service_userservice_avatarowner",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice",
+      "target": "apps_backend_app_services_user_service_userservice_changepassword",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice",
+      "target": "apps_backend_app_services_user_service_userservice_create",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice",
+      "target": "apps_backend_app_services_user_service_userservice_issueaccesstoken",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice",
+      "target": "apps_backend_app_services_user_service_userservice_setavatar",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice",
+      "target": "apps_backend_app_services_user_service_userservice_update",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice",
+      "target": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_create",
+      "target": "apps_backend_app_validators_user_management_createuservalidator",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_issueaccesstoken",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_update",
+      "target": "apps_backend_app_validators_user_management_updateuservalidator",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_user_service_userservice_updateprofile",
+      "target": "apps_backend_app_validators_user_management_updateprofilevalidator",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_backend_tests_functional_authors_spec",
+      "target": "apps_backend_app_validators_user_password",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_tests_functional_authors_spec_createuser",
+      "target": "apps_backend_app_validators_user_password",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_tests_functional_backend_integrity_spec",
+      "target": "apps_backend_app_validators_user_password",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "summary": "67 new nodes, 194 new edges, 3 edges removed"
+}

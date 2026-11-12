@@ -3,15 +3,18 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
 
 export default class UserTransformer extends BaseTransformer<User> {
   toObject() {
-    return this.pick(this.resource, [
-      'id',
-      'fullName',
-      'email',
-      'role',
-      'isActive',
-      'createdAt',
-      'updatedAt',
-      'initials',
-    ])
+    return {
+      ...this.pick(this.resource, [
+        'id',
+        'fullName',
+        'email',
+        'role',
+        'isActive',
+        'createdAt',
+        'updatedAt',
+        'initials',
+      ]),
+      avatarUrl: this.resource.avatarPath ? `/api/v1/users/${this.resource.id}/avatar` : null,
+    }
   }
 }

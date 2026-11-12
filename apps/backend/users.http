@@ -1,0 +1,88 @@
+@baseUrl = http://127.0.0.1:3333/api/v1
+@adminToken = COLE_O_TOKEN_ADMIN
+@ownToken = COLE_O_TOKEN_DA_PROPRIA_CONTA
+@userId = 1
+
+### Listar contas (admin)
+GET {{baseUrl}}/users?page=1&perPage=20&isActive=true
+Authorization: Bearer {{adminToken}}
+
+### Criar conta (admin); não gera token para a nova conta
+POST {{baseUrl}}/users
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Pessoa de atendimento",
+  "email": "pessoa@livraria.test",
+  "password": "SenhaDeTeste123!",
+  "passwordConfirmation": "SenhaDeTeste123!",
+  "role": "support"
+}
+
+### Consultar conta (admin)
+GET {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+
+### Alterar perfil de acesso de OUTRA conta (admin); revoga tokens da conta
+PATCH {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "role": "reader" }
+
+### Inativar OUTRA conta preservando relações (admin)
+DELETE {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+
+### Reativar (admin); tokens anteriores continuam inválidos
+PATCH {{baseUrl}}/users/{{userId}}
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "isActive": true }
+
+### Alterar nome próprio
+PATCH {{baseUrl}}/account/profile
+Authorization: Bearer {{ownToken}}
+Content-Type: application/json
+
+{ "fullName": "Nome atualizado" }
+
+### Alterar e-mail próprio; exige novo login depois
+PATCH {{baseUrl}}/account/profile
+Authorization: Bearer {{ownToken}}
+Content-Type: application/json
+
+{ "email": "novo@livraria.test", "currentPassword": "SenhaDeTeste123!" }
+
+### Trocar senha própria; exige novo login depois
+POST {{baseUrl}}/account/password
+Authorization: Bearer {{ownToken}}
+Content-Type: application/json
+
+{
+  "currentPassword": "SenhaDeTeste123!",
+  "password": "OutraSenha123!",
+  "passwordConfirmation": "OutraSenha123!"
+}
+
+### Avatar privado: userId deve ser o próprio ou use token admin
+GET {{baseUrl}}/users/{{userId}}/avatar
+Authorization: Bearer {{ownToken}}
+
+### Enviar avatar: ajuste o caminho local antes de executar
+POST {{baseUrl}}/users/{{userId}}/avatar
+Authorization: Bearer {{ownToken}}
+Content-Type: multipart/form-data; boundary=AvatarBoundary
+
+--AvatarBoundary
+Content-Disposition: form-data; name="avatar"; filename="avatar.png"
+Content-Type: image/png
+
+< ./avatar-exemplo.png
+--AvatarBoundary--
+
+### Remover avatar próprio
+DELETE {{baseUrl}}/users/{{userId}}/avatar
+Authorization: Bearer {{ownToken}}

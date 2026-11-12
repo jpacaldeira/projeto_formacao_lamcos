@@ -392,6 +392,54 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"]],
     types: placeholder as Registry['books.destroy']['types'],
   },
+  'users.index': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/users',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"]],
+    types: placeholder as Registry['users.index']['types'],
+  },
+  'users.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/users',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"]],
+    types: placeholder as Registry['users.store']['types'],
+  },
+  'users.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/users/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"]],
+    types: placeholder as Registry['users.show']['types'],
+  },
+  'users.update': {
+    methods: ["PUT","PATCH"],
+    pattern: '/api/v1/users/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"]],
+    types: placeholder as Registry['users.update']['types'],
+  },
+  'users.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/users/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"]],
+    types: placeholder as Registry['users.destroy']['types'],
+  },
+  'user_avatars.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/users/:id/avatar',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"],[0,"avatar"]],
+    types: placeholder as Registry['user_avatars.show']['types'],
+  },
+  'user_avatars.store': {
+    methods: ["POST"],
+    pattern: '/api/v1/users/:id/avatar',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"],[0,"avatar"]],
+    types: placeholder as Registry['user_avatars.store']['types'],
+  },
+  'user_avatars.destroy': {
+    methods: ["DELETE"],
+    pattern: '/api/v1/users/:id/avatar',
+    tokens: [[0,"api"],[0,"v1"],[0,"users"],[1,"id"],[0,"avatar"]],
+    types: placeholder as Registry['user_avatars.destroy']['types'],
+  },
   'auth.new_account.store': {
     methods: ["POST"],
     pattern: '/api/v1/auth/signup',
@@ -409,6 +457,18 @@ const routes = {
     pattern: '/api/v1/account/profile',
     tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"profile"]],
     types: placeholder as Registry['profile.profile.show']['types'],
+  },
+  'profile.profile.update': {
+    methods: ["PATCH"],
+    pattern: '/api/v1/account/profile',
+    tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"profile"]],
+    types: placeholder as Registry['profile.profile.update']['types'],
+  },
+  'profile.profile.password': {
+    methods: ["POST"],
+    pattern: '/api/v1/account/password',
+    tokens: [[0,"api"],[0,"v1"],[0,"account"],[0,"password"]],
+    types: placeholder as Registry['profile.profile.password']['types'],
   },
   'profile.access_tokens.destroy': {
     methods: ["POST"],
