@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — setas-logo</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: setas-logo</h1>
+<p>Base <code>03c5eecf774a</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-17T19:01:30Z">2026-11-17T19:01:30Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/restauracao-paineis/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>3</div><div class="card"><b>Grafo base</b><br>1184 nós · 2710 relações</div><div class="card"><b>Grafo atual</b><br>1185 nós · 2711 relações</div><div class="card"><b>Delta estrutural</b><br>1 new node, 1 new edge</div></div>
+<p><a href="changes-final.diff">Diff final preparado para commit</a></p><h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/public/orelha-simbolo.svg</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/restored-storefront.css</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/tests/shelf-controls.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/public/orelha-simbolo.svg b/apps/web/public/orelha-simbolo.svg
+index 4980b4d..dbffe3a 100644
+--- a/apps/web/public/orelha-simbolo.svg
++++ b/apps/web/public/orelha-simbolo.svg
+@@ -1,8 +1,10 @@
+ &lt;svg xmlns=&quot;http://www.w3.org/2000/svg&quot; viewBox=&quot;0 0 144 128&quot; fill=&quot;none&quot; role=&quot;img&quot; aria-labelledby=&quot;title&quot;&gt;
+   &lt;title id=&quot;title&quot;&gt;Orelha: livro aberto com o canto da página direita dobrado&lt;/title&gt;
+-  &lt;path d=&quot;M17 83C35 79 54 85 69 95L71 98C54 89 37 86 20 90Q17 91 17 87Z&quot; fill=&quot;#d1c6ad&quot;/&gt;
+-  &lt;path d=&quot;M75 98C91 85 108 81 124 83L126 87Q126 90 122 90C104 88 89 91 75 98Z&quot; fill=&quot;#d1c6ad&quot;/&gt;
+-  &lt;path d=&quot;M18 27C35 23 53 28 68 39L71 97Q71 99 69 97C54 88 37 84 19 87Q15 88 15 84L14 32Q14 28 18 27Z&quot; fill=&quot;#eee4ca&quot;/&gt;
+-  &lt;path d=&quot;M73 39C85 30 98 24 110 24Q119 28 124 37L126 83Q126 88 122 87C105 85 89 89 77 97Q75 99 75 97Z&quot; fill=&quot;#fff5d6&quot;/&gt;
+-  &lt;path d=&quot;M110 24C111 29 109 34 106 38C112 36 118 36 124 37Q119 28 110 24Z&quot; fill=&quot;#cfc3a4&quot;/&gt;
++  &lt;g stroke=&quot;#fff5d6&quot; stroke-linecap=&quot;round&quot; stroke-linejoin=&quot;round&quot;&gt;
++    &lt;path d=&quot;M17 87C35 83 54 88 70 98M76 98C91 87 108 84 124 87&quot; stroke-width=&quot;2&quot; opacity=&quot;.3&quot;/&gt;
++    &lt;path d=&quot;M18 27C35 23 53 28 68 39L71 97Q71 99 69 97C54 88 37 84 19 87Q15 88 15 84L14 32Q14 28 18 27Z&quot; stroke-width=&quot;4&quot;/&gt;
++    &lt;path d=&quot;M73 39C85 30 98 24 110 24Q119 28 124 37L126 83Q126 88 122 87C105 85 89 89 77 97Q75 99 75 97Z&quot; stroke-width=&quot;4&quot;/&gt;
++  &lt;/g&gt;
++  &lt;path d=&quot;M110 24C111 29 109 34 106 38C112 36 118 36 124 37Q119 28 110 24Z&quot; fill=&quot;#fff5d6&quot;/&gt;
++  &lt;path d=&quot;M106 38C112 36 118 36 124 37&quot; stroke=&quot;#cfc3a4&quot; stroke-width=&quot;1.5&quot; stroke-linecap=&quot;round&quot;/&gt;
+ &lt;/svg&gt;
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 0208d69..30125c5 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -377,3 +377,9 @@
+     font-size: 14px;
+   }
+ }
++
++/* Expansion overflow from the previous shelf must never intercept its controls. */
++.storefront-restored .shelf-controls {
++  position: relative;
++  z-index: 72;
++}
+--- /dev/null
++++ b/apps/web/tests/shelf-controls.spec.ts
+@@ -0,0 +1,46 @@
++import { test, expect } from &#x27;@playwright/test&#x27;
++
++for (const width of [1440, 390]) {
++  test(`setas de todas as prateleiras recebem cliques e percorrem os extremos em ${width}px`, async ({
++    browser,
++  }) =&gt; {
++    const context = await browser.newContext({
++      viewport: { width, height: 1000 },
++      hasTouch: width === 390,
++      reducedMotion: &#x27;reduce&#x27;,
++    })
++    try {
++      const page = await context.newPage()
++      await page.goto(process.env.ORELHA_TEST_URL ?? &#x27;http://127.0.0.1:3210&#x27;)
++      await expect(page.getByRole(&#x27;banner&#x27;)).toHaveAttribute(&#x27;data-ready&#x27;, &#x27;true&#x27;)
++      for (const shelf of await page.getByRole(&#x27;main&#x27;).locator(&#x27;.shelf&#x27;).all()) {
++        const next = shelf.getByRole(&#x27;button&#x27;, { name: /Avançar/ })
++        const back = shelf.getByRole(&#x27;button&#x27;, { name: /Voltar/ })
++        const track = shelf.locator(&#x27;.shelf-track&#x27;)
++        await next.scrollIntoViewIfNeeded()
++        expect(
++          await next.evaluate((el) =&gt; {
++            const r = el.getBoundingClientRect()
++            return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
++          }),
++        ).toBe(true)
++        let steps = 0
++        while (await next.isEnabled()) {
++          const before = await track.evaluate((el) =&gt; el.scrollLeft)
++          await next.click()
++          await expect.poll(() =&gt; track.evaluate((el) =&gt; el.scrollLeft)).toBeGreaterThan(before + 1)
++          expect(++steps).toBeLessThan(15)
++        }
++        while (await back.isEnabled()) {
++          const before = await track.evaluate((el) =&gt; el.scrollLeft)
++          await back.click()
++          await expect.poll(() =&gt; track.evaluate((el) =&gt; el.scrollLeft)).toBeLessThan(before - 1)
++          expect(++steps).toBeLessThan(30)
++        }
++        expect(await track.evaluate((el) =&gt; el.scrollLeft)).toBeLessThanOrEqual(14)
++      }
++    } finally {
++      await context.close()
++    }
++  })
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

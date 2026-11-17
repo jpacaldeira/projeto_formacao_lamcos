@@ -377,3 +377,9 @@
     font-size: 14px;
   }
 }
+
+/* Expansion overflow from the previous shelf must never intercept its controls. */
+.storefront-restored .shelf-controls {
+  position: relative;
+  z-index: 72;
+}

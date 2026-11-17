@@ -1,0 +1,83 @@
+diff --git a/apps/web/public/orelha-simbolo.svg b/apps/web/public/orelha-simbolo.svg
+index 4980b4d..dbffe3a 100644
+--- a/apps/web/public/orelha-simbolo.svg
++++ b/apps/web/public/orelha-simbolo.svg
+@@ -1,8 +1,10 @@
+ <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 144 128" fill="none" role="img" aria-labelledby="title">
+   <title id="title">Orelha: livro aberto com o canto da página direita dobrado</title>
+-  <path d="M17 83C35 79 54 85 69 95L71 98C54 89 37 86 20 90Q17 91 17 87Z" fill="#d1c6ad"/>
+-  <path d="M75 98C91 85 108 81 124 83L126 87Q126 90 122 90C104 88 89 91 75 98Z" fill="#d1c6ad"/>
+-  <path d="M18 27C35 23 53 28 68 39L71 97Q71 99 69 97C54 88 37 84 19 87Q15 88 15 84L14 32Q14 28 18 27Z" fill="#eee4ca"/>
+-  <path d="M73 39C85 30 98 24 110 24Q119 28 124 37L126 83Q126 88 122 87C105 85 89 89 77 97Q75 99 75 97Z" fill="#fff5d6"/>
+-  <path d="M110 24C111 29 109 34 106 38C112 36 118 36 124 37Q119 28 110 24Z" fill="#cfc3a4"/>
++  <g stroke="#fff5d6" stroke-linecap="round" stroke-linejoin="round">
++    <path d="M17 87C35 83 54 88 70 98M76 98C91 87 108 84 124 87" stroke-width="2" opacity=".3"/>
++    <path d="M18 27C35 23 53 28 68 39L71 97Q71 99 69 97C54 88 37 84 19 87Q15 88 15 84L14 32Q14 28 18 27Z" stroke-width="4"/>
++    <path d="M73 39C85 30 98 24 110 24Q119 28 124 37L126 83Q126 88 122 87C105 85 89 89 77 97Q75 99 75 97Z" stroke-width="4"/>
++  </g>
++  <path d="M110 24C111 29 109 34 106 38C112 36 118 36 124 37Q119 28 110 24Z" fill="#fff5d6"/>
++  <path d="M106 38C112 36 118 36 124 37" stroke="#cfc3a4" stroke-width="1.5" stroke-linecap="round"/>
+ </svg>
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 0208d69..30125c5 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -377,3 +377,9 @@
+     font-size: 14px;
+   }
+ }
++
++/* Expansion overflow from the previous shelf must never intercept its controls. */
++.storefront-restored .shelf-controls {
++  position: relative;
++  z-index: 72;
++}
+--- /dev/null
++++ b/apps/web/tests/shelf-controls.spec.ts
+@@ -0,0 +1,46 @@
++import { test, expect } from '@playwright/test'
++
++for (const width of [1440, 390]) {
++  test(`setas de todas as prateleiras recebem cliques e percorrem os extremos em ${width}px`, async ({
++    browser,
++  }) => {
++    const context = await browser.newContext({
++      viewport: { width, height: 1000 },
++      hasTouch: width === 390,
++      reducedMotion: 'reduce',
++    })
++    try {
++      const page = await context.newPage()
++      await page.goto(process.env.ORELHA_TEST_URL ?? 'http://127.0.0.1:3210')
++      await expect(page.getByRole('banner')).toHaveAttribute('data-ready', 'true')
++      for (const shelf of await page.getByRole('main').locator('.shelf').all()) {
++        const next = shelf.getByRole('button', { name: /Avançar/ })
++        const back = shelf.getByRole('button', { name: /Voltar/ })
++        const track = shelf.locator('.shelf-track')
++        await next.scrollIntoViewIfNeeded()
++        expect(
++          await next.evaluate((el) => {
++            const r = el.getBoundingClientRect()
++            return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))
++          }),
++        ).toBe(true)
++        let steps = 0
++        while (await next.isEnabled()) {
++          const before = await track.evaluate((el) => el.scrollLeft)
++          await next.click()
++          await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before + 1)
++          expect(++steps).toBeLessThan(15)
++        }
++        while (await back.isEnabled()) {
++          const before = await track.evaluate((el) => el.scrollLeft)
++          await back.click()
++          await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeLessThan(before - 1)
++          expect(++steps).toBeLessThan(30)
++        }
++        expect(await track.evaluate((el) => el.scrollLeft)).toBeLessThanOrEqual(14)
++      }
++    } finally {
++      await context.close()
++    }
++  })
++}

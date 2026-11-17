@@ -1,0 +1,19 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_tests_shelf_controls_spec",
+      "label": "shelf-controls.spec.ts"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_tests_shelf_controls_spec",
+      "target": "ref_playwright_test",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "1 new node, 1 new edge"
+}
