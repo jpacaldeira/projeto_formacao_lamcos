@@ -1,0 +1,41 @@
+import { books, type Book } from './books'
+import { normalize } from './utils'
+function distance(a: string, b: string) {
+  let row = Array.from({ length: b.length + 1 }, (_, i) => i)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++)
+      next[j] = Math.min(next[j - 1] + 1, row[j] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    row = next
+  }
+  return row[b.length]
+}
+export function searchBooks(query: string): Book[] {
+  const q = normalize(query).slice(0, 120)
+  if (!q) return books
+  const tokens = q.split(/\s+/)
+  const scored = books.map((book) => {
+    const title = normalize(book.title),
+      author = normalize(book.author),
+      text = `${title} ${author} ${normalize(book.category)}`
+    let score = 0
+    if (title === q) score += 100
+    if (title.startsWith(q)) score += 50
+    if (text.includes(q)) score += 30
+    const words = text.split(/\s+/)
+    for (const token of tokens) {
+      if (words.some((w) => w.startsWith(token))) score += 10
+      else if (
+        token.length > 3 &&
+        words.some((w) => distance(token, w.slice(0, token.length)) <= 1)
+      )
+        score += 3
+      else return { book, score: 0 }
+    }
+    return { book, score }
+  })
+  return scored
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score || a.book.title.localeCompare(b.book.title, 'pt-BR'))
+    .map((x) => x.book)
+}

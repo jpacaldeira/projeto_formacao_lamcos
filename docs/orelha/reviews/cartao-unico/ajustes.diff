@@ -1,0 +1,113 @@
+--- a/apps/web/src/components/book-card.tsx
++++ b/apps/web/src/components/book-card.tsx
+@@ -10,7 +10,7 @@
+ 
+ export function BookCard({ book, quickView = false }: { book: Book; quickView?: boolean }) {
+   const [open, setOpen] = useState(false)
+-  const [position, setPosition] = useState({ left: 0, top: 0, width: 180 })
++  const [position, setPosition] = useState({ left: 0, top: 0, width: 180, paddingTop: 0 })
+   const card = useRef<HTMLElement>(null)
+   const panel = useRef<HTMLDivElement>(null)
+   const main = useRef<HTMLAnchorElement>(null)
+@@ -23,8 +23,18 @@
+   function show() {
+     cancelClose()
+     if (!quickView) return
+-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) setOpen(true)
+-    else if (card.current?.dataset.partial === 'true')
++    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
++      if (card.current?.dataset.partial === 'true') {
++        const rect = card.current.getBoundingClientRect()
++        const track = card.current.parentElement!
++        const bounds = track.getBoundingClientRect()
++        const left =
++          rect.left < bounds.left ? rect.left - bounds.left : Math.max(0, rect.right - bounds.right)
++        track.scrollBy({ left, behavior: 'instant' })
++      }
++      document.dispatchEvent(new CustomEvent('orelha:book-preview', { detail: priceId }))
++      setOpen(true)
++    } else if (card.current?.dataset.partial === 'true')
+       card.current.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
+   }
+   function closeLater() {
+@@ -39,6 +49,13 @@
+     }
+   }
+   useEffect(() => () => cancelClose(), [])
++  useEffect(() => {
++    function selectPreview(event: Event) {
++      if ((event as CustomEvent<string>).detail !== priceId) setOpen(false)
++    }
++    document.addEventListener('orelha:book-preview', selectPreview)
++    return () => document.removeEventListener('orelha:book-preview', selectPreview)
++  }, [priceId])
+   useLayoutEffect(() => {
+     if (!open) return
+     let frame = 0
+@@ -52,8 +69,9 @@
+       const width = Math.min(rect.width + 20, innerWidth - 24)
+       setPosition({
+         left: Math.max(12, Math.min(rect.left - 10, innerWidth - width - 12)),
+-        top: rect.bottom - 2,
++        top: rect.top - 10,
+         width,
++        paddingTop: rect.height + 20,
+       })
+     }
+     function queuePlace() {
+@@ -138,10 +156,12 @@
+                 closeLater()
+             }}
+           >
+-            <span className="book-price">{money(book.price)}</span>
+-            <Button asChild variant="outline">
+-              <Link href={'/livros/' + book.id}>Ver os detalhes</Link>
+-            </Button>
++            <div className="book-quick-actions">
++              <span className="book-price">{money(book.price)}</span>
++              <Button asChild variant="outline">
++                <Link href={'/livros/' + book.id}>Ver os detalhes</Link>
++              </Button>
++            </div>
+           </div>,
+           document.body,
+         )}
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -2668,7 +2668,11 @@
+   transition: background 180ms;
+ }
+ .book-card[data-open] .book-main:before {
+-  background: var(--card);
++  content: none;
++}
++.book-card[data-open] {
++  position: relative;
++  z-index: 71;
+ }
+ .shelf-track .book-cover {
+   opacity: calc(0.18 + var(--book-presence) * 0.82);
+@@ -2705,8 +2709,13 @@
+   gap: 10px;
+   padding: 12px 10px 12px;
+   background: var(--card);
+-  border-radius: 0 0 12px 12px;
++  border-radius: 12px;
+   box-shadow: 0 12px 18px #08081128;
++}
++.book-quick-actions {
++  display: flex;
++  flex-direction: column;
++  gap: 10px;
+   animation: book-unfold 180ms cubic-bezier(0.16, 1, 0.3, 1);
+   transform-origin: top;
+ }
+@@ -2898,7 +2907,7 @@
+   }
+ }
+ @media (prefers-reduced-motion: reduce) {
+-  .book-quick-view {
++  .book-quick-actions {
+     animation: none;
+   }
+   .home-book,

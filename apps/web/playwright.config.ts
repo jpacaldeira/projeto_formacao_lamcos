@@ -1,0 +1,2 @@
+import { defineConfig } from '@playwright/test'
+export default defineConfig({ testDir:'./tests', timeout:45000, expect:{timeout:15000}, workers:1, fullyParallel:false, reporter:[['list']], use:{baseURL:process.env.ORELHA_TEST_URL??'http://127.0.0.1:3210', viewport:{width:1440,height:1000}, launchOptions:process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:process.platform==='win32'?{executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'}:{}, trace:'retain-on-failure' } })

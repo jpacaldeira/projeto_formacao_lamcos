@@ -1,0 +1,479 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_book_card",
+      "label": "book-card.tsx"
+    },
+    {
+      "id": "apps_web_src_components_book_card_bookcard",
+      "label": "BookCard()"
+    },
+    {
+      "id": "apps_web_src_components_book_card_bookcard_cancelclose",
+      "label": "cancelClose()"
+    },
+    {
+      "id": "apps_web_src_components_book_card_bookcard_closelater",
+      "label": "closeLater()"
+    },
+    {
+      "id": "apps_web_src_components_book_card_bookcard_escape",
+      "label": "escape()"
+    },
+    {
+      "id": "apps_web_src_components_book_card_bookcard_key",
+      "label": "key()"
+    },
+    {
+      "id": "apps_web_src_components_book_card_bookcard_place",
+      "label": "place()"
+    },
+    {
+      "id": "apps_web_src_components_book_card_bookcard_queueplace",
+      "label": "queuePlace()"
+    },
+    {
+      "id": "apps_web_src_components_book_card_bookcard_show",
+      "label": "show()"
+    },
+    {
+      "id": "apps_web_src_components_catalog_shelf_measure",
+      "label": "measure()"
+    },
+    {
+      "id": "apps_web_src_components_catalog_shelf_move",
+      "label": "move()"
+    },
+    {
+      "id": "apps_web_src_components_catalog_shelf_queue",
+      "label": "queue()"
+    },
+    {
+      "id": "apps_web_src_components_home_intro",
+      "label": "home-intro.tsx"
+    },
+    {
+      "id": "apps_web_src_components_home_intro_homeintro",
+      "label": "HomeIntro()"
+    },
+    {
+      "id": "apps_web_tests_home_refinement_spec",
+      "label": "home-refinement.spec.ts"
+    },
+    {
+      "id": "apps_web_tests_home_refinement_spec_catalog",
+      "label": "catalog()"
+    },
+    {
+      "id": "apps_web_tests_shelf_touch_spec",
+      "label": "shelf-touch.spec.ts"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_catalog_bookcard",
+      "label": "BookCard()"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_cancelclose",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_closelater",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_place",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_show",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard_closelater",
+      "target": "apps_web_src_components_book_card_bookcard_cancelclose",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard_key",
+      "target": "apps_web_src_components_book_card_bookcard_escape",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard_show",
+      "target": "apps_web_src_components_book_card_bookcard_cancelclose",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_catalog",
+      "target": "apps_web_src_components_book_card_bookcard",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_catalog",
+      "target": "apps_web_src_components_home_intro_homeintro",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_shelf",
+      "target": "apps_web_src_components_book_card_bookcard",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_shelf",
+      "target": "apps_web_src_components_catalog_shelf_measure",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_shelf",
+      "target": "apps_web_src_components_catalog_shelf_move",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_lib_books_bookbyid",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_home_refinement_spec",
+      "target": "apps_web_tests_home_refinement_spec_catalog",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "apps_web_src_components_book_card_bookcard",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_cancelclose",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_closelater",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_escape",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_key",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_place",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_queueplace",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_show",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_shelf",
+      "target": "apps_web_src_components_catalog_shelf_measure",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_shelf",
+      "target": "apps_web_src_components_catalog_shelf_move",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_shelf",
+      "target": "apps_web_src_components_catalog_shelf_queue",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_home_intro_homeintro",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_home_refinement_spec",
+      "target": "apps_web_tests_home_refinement_spec_catalog",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "apps_web_src_lib_books_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_book_card_bookcard",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_home_intro_homeintro",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_lib_books_bookbyid",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "apps_web_src_components_book_cover",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "apps_web_src_components_ui_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "apps_web_src_lib_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "apps_web_src_lib_utils",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "ref_next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card",
+      "target": "ref_react_dom",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_book_card",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_home_intro",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_book_cover",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_lib_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "ref_lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "ref_next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_home_refinement_spec",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_home_refinement_spec",
+      "target": "ref_playwright_test",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_shelf_touch_spec",
+      "target": "ref_playwright_test",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_key",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_queueplace",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard_queueplace",
+      "target": "apps_web_src_components_book_card_bookcard_place",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_shelf",
+      "target": "apps_web_src_components_catalog_shelf_queue",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_shelf_queue",
+      "target": "apps_web_src_components_catalog_shelf_measure",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_catalog_bookcard",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_bookcard",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_bookcard",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_catalog",
+      "target": "apps_web_src_components_catalog_bookcard",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_shelf",
+      "target": "apps_web_src_components_catalog_bookcard",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_catalog_bookcard",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "17 new nodes, 60 new edges, 1 node removed, 6 edges removed"
+}

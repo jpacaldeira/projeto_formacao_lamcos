@@ -1,0 +1,17 @@
+{
+  "date": "2026-11-17",
+  "worktree": "C:/Users/jpedr/.codex/worktrees/categories-crud/projeto_formacao_lamcos-main",
+  "branch": "codex/categories-crud",
+  "baseCommit": "2208ceb3ef3bc03548dcb8113eaf97181d9beb6a",
+  "build": {"command":"npm --prefix ../web run build", "cwd":"apps/backend", "exit":0,"engine":"Webpack","typescript":"passed"},
+  "tests": {"command":"npm --prefix ../web test", "cwd":"apps/backend", "passed":35,"failed":0,"elapsed":"1.6m","suite":"Playwright with local Chrome"},
+  "finalTypecheck":{"command":"npm --prefix ../web run typecheck","cwd":"apps/backend","exit":0,"scope":"includes the capture helper modified after the production build"},
+  "captures":{"path":"apps/web/.impeccable/panel-restoration/manifest.json","count":44,"desktopWidth":1440,"mobileWidth":390,"pageErrors":[],"documentOverflow":false,"reducedMotion":true,"scrollCapture":"catalogo uses viewport; mobile-inicio stitches native fixed viewport frames after a Chrome beyond-viewport repaint artifact; other captures start at document top", "recaptureVerification":"panel-review.spec.ts: 1 passed (15.9s), no application source changes"},
+  "detector":{"runs":1,"exit":0,"findings":1,"primaryFailures":0,"disposition":"border-accent-on-rounded at restored-commerce.css:121 preserves approved cart summary top border; intentional pinned design"},
+  "codeReview":{"agent":"restoration_code_review","initialFindings":["P2: private visitor preview displayed identity despite privacy copy"],"resolution":"visible now guards avatar, initials, name and membership date, as well as favorites and reviews; dedicated check passed; same independent reviewer confirmed by reading"},
+  "visualReview":{"agent":"restoration_finish_review","disposition":"ship","scope":"Independent static visual review of 44 final captures against seven user screenshots and approved HTML panels; sampled TSX/CSS, not a complete code audit","initialDisposition":"recapture due to the mobile fullPage artifact; full review performed after corrected evidence","specializedRole":"Shipped Impeccable instructions applied by a generic independent agent because the tool does not expose specialized agent types"},
+  "graphify":{"command":".orelha/graphify-venv/Scripts/python.exe tools/orelha/review_graphs.py restauracao-paineis --base 2208ceb3ef3bc03548dcb8113eaf97181d9beb6a --base-graph docs/orelha/reviews/continuidade-cartao/graph.json --scope apps/web","exit":0,"baseNodes":1153,"baseEdges":2641,"currentNodes":1184,"currentEdges":2710,"linksChecked":8,"missingLinks":0,"limitation":"Static code extraction only; pypdf is unavailable so PDF text was skipped, unrelated to code scope. Graph visualization loads CDN libraries."},
+  "gitReview":{"sourceSnapshot":"VROOT/panel-restoration/before/src","focusedDiff":"VROOT/panel-restoration/ajustes.diff","changedSourceFiles":17,"gitNoIndexCheck":"No whitespace findings printed; exit 1 denotes compared trees differ","scopeNote":"Web already untracked at task start; generated changes.diff compares cumulative work against HEAD. Focused ajustes.diff compares the actual before snapshot of this restoration."},
+  "preview":"http://127.0.0.1:3210",
+  "limits":["local demo without API integration","no real payment, public profiles or credentials","original approved SVG preserved","no backend code, migration, commit or push in this restoration"]
+}

@@ -1,0 +1,1128 @@
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -1,53 +1,85 @@
+ 'use client'
+ import Link from 'next/link'
+-import { useRef } from 'react'
++import { useEffect, useRef, useState } from 'react'
+ import { ArrowLeft, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
+ import { books, categories, type Book } from '@/lib/books'
+ import { searchBooks } from '@/lib/search'
+ import { money } from '@/lib/utils'
+ import { addToCart } from '@/lib/demo-state'
+ import { BookCover } from './book-cover'
++import { BookCard } from './book-card'
++import { HomeIntro } from './home-intro'
+ import { Button } from './ui/button'
+ import { useStore } from './store-provider'
+-export function BookCard({ book }: { book: Book }) {
+-  return (
+-    <article className="book-card">
+-      <Link
+-        className="book-main"
+-        href={'/livros/' + book.id}
+-        aria-label={`Ver detalhes de ${book.title}`}
+-      >
+-        <BookCover book={book} />
+-        <h3>{book.title}</h3>
+-        <p>{book.author}</p>
+-      </Link>
+-      <div className="book-reveal">
+-        <span className="book-price">{money(book.price)}</span>
+-        <Button asChild variant="outline">
+-          <Link href={'/livros/' + book.id}>Ver os detalhes</Link>
+-        </Button>
+-      </div>
+-    </article>
+-  )
+-}
++
+ function Shelf({ title, list }: { title: string; list: Book[] }) {
+   const track = useRef<HTMLDivElement>(null)
++  const [edges, setEdges] = useState({ left: false, right: false })
++  useEffect(() => {
++    const element = track.current
++    if (!element) return
++    let frame = 0
++    function measure() {
++      const bounds = element!.getBoundingClientRect()
++      const measurements = Array.from(element!.children).map((child) => {
++        const rect = child.getBoundingClientRect()
++        const visible = Math.max(
++          0,
++          Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left),
++        )
++        return { child: child as HTMLElement, presence: Math.min(1, visible / rect.width) }
++      })
++      for (const { child, presence } of measurements) {
++        child.style.setProperty('--book-presence', presence.toFixed(3))
++        child.dataset.partial = presence < 0.985 ? 'true' : 'false'
++      }
++      const next = {
++        left: element!.scrollLeft > parseFloat(getComputedStyle(element!).paddingLeft) + 2,
++        right:
++          element!.scrollLeft + element!.clientWidth <
++          element!.scrollWidth - parseFloat(getComputedStyle(element!).paddingRight) - 2,
++      }
++      setEdges((previous) =>
++        previous.left === next.left && previous.right === next.right ? previous : next,
++      )
++    }
++    function queue() {
++      cancelAnimationFrame(frame)
++      frame = requestAnimationFrame(measure)
++    }
++    const observer = new ResizeObserver(queue)
++    observer.observe(element)
++    element.addEventListener('scroll', queue, { passive: true })
++    measure()
++    return () => {
++      cancelAnimationFrame(frame)
++      observer.disconnect()
++      element.removeEventListener('scroll', queue)
++    }
++  }, [list])
++  function move(direction: number) {
++    const element = track.current
++    if (!element) return
++    const card = element.querySelector('.book-card')
++    const pitch =
++      (card?.getBoundingClientRect().width ?? 170) +
++      parseFloat(getComputedStyle(element).columnGap || '24')
++    const count = Math.max(1, Math.floor(element.clientWidth / pitch))
++    element.scrollBy({
++      left: direction * pitch * count,
++      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
++    })
++  }
+   return (
+-    <section className="shelf">
++    <section className="shelf" aria-label={title}>
+       <div className="section-heading">
+-        <h2>{title}</h2>
++        <h3 className="shelf-title">{title}</h3>
+         <div className="shelf-controls">
+           <Button
+             size="icon"
+             variant="ghost"
+-            onClick={() =>
+-              track.current?.scrollBy({
+-                left: -480,
+-                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+-                  ? 'instant'
+-                  : 'smooth',
+-              })
+-            }
++            disabled={!edges.left}
++            onClick={() => move(-1)}
+             aria-label={`Voltar em ${title}`}
+           >
+             <ChevronLeft size={20} />
+@@ -55,24 +87,22 @@
+           <Button
+             size="icon"
+             variant="ghost"
+-            onClick={() =>
+-              track.current?.scrollBy({
+-                left: 480,
+-                behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+-                  ? 'instant'
+-                  : 'smooth',
+-              })
+-            }
++            disabled={!edges.right}
++            onClick={() => move(1)}
+             aria-label={`Avançar em ${title}`}
+           >
+             <ChevronRight size={20} />
+           </Button>
+         </div>
+       </div>
+-      <div className="shelf-window">
++      <div
++        className="shelf-window"
++        data-left-edge={edges.left || undefined}
++        data-right-edge={edges.right || undefined}
++      >
+         <div className="shelf-track" ref={track}>
+           {list.map((book) => (
+-            <BookCard key={book.id} book={book} />
++            <BookCard key={book.id} book={book} quickView />
+           ))}
+         </div>
+       </div>
+@@ -83,16 +113,14 @@
+   const results = searchBooks(query)
+   return (
+     <main className="page catalog-page" id="main">
+-      <div className="catalog-intro">
+-        <h1>{query ? 'Resultados da pesquisa' : 'Encontre sua próxima leitura'}</h1>
+-        <p>
+-          {query
+-            ? `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'} para “${query}”`
+-            : 'Histórias para descobrir, guardar e levar com você.'}
+-        </p>
+-      </div>
+       {query ? (
+         <>
++          <div className="catalog-intro">
++            <h1>Resultados da pesquisa</h1>
++            <p>
++              {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para “{query}”
++            </p>
++          </div>
+           <Button asChild variant="ghost">
+             <Link href="/">
+               <ArrowLeft size={17} />
+@@ -101,8 +129,8 @@
+           </Button>
+           {results.length ? (
+             <div className="books-grid search-grid">
+-              {results.map((b) => (
+-                <BookCard key={b.id} book={b} />
++              {results.map((book) => (
++                <BookCard key={book.id} book={book} />
+               ))}
+             </div>
+           ) : (
+@@ -114,24 +142,31 @@
+         </>
+       ) : (
+         <>
+-          <nav className="category-nav" aria-label="Categorias">
+-            {categories.map((c) => (
+-              <Link href={'/?q=' + encodeURIComponent(c)} key={c}>
+-                {c}
+-              </Link>
+-            ))}
+-          </nav>
+-          <Shelf title="Para descobrir" list={books} />
+-          <Shelf title="Entre uma leitura e outra" list={[...books].reverse()} />
+-          <Shelf
+-            title="Mundos para explorar"
+-            list={books.filter((b) => ['Fantasia', 'Suspense'].includes(b.category))}
+-          />
++          <HomeIntro />
++          <section className="catalog-section" id="catalogo" aria-labelledby="catalog-title">
++            <div className="catalog-intro">
++              <h2 id="catalog-title">Explore o catálogo</h2>
++            </div>
++            <nav className="category-nav" aria-label="Categorias">
++              {categories.map((category) => (
++                <Link href={'/?q=' + encodeURIComponent(category)} key={category}>
++                  {category}
++                </Link>
++              ))}
++            </nav>
++            <Shelf title="Para descobrir" list={books} />
++            <Shelf title="Entre uma leitura e outra" list={[...books].reverse()} />
++            <Shelf
++              title="Mundos para explorar"
++              list={books.filter((book) => ['Fantasia', 'Suspense'].includes(book.category))}
++            />
++          </section>
+         </>
+       )}
+     </main>
+   )
+ }
++
+ export function BookDetail({ book }: { book: Book }) {
+   const { state, setState, notify } = useStore()
+   const owned = state.owned.includes(book.id)
+--- a/apps/web/src/components/site-header.tsx
++++ b/apps/web/src/components/site-header.tsx
+@@ -45,7 +45,7 @@
+       <div className="demo-ribbon">
+         Demonstração interativa <span>· livros fictícios e compras sem cobrança</span>
+       </div>
+-      <header className="site-header">
++      <header className="site-header" data-ready={ready || undefined}>
+         <div className="header-inner">
+           <Link className="brand" href="/" aria-label="Orelha — catálogo">
+             <img src="/orelha-simbolo.svg" width="42" height="38" alt="" />
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -2464,3 +2464,446 @@
+     scroll-behavior: auto !important;
+   }
+ }
++
++/* Correção do contrato aprovado: header flutuante, entrada editorial e prateleiras sem reserva para hover. */
++.site-header {
++  top: 10px;
++  padding: 10px 24px 0;
++  background: transparent;
++  border: 0;
++  backdrop-filter: none;
++}
++.header-inner {
++  padding: 12px 22px;
++  border-radius: 30px;
++  background: #272635de;
++  backdrop-filter: blur(14px);
++  box-shadow: 0 8px 24px #08081218;
++}
++.global-search form {
++  border-radius: 999px;
++  background: #171722;
++  border-color: #424051;
++}
++.catalog-page {
++  padding-top: 0;
++}
++.catalog-page:has(.search-grid),
++.catalog-page:has(.catalog-intro > h1) {
++  padding-top: 38px;
++}
++.home-intro {
++  min-height: min(740px, calc(100svh - 128px));
++  padding: 64px 0 44px;
++  display: flex;
++  flex-direction: column;
++  align-items: center;
++  justify-content: center;
++  text-align: center;
++  isolation: isolate;
++}
++.home-intro h1 {
++  font:
++    400 78px/1.12 Georgia,
++    serif;
++  letter-spacing: -0.035em;
++  color: var(--primary);
++  text-wrap: balance;
++  position: relative;
++  z-index: 5;
++}
++.home-intro h1 em {
++  font-weight: 400;
++}
++.home-book-spread {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  width: min(720px, 100%);
++  height: 310px;
++  margin: 34px 0 20px;
++  padding: 20px 28px;
++  isolation: isolate;
++}
++.home-book {
++  position: relative;
++  display: block;
++  flex: 0 0 148px;
++  transform-origin: 50% 88%;
++  margin: 0 -10px;
++  transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1);
++  border-radius: 6px;
++}
++.home-book .book-cover {
++  box-shadow:
++    inset 3px 0 #0002,
++    0 14px 28px #08081145;
++}
++.home-book .cover-name {
++  font-size: 25px;
++}
++.home-book-0 {
++  transform: translateY(14px) rotate(-17deg);
++  z-index: 1;
++}
++.home-book-1 {
++  transform: translateY(0) rotate(-8deg);
++  z-index: 2;
++}
++.home-book-2 {
++  flex-basis: 172px;
++  transform: translateY(-14px);
++  z-index: 4;
++}
++.home-book-3 {
++  transform: translateY(0) rotate(8deg);
++  z-index: 3;
++}
++.home-book-4 {
++  transform: translateY(14px) rotate(17deg);
++  z-index: 1;
++}
++.home-book:hover,
++.home-book:focus-visible {
++  transform: translateY(-23px) rotate(0);
++  z-index: 6;
++}
++.home-discover {
++  display: flex;
++  align-items: center;
++  justify-content: center;
++  gap: 14px;
++  min-height: 48px;
++  padding: 8px 4px;
++  color: var(--primary);
++  font-size: 15px;
++  border-bottom: 1px solid #fff5d64a;
++}
++.home-discover svg {
++  transition: transform 180ms ease-out;
++}
++.home-discover:hover svg {
++  transform: translateY(4px);
++}
++.catalog-section {
++  scroll-margin-top: 130px;
++  padding-top: 28px;
++}
++.catalog-section > .catalog-intro {
++  margin: 0 0 14px;
++}
++.catalog-section > .catalog-intro h2 {
++  font:
++    400 30px/1.3 Georgia,
++    serif;
++  letter-spacing: -0.02em;
++}
++.category-nav {
++  margin-bottom: 18px;
++}
++.shelf {
++  margin-top: 22px;
++}
++.shelf-title {
++  font-size: 21px;
++  font-weight: 500;
++  line-height: 1.35;
++}
++.shelf .section-heading {
++  margin-bottom: 6px;
++}
++.shelf-window {
++  --shelf-book-width: 170px;
++  position: relative;
++}
++.shelf-window:before,
++.shelf-window:after {
++  content: none;
++  position: absolute;
++  top: 12px;
++  bottom: auto;
++  height: calc(var(--shelf-book-width) * 1.5);
++  width: 60px;
++  z-index: 2;
++  pointer-events: none;
++}
++.shelf-window[data-left-edge]:before {
++  content: '';
++  left: -1px;
++  background: linear-gradient(90deg, var(--background), #1b1b28b3 28%, transparent);
++}
++.shelf-window[data-right-edge]:after {
++  content: '';
++  right: -1px;
++  background: linear-gradient(90deg, transparent, #1b1b2850 45%, var(--background));
++}
++.shelf-track {
++  gap: 24px;
++  padding: 12px 10px 10px;
++  scrollbar-width: none;
++  scroll-snap-type: x proximity;
++  align-items: flex-start;
++}
++.shelf-track::-webkit-scrollbar {
++  display: none;
++  width: 0;
++  height: 0;
++}
++.book-card {
++  --book-presence: 1;
++  padding-bottom: 0;
++  isolation: isolate;
++}
++.book-main {
++  position: relative;
++  z-index: 1;
++}
++.book-main:before {
++  content: '';
++  position: absolute;
++  inset: -10px -10px -8px;
++  z-index: -1;
++  border-radius: 12px 12px 0 0;
++  background: transparent;
++  transition: background 180ms;
++}
++.book-card[data-open] .book-main:before {
++  background: var(--card);
++}
++.shelf-track .book-cover {
++  opacity: calc(0.18 + var(--book-presence) * 0.82);
++  filter: blur(calc((1 - var(--book-presence)) * 1.15px))
++    saturate(calc(0.45 + var(--book-presence) * 0.55));
++  transition:
++    opacity 180ms,
++    filter 180ms;
++}
++.book-card[data-open] .book-cover,
++.book-card:focus-within .book-cover {
++  opacity: 1;
++  filter: none;
++}
++.book-reveal {
++  clip-path: none;
++  opacity: 1;
++  min-height: 0;
++  display: flex;
++  margin-top: 10px;
++  gap: 8px;
++}
++.book-card[data-quick-view] .book-reveal {
++  display: none;
++}
++.search-grid .book-reveal {
++  display: flex;
++}
++.book-quick-view {
++  position: fixed;
++  z-index: 70;
++  display: flex;
++  flex-direction: column;
++  gap: 10px;
++  padding: 12px 10px 12px;
++  background: var(--card);
++  border-radius: 0 0 12px 12px;
++  box-shadow: 0 12px 18px #08081128;
++  animation: book-unfold 180ms cubic-bezier(0.16, 1, 0.3, 1);
++  transform-origin: top;
++}
++.book-quick-view .book-price {
++  font-size: 16px;
++}
++.book-quick-view a {
++  min-height: 40px;
++  padding: 8px 10px;
++  font-size: 13px;
++}
++@keyframes book-unfold {
++  from {
++    opacity: 0;
++    clip-path: inset(0 0 90% 0);
++    transform: translateY(-5px);
++  }
++  to {
++    opacity: 1;
++    clip-path: inset(0);
++    transform: translateY(0);
++  }
++}
++@media (min-width: 1400px) {
++  .shelf-window {
++    --shelf-book-width: 180px;
++  }
++}
++@media (max-width: 1050px) {
++  .home-intro h1 {
++    font-size: 66px;
++  }
++  .home-book-spread {
++    height: 290px;
++  }
++  .home-book {
++    flex-basis: 130px;
++  }
++  .home-book-2 {
++    flex-basis: 156px;
++  }
++  .home-book .cover-name {
++    font-size: 23px;
++  }
++}
++@media (max-width: 760px) {
++  .site-header {
++    top: 6px;
++    padding: 8px 12px 0;
++  }
++  .header-inner {
++    padding: 12px 16px;
++    border-radius: 25px;
++    gap: 10px;
++  }
++  .home-intro {
++    min-height: 610px;
++    padding: 44px 0 32px;
++  }
++  .home-intro h1 {
++    font-size: 57px;
++    line-height: 1.08;
++  }
++  .home-intro h1 em {
++    display: block;
++  }
++  .home-book-spread {
++    width: 100%;
++    height: 270px;
++    margin-top: 24px;
++    padding: 16px 10px;
++  }
++  .home-book {
++    flex-basis: 118px;
++    margin: 0 -12px;
++  }
++  .home-book-2 {
++    flex-basis: 144px;
++  }
++  .home-book-0,
++  .home-book-4 {
++    display: none;
++  }
++  .home-book .cover-name {
++    font-size: 22px;
++  }
++  .home-book-1 {
++    transform: translateY(8px) rotate(-12deg);
++  }
++  .home-book-3 {
++    transform: translateY(8px) rotate(12deg);
++  }
++  .home-intro .home-discover {
++    font-size: 14px;
++  }
++  .shelf-track {
++    gap: 20px;
++  }
++  .shelf-window {
++    --shelf-book-width: 155px;
++  }
++  .catalog-section {
++    scroll-margin-top: 180px;
++    padding-top: 24px;
++  }
++  .catalog-section > .catalog-intro h2 {
++    font-size: 27px;
++  }
++  .shelf-title {
++    font-size: 20px;
++  }
++  .shelf-window:before,
++  .shelf-window:after {
++    width: 40px;
++  }
++}
++@media (max-width: 460px) {
++  .home-intro {
++    min-height: 575px;
++    padding-top: 42px;
++  }
++  .home-intro h1 {
++    font-size: 52px;
++  }
++  .home-book-spread {
++    height: 245px;
++    margin-top: 22px;
++    padding-inline: 0;
++  }
++  .home-book {
++    flex-basis: 104px;
++    margin-inline: -10px;
++  }
++  .home-book-2 {
++    flex-basis: 132px;
++  }
++  .home-book .cover-name {
++    font-size: 20px;
++    margin-top: 20px;
++  }
++  .home-book .cover-edition {
++    font-size: 8px;
++  }
++  .home-book .cover-author {
++    font-size: 9px;
++  }
++  .shelf-window {
++    --shelf-book-width: 145px;
++  }
++  .shelf-track {
++    padding-left: 10px;
++    padding-right: 10px;
++  }
++  .shelf-controls button {
++    width: 44px;
++  }
++  .shelf-title {
++    font-size: 19px;
++  }
++}
++@media (max-width: 360px) {
++  .home-book {
++    flex-basis: 92px;
++    margin-inline: -12px;
++  }
++  .home-book-2 {
++    flex-basis: 120px;
++  }
++  .home-book .cover-name {
++    font-size: 18px;
++  }
++}
++@media (hover: none), (pointer: coarse) {
++  .book-card[data-quick-view] .book-reveal {
++    display: flex;
++  }
++  .book-card[data-partial='true'] .book-reveal {
++    visibility: hidden;
++    pointer-events: none;
++  }
++  .book-reveal a {
++    min-height: 44px;
++  }
++  .book-main:before {
++    content: none;
++  }
++  .home-book:hover {
++    transform: inherit;
++  }
++}
++@media (prefers-reduced-motion: reduce) {
++  .book-quick-view {
++    animation: none;
++  }
++  .home-book,
++  .shelf-track .book-cover,
++  .home-discover svg {
++    transition: none;
++  }
++}
+--- a/apps/web/src/components/book-card.tsx
++++ b/apps/web/src/components/book-card.tsx
+@@ -0,0 +1,150 @@
++'use client'
++
++import Link from 'next/link'
++import { createPortal } from 'react-dom'
++import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
++import type { Book } from '@/lib/books'
++import { money } from '@/lib/utils'
++import { BookCover } from './book-cover'
++import { Button } from './ui/button'
++
++export function BookCard({ book, quickView = false }: { book: Book; quickView?: boolean }) {
++  const [open, setOpen] = useState(false)
++  const [position, setPosition] = useState({ left: 0, top: 0, width: 180 })
++  const card = useRef<HTMLElement>(null)
++  const panel = useRef<HTMLDivElement>(null)
++  const main = useRef<HTMLAnchorElement>(null)
++  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
++  const skipFocus = useRef(false)
++  const priceId = useId()
++  function cancelClose() {
++    if (timer.current) clearTimeout(timer.current)
++  }
++  function show() {
++    cancelClose()
++    if (!quickView) return
++    if (matchMedia('(hover: hover) and (pointer: fine)').matches) setOpen(true)
++    else if (card.current?.dataset.partial === 'true')
++      card.current.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
++  }
++  function closeLater() {
++    cancelClose()
++    timer.current = setTimeout(() => setOpen(false), 140)
++  }
++  function escape() {
++    setOpen(false)
++    if (panel.current?.contains(document.activeElement)) {
++      skipFocus.current = true
++      main.current?.focus({ preventScroll: true })
++    }
++  }
++  useEffect(() => () => cancelClose(), [])
++  useLayoutEffect(() => {
++    if (!open) return
++    let frame = 0
++    function place() {
++      if (!card.current) return
++      const rect = card.current.getBoundingClientRect()
++      if (rect.bottom < 0 || rect.top > innerHeight) {
++        setOpen(false)
++        return
++      }
++      const width = Math.min(rect.width + 20, innerWidth - 24)
++      setPosition({
++        left: Math.max(12, Math.min(rect.left - 10, innerWidth - width - 12)),
++        top: rect.bottom - 2,
++        width,
++      })
++    }
++    function queuePlace() {
++      cancelAnimationFrame(frame)
++      frame = requestAnimationFrame(place)
++    }
++    function key(event: KeyboardEvent) {
++      if (event.key === 'Escape') escape()
++    }
++    place()
++    window.addEventListener('scroll', queuePlace, true)
++    window.addEventListener('resize', queuePlace)
++    document.addEventListener('keydown', key)
++    return () => {
++      cancelAnimationFrame(frame)
++      window.removeEventListener('scroll', queuePlace, true)
++      window.removeEventListener('resize', queuePlace)
++      document.removeEventListener('keydown', key)
++    }
++  }, [open])
++  return (
++    <>
++      <article
++        className="book-card"
++        data-quick-view={quickView || undefined}
++        data-open={open || undefined}
++        ref={card}
++        onPointerEnter={(event) => {
++          if (event.pointerType !== 'touch') show()
++        }}
++        onPointerLeave={closeLater}
++        onFocusCapture={() => {
++          if (skipFocus.current) {
++            skipFocus.current = false
++            return
++          }
++          show()
++        }}
++        onBlurCapture={(event) => {
++          if (
++            !card.current?.contains(event.relatedTarget) &&
++            !panel.current?.contains(event.relatedTarget)
++          )
++            closeLater()
++        }}
++      >
++        <Link
++          className="book-main"
++          href={'/livros/' + book.id}
++          aria-label={`Ver detalhes de ${book.title}`}
++          aria-describedby={priceId}
++          ref={main}
++        >
++          <BookCover book={book} />
++          <h3>{book.title}</h3>
++          <p>{book.author}</p>
++        </Link>
++        <div className="book-reveal">
++          <span className="book-price" id={priceId}>
++            {money(book.price)}
++          </span>
++          <Button asChild variant="outline">
++            <Link href={'/livros/' + book.id}>Ver os detalhes</Link>
++          </Button>
++        </div>
++      </article>
++      {open &&
++        createPortal(
++          <div
++            className="book-quick-view"
++            data-testid="book-quick-view"
++            ref={panel}
++            style={position}
++            onPointerEnter={cancelClose}
++            onPointerLeave={closeLater}
++            onFocusCapture={cancelClose}
++            onBlurCapture={(event) => {
++              if (
++                !card.current?.contains(event.relatedTarget) &&
++                !panel.current?.contains(event.relatedTarget)
++              )
++                closeLater()
++            }}
++          >
++            <span className="book-price">{money(book.price)}</span>
++            <Button asChild variant="outline">
++              <Link href={'/livros/' + book.id}>Ver os detalhes</Link>
++            </Button>
++          </div>,
++          document.body,
++        )}
++    </>
++  )
++}
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -0,0 +1,33 @@
++import Link from 'next/link'
++import { ArrowDown } from 'lucide-react'
++import { bookById } from '@/lib/books'
++import { BookCover } from './book-cover'
++
++export function HomeIntro() {
++  return (
++    <section className="home-intro" aria-labelledby="home-title">
++      <h1 id="home-title">
++        Só mais <em>um capítulo.</em>
++      </h1>
++      <div className="home-book-spread" aria-label="Algumas histórias para descobrir">
++        {[8, 2, 1, 7, 9].map((id, index) => {
++          const book = bookById(id)!
++          return (
++            <Link
++              key={id}
++              href={'/livros/' + id}
++              className={'home-book home-book-' + index}
++              aria-label={'Conhecer ' + book.title}
++            >
++              <BookCover book={book} />
++            </Link>
++          )
++        })}
++      </div>
++      <a className="home-discover" href="#catalogo">
++        Encontre sua próxima leitura
++        <ArrowDown size={19} aria-hidden="true" />
++      </a>
++    </section>
++  )
++}
+--- a/apps/web/tests/journey.spec.ts
++++ b/apps/web/tests/journey.spec.ts
+@@ -14,6 +14,7 @@
+     await page.emulateMedia({ reducedMotion: 'reduce' })
+     await page.goto('/')
+     const card = page.locator('.book-card').first()
++    await card.scrollIntoViewIfNeeded()
+     await expect(card.locator('.book-reveal')).toHaveCSS('opacity', '1')
+     await expect(card.locator('.book-reveal')).toHaveCSS('clip-path', 'none')
+     await expect(card.getByRole('link', { name: 'Ver os detalhes' })).toBeVisible()
+@@ -253,3 +254,4 @@
+     await page.locator('.reader-pages').evaluate((el) => getComputedStyle(el).animationName),
+   ).toBe('none')
+ })
++
+--- a/apps/web/tests/home-refinement.spec.ts
++++ b/apps/web/tests/home-refinement.spec.ts
+@@ -0,0 +1,115 @@
++import { test, expect, type Page } from '@playwright/test'
++import { mkdir } from 'node:fs/promises'
++const output = '.impeccable/home-review'
++async function catalog(page: Page) {
++  await page.emulateMedia({ reducedMotion: 'reduce' })
++  await page.goto('/')
++  await expect(page.getByRole('banner')).toHaveAttribute('data-ready', 'true')
++  await page.getByRole('link', { name: 'Encontre sua próxima leitura', exact: true }).click()
++  await expect(page.locator('#catalogo')).toBeInViewport()
++}
++test('abertura própria, header arredondado e passagem ao catálogo', async ({ page }) => {
++  await page.goto('/')
++  await expect(page.getByRole('heading', { name: 'Só mais um capítulo.' })).toBeVisible()
++  await expect(page.locator('.header-inner')).toHaveCSS('border-radius', '30px')
++  await page.getByRole('link', { name: 'Encontre sua próxima leitura', exact: true }).click()
++  await expect(page).toHaveURL(/#catalogo$/)
++  await expect(page.getByRole('heading', { name: 'Explore o catálogo' })).toBeInViewport()
++  await page.goto('/?q=Marina')
++  await expect(page.locator('.home-intro')).toHaveCount(0)
++})
++test('fileiras compactas, animação sem mover título e expansão fora do recorte', async ({
++  page,
++}) => {
++  await catalog(page)
++  const shelf = page.locator('.shelf').first()
++  const card = shelf.locator('.book-card').first()
++  await card.scrollIntoViewIfNeeded()
++  const before = await card.locator('h3').boundingBox()
++  const next = shelf.locator('xpath=following-sibling::section').first()
++  const gap = await next.evaluate((element) => {
++    const previous = element.previousElementSibling!
++    return element.getBoundingClientRect().top - previous.getBoundingClientRect().bottom
++  })
++  expect(gap).toBeLessThan(50)
++  await card.hover()
++  await expect(page.getByTestId('book-quick-view')).toBeVisible()
++  expect(await card.locator('h3').boundingBox()).toEqual(before)
++  await expect(card.locator('.book-reveal')).toHaveCSS('display', 'none')
++  const panel = await page.getByTestId('book-quick-view').boundingBox()
++  expect(panel!.width).toBeGreaterThan(160)
++  await page.keyboard.press('Escape')
++  await expect(page.getByTestId('book-quick-view')).toHaveCount(0)
++})
++test('preço lateral não é cortado e setas controlam faixa sem barra', async ({ page }) => {
++  await page.setViewportSize({ width: 1100, height: 1000 })
++  await catalog(page)
++  const shelf = page.locator('.shelf').first()
++  const track = shelf.locator('.shelf-track')
++  await expect(track).toHaveCSS('scrollbar-width', 'none')
++  const partial = await shelf.locator('.book-card').evaluateAll((cards) => {
++    const bounds = cards[0].parentElement!.getBoundingClientRect()
++    return cards.findIndex((card) => {
++      const rect = card.getBoundingClientRect()
++      return rect.left < bounds.right - 25 && rect.right > bounds.right + 1
++    })
++  })
++  expect(partial).toBeGreaterThan(0)
++  const edge = shelf.locator('.book-card').nth(partial)
++  expect(
++    Number(await edge.evaluate((el) => getComputedStyle(el).getPropertyValue('--book-presence'))),
++  ).toBeLessThan(1)
++  await edge.hover({ position: { x: 10, y: 80 } })
++  const panel = page.getByTestId('book-quick-view')
++  await expect(panel).toBeVisible()
++  const rect = await panel.boundingBox()
++  expect(rect!.x).toBeGreaterThanOrEqual(0)
++  expect(rect!.x + rect!.width).toBeLessThanOrEqual(1100)
++  await expect(panel.locator('.book-price')).toBeVisible()
++  await page.screenshot({ path: `${output}/1100-expansao-lateral.png` })
++  await page.mouse.move(10, 10)
++  await shelf.getByRole('button', { name: 'Avançar em Para descobrir' }).click()
++  await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(100)
++  await expect(shelf.getByRole('button', { name: 'Voltar em Para descobrir' })).toBeEnabled()
++})
++test('abertura e catálogo em desktop, celular e toque', async ({ page, browser }) => {
++  test.setTimeout(90000)
++  await mkdir(output, { recursive: true })
++  await page.emulateMedia({ reducedMotion: 'reduce' })
++  for (const width of [1440, 390, 320]) {
++    await page.setViewportSize({ width, height: 1000 })
++    await page.goto('/')
++    await expect(page.getByRole('heading', { name: 'Só mais um capítulo.' })).toBeVisible()
++    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
++    await page.screenshot({ path: `${output}/${width}-abertura.png` })
++    await page.getByRole('link', { name: 'Encontre sua próxima leitura', exact: true }).click()
++    await page.screenshot({ path: `${output}/${width}-catalogo.png` })
++    if (width === 1440) {
++      await page.locator('.shelf').first().locator('.book-card').first().hover()
++      await page.screenshot({ path: `${output}/1440-expansao.png` })
++      await page.keyboard.press('Escape')
++    }
++  }
++  const context = await browser.newContext({
++    baseURL: process.env.ORELHA_TEST_URL ?? 'http://127.0.0.1:3210',
++    viewport: { width: 390, height: 1000 },
++    hasTouch: true,
++    isMobile: true,
++    reducedMotion: 'reduce',
++  })
++  try {
++    const mobile = await context.newPage()
++    await mobile.goto('/')
++    await expect(mobile.getByRole('banner')).toHaveAttribute('data-ready', 'true')
++    await mobile.getByRole('link', { name: 'Encontre sua próxima leitura', exact: true }).tap()
++    const card = mobile.locator('.book-card').first()
++    await card.scrollIntoViewIfNeeded()
++    await expect(card.locator('.book-reveal')).toHaveCSS('display', 'flex')
++    await expect(card.getByRole('link', { name: 'Ver os detalhes' })).toBeVisible()
++    await mobile.screenshot({ path: `${output}/390-toque.png` })
++    await card.getByRole('link', { name: 'Ver os detalhes' }).tap()
++    await expect(mobile).toHaveURL(/livros\/1$/)
++  } finally {
++    await context.close()
++  }
++})
+--- a/apps/web/tests/shelf-touch.spec.ts
++++ b/apps/web/tests/shelf-touch.spec.ts
+@@ -0,0 +1,36 @@
++import { test, expect } from '@playwright/test'
++test('cartão parcial no toque não mostra fragmento de preço, e seta revela preço inteiro', async ({
++  browser,
++}) => {
++  const context = await browser.newContext({
++    baseURL: process.env.ORELHA_TEST_URL ?? 'http://127.0.0.1:3210',
++    viewport: { width: 390, height: 1000 },
++    hasTouch: true,
++    isMobile: true,
++    reducedMotion: 'reduce',
++  })
++  try {
++    const page = await context.newPage()
++    await page.goto('/')
++    await expect(page.getByRole('banner')).toHaveAttribute('data-ready', 'true')
++    await page.getByRole('link', { name: 'Encontre sua próxima leitura', exact: true }).tap()
++    const shelf = page.getByRole('region', { name: 'Para descobrir', exact: true })
++    await shelf.scrollIntoViewIfNeeded()
++    const index = await shelf.locator('.book-card').evaluateAll((cards) => {
++      const bounds = cards[0].parentElement!.getBoundingClientRect()
++      return cards.findIndex((card) => {
++        const rect = card.getBoundingClientRect()
++        return rect.left < bounds.right - 5 && rect.right > bounds.right + 10
++      })
++    })
++    expect(index).toBeGreaterThan(0)
++    const card = shelf.locator('.book-card').nth(index)
++    await expect(card.locator('.book-reveal')).toHaveCSS('visibility', 'hidden')
++    await shelf.getByRole('button', { name: 'Avançar em Para descobrir' }).tap()
++    await expect(card.locator('.book-reveal')).toHaveCSS('visibility', 'visible')
++    await expect(card.locator('.book-price')).toBeVisible()
++    await expect(card.getByRole('link', { name: 'Ver os detalhes' })).toBeVisible()
++  } finally {
++    await context.close()
++  }
++})
+--- a/apps/web/DESIGN.md
++++ b/apps/web/DESIGN.md
+@@ -3,9 +3,10 @@
+ Fonte de autoridade: protótipos aprovados no chat, especialmente catalogo-livraria.html, carrinho-livraria.html e biblioteca-leitor.html. Consolidação do mesmo mundo visual, sem nova identidade.
+ 
+ - Fundo #1b1b28; superfície #272635; creme #fff5d6; texto #eeeaf2; secundário #bcb7ca. Ação principal creme/azul; estados de erro e sucesso distintos.
+-- Header discreto e levemente translúcido, logo à esquerda, pesquisa central, carrinho com contador e conta à direita. Pesquisa em segunda linha no celular.
++- Header flutuante, arredondado e levemente translúcido, com margens laterais; logo à esquerda, pesquisa central, carrinho com contador e conta à direita. Pesquisa em segunda linha no celular.
+ - UI em sans; títulos dos livros e texto do leitor em serif. Capas editoriais fictícias reaproveitadas, sem prometer livros reais.
+-- Cartões com capa estável; expansão inferior animada no desktop, título/autor imóveis; touch com preço e link sempre visíveis. Máscara na borda e setas acessíveis nas prateleiras. Sem zoom de capa.
++- Cartões com capa estável; expansão inferior animada no desktop, abaixo do autor e fora do trilho de rolagem, sem reservar altura. Pode sobrepor parte do cabeçalho da próxima prateleira; título/autor do cartão ficam imóveis. No toque, preço e link dos cartões inteiros ficam visíveis; cartões parciais ocultam essas ações até entrarem por inteiro, preservando a altura da fileira.
++- Fade progressivo nas capas que entram e saem das prateleiras, sem apagar metadados. Setas acessíveis e foco trazem o cartão inteiro à vista; barra de rolagem oculta. Sem zoom de capa.
+ - Detalhes: capa à esquerda; sinopse e compra à direita; ficha da edição e avaliações abaixo. Biblioteca em grade; menu privado precede leitor.
+ - Configurações funcionais: Perfil/Conta/Leitura, sem faixa dourada ou slogan. Favoritos e visibilidade ficam identificados como preferências locais, sem prometer perfil público real.
+ - Leitor: Papel (#f2e8d1/#24334b) padrão, Orelha azul, Branco e Preto. Barra própria. Duas páginas apenas em espaço suficiente; painéis não comprimem texto a ponto de prejudicar leitura.
+--- a/apps/web/docs/interface.md
++++ b/apps/web/docs/interface.md
+@@ -8,9 +8,11 @@
+ 
+ **Jornada:** catálogo público → detalhes → carrinho → acesso demonstrativo se necessário → checkout simulado → pedido aprovado → biblioteca → menu do livro → leitor dedicado. Voltar ao menu mantém posição; sair da conta não apaga a demonstração.
+ 
+-**Primeira tela:** cabeçalho com marca à esquerda, pesquisa agrupada ao centro e carrinho/conta à direita. No celular, pesquisa em segunda linha. Título discreto e prateleiras de capas verticais, continuação indicada por máscara lateral e setas.
++**Primeira tela:** cabeçalho flutuante e arredondado, com marca à esquerda, pesquisa agrupada ao centro e carrinho/conta à direita. No celular, pesquisa em segunda linha. Abertura editorial “Só mais um capítulo.”, leque de capas e convite “Encontre sua próxima leitura” levam à âncora do catálogo. Resultados de pesquisa abrem diretamente, sem a abertura.
+ 
+-**Forma:** extensão dos layouts aprovados. A expansão revela preço e detalhes abaixo de capa/título/autor estáveis. Área reservada impede sobreposição à prateleira seguinte. Preço/link ficam disponíveis em toque e teclado. Sem zoom na capa.
++**Forma:** extensão dos layouts aprovados. Prateleiras compactas, sem altura reservada para expansão no desktop. Um painel fora do trilho de rolagem revela preço e detalhes abaixo do autor, mantendo capa/título/autor imóveis e preço íntegro nas bordas da janela. A sobreposição parcial ao cabeçalho da próxima prateleira é permitida. No toque, cartões inteiros mantêm preço e link em fluxo; cartões parciais mostram capa e metadados, com ações ocultas até entrarem inteiros. Setas e foco trazem o cartão à vista. Sem zoom na capa.
++
++**Continuação da prateleira:** fade progressivo de opacidade, nitidez e saturação nas capas que entram e saem; o efeito de borda não cobre título, autor ou preço. Setas controlam o deslocamento, sem barra de rolagem visível. Movimento reduzido remove transições e animação de expansão.
+ 
+ **Alcance:** mesmos tokens, capa, botão, campo, cabeçalho e dados em todas as telas. Leitor tem chrome próprio e quatro temas independentes. Demo é explícito; nenhum controle promete integração ainda ausente.
+ 
+@@ -29,3 +31,5 @@
+ Revisão estática independente da nova fonte levou a guard de livros adquiridos, tratamento de EPUB inválido, cancelamento de checkout ao sair, retorno interno validado e consistência dos livros iniciais. Também foram ajustados resize de PDF e conclusão ao abrir painéis.
+ 
+ As capturas finais e o resultado dos testes ficam documentados na revisão da etapa. No Windows deste ambiente, o processo CSS do Turbopack falhou; os scripts usam o Webpack suportado pelo Next.js.
++
++A correção da abertura e das prateleiras de 16/11/2026 está em [correcao-inicio.md](correcao-inicio.md), com a revisão independente e os limites da verificação. Logo, paleta e demais fluxos permanecem na identidade aprovada.
+--- a/apps/web/README.md
++++ b/apps/web/README.md
+@@ -58,9 +58,9 @@
+ 
+ Para os testes, mantenha a aplicação na porta 3210 (`npm --prefix ../web run start -- --port 3210`) ou configure `ORELHA_TEST_URL`. No Windows, o teste usa Chrome em `C:/Program Files/Google/Chrome/Application/chrome.exe`; em outro local, configure `CHROME_PATH`. Fora do Windows, instale o navegador do Playwright conforme seu ambiente.
+ 
+-Há 20 casos cobertos: regras/recuperação do estado, busca aproximada, retorno interno, fluxo de compra, recusa, navegação, biblioteca, avaliação/download, persistência, perfil, acesso ao leitor, EPUB válido/inválido e seu sandbox, PDF/resize, contraste, movimento reduzido e toque. A matriz verifica 1440/390/320px e ausência de overflow horizontal. O caso de toque usa contexto móvel real do navegador (`isMobile` e `hasTouch`), em 390 × 1000, para conferir preço e link disponíveis sem hover.
++Há 25 casos cobertos: regras/recuperação do estado, busca aproximada, retorno interno, fluxo de compra, recusa, navegação, biblioteca, avaliação/download, persistência, perfil, acesso ao leitor, EPUB válido/inválido e seu sandbox, PDF/resize, contraste, movimento reduzido e toque. A cobertura da abertura e das prateleiras inclui header arredondado, âncora do catálogo, expansão estável, preço lateral íntegro, fade nas capas e setas sem barra. A matriz verifica 1440/390/320px e ausência de overflow horizontal. Os casos de toque usam contexto móvel real do navegador (`isMobile` e `hasTouch`), em 390 × 1000: cartões inteiros oferecem preço/link sem hover; cartões parciais ocultam as ações até entrarem inteiros.
+ 
+-Em 16/11/2026, a última execução da suíte então existente passou 19/19 em 29,7 s; o caso de toque acrescentado depois passou separadamente 1/1 em 1,2 s. Isso cobre os 20 casos, sem uma execução conjunta de 20/20. Build de produção e typecheck terminaram com código 0; `npm audit --omit=dev` informou zero vulnerabilidades. A revisão visual final inspecionou os 20 PNG atuais em `.impeccable/review/` (19 da matriz de telas e 1 de toque), sem achado material após os ajustes de contraste. É uma verificação da demonstração local; não equivale a auditoria WCAG completa. Veja evidências e limites em [docs/verificacao.md](docs/verificacao.md). As fixtures são originais e podem ser regeneradas com `python tests/make_fixtures.py`.
++Em 16/11/2026, a suíte completa passou 25/25 em 39,5 s; build de produção e typecheck terminaram com código 0. A revisão independente da abertura e das prateleiras confirmou a correção do preço cortado no toque e encerrou sem achado material pendente nesse escopo; há nove capturas em `.impeccable/home-review/`. Veja decisões, evidências e limites em [docs/correcao-inicio.md](docs/correcao-inicio.md). O relato da entrega anterior, incluindo auditoria de dependências e a matriz geral de telas, permanece em [docs/verificacao.md](docs/verificacao.md). É uma verificação da demonstração local; não equivale a auditoria WCAG completa. As fixtures são originais e podem ser regeneradas com `python tests/make_fixtures.py`.
+ 
+ ## Próxima integração
+ 
+--- a/apps/web/docs/correcao-inicio.md
++++ b/apps/web/docs/correcao-inicio.md
+@@ -0,0 +1,21 @@
++# Correção da abertura e das prateleiras — 16/11/2026
++
++O pedido recupera o header arredondado e flutuante, dá personalidade à entrada antes do catálogo e corrige a saída dos livros nas bordas. A abertura usa “Só mais um capítulo.”, um leque das capas fictícias e uma âncora para o catálogo. Pesquisa continua levando diretamente aos resultados. Logo, paleta e demais animações e fluxos foram preservados.
++
++As prateleiras ficaram compactas: no desktop, a expansão aparece abaixo do autor em um portal fora do trilho de rolagem, sem reservar altura nem mover capa, título ou autor. O painel permanece dentro da janela nas bordas e pode cobrir parte do cabeçalho da próxima prateleira. O fade acompanha a porção visível de cada capa; metadados e ações não recebem esse efeito. As setas permanecem, com a barra de rolagem oculta.
++
++No toque, preço e link dos cartões inteiros ficam disponíveis sem hover. Um cartão parcial mantém capa e metadados, mas oculta as ações até entrar por inteiro, preservando a altura da fileira. Setas e foco trazem o cartão à vista. Movimento reduzido desativa as transições e a animação de expansão.
++
++## Evidência e limites
++
++- Build de produção e typecheck concluídos com código 0. Suíte completa: **25/25 em 39,5 s**, incluindo regressão do preço parcial no toque. O novo teste falhou antes da correção e passou depois.
++- Revisão independente das capturas e referências do usuário identificou um achado P2: fragmento de preço visível em cartão parcial no toque. A correção usa a presença do cartão no trilho para ocultar as ações com `visibility`, sem alterar a altura.
++- A mesma revisão reavaliou `390-toque.png` e `1100-expansao-lateral.png`, confirmou o P2 resolvido, o painel desktop contido na janela e o ritmo compacto. Encerrou sem achado material pendente, com disposição **SHIP neste escopo**.
++- Nove capturas em `.impeccable/home-review/`: abertura e catálogo em 1440/390/320px, expansão em 1440px, expansão lateral em 1100px e toque em 390px. A matriz automatizada verifica ausência de overflow horizontal.
++- O detector do Impeccable teve uma execução com `[]` antes do ajuste pontual no toque; não foi executado novamente após esse ajuste. Isso não equivale a uma nova aprovação do detector sobre a versão final.
++
++As fontes afetadas são `src/components/home-intro.tsx`, `src/components/catalog.tsx`, `src/components/book-card.tsx`, `src/components/site-header.tsx` e `src/app/globals.css`; a regressão está em `tests/home-refinement.spec.ts` e `tests/shelf-touch.spec.ts`. Esta etapa estende a identidade existente, sem alterar tokens nem definir um novo esquema de metadados de design.
++
++A aplicação continua demonstrativa, com dados fictícios e estado local, sem conexão com a API AdonisJS. A verificação não constitui auditoria WCAG completa. O relato anterior permanece em [verificacao.md](verificacao.md); a cópia protegida por hashes e a revisão Git foram concluídas na worktree `categories-crud`. O build também passou nessa pasta. A mudança preexistente em `.env.example` foi preservada.
++
++A [revisão Graphify](../../../docs/orelha/reviews/correcao-inicio-web/review.html) compara o grafo anterior (1125 nós/2557 relações) com o atual (1141 nós/2611 relações). A extração é estática; relações dinâmicas de React/Next podem não ser inferidas. Como a etapa anterior ainda não foi commitada, o diff Git usa a base da branch e inclui o web acumulado. O [patch desta rodada](../../../docs/orelha/reviews/correcao-inicio-web/ajustes.diff) compara os arquivos com a cópia preservada antes das correções. Nenhum commit, push ou migration foi realizado.

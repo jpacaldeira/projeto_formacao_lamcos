@@ -1,0 +1,57 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_book_card_bookcard_selectpreview",
+      "label": "selectPreview()"
+    },
+    {
+      "id": "apps_web_tests_unified_card_spec",
+      "label": "unified-card.spec.ts"
+    },
+    {
+      "id": "apps_web_tests_unified_card_spec_within",
+      "label": "within()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_tests_unified_card_spec",
+      "target": "apps_web_tests_unified_card_spec_within",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_selectpreview",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_unified_card_spec",
+      "target": "apps_web_tests_unified_card_spec_within",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_unified_card_spec",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_unified_card_spec",
+      "target": "ref_playwright_test",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_card_bookcard",
+      "target": "apps_web_src_components_book_card_bookcard_selectpreview",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "3 new nodes, 6 new edges"
+}

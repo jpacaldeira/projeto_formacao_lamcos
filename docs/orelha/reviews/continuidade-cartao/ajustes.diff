@@ -1,0 +1,321 @@
+--- a/apps/web/src/components/book-card.tsx
++++ b/apps/web/src/components/book-card.tsx
+@@ -1,86 +1,103 @@
+ 'use client'
+ 
+ import Link from 'next/link'
+-import { createPortal } from 'react-dom'
+ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+ import type { Book } from '@/lib/books'
+ import { money } from '@/lib/utils'
+ import { BookCover } from './book-cover'
+ import { Button } from './ui/button'
+ 
++type Phase = 'closed' | 'open' | 'closing'
++
+ export function BookCard({ book, quickView = false }: { book: Book; quickView?: boolean }) {
+-  const [open, setOpen] = useState(false)
+-  const [closing, setClosing] = useState(false)
+-  const [position, setPosition] = useState({
+-    left: 0,
+-    top: 0,
+-    width: 180,
+-    paddingTop: 0,
+-  })
++  const [phase, setPhase] = useState<Phase>('closed')
++  const currentPhase = useRef<Phase>('closed')
++  const open = phase !== 'closed'
++  const closing = phase === 'closing'
+   const card = useRef<HTMLElement>(null)
+   const panel = useRef<HTMLDivElement>(null)
+   const main = useRef<HTMLAnchorElement>(null)
++  const pointer = useRef<{ x: number; y: number } | null>(null)
+   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+   const skipFocus = useRef(false)
+   const priceId = useId()
++
++  function changePhase(next: Phase) {
++    currentPhase.current = next
++    setPhase(next)
++  }
+   function cancelClose() {
+     if (timer.current) clearTimeout(timer.current)
++    timer.current = null
++  }
++  function hasFocus() {
++    return (
++      card.current?.contains(document.activeElement) ||
++      panel.current?.contains(document.activeElement)
++    )
++  }
++  function pointerInside() {
++    const point = pointer.current
++    if (!point || !card.current) return false
++    if (document.elementFromPoint(point.x, point.y)?.closest('.site-header')) return false
++    const bounds = card.current.parentElement!.getBoundingClientRect()
++    return [card.current, panel.current].some((element) => {
++      if (!element) return false
++      const rect = element.getBoundingClientRect()
++      return (
++        point.x >= Math.max(rect.left, bounds.left) &&
++        point.x <= Math.min(rect.right, bounds.right) &&
++        point.y >= Math.max(0, rect.top) &&
++        point.y <= Math.min(innerHeight, rect.bottom)
++      )
++    })
+   }
+   function retain() {
+     cancelClose()
+     if (exitTimer.current) clearTimeout(exitTimer.current)
+-    setClosing(false)
++    changePhase('open')
+   }
+   function dismiss(immediate = false) {
+     cancelClose()
++    if (currentPhase.current === 'closed') return
++    if (currentPhase.current === 'closing' && !immediate) return
+     if (exitTimer.current) clearTimeout(exitTimer.current)
++    if (panel.current?.contains(document.activeElement)) {
++      skipFocus.current = true
++      main.current?.focus({ preventScroll: true })
++    }
+     if (immediate || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+-      setOpen(false)
+-      setClosing(false)
++      changePhase('closed')
+       return
+     }
+-    setClosing(true)
+-    exitTimer.current = setTimeout(() => {
+-      setOpen(false)
+-      setClosing(false)
+-    }, 180)
++    changePhase('closing')
++    exitTimer.current = setTimeout(() => changePhase('closed'), 180)
+   }
+   function show(fromFocus = false) {
+     cancelClose()
+     if (!quickView) return
+-    if (card.current?.dataset.partial === 'true') {
+-      // Keyboard navigation may reveal a clipped book; hover never moves the shelf.
+-      if (fromFocus)
+-        card.current.scrollIntoView({
+-          block: 'nearest',
+-          inline: 'nearest',
+-          behavior: 'instant',
+-        })
+-      return
+-    }
+-    if (card.current?.closest('[data-scrolling="true"]')) return
++    // Keep the selected preview while scrolling; don't open books passing under a still pointer.
++    if (currentPhase.current !== 'open') {
++      if (card.current?.dataset.partial === 'true') {
++        if (fromFocus)
++          card.current.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' })
++        return
++      }
++      if (!fromFocus && card.current?.closest('[data-scrolling="true"]')) return
++    }
+     if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
++      if (fromFocus) pointer.current = null
+       document.dispatchEvent(new CustomEvent('orelha:book-preview', { detail: priceId }))
+       retain()
+-      setOpen(true)
+     }
+   }
+   function closeLater() {
+-    cancelClose()
+-    if (
+-      card.current?.contains(document.activeElement) ||
+-      panel.current?.contains(document.activeElement)
+-    )
+-      return
+-    timer.current = setTimeout(() => dismiss(), 80)
+-  }
+-  function escape() {
+-    dismiss(true)
+-    if (panel.current?.contains(document.activeElement)) {
+-      skipFocus.current = true
+-      main.current?.focus({ preventScroll: true })
+-    }
++    if (currentPhase.current !== 'open' || hasFocus() || timer.current) return
++    timer.current = setTimeout(() => {
++      timer.current = null
++      if (!hasFocus() && !pointerInside()) dismiss()
++    }, 80)
+   }
+   useEffect(
+     () => () => {
+@@ -92,45 +109,41 @@
+   useEffect(() => {
+     function selectPreview(event: Event) {
+       const selected = (event as CustomEvent<string | null>).detail
+-      if (selected === null) {
+-        cancelClose()
+-        escape()
+-      } else if (selected !== priceId) dismiss(true)
++      if (selected === null) dismiss(true)
++      else if (selected !== priceId) dismiss()
+     }
+     document.addEventListener('orelha:book-preview', selectPreview)
+     return () => document.removeEventListener('orelha:book-preview', selectPreview)
+   }, [priceId])
+   useLayoutEffect(() => {
+     if (!open) return
+-    let frame = 0
+-    function place() {
+-      if (!card.current) return
+-      const rect = card.current.getBoundingClientRect()
+-      if (rect.bottom < 0 || rect.top > innerHeight) {
+-        dismiss(true)
+-        return
+-      }
+-      const width = Math.min(rect.width + 20, innerWidth - 24)
+-      setPosition({
+-        left: Math.max(12, Math.min(rect.left - 10, innerWidth - width - 12)),
+-        top: rect.top - 10,
+-        width,
+-        paddingTop: rect.height + 20,
+-      })
+-    }
+-    function queuePlace() {
+-      cancelAnimationFrame(frame)
+-      frame = requestAnimationFrame(place)
++    function measure() {
++      if (card.current && panel.current)
++        panel.current.style.paddingTop = `${card.current.offsetHeight + 20}px`
++    }
++    function scroll() {
++      if (currentPhase.current !== 'open') return
++      if (hasFocus() || pointerInside()) cancelClose()
++      else closeLater()
++    }
++    function move(event: PointerEvent) {
++      if (event.pointerType === 'mouse') pointer.current = { x: event.clientX, y: event.clientY }
+     }
+     function key(event: KeyboardEvent) {
+-      if (event.key === 'Escape') escape()
+-    }
+-    place()
+-    window.addEventListener('resize', queuePlace)
++      if (event.key === 'Escape') dismiss(true)
++    }
++    const observer = new ResizeObserver(measure)
++    observer.observe(card.current!)
++    measure()
++    window.addEventListener('scroll', scroll, { capture: true, passive: true })
++    window.addEventListener('resize', measure)
++    document.addEventListener('pointermove', move, { passive: true })
+     document.addEventListener('keydown', key)
+     return () => {
+-      cancelAnimationFrame(frame)
+-      window.removeEventListener('resize', queuePlace)
++      observer.disconnect()
++      window.removeEventListener('scroll', scroll, true)
++      window.removeEventListener('resize', measure)
++      document.removeEventListener('pointermove', move)
+       document.removeEventListener('keydown', key)
+     }
+   }, [open])
+@@ -138,14 +151,17 @@
+     <>
+       <article
+         className="book-card"
++        data-book-id={book.id}
+         data-quick-view={quickView || undefined}
+         data-open={open || undefined}
+         data-closing={closing || undefined}
+         ref={card}
+         onPointerEnter={(event) => {
++          pointer.current = { x: event.clientX, y: event.clientY }
+           if (event.pointerType !== 'touch') show()
+         }}
+         onPointerMove={(event) => {
++          pointer.current = { x: event.clientX, y: event.clientY }
+           if ((!open || closing) && event.pointerType === 'mouse') show()
+         }}
+         onPointerLeave={closeLater}
+@@ -183,19 +199,20 @@
+             <Link href={'/livros/' + book.id}>Ver os detalhes</Link>
+           </Button>
+         </div>
+-      </article>
+-      {open &&
+-        createPortal(
++        {open && (
+           <div
+             className="book-quick-view"
+             data-testid="book-quick-view"
++            data-book-id={book.id}
+             data-closing={closing || undefined}
+             inert={closing || undefined}
+             ref={panel}
+-            style={position}
+-            onPointerEnter={retain}
++            onPointerEnter={(event) => {
++              pointer.current = { x: event.clientX, y: event.clientY }
++              show()
++            }}
+             onPointerLeave={closeLater}
+-            onFocusCapture={retain}
++            onFocusCapture={() => show(true)}
+             onBlurCapture={(event) => {
+               if (
+                 !card.current?.contains(event.relatedTarget) &&
+@@ -210,9 +227,9 @@
+                 <Link href={'/livros/' + book.id}>Ver os detalhes</Link>
+               </Button>
+             </div>
+-          </div>,
+-          document.body,
++          </div>
+         )}
++      </article>
+     </>
+   )
+ }
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -143,8 +143,6 @@
+         !(event.target instanceof Node && element!.contains(event.target))
+       )
+         return
+-      if (!element!.dataset.scrolling)
+-        document.dispatchEvent(new CustomEvent('orelha:book-preview', { detail: null }))
+       element!.dataset.scrolling = 'true'
+       clearTimeout(settled)
+       settled = setTimeout(() => delete element!.dataset.scrolling, 160)
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -2615,6 +2615,7 @@
+ .shelf-window {
+   --shelf-book-width: 170px;
+   position: relative;
++  display: flow-root;
+ }
+ /* Fade belongs to each cover, so text and prices stay legible. */
+ .shelf-window:before,
+@@ -2633,7 +2634,8 @@
+ }
+ .shelf-track {
+   gap: 24px;
+-  padding: 12px 10px 10px;
++  padding: 12px 10px 154px;
++  margin-bottom: -144px;
+   scrollbar-width: none;
+   scroll-snap-type: x proximity;
+   align-items: flex-start;
+@@ -2706,8 +2708,10 @@
+   display: flex;
+ }
+ .book-quick-view {
+-  position: fixed;
+-  z-index: 70;
++  position: absolute;
++  inset: -10px -10px auto;
++  z-index: 0;
++  pointer-events: auto;
+   display: flex;
+   flex-direction: column;
+   gap: 10px;

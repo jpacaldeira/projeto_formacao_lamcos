@@ -1,0 +1,120 @@
+# Review Graphify — correcao-inicio-web
+
+**Base:** `2208ceb3ef3bc03548dcb8113eaf97181d9beb6a`  
+**Alvo:** `árvore de trabalho`  
+**Gerado:** `2026-11-16T19:49:01Z`  
+**Grafo-base:** `docs/orelha/reviews/consolidacao-web/graph.json`  
+**Graphify:** `0.9.102` · **Python:** `3.12.10`
+
+## Abrir a revisão
+
+- [Relatório visual integrado](review.html)
+- [Mapa do grafo](graph.html)
+- [Fluxo de chamadas](callflow.html)
+- [Áreas usadas no fluxo](sections.json)
+- [Delta estrutural do Graphify](delta.json)
+- [Diff completo do Git](changes.diff)
+- [Grafo atual em JSON](graph.json)
+- [Versões do ambiente e dependências resolvidas](environment.txt)
+
+## Resumo
+
+- Arquivos alterados neste escopo: **79**.
+- Grafo base: **1125 nós** e **2557 relações**.
+- Grafo atual: **1141 nós** e **2611 relações**.
+- Delta Graphify: **17 new nodes, 60 new edges, 1 node removed, 6 edges removed**.
+- Backend de linguagem desligado; a extração é estática e local.
+
+## Arquivos
+
+- **adicionado:** `apps/web/.gitignore`
+- **adicionado:** `apps/web/.impeccable/home-review/1100-expansao-lateral.png`
+- **adicionado:** `apps/web/.impeccable/home-review/1440-abertura.png`
+- **adicionado:** `apps/web/.impeccable/home-review/1440-catalogo.png`
+- **adicionado:** `apps/web/.impeccable/home-review/1440-expansao.png`
+- **adicionado:** `apps/web/.impeccable/home-review/320-abertura.png`
+- **adicionado:** `apps/web/.impeccable/home-review/320-catalogo.png`
+- **adicionado:** `apps/web/.impeccable/home-review/390-abertura.png`
+- **adicionado:** `apps/web/.impeccable/home-review/390-catalogo.png`
+- **adicionado:** `apps/web/.impeccable/home-review/390-toque.png`
+- **adicionado:** `apps/web/.impeccable/review/1440-biblioteca-1.png`
+- **adicionado:** `apps/web/.impeccable/review/1440-biblioteca.png`
+- **adicionado:** `apps/web/.impeccable/review/1440-carrinho.png`
+- **adicionado:** `apps/web/.impeccable/review/1440-catalogo.png`
+- **adicionado:** `apps/web/.impeccable/review/1440-configuracoes.png`
+- **adicionado:** `apps/web/.impeccable/review/1440-entrar.png`
+- **adicionado:** `apps/web/.impeccable/review/1440-ler-1.png`
+- **adicionado:** `apps/web/.impeccable/review/1440-livros-2.png`
+- **adicionado:** `apps/web/.impeccable/review/1440-perfil.png`
+- **adicionado:** `apps/web/.impeccable/review/320-reader-appearance.png`
+- **adicionado:** `apps/web/.impeccable/review/390-biblioteca-1.png`
+- **adicionado:** `apps/web/.impeccable/review/390-biblioteca.png`
+- **adicionado:** `apps/web/.impeccable/review/390-carrinho.png`
+- **adicionado:** `apps/web/.impeccable/review/390-catalogo.png`
+- **adicionado:** `apps/web/.impeccable/review/390-configuracoes.png`
+- **adicionado:** `apps/web/.impeccable/review/390-entrar.png`
+- **adicionado:** `apps/web/.impeccable/review/390-ler-1.png`
+- **adicionado:** `apps/web/.impeccable/review/390-livros-2.png`
+- **adicionado:** `apps/web/.impeccable/review/390-perfil.png`
+- **adicionado:** `apps/web/.impeccable/review/390-touch-catalogo.png`
+- **adicionado:** `apps/web/components.json`
+- **adicionado:** `apps/web/DESIGN.md`
+- **adicionado:** `apps/web/docs/correcao-inicio.md`
+- **adicionado:** `apps/web/docs/integracao-api.md`
+- **adicionado:** `apps/web/docs/interface.md`
+- **adicionado:** `apps/web/docs/verificacao.md`
+- **adicionado:** `apps/web/IMPLEMENTACAO.md`
+- **adicionado:** `apps/web/next.config.ts`
+- **adicionado:** `apps/web/package-lock.json`
+- **adicionado:** `apps/web/package.json`
+- **adicionado:** `apps/web/playwright.config.ts`
+- **adicionado:** `apps/web/postcss.config.mjs`
+- **adicionado:** `apps/web/PRODUCT.md`
+- **adicionado:** `apps/web/public/orelha-simbolo.svg`
+- **adicionado:** `apps/web/README.md`
+- **adicionado:** `apps/web/scripts/prepare-assets.mjs`
+- **adicionado:** `apps/web/src/app/[[...route]]/page.tsx`
+- **adicionado:** `apps/web/src/app/error.tsx`
+- **adicionado:** `apps/web/src/app/globals.css`
+- **adicionado:** `apps/web/src/app/layout.tsx`
+- **adicionado:** `apps/web/src/app/not-found.tsx`
+- **adicionado:** `apps/web/src/components/account.tsx`
+- **adicionado:** `apps/web/src/components/book-card.tsx`
+- **adicionado:** `apps/web/src/components/book-cover.tsx`
+- **adicionado:** `apps/web/src/components/catalog.tsx`
+- **adicionado:** `apps/web/src/components/commerce.tsx`
+- **adicionado:** `apps/web/src/components/home-intro.tsx`
+- **adicionado:** `apps/web/src/components/library.tsx`
+- **adicionado:** `apps/web/src/components/local-document.tsx`
+- **adicionado:** `apps/web/src/components/reader.tsx`
+- **adicionado:** `apps/web/src/components/site-header.tsx`
+- **adicionado:** `apps/web/src/components/store-provider.tsx`
+- **adicionado:** `apps/web/src/components/storefront.tsx`
+- **adicionado:** `apps/web/src/components/ui/button.tsx`
+- **adicionado:** `apps/web/src/components/ui/input.tsx`
+- **adicionado:** `apps/web/src/lib/books.ts`
+- **adicionado:** `apps/web/src/lib/demo-state.ts`
+- **adicionado:** `apps/web/src/lib/search.ts`
+- **adicionado:** `apps/web/src/lib/utils.ts`
+- **adicionado:** `apps/web/tests/domain.spec.ts`
+- **adicionado:** `apps/web/tests/fixtures/amostra.epub`
+- **adicionado:** `apps/web/tests/fixtures/amostra.pdf`
+- **adicionado:** `apps/web/tests/fixtures/invalido.epub`
+- **adicionado:** `apps/web/tests/home-refinement.spec.ts`
+- **adicionado:** `apps/web/tests/journey.spec.ts`
+- **adicionado:** `apps/web/tests/local-reader.spec.ts`
+- **adicionado:** `apps/web/tests/make_fixtures.py`
+- **adicionado:** `apps/web/tests/shelf-touch.spec.ts`
+- **adicionado:** `apps/web/tsconfig.json`
+
+## Como ler este relatório
+
+O `delta.json` compara nós e relações. Ele não marca mudanças apenas no corpo de uma função se os nós e as conexões permanecerem iguais; confira também `changes.diff`. O mapa é extraído do código e pode não inferir middleware, IoC ou chamadas dinâmicas do Adonis. O HTML do Graphify carrega bibliotecas de visualização por CDN, então sua parte interativa requer internet.
+
+O escopo exclui `.env*`, `.obsidian/`, `.orelha/`, dependências, builds, armazenamento, relatórios anteriores e fontes vendorizadas. Nenhum arquivo foi alterado na aplicação para gerar esta revisão.
+
+## Limitações verificadas
+
+- Nenhuma limitação específica foi detectada além da natureza estática da extração.
+
+O fluxo dinâmico do Adonis, em especial middleware e IoC, precisa ser confirmado no código. O call-flow usa títulos padrão em inglês; os nomes das áreas que o Orelha definiu para facilitar a navegação estão em português.
