@@ -8,6 +8,7 @@ import { searchBooks } from '@/lib/search'
 import { money } from '@/lib/utils'
 
 import { BookCover } from './book-cover'
+import { ReviewAvatar } from './review-avatar'
 import { BookCard } from './book-card'
 import { HomeIntro } from './home-intro'
 import { Button } from './ui/button'
@@ -369,31 +370,31 @@ export function BookDetail({ book }: { book: Book }) {
         <section aria-labelledby="reviews-title">
           <h2 id="reviews-title">Avaliações dos leitores</h2>
           {reviewError && <p role="alert">{reviewError}</p>}
-          {publicReviews.map((item) => (
-            <article key={item.id} className="review-entry">
-              <div aria-label={`${item.rating} de 5 estrelas`}>
-                {[1, 2, 3, 4, 5].map((value) => (
-                  <Star
-                    key={value}
-                    size={15}
-                    fill={value <= item.rating ? 'currentColor' : 'none'}
-                    aria-hidden="true"
-                  />
-                ))}
-              </div>
-              <p>{item.comment || 'Avaliação sem comentário.'}</p>
-            </article>
-          ))}
+          {publicReviews
+            .filter((item) => item.id !== review?.id)
+            .map((item) => (
+              <article key={item.id} className="review-entry">
+                <div aria-label={`${item.rating} de 5 estrelas`}>
+                  {[1, 2, 3, 4, 5].map((value) => (
+                    <Star
+                      key={value}
+                      size={15}
+                      fill={value <= item.rating ? 'currentColor' : 'none'}
+                      aria-hidden="true"
+                    />
+                  ))}
+                </div>
+                <p>{item.comment || 'Avaliação sem comentário.'}</p>
+              </article>
+            ))}
           {review ? (
             <article className="review-entry">
               <div className="review-author">
-                <span className="suggestion-person" aria-hidden="true">
-                  {state.profile.name
-                    .split(' ')
-                    .map((s) => s[0])
-                    .slice(0, 2)
-                    .join('')}
-                </span>
+                <ReviewAvatar
+                  key={state.profile.avatar}
+                  src={state.profile.avatar}
+                  name={state.profile.name}
+                />
                 <strong>{state.profile.name}</strong>
               </div>
               <div className="review-rating" aria-label={`${review.rating} de 5 estrelas`}>

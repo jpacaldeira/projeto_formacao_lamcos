@@ -146,8 +146,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             }
         }
         if (r.status === 'fulfilled') {
-          const data = payload<{ rating: number; comment: string | null } | null>(r.value)
-          if (data) reviews[id] = { rating: data.rating, comment: data.comment ?? '' }
+          const data = payload<{ id: number; rating: number; comment: string | null } | null>(
+            r.value,
+          )
+          if (data) reviews[id] = { id: data.id, rating: data.rating, comment: data.comment ?? '' }
         }
       }),
     )

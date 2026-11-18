@@ -1,9 +1,11 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, mkdir } from 'node:fs/promises'
 import filePath from 'node:path'
 import { test, expect } from '@playwright/test'
 import { createServer, type Server } from 'node:http'
 
 let upstream: Server
+let ownReview = false
+let variedCatalog = false
 let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
 let progressWrites = 0
 let owned = false
@@ -33,7 +35,7 @@ const user = {
   email: 'api@example.com',
   role: 'reader',
   createdAt: '2026-11-18T10:00:00Z',
-  avatarUrl: null,
+  avatarUrl: '/api/v1/users/9/avatar',
   favoriteBookId: null,
   favoriteAuthorId: null,
   isPublic: false,
@@ -49,7 +51,18 @@ test.beforeAll(async () => {
       res.end(JSON.stringify(data))
     }
     const list = (data: unknown[]) => send(200, { data, metadata: { currentPage: 1, lastPage: 1 } })
-    if (path === '/api/v1/catalog/books') return list([book])
+    if (path === '/api/v1/catalog/books')
+      return list(
+        variedCatalog
+          ? Array.from({ length: 12 }, (_, index) => ({
+              ...book,
+              id: 41 + index,
+              title: index ? 'História ' + index : book.title,
+            }))
+          : [book],
+      )
+    if (path === '/api/v1/catalog/books/41/reviews')
+      return list(ownReview ? [{ id: 301, rating: 5, comment: 'Minha avaliação' }] : [])
     if (path === '/api/v1/catalog/authors') return list([{ id: 7, name: 'Autora real' }])
     if (path === '/api/v1/catalog/categories') return list([{ id: 8, name: 'Romance' }])
     if (path === '/api/v1/auth/login') {
@@ -59,6 +72,18 @@ test.beforeAll(async () => {
     }
     if (req.headers.authorization !== `Bearer ${token}`)
       return send(401, { message: 'Não autenticado' })
+    if (path === '/api/v1/users/9/avatar') {
+      res.writeHead(200, { 'Content-Type': 'image/png' })
+      res.end(
+        Buffer.from(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=',
+          'base64',
+        ),
+      )
+      return
+    }
+    if (ownReview && path === '/api/v1/library/41/review')
+      return send(200, { data: { id: 301, rating: 5, comment: 'Minha avaliação' } })
     if (path === '/api/v1/account/profile') return send(200, { data: user })
     if (path === '/api/v1/account/logout') return send(200, { message: 'ok' })
     if (path === '/api/v1/library') {
@@ -131,6 +156,8 @@ test.beforeAll(async () => {
 })
 test.beforeEach(() => {
   owned = false
+  ownReview = false
+  variedCatalog = false
   savedProgress = null
   progressWrites = 0
   expireLibrary = false
@@ -243,4 +270,76 @@ test('leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar',
     'background-color',
     'rgb(27, 27, 40)',
   )
+})
+
+test('foto da conta aparece na avaliação própria sem duplicar a entrada pública', async ({
+  page,
+}) => {
+  owned = true
+  ownReview = true
+  await signIn(page)
+  await page.goto('/livros/41')
+  const own = page
+    .locator('.review-entry')
+    .filter({ has: page.getByText('Sua avaliação', { exact: true }) })
+  await expect(own.locator('.review-author img')).toBeVisible()
+  await expect
+    .poll(() => own.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
+    .toBeGreaterThan(0)
+  await expect(page.getByText('Minha avaliação', { exact: true })).toHaveCount(1)
+  await mkdir('.impeccable/avatar-abertura', { recursive: true })
+  await own.screenshot({ path: '.impeccable/avatar-abertura/avaliacao.png' })
+  await page.route('**/api/backend/users/9/avatar', (route) => route.abort())
+  await page.reload()
+  await expect(own.locator('.suggestion-person')).toHaveText('LA')
+})
+test('abertura varia o catálogo por visita e mantém escolha ao navegar', async ({ page }) => {
+  variedCatalog = true
+  await page.goto('/')
+  await expect(page.locator('.home-book')).toHaveCount(5)
+  const selected = await page
+    .locator('.home-book')
+    .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+  expect(new Set(selected).size).toBe(5)
+  await mkdir('.impeccable/avatar-abertura', { recursive: true })
+  await page.evaluate(async () => {
+    await document.fonts.ready
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter((a) => a instanceof CSSAnimation && a.animationName === 'home-fan-unfold')
+        .map((a) => a.finished),
+    )
+  })
+  await page.screenshot({ path: '.impeccable/avatar-abertura/desktop-home.png' })
+  await page.locator('.home-book-2').hover()
+  await page.evaluate(async () => {
+    await Promise.allSettled(
+      document
+        .getAnimations()
+        .filter(
+          (a) =>
+            a.effect instanceof KeyframeEffect &&
+            (a.effect.target as Element)?.classList?.contains('home-book'),
+        )
+        .map((a) => a.finished),
+    )
+  })
+  await page.screenshot({ path: '.impeccable/avatar-abertura/desktop-hover.png' })
+  await page.mouse.move(0, 0)
+  const seed = await page.evaluate(() => sessionStorage.getItem('orelha.home.selection.v1'))
+  expect(seed).toBeTruthy()
+  await page.goto('/?q=história')
+  await page.getByRole('link', { name: 'Orelha — catálogo', exact: true }).click()
+  await expect(page.locator('.home-book')).toHaveCount(5)
+  expect(
+    await page
+      .locator('.home-book')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual(selected)
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await expect(page.locator('.home-book-motion').first()).toHaveCSS('animation-name', 'none')
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await page.screenshot({ path: '.impeccable/avatar-abertura/mobile-home.png' })
 })

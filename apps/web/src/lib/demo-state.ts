@@ -40,7 +40,7 @@ export type DemoState = {
   owned: number[]
   orders: Order[]
   progress: Record<string, Progress>
-  reviews: Record<string, { rating: number; comment: string }>
+  reviews: Record<string, { id?: number; rating: number; comment: string }>
   notes: Note[]
   bookmarks: Record<string, number[]>
   reader: ReaderPreferences

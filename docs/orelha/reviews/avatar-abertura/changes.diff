@@ -1,0 +1,727 @@
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 30125c5..fba2e5b 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -383,3 +383,98 @@
+   position: relative;
+   z-index: 72;
+ }
++
++/* The book fan opens once; no autoplay rotation or continuous motion. */
++.storefront-restored .home-book {
++  transform: translateY(var(--home-y, 0px)) rotate(var(--home-angle, 0deg));
++  transition:
++    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
++    z-index 0s 320ms;
++}
++.storefront-restored .home-book-0 {
++  --home-angle: -17deg;
++  --home-y: 14px;
++}
++.storefront-restored .home-book-1 {
++  --home-angle: -8deg;
++}
++.storefront-restored .home-book-2 {
++  --home-y: -14px;
++}
++.storefront-restored .home-book-3 {
++  --home-angle: 8deg;
++}
++.storefront-restored .home-book-4 {
++  --home-angle: 17deg;
++  --home-y: 14px;
++}
++.home-book-motion {
++  display: block;
++  animation: home-fan-unfold 640ms var(--fan-delay, 0ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
++}
++.storefront-restored .home-book .book-cover {
++  transition: box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1);
++}
++@keyframes home-fan-unfold {
++  from {
++    transform: translate3d(var(--fan-shift, 0px), 14px, 0)
++      rotate(calc(var(--home-angle, 0deg) * -0.5));
++    opacity: 0.82;
++    filter: blur(0.8px);
++  }
++  to {
++    transform: none;
++    opacity: 1;
++    filter: blur(0);
++  }
++}
++@media (hover: hover) and (pointer: fine) {
++  .storefront-restored .home-book:hover,
++  .storefront-restored .home-book:focus-visible {
++    transform: translateY(-26px) rotate(0deg);
++    z-index: 6;
++    transition:
++      transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
++      z-index 0s;
++  }
++  .storefront-restored .home-book:hover .book-cover,
++  .storefront-restored .home-book:focus-visible .book-cover {
++    box-shadow:
++      inset 3px 0 #0002,
++      0 22px 34px #08081166;
++  }
++}
++@media (max-width: 760px) {
++  .storefront-restored .home-book-1 {
++    --home-angle: -12deg;
++    --home-y: 8px;
++  }
++  .storefront-restored .home-book-3 {
++    --home-angle: 12deg;
++    --home-y: 8px;
++  }
++}
++@media (prefers-reduced-motion: reduce) {
++  .home-book-motion {
++    animation: none;
++    filter: none;
++  }
++  .storefront-restored .home-book,
++  .storefront-restored .home-book .book-cover {
++    transition: none;
++  }
++  .storefront-restored .home-book:hover,
++  .storefront-restored .home-book:focus-visible {
++    transform: translateY(var(--home-y, 0px)) rotate(var(--home-angle, 0deg));
++  }
++}
++.restored-detail .review-author .suggestion-person {
++  overflow: hidden;
++  flex-shrink: 0;
++}
++.review-author .suggestion-person img {
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 310304d..44f7dc2 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -8,6 +8,7 @@ import { searchBooks } from '@/lib/search'
+ import { money } from '@/lib/utils'
+ 
+ import { BookCover } from './book-cover'
++import { ReviewAvatar } from './review-avatar'
+ import { BookCard } from './book-card'
+ import { HomeIntro } from './home-intro'
+ import { Button } from './ui/button'
+@@ -369,31 +370,31 @@ export function BookDetail({ book }: { book: Book }) {
+         <section aria-labelledby="reviews-title">
+           <h2 id="reviews-title">Avaliações dos leitores</h2>
+           {reviewError && <p role="alert">{reviewError}</p>}
+-          {publicReviews.map((item) => (
+-            <article key={item.id} className="review-entry">
+-              <div aria-label={`${item.rating} de 5 estrelas`}>
+-                {[1, 2, 3, 4, 5].map((value) => (
+-                  <Star
+-                    key={value}
+-                    size={15}
+-                    fill={value <= item.rating ? 'currentColor' : 'none'}
+-                    aria-hidden="true"
+-                  />
+-                ))}
+-              </div>
+-              <p>{item.comment || 'Avaliação sem comentário.'}</p>
+-            </article>
+-          ))}
++          {publicReviews
++            .filter((item) => item.id !== review?.id)
++            .map((item) => (
++              <article key={item.id} className="review-entry">
++                <div aria-label={`${item.rating} de 5 estrelas`}>
++                  {[1, 2, 3, 4, 5].map((value) => (
++                    <Star
++                      key={value}
++                      size={15}
++                      fill={value <= item.rating ? 'currentColor' : 'none'}
++                      aria-hidden="true"
++                    />
++                  ))}
++                </div>
++                <p>{item.comment || 'Avaliação sem comentário.'}</p>
++              </article>
++            ))}
+           {review ? (
+             <article className="review-entry">
+               <div className="review-author">
+-                <span className="suggestion-person" aria-hidden="true">
+-                  {state.profile.name
+-                    .split(' ')
+-                    .map((s) => s[0])
+-                    .slice(0, 2)
+-                    .join('')}
+-                </span>
++                <ReviewAvatar
++                  key={state.profile.avatar}
++                  src={state.profile.avatar}
++                  name={state.profile.name}
++                />
+                 <strong>{state.profile.name}</strong>
+               </div>
+               <div className="review-rating" aria-label={`${review.rating} de 5 estrelas`}>
+diff --git a/apps/web/src/components/home-intro.tsx b/apps/web/src/components/home-intro.tsx
+index fe80d02..12773aa 100644
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -1,27 +1,72 @@
+ 'use client'
+ import Link from 'next/link'
++import { useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
+ import { ArrowDown } from 'lucide-react'
+ import { useStore } from './store-provider'
+ import { BookCover } from './book-cover'
++import { featuredBooks } from '@/lib/featured-books'
+ 
++let memorySeed: number | undefined
++function visitSeed() {
++  try {
++    const stored = sessionStorage.getItem('orelha.home.selection.v1')
++    if (
++      stored !== null &&
++      Number.isInteger(Number(stored)) &&
++      Number(stored) >= 0 &&
++      Number(stored) <= 0xffffffff
++    )
++      return Number(stored)
++    const seed = crypto.getRandomValues(new Uint32Array(1))[0]
++    sessionStorage.setItem('orelha.home.selection.v1', String(seed))
++    return seed
++  } catch {
++    return memorySeed ?? (memorySeed = Math.floor(Math.random() * 0x100000000))
++  }
++}
++const slots: Record<number, number[]> = {
++  0: [],
++  1: [2],
++  2: [1, 3],
++  3: [1, 2, 3],
++  4: [0, 1, 3, 4],
++  5: [0, 1, 2, 3, 4],
++}
+ export function HomeIntro() {
+   const { books } = useStore()
++  const [seed, setSeed] = useState(0)
++  useLayoutEffect(() => {
++    setSeed(visitSeed())
++  }, [])
++  const selected = useMemo(() => featuredBooks(books, seed), [books, seed])
+   return (
+     <section className="home-intro" aria-labelledby="home-title">
+       <h1 id="home-title">
+         Só mais <em>um capítulo.</em>
+       </h1>
+-      <div className="home-book-spread" aria-label="Algumas histórias para descobrir">
+-        {books.slice(0, 5).map((book, index) => {
+-          const id = book.id
++      <div
++        className="home-book-spread"
++        aria-label="Algumas histórias para descobrir"
++        data-count={selected.length}
++      >
++        {selected.map((book, index) => {
++          const slot = slots[selected.length][index]
+           return (
+             <Link
+-              key={id}
+-              href={'/livros/' + id}
+-              className={'home-book home-book-' + index}
++              key={book.id}
++              href={'/livros/' + book.id}
++              className={'home-book home-book-' + slot}
+               aria-label={'Conhecer ' + book.title}
++              style={
++                {
++                  '--fan-shift': `${(2 - slot) * 20}px`,
++                  '--fan-delay': `${Math.abs(slot - 2) * 55}ms`,
++                } as CSSProperties
++              }
+             >
+-              <BookCover book={book} />
++              <span className="home-book-motion">
++                <BookCover book={book} />
++              </span>
+             </Link>
+           )
+         })}
+diff --git a/apps/web/src/components/library.tsx b/apps/web/src/components/library.tsx
+index d496b04..6705aca 100644
+--- a/apps/web/src/components/library.tsx
++++ b/apps/web/src/components/library.tsx
+@@ -58,7 +58,8 @@ export function Library() {
+     setFilter('all')
+   }
+ 
+-  if (!ready) return <div className="page library-page skeleton" aria-label="Carregando biblioteca" />
++  if (!ready)
++    return <div className="page library-page skeleton" aria-label="Carregando biblioteca" />
+ 
+   return (
+     <main className="page library-page restored-library" id="main">
+@@ -230,24 +231,37 @@ export function OwnedBook({ book }: { book: Book }) {
+     setDownloading(false)
+     setError('')
+     if (owned && state.signedIn) {
+-      void api(`/library/${book.id}/review`, { signal: controller.signal }).then((body) => {
+-        if (controller.signal.aborted) return
+-        const review = payload<{ rating: number; comment: string | null } | null>(body)
+-        setState((current) => {
+-          const reviews = { ...current.reviews }
+-          if (review) reviews[book.id] = { rating: review.rating, comment: review.comment ?? '' }
+-          else delete reviews[book.id]
+-          return { ...current, reviews }
++      void api(`/library/${book.id}/review`, { signal: controller.signal })
++        .then((body) => {
++          if (controller.signal.aborted) return
++          const review = payload<{ id: number; rating: number; comment: string | null } | null>(
++            body,
++          )
++          setState((current) => {
++            const reviews = { ...current.reviews }
++            if (review)
++              reviews[book.id] = {
++                id: review.id,
++                rating: review.rating,
++                comment: review.comment ?? '',
++              }
++            else delete reviews[book.id]
++            return { ...current, reviews }
++          })
++          setReviewLoaded(true)
++        })
++        .catch((cause) => {
++          if (!controller.signal.aborted)
++            setError(
++              cause instanceof Error ? cause.message : 'Não foi possível carregar sua avaliação.',
++            )
+         })
+-        setReviewLoaded(true)
+-      }).catch((cause) => {
+-        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Não foi possível carregar sua avaliação.')
+-      })
+     }
+     return () => controller.abort()
+   }, [book.id, owned, state.signedIn, setState, userId])
+ 
+-  if (!ready) return <div className="page owned-book-page skeleton" aria-label="Carregando seu livro" />
++  if (!ready)
++    return <div className="page owned-book-page skeleton" aria-label="Carregando seu livro" />
+   if (!owned)
+     return (
+       <main className="page empty-state restored-owned" id="main">
+@@ -271,17 +285,25 @@ export function OwnedBook({ book }: { book: Book }) {
+     setError('')
+     const signal = request.current?.signal
+     try {
+-      const result = payload<{ rating: number; comment: string | null }>(await api(`/library/${book.id}/review`, {
+-        method: saved ? 'PATCH' : 'POST', signal,
+-        json: { rating, comment: comment.trim() || null },
+-      }))
++      const result = payload<{ id: number; rating: number; comment: string | null }>(
++        await api(`/library/${book.id}/review`, {
++          method: saved ? 'PATCH' : 'POST',
++          signal,
++          json: { rating, comment: comment.trim() || null },
++        }),
++      )
+       if (signal?.aborted) return
+       setState((current) => ({
+-        ...current, reviews: { ...current.reviews, [book.id]: { rating: result.rating, comment: result.comment ?? '' } },
++        ...current,
++        reviews: {
++          ...current.reviews,
++          [book.id]: { id: result.id, rating: result.rating, comment: result.comment ?? '' },
++        },
+       }))
+       notify('Sua avaliação foi salva.')
+     } catch (cause) {
+-      if (!signal?.aborted) setError(cause instanceof Error ? cause.message : 'Não foi possível salvar sua avaliação.')
++      if (!signal?.aborted)
++        setError(cause instanceof Error ? cause.message : 'Não foi possível salvar sua avaliação.')
+     } finally {
+       saveLock.current = false
+       if (!signal?.aborted) setSaving(false)
+@@ -306,7 +328,8 @@ export function OwnedBook({ book }: { book: Book }) {
+       setComment('')
+       notify('Avaliação removida.')
+     } catch (cause) {
+-      if (!signal?.aborted) setError(cause instanceof Error ? cause.message : 'Não foi possível remover sua avaliação.')
++      if (!signal?.aborted)
++        setError(cause instanceof Error ? cause.message : 'Não foi possível remover sua avaliação.')
+     } finally {
+       saveLock.current = false
+       if (!signal?.aborted) setSaving(false)
+@@ -319,12 +342,18 @@ export function OwnedBook({ book }: { book: Book }) {
+     setDownloading(true)
+     const signal = request.current?.signal
+     try {
+-      const access = payload<{ url: string; fileName?: string }>(await api(`/library/${book.id}/access`, { method: 'POST', signal }))
++      const access = payload<{ url: string; fileName?: string }>(
++        await api(`/library/${book.id}/access`, { method: 'POST', signal }),
++      )
+       // Only forward the signed query to this book's authenticated file proxy.
+       const signed = new URL(access.url, 'http://api')
+-      const response = await fetch(`/api/backend/library/${book.id}/file${signed.search}`, { signal, credentials: 'same-origin', cache: 'no-store' })
++      const response = await fetch(`/api/backend/library/${book.id}/file${signed.search}`, {
++        signal,
++        credentials: 'same-origin',
++        cache: 'no-store',
++      })
+       if (!response.ok) {
+-        const body = await response.json().catch(() => null) as { message?: string } | null
++        const body = (await response.json().catch(() => null)) as { message?: string } | null
+         throw new Error(body?.message ?? 'O arquivo do livro está indisponível. Tente novamente.')
+       }
+       const file = await response.blob()
+@@ -339,7 +368,8 @@ export function OwnedBook({ book }: { book: Book }) {
+       setTimeout(() => URL.revokeObjectURL(url), 1000)
+       notify('Download do livro iniciado.')
+     } catch (cause) {
+-      if (!signal?.aborted) notify(cause instanceof Error ? cause.message : 'Não foi possível baixar o livro.')
++      if (!signal?.aborted)
++        notify(cause instanceof Error ? cause.message : 'Não foi possível baixar o livro.')
+     } finally {
+       downloadLock.current = false
+       if (!signal?.aborted) setDownloading(false)
+@@ -393,7 +423,12 @@ export function OwnedBook({ book }: { book: Book }) {
+                     : 'Começar leitura'}
+               </Link>
+             </Button>
+-            <Button variant="outline" onClick={download} disabled={downloading || book.hasEbook === false} aria-busy={downloading}>
++            <Button
++              variant="outline"
++              onClick={download}
++              disabled={downloading || book.hasEbook === false}
++              aria-busy={downloading}
++            >
+               <Download size={16} />
+               {downloading ? 'Preparando download…' : `Baixar ${book.format}`}
+             </Button>
+@@ -405,7 +440,9 @@ export function OwnedBook({ book }: { book: Book }) {
+             </Button>
+           </div>
+           <p className="owned-sample-note">
+-            {book.hasEbook === false ? 'O arquivo desta edição está indisponível no momento.' : 'Leia no navegador ou baixe o arquivo da edição disponível na sua biblioteca.'}
++            {book.hasEbook === false
++              ? 'O arquivo desta edição está indisponível no momento.'
++              : 'Leia no navegador ou baixe o arquivo da edição disponível na sua biblioteca.'}
+           </p>
+         </section>
+       </div>
+@@ -433,7 +470,11 @@ export function OwnedBook({ book }: { book: Book }) {
+         </h2>
+         <p>Conte o que achou desta leitura.</p>
+         <form onSubmit={review}>
+-          <fieldset disabled={saving || !reviewLoaded} className="rating-field" aria-describedby={error ? 'review-error' : undefined}>
++          <fieldset
++            disabled={saving || !reviewLoaded}
++            className="rating-field"
++            aria-describedby={error ? 'review-error' : undefined}
++          >
+             <legend className="sr-only">Nota de 1 a 5 estrelas</legend>
+             <div>
+               {[1, 2, 3, 4, 5].map((number) => (
+@@ -476,7 +517,12 @@ export function OwnedBook({ book }: { book: Book }) {
+             </p>
+           )}
+           <div className="owned-review-actions">
+-            <Button type="submit" variant="outline" disabled={saving || !reviewLoaded} aria-busy={saving}>
++            <Button
++              type="submit"
++              variant="outline"
++              disabled={saving || !reviewLoaded}
++              aria-busy={saving}
++            >
+               {saving ? 'Salvando…' : 'Salvar avaliação'}
+             </Button>
+             {saved && (
+diff --git a/apps/web/src/components/store-provider.tsx b/apps/web/src/components/store-provider.tsx
+index bdeca9b..6990f2f 100644
+--- a/apps/web/src/components/store-provider.tsx
++++ b/apps/web/src/components/store-provider.tsx
+@@ -146,8 +146,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+             }
+         }
+         if (r.status === 'fulfilled') {
+-          const data = payload<{ rating: number; comment: string | null } | null>(r.value)
+-          if (data) reviews[id] = { rating: data.rating, comment: data.comment ?? '' }
++          const data = payload<{ id: number; rating: number; comment: string | null } | null>(
++            r.value,
++          )
++          if (data) reviews[id] = { id: data.id, rating: data.rating, comment: data.comment ?? '' }
+         }
+       }),
+     )
+diff --git a/apps/web/src/lib/demo-state.ts b/apps/web/src/lib/demo-state.ts
+index 7889041..31605f4 100644
+--- a/apps/web/src/lib/demo-state.ts
++++ b/apps/web/src/lib/demo-state.ts
+@@ -40,7 +40,7 @@ export type DemoState = {
+   owned: number[]
+   orders: Order[]
+   progress: Record<string, Progress>
+-  reviews: Record<string, { rating: number; comment: string }>
++  reviews: Record<string, { id?: number; rating: number; comment: string }>
+   notes: Note[]
+   bookmarks: Record<string, number[]>
+   reader: ReaderPreferences
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 8a8fdd2..c1697ca 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -1,9 +1,11 @@
+-import { readFile } from 'node:fs/promises'
++import { readFile, mkdir } from 'node:fs/promises'
+ import filePath from 'node:path'
+ import { test, expect } from '@playwright/test'
+ import { createServer, type Server } from 'node:http'
+ 
+ let upstream: Server
++let ownReview = false
++let variedCatalog = false
+ let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
+ let progressWrites = 0
+ let owned = false
+@@ -33,7 +35,7 @@ const user = {
+   email: 'api@example.com',
+   role: 'reader',
+   createdAt: '2026-11-18T10:00:00Z',
+-  avatarUrl: null,
++  avatarUrl: '/api/v1/users/9/avatar',
+   favoriteBookId: null,
+   favoriteAuthorId: null,
+   isPublic: false,
+@@ -49,7 +51,18 @@ test.beforeAll(async () => {
+       res.end(JSON.stringify(data))
+     }
+     const list = (data: unknown[]) => send(200, { data, metadata: { currentPage: 1, lastPage: 1 } })
+-    if (path === '/api/v1/catalog/books') return list([book])
++    if (path === '/api/v1/catalog/books')
++      return list(
++        variedCatalog
++          ? Array.from({ length: 12 }, (_, index) => ({
++              ...book,
++              id: 41 + index,
++              title: index ? 'História ' + index : book.title,
++            }))
++          : [book],
++      )
++    if (path === '/api/v1/catalog/books/41/reviews')
++      return list(ownReview ? [{ id: 301, rating: 5, comment: 'Minha avaliação' }] : [])
+     if (path === '/api/v1/catalog/authors') return list([{ id: 7, name: 'Autora real' }])
+     if (path === '/api/v1/catalog/categories') return list([{ id: 8, name: 'Romance' }])
+     if (path === '/api/v1/auth/login') {
+@@ -59,6 +72,18 @@ test.beforeAll(async () => {
+     }
+     if (req.headers.authorization !== `Bearer ${token}`)
+       return send(401, { message: 'Não autenticado' })
++    if (path === '/api/v1/users/9/avatar') {
++      res.writeHead(200, { 'Content-Type': 'image/png' })
++      res.end(
++        Buffer.from(
++          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=',
++          'base64',
++        ),
++      )
++      return
++    }
++    if (ownReview && path === '/api/v1/library/41/review')
++      return send(200, { data: { id: 301, rating: 5, comment: 'Minha avaliação' } })
+     if (path === '/api/v1/account/profile') return send(200, { data: user })
+     if (path === '/api/v1/account/logout') return send(200, { message: 'ok' })
+     if (path === '/api/v1/library') {
+@@ -131,6 +156,8 @@ test.beforeAll(async () => {
+ })
+ test.beforeEach(() => {
+   owned = false
++  ownReview = false
++  variedCatalog = false
+   savedProgress = null
+   progressWrites = 0
+   expireLibrary = false
+@@ -244,3 +271,75 @@ test('leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar',
+     'rgb(27, 27, 40)',
+   )
+ })
++
++test('foto da conta aparece na avaliação própria sem duplicar a entrada pública', async ({
++  page,
++}) => {
++  owned = true
++  ownReview = true
++  await signIn(page)
++  await page.goto('/livros/41')
++  const own = page
++    .locator('.review-entry')
++    .filter({ has: page.getByText('Sua avaliação', { exact: true }) })
++  await expect(own.locator('.review-author img')).toBeVisible()
++  await expect
++    .poll(() => own.locator('img').evaluate((img) => (img as HTMLImageElement).naturalWidth))
++    .toBeGreaterThan(0)
++  await expect(page.getByText('Minha avaliação', { exact: true })).toHaveCount(1)
++  await mkdir('.impeccable/avatar-abertura', { recursive: true })
++  await own.screenshot({ path: '.impeccable/avatar-abertura/avaliacao.png' })
++  await page.route('**/api/backend/users/9/avatar', (route) => route.abort())
++  await page.reload()
++  await expect(own.locator('.suggestion-person')).toHaveText('LA')
++})
++test('abertura varia o catálogo por visita e mantém escolha ao navegar', async ({ page }) => {
++  variedCatalog = true
++  await page.goto('/')
++  await expect(page.locator('.home-book')).toHaveCount(5)
++  const selected = await page
++    .locator('.home-book')
++    .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
++  expect(new Set(selected).size).toBe(5)
++  await mkdir('.impeccable/avatar-abertura', { recursive: true })
++  await page.evaluate(async () => {
++    await document.fonts.ready
++    await Promise.allSettled(
++      document
++        .getAnimations()
++        .filter((a) => a instanceof CSSAnimation && a.animationName === 'home-fan-unfold')
++        .map((a) => a.finished),
++    )
++  })
++  await page.screenshot({ path: '.impeccable/avatar-abertura/desktop-home.png' })
++  await page.locator('.home-book-2').hover()
++  await page.evaluate(async () => {
++    await Promise.allSettled(
++      document
++        .getAnimations()
++        .filter(
++          (a) =>
++            a.effect instanceof KeyframeEffect &&
++            (a.effect.target as Element)?.classList?.contains('home-book'),
++        )
++        .map((a) => a.finished),
++    )
++  })
++  await page.screenshot({ path: '.impeccable/avatar-abertura/desktop-hover.png' })
++  await page.mouse.move(0, 0)
++  const seed = await page.evaluate(() => sessionStorage.getItem('orelha.home.selection.v1'))
++  expect(seed).toBeTruthy()
++  await page.goto('/?q=história')
++  await page.getByRole('link', { name: 'Orelha — catálogo', exact: true }).click()
++  await expect(page.locator('.home-book')).toHaveCount(5)
++  expect(
++    await page
++      .locator('.home-book')
++      .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
++  ).toEqual(selected)
++  await page.emulateMedia({ reducedMotion: 'reduce' })
++  await expect(page.locator('.home-book-motion').first()).toHaveCSS('animation-name', 'none')
++  await page.setViewportSize({ width: 390, height: 844 })
++  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
++  await page.screenshot({ path: '.impeccable/avatar-abertura/mobile-home.png' })
++})
+
+Binary file added: apps/web/.impeccable/avatar-abertura/avaliacao.png
+
+Binary file added: apps/web/.impeccable/avatar-abertura/desktop-home.png
+
+Binary file added: apps/web/.impeccable/avatar-abertura/desktop-hover.png
+--- /dev/null
++++ b/apps/web/.impeccable/avatar-abertura/detector.json
+@@ -0,0 +1 @@
++[]
+
+Binary file added: apps/web/.impeccable/avatar-abertura/mobile-home.png
+--- /dev/null
++++ b/apps/web/docs/avatar-abertura.md
+@@ -0,0 +1,31 @@
++# Foto nas avaliações e livros da abertura
++
++## Comportamento
++
++A avaliação própria usava somente iniciais. Agora `ReviewAvatar` apresenta a foto já carregada no perfil pela API, usando a mesma URL protegida do restante da conta. Sem foto ou se o arquivo falhar, apresenta as iniciais. O nome ao lado continua sendo o texto acessível; a imagem é decorativa.
++
++O cache da avaliação preserva seu ID na carga e na gravação. A página de detalhes usa esse ID para não repetir a avaliação própria na lista pública. A resposta pública da API continua anônima; nenhum dado pessoal foi acrescentado ao contrato.
++
++Na abertura, até cinco livros do catálogo público são escolhidos a partir de uma semente aleatória guardada em `sessionStorage` (`orelha.home.selection.v1`). A escolha fica estável ao navegar e recarregar na mesma aba; uma nova sessão pode trazer outra seleção. Catálogos pequenos não repetem livros e ficam centralizados. A escolha não representa popularidade ou número de leitores.
++
++O leque se abre em 640 ms, com atraso de até 110 ms entre capas. Mouse e teclado levantam a capa com uma transição de 320 ms e sombra discreta, sem zoom ou movimento contínuo. A preferência de movimento reduzido desativa a animação e os deslocamentos interativos. O layout móvel mantém a composição compacta existente.
++
++## Arquivos
++
++- `src/components/review-avatar.tsx`: foto, iniciais e imagem indisponível.
++- `src/components/catalog.tsx`: autoria da avaliação própria e deduplicação por ID.
++- `src/components/store-provider.tsx`, `src/components/library.tsx` e `src/lib/demo-state.ts`: ID da avaliação no estado.
++- `src/components/home-intro.tsx` e `src/lib/featured-books.ts`: seleção estável por sessão e posições das capas.
++- `src/app/restored-storefront.css`: movimento e recorte circular da foto.
++
++## Verificação delimitada
++
++- Reprodução inicial: o teste da foto falhou porque a avaliação não tinha elemento de imagem.
++- Três testes focados passaram: foto e fallback com avaliação pública sem duplicação; estabilidade da abertura ao navegar e movimento reduzido; seleção única e determinística sem alterar o catálogo de entrada.
++- A repetição dos dois cenários de navegador para capturas também passou, incluindo verificação de ausência de overflow horizontal em 390 × 844.
++- Build de produção e verificação TypeScript do Next passaram.
++- Detector Impeccable: nenhuma ocorrência nos quatro alvos de interface alterados.
++- Capturas em `../.impeccable/avatar-abertura/`: `avaliacao.png`, `desktop-home.png`, `desktop-hover.png` e `mobile-home.png`. Usam contas e catálogo simulados em um servidor HTTP de teste; não são dados pessoais nem execução contra o banco real.
++- [Revisão Git e Graphify](../../../docs/orelha/reviews/avatar-abertura/review.html).
++
++Não foi executada migração nem alteração no backend nesta etapa.
+--- /dev/null
++++ b/apps/web/src/components/review-avatar.tsx
+@@ -0,0 +1,19 @@
++'use client'
++import { useState } from 'react'
++export function ReviewAvatar({ src, name }: { src: string; name: string }) {
++  const [failed, setFailed] = useState(false)
++  const initials =
++    name
++      .trim()
++      .split(/\s+/)
++      .filter(Boolean)
++      .slice(0, 2)
++      .map((part) => part[0])
++      .join('')
++      .toLocaleUpperCase('pt-BR') || '?'
++  return (
++    <span className="suggestion-person" aria-hidden="true">
++      {src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} /> : initials}
++    </span>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/lib/featured-books.ts
+@@ -0,0 +1,16 @@
++// A visit seed keeps discovery varied without reshuffling during navigation.
++export function featuredBooks<T extends { id: number }>(
++  books: readonly T[],
++  seed: number,
++  count = 5,
++): T[] {
++  const rank = (id: number) => {
++    let value = (id ^ seed) >>> 0
++    value = Math.imul(value ^ (value >>> 16), 0x45d9f3b)
++    value = Math.imul(value ^ (value >>> 16), 0x45d9f3b)
++    return (value ^ (value >>> 16)) >>> 0
++  }
++  return [...new Map(books.map((book) => [book.id, book])).values()]
++    .sort((a, b) => rank(a.id) - rank(b.id) || a.id - b.id)
++    .slice(0, Math.max(0, count))
++}
+--- /dev/null
++++ b/apps/web/tests/featured-books.spec.ts
+@@ -0,0 +1,13 @@
++import { test, expect } from '@playwright/test'
++import { featuredBooks } from '../src/lib/featured-books'
++test('seleção é estável por seed, varia entre visitas e não altera o catálogo', () => {
++  const books = Array.from({ length: 20 }, (_, i) => ({ id: i + 1 }))
++  const before = [...books]
++  const selected = featuredBooks(books, 42)
++  expect(selected).toEqual(featuredBooks([...books].reverse(), 42))
++  expect(selected).not.toEqual(featuredBooks(books, 99))
++  expect(new Set(selected.map((b) => b.id)).size).toBe(5)
++  expect(books).toEqual(before)
++  expect(featuredBooks([{ id: 1 }, { id: 1 }, { id: 2 }], 42)).toHaveLength(2)
++  expect(featuredBooks([], 42)).toEqual([])
++})

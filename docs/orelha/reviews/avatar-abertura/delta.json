@@ -1,0 +1,133 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_home_intro_slots",
+      "label": "slots"
+    },
+    {
+      "id": "apps_web_src_components_home_intro_visitseed",
+      "label": "visitSeed()"
+    },
+    {
+      "id": "apps_web_src_components_review_avatar",
+      "label": "review-avatar.tsx"
+    },
+    {
+      "id": "apps_web_src_components_review_avatar_reviewavatar",
+      "label": "ReviewAvatar()"
+    },
+    {
+      "id": "apps_web_src_lib_featured_books",
+      "label": "featured-books.ts"
+    },
+    {
+      "id": "apps_web_src_lib_featured_books_featuredbooks",
+      "label": "featuredBooks()"
+    },
+    {
+      "id": "apps_web_tests_featured_books_spec",
+      "label": "featured-books.spec.ts"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_catalog_bookdetail",
+      "target": "apps_web_src_components_review_avatar_reviewavatar",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_visitseed",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_lib_featured_books_featuredbooks",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_home_intro_slots",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_home_intro_visitseed",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_review_avatar",
+      "target": "apps_web_src_components_review_avatar_reviewavatar",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_featured_books",
+      "target": "apps_web_src_lib_featured_books_featuredbooks",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_review_avatar_reviewavatar",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_lib_featured_books_featuredbooks",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_featured_books_spec",
+      "target": "apps_web_src_lib_featured_books_featuredbooks",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_review_avatar",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_lib_featured_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_review_avatar",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_featured_books_spec",
+      "target": "apps_web_src_lib_featured_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_featured_books_spec",
+      "target": "ref_playwright_test",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "7 new nodes, 16 new edges"
+}

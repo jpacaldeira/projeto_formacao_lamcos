@@ -58,7 +58,8 @@ export function Library() {
     setFilter('all')
   }
 
-  if (!ready) return <div className="page library-page skeleton" aria-label="Carregando biblioteca" />
+  if (!ready)
+    return <div className="page library-page skeleton" aria-label="Carregando biblioteca" />
 
   return (
     <main className="page library-page restored-library" id="main">
@@ -230,24 +231,37 @@ export function OwnedBook({ book }: { book: Book }) {
     setDownloading(false)
     setError('')
     if (owned && state.signedIn) {
-      void api(`/library/${book.id}/review`, { signal: controller.signal }).then((body) => {
-        if (controller.signal.aborted) return
-        const review = payload<{ rating: number; comment: string | null } | null>(body)
-        setState((current) => {
-          const reviews = { ...current.reviews }
-          if (review) reviews[book.id] = { rating: review.rating, comment: review.comment ?? '' }
-          else delete reviews[book.id]
-          return { ...current, reviews }
+      void api(`/library/${book.id}/review`, { signal: controller.signal })
+        .then((body) => {
+          if (controller.signal.aborted) return
+          const review = payload<{ id: number; rating: number; comment: string | null } | null>(
+            body,
+          )
+          setState((current) => {
+            const reviews = { ...current.reviews }
+            if (review)
+              reviews[book.id] = {
+                id: review.id,
+                rating: review.rating,
+                comment: review.comment ?? '',
+              }
+            else delete reviews[book.id]
+            return { ...current, reviews }
+          })
+          setReviewLoaded(true)
         })
-        setReviewLoaded(true)
-      }).catch((cause) => {
-        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Não foi possível carregar sua avaliação.')
-      })
+        .catch((cause) => {
+          if (!controller.signal.aborted)
+            setError(
+              cause instanceof Error ? cause.message : 'Não foi possível carregar sua avaliação.',
+            )
+        })
     }
     return () => controller.abort()
   }, [book.id, owned, state.signedIn, setState, userId])
 
-  if (!ready) return <div className="page owned-book-page skeleton" aria-label="Carregando seu livro" />
+  if (!ready)
+    return <div className="page owned-book-page skeleton" aria-label="Carregando seu livro" />
   if (!owned)
     return (
       <main className="page empty-state restored-owned" id="main">
@@ -271,17 +285,25 @@ export function OwnedBook({ book }: { book: Book }) {
     setError('')
     const signal = request.current?.signal
     try {
-      const result = payload<{ rating: number; comment: string | null }>(await api(`/library/${book.id}/review`, {
-        method: saved ? 'PATCH' : 'POST', signal,
-        json: { rating, comment: comment.trim() || null },
-      }))
+      const result = payload<{ id: number; rating: number; comment: string | null }>(
+        await api(`/library/${book.id}/review`, {
+          method: saved ? 'PATCH' : 'POST',
+          signal,
+          json: { rating, comment: comment.trim() || null },
+        }),
+      )
       if (signal?.aborted) return
       setState((current) => ({
-        ...current, reviews: { ...current.reviews, [book.id]: { rating: result.rating, comment: result.comment ?? '' } },
+        ...current,
+        reviews: {
+          ...current.reviews,
+          [book.id]: { id: result.id, rating: result.rating, comment: result.comment ?? '' },
+        },
       }))
       notify('Sua avaliação foi salva.')
     } catch (cause) {
-      if (!signal?.aborted) setError(cause instanceof Error ? cause.message : 'Não foi possível salvar sua avaliação.')
+      if (!signal?.aborted)
+        setError(cause instanceof Error ? cause.message : 'Não foi possível salvar sua avaliação.')
     } finally {
       saveLock.current = false
       if (!signal?.aborted) setSaving(false)
@@ -306,7 +328,8 @@ export function OwnedBook({ book }: { book: Book }) {
       setComment('')
       notify('Avaliação removida.')
     } catch (cause) {
-      if (!signal?.aborted) setError(cause instanceof Error ? cause.message : 'Não foi possível remover sua avaliação.')
+      if (!signal?.aborted)
+        setError(cause instanceof Error ? cause.message : 'Não foi possível remover sua avaliação.')
     } finally {
       saveLock.current = false
       if (!signal?.aborted) setSaving(false)
@@ -319,12 +342,18 @@ export function OwnedBook({ book }: { book: Book }) {
     setDownloading(true)
     const signal = request.current?.signal
     try {
-      const access = payload<{ url: string; fileName?: string }>(await api(`/library/${book.id}/access`, { method: 'POST', signal }))
+      const access = payload<{ url: string; fileName?: string }>(
+        await api(`/library/${book.id}/access`, { method: 'POST', signal }),
+      )
       // Only forward the signed query to this book's authenticated file proxy.
       const signed = new URL(access.url, 'http://api')
-      const response = await fetch(`/api/backend/library/${book.id}/file${signed.search}`, { signal, credentials: 'same-origin', cache: 'no-store' })
+      const response = await fetch(`/api/backend/library/${book.id}/file${signed.search}`, {
+        signal,
+        credentials: 'same-origin',
+        cache: 'no-store',
+      })
       if (!response.ok) {
-        const body = await response.json().catch(() => null) as { message?: string } | null
+        const body = (await response.json().catch(() => null)) as { message?: string } | null
         throw new Error(body?.message ?? 'O arquivo do livro está indisponível. Tente novamente.')
       }
       const file = await response.blob()
@@ -339,7 +368,8 @@ export function OwnedBook({ book }: { book: Book }) {
       setTimeout(() => URL.revokeObjectURL(url), 1000)
       notify('Download do livro iniciado.')
     } catch (cause) {
-      if (!signal?.aborted) notify(cause instanceof Error ? cause.message : 'Não foi possível baixar o livro.')
+      if (!signal?.aborted)
+        notify(cause instanceof Error ? cause.message : 'Não foi possível baixar o livro.')
     } finally {
       downloadLock.current = false
       if (!signal?.aborted) setDownloading(false)
@@ -393,7 +423,12 @@ export function OwnedBook({ book }: { book: Book }) {
                     : 'Começar leitura'}
               </Link>
             </Button>
-            <Button variant="outline" onClick={download} disabled={downloading || book.hasEbook === false} aria-busy={downloading}>
+            <Button
+              variant="outline"
+              onClick={download}
+              disabled={downloading || book.hasEbook === false}
+              aria-busy={downloading}
+            >
               <Download size={16} />
               {downloading ? 'Preparando download…' : `Baixar ${book.format}`}
             </Button>
@@ -405,7 +440,9 @@ export function OwnedBook({ book }: { book: Book }) {
             </Button>
           </div>
           <p className="owned-sample-note">
-            {book.hasEbook === false ? 'O arquivo desta edição está indisponível no momento.' : 'Leia no navegador ou baixe o arquivo da edição disponível na sua biblioteca.'}
+            {book.hasEbook === false
+              ? 'O arquivo desta edição está indisponível no momento.'
+              : 'Leia no navegador ou baixe o arquivo da edição disponível na sua biblioteca.'}
           </p>
         </section>
       </div>
@@ -433,7 +470,11 @@ export function OwnedBook({ book }: { book: Book }) {
         </h2>
         <p>Conte o que achou desta leitura.</p>
         <form onSubmit={review}>
-          <fieldset disabled={saving || !reviewLoaded} className="rating-field" aria-describedby={error ? 'review-error' : undefined}>
+          <fieldset
+            disabled={saving || !reviewLoaded}
+            className="rating-field"
+            aria-describedby={error ? 'review-error' : undefined}
+          >
             <legend className="sr-only">Nota de 1 a 5 estrelas</legend>
             <div>
               {[1, 2, 3, 4, 5].map((number) => (
@@ -476,7 +517,12 @@ export function OwnedBook({ book }: { book: Book }) {
             </p>
           )}
           <div className="owned-review-actions">
-            <Button type="submit" variant="outline" disabled={saving || !reviewLoaded} aria-busy={saving}>
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={saving || !reviewLoaded}
+              aria-busy={saving}
+            >
               {saving ? 'Salvando…' : 'Salvar avaliação'}
             </Button>
             {saved && (
