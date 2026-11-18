@@ -15,11 +15,15 @@ export type Profile = {
   avatar: string
   favoriteBook: number // 0 means no favorite selected in the local demo.
   favoriteAuthor: string
+  favoriteAuthorId?: number | null
   isPublic: boolean
   showRead: boolean
 }
-export type Progress = { page: number; percentage: number; updatedAt: number }
+export type Progress = { position?: string; page: number; percentage: number; updatedAt: number }
 export type Order = {
+  status?: string
+  number?: string
+  itemPrices?: Record<number, number>
   id: string
   createdAt: string
   items: number[]

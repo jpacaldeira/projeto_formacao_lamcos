@@ -1,7 +1,8 @@
 'use client'
 import Link from 'next/link'
 import { usePathname, useSearchParams } from 'next/navigation'
-import { bookById } from '@/lib/books'
+import { useStore } from './store-provider'
+import { PublicProfile } from './public-profile'
 import { SiteHeader } from './site-header'
 import { Catalog, BookDetail } from './catalog'
 import { Cart, Checkout, Orders } from './commerce'
@@ -10,6 +11,7 @@ import { Library, OwnedBook } from './library'
 import { Reader } from './reader'
 import { Button } from './ui/button'
 export default function Storefront() {
+  const { bookById, ready } = useStore()
   const path = usePathname()
   const params = useSearchParams()
   const parts = path.split('/').filter(Boolean)
@@ -19,7 +21,22 @@ export default function Storefront() {
   const isAuth = path === '/entrar' || path === '/criar-conta'
   const showShell = !isReader && !isAuth
   let content: React.ReactNode
-  if (isReader)
+  if (!ready)
+    content = (
+      <main id="main" className="page empty-state" aria-busy="true">
+        Carregando seus dados…
+      </main>
+    )
+  else if (parts[0] === 'leitores') content = <PublicProfile id={id} />
+  else if (isReader && parts[1] !== 'local' && !book)
+    content = (
+      <main id="main" className="page empty-state">
+        <h1>Livro indisponível</h1>
+        <Link href="/biblioteca">Voltar à biblioteca</Link>
+      </main>
+    )
+  else if (isReader && parts[1] === 'local') content = <Reader key={path} />
+  else if (isReader)
     content = (
       <Protected>
         <Reader key={path} book={book} restart={params.get('reiniciar') === '1'} />
@@ -93,7 +110,7 @@ export default function Storefront() {
       {showShell && (
         <footer className="site-footer">
           <Link href="/">Orelha</Link>
-          <span>Livros e conteúdo fictícios · demonstração sem cobrança</span>
+          <span>Livros digitais · pagamento simulado, sem cobrança real</span>
           <Link href="/biblioteca">Meus livros</Link>
         </footer>
       )}

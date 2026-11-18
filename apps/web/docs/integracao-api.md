@@ -1,21 +1,38 @@
-# Integração futura com a API existente
+# Integração web com a API
 
-Esta etapa entregou a UI navegável, não uma integração parcialmente disfarçada. `StoreProvider` usa exclusivamente dados de demonstração. Não há chave de ambiente que faça uma troca automática para a API.
+A web usa a API AdonisJS. Catálogo e perfis públicos dispensam conta; biblioteca, pedidos e leitura adquirida exigem sessão e autorização. Visual aprovado preservado.
 
-Rotas observadas na worktree `codex/categories-crud`, base `2208ceb3ef3bc03548dcb8113eaf97181d9beb6a`:
+## Requisições e sessão
 
-| Tela | Contrato existente | Trabalho de integração |
-| --- | --- | --- |
-| Catálogo/detalhes | `GET /api/v1/catalog/books`, `GET /api/v1/catalog/books/:id` | Mapear paginação, centavos/valores decimais, filtros e capas. O recurso observado retorna authorIds/categoryIds, não nomes públicos; definir expansão pública desses vínculos antes de prometer busca agrupada por nomes em produção. |
-| Acesso | `POST /api/v1/auth/login`, `POST /api/v1/auth/signup` | Substituir sessão demo, validar erros Vine/limite de login e tratar papéis. Escolher sessão web segura; não transferir token para o localStorage de demonstração. |
-| Perfil | `GET/PATCH /api/v1/account/profile`, `POST /api/v1/account/password` | Integrar dados e validação; foto usa `/api/v1/users/:id/avatar` com autorização. Favoritos/visibilidade pública não estão implementados nesse contrato. |
-| Pedido | `POST /api/v1/orders`, `POST /api/v1/orders/:id/simulate-payment`, `GET /api/v1/orders` | Preço/licença vêm do servidor, não do cliente. Ler resultado real da simulação; definir contrato para as parcelas apresentadas na UI. |
-| Biblioteca/menu | `GET /api/v1/library`, `GET /api/v1/library/:bookId` | Trocar IDs locais por licenças ativas, erros de indisponibilidade/revogação e paginação. |
-| Avaliação | `GET/POST/PATCH/DELETE /api/v1/library/:bookId/review` | Integrar nota/comentário próprios e moderação; avaliações públicas por `/api/v1/catalog/books/:id/reviews`. |
-| Leitura/download | `POST /api/v1/library/:bookId/access`, `GET /api/v1/library/:bookId/file` | Usar link assinado e token conforme contrato, renovar após expiração, baixar com autorização e não expor arquivo privado como URL pública. |
-| Progresso | `GET/PUT /api/v1/library/:bookId/progress` | EPUB usa posição CFI, PDF usa página; não enviar o índice fictício de 12 páginas como posição real. Tratar troca de arquivo/versão e último dispositivo. |
-| Notas/marcadores | `/api/v1/library/:bookId/annotations` | Mapear tipo/posição reais, privacidade e licença. Não sincronizar automaticamente anotações de arquivo local com livro adquirido. |
+O navegador chama `/api/backend/*`; `src/app/api/backend/[...path]/route.ts` encaminha para `/api/v1/*`. `API_BASE_URL` pertence somente ao servidor Next, com padrão `http://127.0.0.1:3333`.
 
-O carrinho pode continuar local, mas o pedido precisa ser validado e recalculado pela API. O modelo de sessão de demonstração não fornece autorização: esconder um botão ou testar `owned` no navegador não substitui a checagem do backend.
+O servidor Next recebe o token e grava o cookie `orelha_access`: `HttpOnly`, `SameSite=Lax`, `Secure` em HTTPS, incluindo `x-forwarded-proto`. O token nunca vai ao JSON do navegador ou localStorage. Mutações verificam a origem; respostas privadas não usam cache. Logout/expiração limpam dados privados; rede indisponível não ativa perfil fictício.
 
-Também faltam, fora da UI desta etapa: integração de recuperação de senha, suporte real a perfis públicos/favoritos, estado de rede/carregamento dos endpoints, URLs públicas do frontend e CORS/armazenamento de produção. Não houve migration, seeder ou alteração de configuração de produção nesta entrega.
+O localStorage guarda carrinho e preferências em `orelha.web.preferences.v1`; dados privados vêm da API.
+
+## Fluxos conectados
+
+| Fluxo | Contrato Adonis sob `/api/v1` |
+| --- | --- |
+| Catálogo | `GET catalog/books`, detalhe por ID, autores, categorias e avaliações públicas |
+| Conta | `POST auth/login`, `auth/signup`, `account/logout`; `GET/PATCH account/profile`; senha e avatar pelas rotas próprias |
+| Perfil público | `GET readers/:id` e avatar; IDs reais, favoritos e visibilidade salvos na conta; perfil privado não é publicado |
+| Compra | `POST orders`, `orders/:id/simulate-payment`, cancelamento e consulta; preço e concessão de licença calculados pelo backend |
+| Biblioteca | `GET library`, `library/:bookId`; somente licenças ativas |
+| Avaliação própria | `GET/POST/PATCH/DELETE library/:bookId/review`; nota/comentário persistidos no servidor |
+| Leitura e download | `POST library/:bookId/access`, seguido de `GET library/:bookId/file` com consulta assinada e sessão |
+| Progresso e anotações | `GET/PUT library/:bookId/progress` e CRUD de `annotations`; EPUB usa CFI e PDF usa página |
+
+O checkout é simulado, sem cobrança ou dados bancários. `paymentInstallments` aceita 1–3, com Pix em uma parcela; `payments` contém valores inteiros em centavos. Status e licenças vêm do backend; aprovação local não concede livros.
+
+`src/lib/api-client.ts` centraliza requests/erros/paginação; `api-data.ts` adapta recursos e centavos. `src/components/store-provider.tsx` carrega catálogo/conta e invalida a sessão privada. Commerce, biblioteca e leitor usam esses contratos. O backend estende os controllers de catálogo, perfil, leitores, avatar e pedidos, além de serviços e transformers.
+
+EPUB/PDF do dispositivo continua local, sem upload ou sincronização com compras. Menu privado antes do leitor.
+
+## Verificação desta integração
+
+Passaram quatro testes de unidade sem banco em `apps/backend/tests/unit/web_contracts.spec.ts` e o typecheck do backend. Na web, passaram sete verificações focadas de `tests/api-integration.spec.ts` e `tests/local-reader.spec.ts`: proxy/cookie/origem, login/catálogo, compra/licença, logout/401 e erros de arquivos locais. Também passou um caso de EPUB protegido via proxy, progresso CFI e reinício. A web usou respostas controladas; não equivale a HTTP com PostgreSQL real.
+
+Os quatro testes funcionais de `apps/backend/tests/functional/web_contracts.spec.ts` foram preparados, mas não executados com PostgreSQL. A migration não foi aplicada. Build de produção final da web com TypeScript passou. A revisão Git/Graphify está em [integracao-api-web](../../../docs/orelha/reviews/integracao-api-web/review.html), com 1.265 nós e 2.952 relações; extração estática, sem análise de conteúdo por modelo de linguagem. Resultados antigos da demonstração não validam a integração.
+
+Fora do escopo: admin, Expo, relatórios, seeders, recuperação de senha, pagamentos reais e produção.

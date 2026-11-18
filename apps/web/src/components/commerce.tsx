@@ -18,12 +18,13 @@ import {
   Tablet,
   Trash2,
 } from 'lucide-react'
-import { bookById, books } from '@/lib/books'
+import { api, payload } from '@/lib/api-client'
 import { installments, money } from '@/lib/utils'
-import { purchase } from '@/lib/demo-state'
 import { useStore } from './store-provider'
 import { BookCover } from './book-cover'
 import { Button } from './ui/button'
+
+const orderLabels: Record<string, string> = { pending: 'Pendente', paid: 'Aprovado', refused: 'Recusado', cancelled: 'Cancelado', refunded: 'Reembolsado' }
 
 function paymentDescription(payments: number[]) {
   const groups = new Map<number, number>()
@@ -72,7 +73,7 @@ function SimulationCaption() {
 }
 
 export function Cart() {
-  const { state, setState, ready, notify } = useStore()
+  const { state, setState, ready, notify, books, bookById } = useStore()
   const [removed, setRemoved] = useState<{ id: number; index: number } | null>(null)
   const list = state.cart.flatMap((id) => {
     const book = bookById(id)
@@ -90,7 +91,7 @@ export function Cart() {
   }
 
   function undoRemoval() {
-    if (!removed) return
+    if (!removed || !bookById(removed.id)) return
     setState((current) => {
       if (current.cart.includes(removed.id) || current.owned.includes(removed.id)) return current
       const cart = [...current.cart]
@@ -102,6 +103,7 @@ export function Cart() {
   }
 
   function addBook(id: number) {
+    if (!bookById(id)) return
     setState((current) =>
       current.cart.includes(id) || current.owned.includes(id)
         ? current
@@ -273,20 +275,29 @@ export function Cart() {
 }
 
 export function Checkout() {
-  const { state, setState, ready, notify } = useStore()
+  const { state, setState, ready, notify, bookById, refreshAccount, userId } = useStore()
   const router = useRouter()
   const [method, setMethod] = useState<'pix' | 'card'>('pix')
   const [parts, setParts] = useState(3)
   const [status, setStatus] = useState<'idle' | 'busy' | 'declined'>('idle')
   const [outcome, setOutcome] = useState('approved')
+  const [error, setError] = useState('')
+  const request = useRef<AbortController | null>(null)
+  const pending = useRef<{ id: number; key: string; status: string; items: number[] } | null>(null)
   const lock = useRef(false)
   const active = useRef(true)
   const latest = useRef(state)
+  const session = useRef(userId)
   latest.current = state
+  session.current = userId
   useEffect(() => {
     active.current = true
     return () => {
       active.current = false
+      request.current?.abort()
+      if (pending.current?.status === 'pending') {
+        void api(`/orders/${pending.current.id}/cancel`, { method: 'POST', keepalive: true }).catch(() => {})
+      }
     }
   }, [])
   const list = state.cart.flatMap((id) => {
@@ -314,25 +325,71 @@ export function Checkout() {
 
   async function pay() {
     if (lock.current) return
+    if (!state.signedIn) {
+      router.replace('/entrar?voltar=/checkout')
+      return
+    }
     lock.current = true
-    const confirmedCart = state.cart.join(',')
     setStatus('busy')
-    await new Promise((resolve) => setTimeout(resolve, 550))
-    if (!active.current) return
-    if (!latest.current.signedIn || latest.current.cart.join(',') !== confirmedCart) {
+    setError('')
+    const confirmedCart = state.cart.join(',')
+    const confirmedUserId = userId
+    const key = `${confirmedCart}:${method}:${method === 'pix' ? 1 : parts}`
+    const controller = new AbortController()
+    request.current = controller
+    try {
+      if (pending.current && pending.current.key !== key) {
+        if (pending.current.status === 'pending') {
+          await api(`/orders/${pending.current.id}/cancel`, { method: 'POST', signal: controller.signal })
+        }
+        pending.current = null
+      }
+      if (!pending.current) {
+        // Keep creation observable: if navigation happens during this request, cancel its returned id.
+        const order = payload<{ id: number; status: string }>(await api('/orders', {
+          method: 'POST',
+          json: { bookIds: list.map((book) => book.id), paymentMethod: method, paymentInstallments: method === 'pix' ? 1 : parts },
+        }))
+        pending.current = { id: order.id, status: order.status, key, items: list.map((book) => book.id) }
+      }
+      const order = pending.current
+      if (!active.current || !latest.current.signedIn || session.current !== confirmedUserId || latest.current.cart.join(',') !== confirmedCart) {
+        if (order.status === 'pending') {
+          await api(`/orders/${order.id}/cancel`, { method: 'POST', keepalive: true })
+          pending.current = null
+        }
+        if (active.current) notify('O carrinho mudou. Confira os itens antes de confirmar novamente.')
+        return
+      }
+      if (order.status === 'pending') {
+        const result = payload<{ status: string }>(await api(`/orders/${order.id}/simulate-payment`, {
+          method: 'POST', signal: controller.signal,
+          json: { outcome: outcome === 'declined' ? 'refused' : 'approved' },
+        }))
+        order.status = result.status
+      }
+      if (!active.current || session.current !== confirmedUserId) return
+      if (order.status === 'refused') {
+        pending.current = null
+        setStatus('declined')
+        await refreshAccount()
+        return
+      }
+      if (order.status !== 'paid') throw new Error('O pedido ainda não foi aprovado. Confira seus pedidos antes de tentar novamente.')
+      await refreshAccount()
+      if (!active.current || session.current !== confirmedUserId) return
+      setState((current) => ({ ...current, cart: current.cart.filter((id) => !order.items.includes(id)) }))
+      pending.current = null
+      notify('Compra simulada aprovada. Seus livros já estão na biblioteca.')
+      router.replace('/pedidos?aprovado=1')
+    } catch (cause) {
+      if (active.current && !controller.signal.aborted) {
+        setError(cause instanceof Error ? cause.message : 'Não foi possível confirmar o pagamento.')
+      }
+    } finally {
       lock.current = false
-      setStatus('idle')
-      notify('O carrinho mudou. Confira os itens antes de confirmar novamente.')
-      return
+      if (active.current) setStatus((current) => current === 'declined' ? current : 'idle')
     }
-    if (outcome === 'declined') {
-      setStatus('declined')
-      lock.current = false
-      return
-    }
-    setState((current) => purchase(current, method, parts))
-    notify('Compra simulada aprovada. Seus livros já estão na biblioteca.')
-    router.replace('/pedidos?aprovado=1')
   }
 
   return (
@@ -457,6 +514,7 @@ export function Checkout() {
               </select>
             </label>
           </div>
+          {error && <p className="error-message" role="alert">{error}</p>}
           {status === 'declined' && (
             <div role="alert" className="checkout-declined">
               <CircleAlert size={21} aria-hidden="true" />
@@ -534,8 +592,8 @@ export function Checkout() {
 }
 
 export function Orders({ approved = false }: { approved?: boolean }) {
-  const { state, ready } = useStore()
-  const receipt = approved ? state.orders[0] : undefined
+  const { state, ready, bookById } = useStore()
+  const receipt = approved ? [...state.orders].sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt)).find((order) => order.status === 'paid') : undefined
   const OrderHeading = receipt ? 'h3' : 'h2'
 
   if (!ready)
@@ -563,7 +621,7 @@ export function Orders({ approved = false }: { approved?: boolean }) {
             <dl className="order-receipt-details">
               <div>
                 <dt>Pedido</dt>
-                <dd>#{receipt.id.slice(0, 8).toUpperCase()}</dd>
+                <dd>#{receipt.number ?? receipt.id}</dd>
               </div>
               <div>
                 <dt>Livros na sua biblioteca</dt>
@@ -601,7 +659,7 @@ export function Orders({ approved = false }: { approved?: boolean }) {
       <div className="restored-commerce-heading orders-page-heading">
         <div>
           {receipt ? <h2>Meus pedidos</h2> : <h1>Meus pedidos</h1>}
-          <p>As histórias que agora fazem parte da sua biblioteca.</p>
+          <p>Acompanhe suas compras e o estado de cada pedido.</p>
         </div>
         {!!state.orders.length && (
           <span className="orders-total-count">
@@ -630,10 +688,10 @@ export function Orders({ approved = false }: { approved?: boolean }) {
             <article className="orders-restored-entry" key={order.id}>
               <header className="orders-entry-heading">
                 <div>
-                  <OrderHeading>Pedido #{order.id.slice(0, 8).toUpperCase()}</OrderHeading>
+                  <OrderHeading>Pedido #{order.number ?? order.id}</OrderHeading>
                   <span className="orders-paid-status">
-                    <Check size={13} aria-hidden="true" />
-                    Aprovado · simulado
+                    {order.status === 'paid' ? <Check size={13} aria-hidden="true" /> : <CircleAlert size={13} aria-hidden="true" />}
+                    {orderLabels[order.status ?? ''] ?? 'Status indisponível'} · simulado
                   </span>
                 </div>
                 <time dateTime={order.createdAt}>
@@ -651,8 +709,8 @@ export function Orders({ approved = false }: { approved?: boolean }) {
                   return (
                     <Link
                       key={id}
-                      href={'/biblioteca/' + id}
-                      aria-label={'Ler ' + book.title}
+                      href={(state.owned.includes(id) ? '/biblioteca/' : '/livros/') + id}
+                      aria-label={(state.owned.includes(id) ? 'Ler ' : 'Ver ') + book.title}
                       className="orders-entry-book"
                     >
                       <BookCover book={book} className="commerce-book-cover" />
@@ -660,7 +718,7 @@ export function Orders({ approved = false }: { approved?: boolean }) {
                         <strong>{book.title}</strong>
                         <span>{book.author}</span>
                         <small>
-                          Abrir na biblioteca <ArrowRight size={12} aria-hidden="true" />
+                          {state.owned.includes(id) ? 'Abrir na biblioteca' : 'Ver no catálogo'} <ArrowRight size={12} aria-hidden="true" />
                         </small>
                       </span>
                     </Link>

@@ -1,10 +1,57 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Book from '#models/book'
+import Author from '#models/author'
+import Category from '#models/category'
+import drive from '@adonisjs/drive/services/main'
+import { BaseTransformer } from '@adonisjs/core/transformers'
 import BookService from '#services/book_service'
 import BookTransformer, { toBookResource } from '#transformers/book_transformer'
-import { catalogValidator, commerceIdValidator } from '#validators/commerce'
+import {
+  catalogSelectorValidator,
+  catalogValidator,
+  commerceIdValidator,
+} from '#validators/commerce'
+
+type SelectorResource = { id: number; name: string; photoUrl?: string | null }
+class SelectorTransformer extends BaseTransformer<SelectorResource> {
+  toObject() {
+    return this.resource
+  }
+}
 
 export default class CatalogController {
+  async authors({ request, serialize }: HttpContext) {
+    const filters = await request.validateUsing(catalogSelectorValidator)
+    const query = Author.query().orderBy('name').orderBy('id')
+    if (filters.search) query.whereILike('name', `%${filters.search.replace(/[\\%_]/g, '\\$&')}%`)
+    const authors = await query.paginate(filters.page ?? 1, filters.perPage ?? 20)
+    authors.baseUrl('/api/v1/catalog/authors')
+    authors.queryString({ search: filters.search, perPage: filters.perPage ?? 20 })
+    const resources = await Promise.all(
+      authors.all().map(async (author) => ({
+        id: author.id,
+        name: author.name,
+        photoUrl: author.photoPath ? await drive.use('authors').getUrl(author.photoPath) : null,
+      }))
+    )
+    return serialize(SelectorTransformer.paginate(resources, authors.getMeta()))
+  }
+
+  async categories({ request, serialize }: HttpContext) {
+    const filters = await request.validateUsing(catalogSelectorValidator)
+    const query = Category.query().orderBy('name').orderBy('id')
+    if (filters.search) query.whereILike('name', `%${filters.search.replace(/[\\%_]/g, '\\$&')}%`)
+    const categories = await query.paginate(filters.page ?? 1, filters.perPage ?? 20)
+    categories.baseUrl('/api/v1/catalog/categories')
+    categories.queryString({ search: filters.search, perPage: filters.perPage ?? 20 })
+    return serialize(
+      SelectorTransformer.paginate(
+        categories.all().map((category) => ({ id: category.id, name: category.name })),
+        categories.getMeta()
+      )
+    )
+  }
+
   async index({ request, response, serialize }: HttpContext) {
     const filters = await request.validateUsing(catalogValidator)
     if (

@@ -1,17 +1,19 @@
+'use client'
 import Link from 'next/link'
 import { ArrowDown } from 'lucide-react'
-import { bookById } from '@/lib/books'
+import { useStore } from './store-provider'
 import { BookCover } from './book-cover'
 
 export function HomeIntro() {
+  const { books } = useStore()
   return (
     <section className="home-intro" aria-labelledby="home-title">
       <h1 id="home-title">
         Só mais <em>um capítulo.</em>
       </h1>
       <div className="home-book-spread" aria-label="Algumas histórias para descobrir">
-        {[8, 2, 1, 7, 9].map((id, index) => {
-          const book = bookById(id)!
+        {books.slice(0, 5).map((book, index) => {
+          const id = book.id
           return (
             <Link
               key={id}

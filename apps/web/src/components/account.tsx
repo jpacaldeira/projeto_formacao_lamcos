@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, useEffect, type FormEvent } from 'react'
 import {
   Eye,
   EyeOff,
@@ -24,7 +24,7 @@ import {
   Star,
   UserRound,
 } from 'lucide-react'
-import { books, bookById } from '@/lib/books'
+import { api, payload, beginSession } from '@/lib/api-client'
 import { money, safeReturnTo } from '@/lib/utils'
 import { useStore } from './store-provider'
 import { BookCover } from './book-cover'
@@ -32,34 +32,46 @@ import { Input } from './ui/input'
 import { Button } from './ui/button'
 
 export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }) {
-  const { setState, notify, ready } = useStore()
+  const { notify, ready, refreshAccount, books } = useStore()
   const router = useRouter()
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
-  function enter(name?: string, email?: string) {
-    setState((s) => ({
-      ...s,
-      signedIn: true,
-      profile: { ...s.profile, ...(name ? { name } : {}), ...(email ? { email } : {}) },
-    }))
-    notify('Você entrou na demonstração.')
-    router.replace(safeReturnTo(returnTo))
-  }
-  function submit(event: FormEvent<HTMLFormElement>) {
+  const [busy, setBusy] = useState(false)
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (busy) return
     const form = event.currentTarget
     const data = new FormData(form)
     if (signup && data.get('password') !== data.get('confirm')) {
       setError('As senhas precisam ser iguais.')
       return
     }
-    if (signup && !String(data.get('name')).trim()) {
-      setError('Preencha seu nome.')
-      return
-    }
+    beginSession()
+    setBusy(true)
     setError('')
-    enter(signup ? String(data.get('name')).trim() : undefined, String(data.get('email')))
-    form.reset()
+    try {
+      await api(signup ? '/auth/signup' : '/auth/login', {
+        method: 'POST',
+        json: {
+          email: String(data.get('email')).trim(),
+          password: String(data.get('password')),
+          ...(signup
+            ? {
+                fullName: String(data.get('name')).trim(),
+                passwordConfirmation: String(data.get('confirm')),
+              }
+            : {}),
+        },
+      })
+      await refreshAccount()
+      form.reset()
+      notify(signup ? 'Conta criada. Bem-vindo!' : 'Você entrou na sua conta.')
+      router.replace(safeReturnTo(returnTo))
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível entrar.')
+    } finally {
+      setBusy(false)
+    }
   }
   return (
     <main className="page restored-auth" id="main">
@@ -117,15 +129,15 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
               />
             </label>
             <label className="field">
-              Senha de teste
+              Senha
               <span className="password-field">
                 <Input
                   name="password"
                   type={visible ? 'text' : 'password'}
                   autoComplete={signup ? 'new-password' : 'current-password'}
-                  placeholder="Use uma senha fictícia"
+                  placeholder="Use uma senha atual"
                   minLength={8}
-                  maxLength={128}
+                  maxLength={32}
                   required
                 />
                 <Button
@@ -147,7 +159,7 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
                   name="confirm"
                   type="password"
                   minLength={8}
-                  maxLength={128}
+                  maxLength={32}
                   autoComplete="new-password"
                   placeholder="Digite a senha de teste novamente"
                   required
@@ -160,11 +172,10 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
               </p>
             )}
             <p className="auth-disclaimer">
-              Acesso de demonstração. Use dados fictícios: as credenciais não são validadas e
-              nenhuma senha é salva.
+              Entre com os dados da sua conta. Sua senha não é armazenada neste navegador.
             </p>
-            <Button type="submit" className="restored-auth-submit" disabled={!ready}>
-              {signup ? 'Criar conta de demonstração' : 'Entrar na demonstração'}
+            <Button type="submit" className="restored-auth-submit" disabled={!ready || busy}>
+              {busy ? 'Aguarde…' : signup ? 'Criar conta' : 'Entrar'}
               <ArrowRight size={17} />
             </Button>
           </form>
@@ -180,12 +191,6 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
               {signup ? 'Entrar' : 'Criar conta'}
             </Link>
           </p>
-          <div className="auth-divider">
-            <span>ou explore sem preencher</span>
-          </div>
-          <Button variant="outline" className="w-full" onClick={() => enter()} disabled={!ready}>
-            Usar perfil de demonstração
-          </Button>
         </div>
       </section>
     </main>
@@ -200,7 +205,7 @@ export function Protected({ children }: { children: React.ReactNode }) {
       <main className="page empty-state" id="main">
         <LockKeyhole size={34} />
         <h1>Entre para acessar seus livros</h1>
-        <p>Use o perfil de demonstração para explorar sua biblioteca, pedidos e configurações.</p>
+        <p>Entre na sua conta para acessar sua biblioteca, pedidos e configurações.</p>
         <Button asChild>
           <Link
             href={
@@ -233,8 +238,9 @@ function UserInitials({ name }: { name: string }) {
 }
 
 export function Profile() {
-  const { state } = useStore()
-  const [visitor, setVisitor] = useState(false)
+  const router = useRouter()
+  const { state, bookById } = useStore()
+  const [visitor] = useState(false)
   const p = state.profile
   const read = state.owned.filter((id) => state.progress[id]?.percentage === 100).length
   const book = bookById(p.favoriteBook)
@@ -272,7 +278,7 @@ export function Profile() {
               <Button
                 variant="outline"
                 aria-pressed={visitor}
-                onClick={() => setVisitor((v) => !v)}
+                onClick={() => router.push('/leitores/' + state.userId)}
               >
                 {visitor ? <ArrowLeft size={18} /> : <Eye size={18} />}
                 {visitor ? 'Voltar ao meu perfil' : 'Ver como visitante'}
@@ -320,7 +326,7 @@ export function Profile() {
       <div className="page restored-profile-content">
         {visitor && (
           <p className="restored-profile-notice" role="status">
-            Esta é uma prévia neste navegador. Seu perfil ainda não é publicado.
+            Esta é a prévia das informações que a visibilidade do seu perfil permite compartilhar.
           </p>
         )}
         {visible ? (
@@ -486,8 +492,7 @@ export function Profile() {
         )}
         {!visitor && (
           <p className="restored-profile-local-note">
-            Perfil e avaliações salvos neste navegador. A visita de outros leitores ainda não está
-            disponível.
+            Seu perfil e suas avaliações são salvos na sua conta.
           </p>
         )}
       </div>
@@ -504,7 +509,8 @@ const settingsSections = [
 type SettingsSection = (typeof settingsSections)[number]['id']
 
 export function Settings() {
-  const { state, setState, notify } = useStore()
+  const { state, setState, notify, books, bookById, authors, refreshAccount, logout } = useStore()
+  const router = useRouter()
   const [tab, setTab] = useState<SettingsSection>('profile')
   const [draft, setDraft] = useState(state.profile)
   const [error, setError] = useState('')
@@ -553,45 +559,94 @@ export function Settings() {
       setAvatarBusy(false)
     }
   }
-  function save(event: FormEvent) {
+  const [saving, setSaving] = useState(false)
+  async function save(event: FormEvent) {
     event.preventDefault()
+    if (saving) return
     if (!draft.name.trim()) {
       setError('Preencha o nome do perfil.')
       return
     }
-    const next = { ...draft, name: draft.name.trim() }
-    setState((s) => ({ ...s, profile: { ...next, email: s.profile.email } }))
-    setDraft(next)
+    setSaving(true)
     setError('')
-    notify('Perfil salvo neste navegador.')
+    try {
+      await api('/account/profile', {
+        method: 'PATCH',
+        json: {
+          fullName: draft.name.trim(),
+          favoriteBookId: draft.favoriteBook || null,
+          favoriteAuthorId: draft.favoriteAuthorId || null,
+          isPublic: draft.isPublic,
+          showReadCount: draft.showRead,
+        },
+      })
+      if (draft.avatar !== state.profile.avatar && state.userId) {
+        if (draft.avatar.startsWith('data:')) {
+          const data = new FormData()
+          data.append('avatar', await (await fetch(draft.avatar)).blob(), 'avatar.webp')
+          await api(`/users/${state.userId}/avatar`, { method: 'POST', body: data })
+        } else if (!draft.avatar) await api(`/users/${state.userId}/avatar`, { method: 'DELETE' })
+      }
+      await refreshAccount()
+      notify('Perfil salvo na sua conta.')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Não foi possível salvar o perfil.')
+    } finally {
+      setSaving(false)
+    }
   }
-  function updateEmail(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    const email = String(new FormData(event.currentTarget).get('email')).trim()
-    setState((s) => ({ ...s, profile: { ...s.profile, email } }))
-    setDraft((d) => ({ ...d, email }))
-    setAccountFeedback({
-      text: 'E-mail atualizado neste navegador. O acesso continua demonstrativo.',
-      error: false,
-    })
-    notify('E-mail do perfil atualizado neste navegador.')
-  }
-  function simulatePassword(event: FormEvent<HTMLFormElement>) {
+  useEffect(() => {
+    setDraft(state.profile)
+  }, [state.profile])
+  async function updateEmail(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const form = event.currentTarget
-    const data = new FormData(form)
-    if (data.get('password') !== data.get('confirm')) {
+    const values = new FormData(form)
+    try {
+      await api('/account/profile', {
+        method: 'PATCH',
+        json: {
+          email: String(values.get('email')).trim(),
+          currentPassword: String(values.get('currentPassword')),
+        },
+      })
+      await logout().catch(() => {})
+      notify('E-mail alterado. Entre novamente.')
+      router.replace('/entrar')
+    } catch (e) {
       setAccountFeedback({
-        text: 'As novas senhas precisam ser iguais. Confira os dois campos.',
+        text: e instanceof Error ? e.message : 'Não foi possível alterar o e-mail.',
         error: true,
       })
+    }
+  }
+  async function simulatePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const form = event.currentTarget
+    const values = new FormData(form)
+    if (values.get('password') !== values.get('confirm')) {
+      setAccountFeedback({ text: 'As novas senhas precisam ser iguais.', error: true })
       return
     }
-    form.reset()
-    setAccountFeedback({
-      text: 'Validação concluída na demonstração. Nenhuma senha foi alterada ou armazenada.',
-      error: false,
-    })
+    try {
+      await api('/account/password', {
+        method: 'POST',
+        json: {
+          currentPassword: String(values.get('currentPassword')),
+          password: String(values.get('password')),
+          passwordConfirmation: String(values.get('confirm')),
+        },
+      })
+      await logout().catch(() => {})
+      form.reset()
+      notify('Senha alterada. Entre novamente.')
+      router.replace('/entrar')
+    } catch (e) {
+      setAccountFeedback({
+        text: e instanceof Error ? e.message : 'Não foi possível alterar a senha.',
+        error: true,
+      })
+    }
   }
   return (
     <main className="page restored-settings" id="main">
@@ -709,7 +764,7 @@ export function Settings() {
                         </span>
                       </label>
                       <p className="restored-settings-hint">
-                        Essas preferências são locais. Seu perfil ainda não é publicado.
+                        Você controla o que outros leitores podem ver no seu perfil.
                       </p>
                     </fieldset>
                   </div>
@@ -798,14 +853,21 @@ export function Settings() {
                       <label htmlFor="settings-favorite-author">Autor favorito</label>
                       <select
                         id="settings-favorite-author"
-                        value={draft.favoriteAuthor}
+                        value={draft.favoriteAuthorId ?? ''}
                         onChange={(event) =>
-                          setDraft((d) => ({ ...d, favoriteAuthor: event.target.value }))
+                          setDraft((d) => ({
+                            ...d,
+                            favoriteAuthorId: Number(event.target.value) || null,
+                            favoriteAuthor:
+                              authors.find((a) => a.id === Number(event.target.value))?.name ?? '',
+                          }))
                         }
                       >
                         <option value="">Ainda não escolhi</option>
-                        {[...new Set(books.map((b) => b.author))].map((author) => (
-                          <option key={author}>{author}</option>
+                        {authors.map((author) => (
+                          <option key={author.id} value={author.id}>
+                            {author.name}
+                          </option>
                         ))}
                       </select>
                       <div className="restored-settings-favorite-preview">
@@ -831,13 +893,13 @@ export function Settings() {
                 )}
                 <footer className="restored-settings-footer">
                   <span role="status">
-                    {dirty ? 'Há alterações não salvas.' : 'Tudo salvo neste navegador.'}
+                    {dirty ? 'Há alterações não salvas.' : 'Dados salvos na sua conta.'}
                   </span>
                   <div>
                     <Button
                       type="button"
                       variant="outline"
-                      disabled={!dirty || avatarBusy}
+                      disabled={!dirty || avatarBusy || saving}
                       onClick={() => {
                         setDraft(state.profile)
                         setError('')
@@ -845,7 +907,7 @@ export function Settings() {
                     >
                       Descartar
                     </Button>
-                    <Button type="submit" disabled={!dirty || avatarBusy}>
+                    <Button type="submit" disabled={!dirty || avatarBusy || saving}>
                       <Check size={17} />
                       Salvar alterações
                     </Button>
@@ -865,8 +927,8 @@ export function Settings() {
               <p className="restored-settings-demo-note">
                 <ShieldCheck size={19} />
                 <span>
-                  Esta conta é uma demonstração local. O e-mail identifica seu perfil neste
-                  navegador. Senhas não são validadas nem armazenadas.
+                  A alteração de e-mail e senha exige sua senha atual e encerra as sessões
+                  existentes.
                 </span>
               </p>
               {accountFeedback && (
@@ -880,8 +942,17 @@ export function Settings() {
                 </p>
               )}
               <form className="restored-settings-account-form" onSubmit={updateEmail}>
+                <label className="field">
+                  Senha atual
+                  <Input
+                    name="currentPassword"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                  />
+                </label>
                 <h3>E-mail do perfil</h3>
-                <p>Atualize o endereço exibido nos dados desta demonstração.</p>
+                <p>Confirme sua senha atual para alterar o e-mail da conta.</p>
                 <label className="field">
                   E-mail
                   <Input
@@ -895,7 +966,7 @@ export function Settings() {
                   />
                 </label>
                 <div className="restored-settings-account-actions">
-                  <Button type="submit">Atualizar e-mail localmente</Button>
+                  <Button type="submit">Atualizar e-mail</Button>
                 </div>
               </form>
               <form
@@ -904,18 +975,27 @@ export function Settings() {
                 onInput={() => setAccountFeedback(null)}
               >
                 <h3>Alterar senha</h3>
+                <label className="field">
+                  Senha atual
+                  <Input
+                    name="currentPassword"
+                    type="password"
+                    autoComplete="current-password"
+                    required
+                  />
+                </label>
                 <p>
-                  Experimente a validação com uma senha fictícia de 8 a 128 caracteres. Esta ação
-                  não altera o acesso.
+                  Escolha uma senha de 8 a 32 caracteres. Será necessário entrar novamente após a
+                  alteração.
                 </p>
                 <div className="restored-settings-security-fields">
                   <label className="field">
-                    Nova senha de teste
+                    Nova senha
                     <Input
                       name="password"
                       type="password"
                       minLength={8}
-                      maxLength={128}
+                      maxLength={32}
                       autoComplete="new-password"
                       required
                     />
@@ -926,7 +1006,7 @@ export function Settings() {
                       name="confirm"
                       type="password"
                       minLength={8}
-                      maxLength={128}
+                      maxLength={32}
                       autoComplete="new-password"
                       required
                     />
@@ -934,7 +1014,7 @@ export function Settings() {
                 </div>
                 <div className="restored-settings-account-actions">
                   <Button type="submit" variant="outline">
-                    Simular alteração de senha
+                    Alterar senha
                   </Button>
                 </div>
               </form>
@@ -946,7 +1026,7 @@ export function Settings() {
                 Suas compras, por aqui.
               </h2>
               <p className="restored-settings-lead">
-                Acompanhe os pedidos e conheça as formas de pagamento da demonstração.
+                Acompanhe os pedidos e conheça as formas de pagamento simulado.
               </p>
               <div className="restored-settings-orders">
                 <div>
@@ -955,8 +1035,8 @@ export function Settings() {
                 </div>
                 <p>
                   {state.orders.length
-                    ? `${state.orders.length} ${state.orders.length === 1 ? 'pedido simulado registrado' : 'pedidos simulados registrados'} neste navegador.`
-                    : 'Você ainda não fez um pedido nesta demonstração.'}
+                    ? `${state.orders.length} ${state.orders.length === 1 ? 'pedido simulado registrado' : 'pedidos simulados registrados'} na sua conta.`
+                    : 'Você ainda não fez um pedido na sua conta.'}
                 </p>
                 {latestOrder && (
                   <p className="restored-settings-latest-order">
@@ -1023,25 +1103,25 @@ export function Settings() {
                   <summary>Onde encontro meus livros comprados?</summary>
                   <p>
                     Abra <Link href="/biblioteca">Meus livros</Link> no menu da sua conta. Depois de
-                    concluir uma compra simulada, os títulos entram na biblioteca deste navegador,
+                    ter o pagamento simulado aprovado, os títulos entram na biblioteca da sua conta,
                     prontos para a leitura.
                   </p>
                 </details>
                 <details>
                   <summary>Como funciona a alteração de senha?</summary>
                   <p>
-                    Em Conta, você pode experimentar a validação de uma nova senha com dados
-                    fictícios. O acesso continua demonstrativo: nenhuma senha é alterada ou salva, e
-                    não há recuperação de senha nesta versão.
+                    Em Conta, informe sua senha atual e a nova senha. A alteração encerra suas
+                    sessões e exige um novo login. A recuperação por e-mail ainda não está
+                    disponível.
                   </p>
                 </details>
                 <details>
                   <summary>O que outras pessoas podem ver no meu perfil?</summary>
                   <p>
-                    Seu perfil ainda não está publicado. Use{' '}
-                    <Link href="/perfil">Ver como visitante</Link> para conferir a prévia local. Nas
-                    preferências de Perfil, escolha se ela mostra seu nome, foto, favoritos,
-                    avaliações e a quantidade de livros concluídos. E-mail e compras ficam privados.
+                    Use <Link href="/perfil">Ver como visitante</Link> para abrir seu perfil
+                    público. Nas preferências de Perfil, escolha se ela mostra seu nome, foto,
+                    favoritos, avaliações e a quantidade de livros concluídos. E-mail e compras
+                    ficam privados.
                   </p>
                 </details>
                 <details>
@@ -1056,7 +1136,7 @@ export function Settings() {
                   <p>
                     Consulte <Link href="/pedidos">Meus pedidos</Link> para conferir os detalhes da
                     simulação. Cancelamento, reembolso e atendimento de compras reais ainda não
-                    estão disponíveis nesta demonstração.
+                    estão disponíveis na sua conta.
                   </p>
                 </details>
                 <details>

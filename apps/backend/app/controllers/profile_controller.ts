@@ -6,7 +6,9 @@ import type { HttpContext } from '@adonisjs/core/http'
 export default class ProfileController {
   async show({ auth, response, serialize }: HttpContext) {
     response.header('Cache-Control', 'private, no-store')
-    return serialize(UserTransformer.transform(auth.getUserOrFail()))
+    const user = auth.getUserOrFail()
+    await user.load((loader) => loader.load('favoriteAuthor'))
+    return serialize(UserTransformer.transform(user))
   }
   async update({ auth, request, response, serialize }: HttpContext) {
     response.header('Cache-Control', 'private, no-store')

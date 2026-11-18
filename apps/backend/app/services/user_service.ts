@@ -21,6 +21,10 @@ function snapshot(user: User) {
     role: user.role,
     isActive: user.isActive,
     hasAvatar: Boolean(user.avatarPath),
+    favoriteBookId: user.favoriteBookId,
+    favoriteAuthorId: user.favoriteAuthorId,
+    isPublic: user.isPublic,
+    showReadCount: user.showReadCount,
     createdAt: user.createdAt.toISO(),
     updatedAt: user.updatedAt?.toISO() ?? null,
   }
@@ -150,20 +154,52 @@ export default class UserService {
   }
 
   static async updateProfile(id: number, data: Infer<typeof updateProfileValidator>) {
-    if (data.fullName === undefined && data.email === undefined)
-      throw new UserError('EMPTY_PROFILE_UPDATE', 'Envie nome ou e-mail para alterar.', 422)
+    const fields = [
+      'fullName',
+      'email',
+      'favoriteBookId',
+      'favoriteAuthorId',
+      'isPublic',
+      'showReadCount',
+    ] as const
+    if (!fields.some((field) => data[field] !== undefined))
+      throw new UserError(
+        'EMPTY_PROFILE_UPDATE',
+        'Envie ao menos um campo de perfil para alterar.',
+        422
+      )
     return db.transaction(async (trx) => {
       const { actor } = await lockUsers(trx, id)
       const old = snapshot(actor)
+      if (data.favoriteBookId !== undefined && data.favoriteBookId !== null) {
+        const book = await trx
+          .from('books')
+          .where('id', data.favoriteBookId)
+          .where('status', 'published')
+          .whereNull('deleted_at')
+          .first()
+        if (!book)
+          throw new UserError('FAVORITE_BOOK_NOT_FOUND', 'Livro favorito indisponível.', 422)
+      }
+      if (data.favoriteAuthorId !== undefined && data.favoriteAuthorId !== null) {
+        const author = await trx.from('authors').where('id', data.favoriteAuthorId).first()
+        if (!author)
+          throw new UserError('FAVORITE_AUTHOR_NOT_FOUND', 'Autor favorito não encontrado.', 422)
+      }
       if (data.email !== undefined && data.email !== actor.email)
         await requirePassword(actor, data.currentPassword)
       actor.merge({
         ...(data.fullName !== undefined ? { fullName: data.fullName } : {}),
         ...(data.email !== undefined ? { email: data.email } : {}),
+        ...(data.favoriteBookId !== undefined ? { favoriteBookId: data.favoriteBookId } : {}),
+        ...(data.favoriteAuthorId !== undefined ? { favoriteAuthorId: data.favoriteAuthorId } : {}),
+        ...(data.isPublic !== undefined ? { isPublic: data.isPublic } : {}),
+        ...(data.showReadCount !== undefined ? { showReadCount: data.showReadCount } : {}),
       })
       await actor.save()
       if (old.email !== actor.email) await revokeTokens(trx, id)
       await audit(trx, id, actor, old)
+      await actor.load('favoriteAuthor')
       return actor
     })
   }

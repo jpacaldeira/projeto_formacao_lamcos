@@ -2,6 +2,15 @@ import { BaseTransformer } from '@adonisjs/core/transformers'
 import type Order from '#models/order'
 import OrderItem from '#models/order_item'
 
+/** Parcelas em centavos; o resto fica nas primeiras parcelas, sem perder um centavo. */
+export function paymentAmounts(totalAmount: string, installments: number): number[] {
+  const [whole, fraction = ''] = totalAmount.split('.')
+  const total = Number(whole) * 100 + Number(fraction.padEnd(2, '0'))
+  const count = installments || 1
+  const base = Math.floor(total / count)
+  return Array.from({ length: count }, (_, index) => base + (index < total % count ? 1 : 0))
+}
+
 export async function orderResources(orders: Order[]) {
   const items = orders.length
     ? await OrderItem.query()
@@ -17,6 +26,8 @@ export async function orderResources(orders: Order[]) {
     userId: order.userId,
     status: order.status,
     paymentMethod: order.paymentMethod,
+    paymentInstallments: order.paymentInstallments ?? 1,
+    payments: paymentAmounts(order.totalAmount, order.paymentInstallments),
     totalAmount: Number(order.totalAmount),
     refundReason: order.refundReason,
     createdAt: order.createdAt.toISO(),

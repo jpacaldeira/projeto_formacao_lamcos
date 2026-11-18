@@ -10,11 +10,11 @@ function distance(a: string, b: string) {
   }
   return row[b.length]
 }
-export function searchBooks(query: string): Book[] {
+export function searchBooks(query: string, catalog: Book[] = books): Book[] {
   const q = normalize(query).slice(0, 120)
-  if (!q) return books
+  if (!q) return catalog
   const tokens = q.split(/\s+/)
-  const scored = books.map((book) => {
+  const scored = catalog.map((book) => {
     const title = normalize(book.title),
       author = normalize(book.author),
       text = `${title} ${author} ${normalize(book.category)}`

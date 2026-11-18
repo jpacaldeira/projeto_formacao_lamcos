@@ -35,6 +35,12 @@ router
     const Catalog = () => import('#controllers/catalog_controller')
     const Reviews = () => import('#controllers/reviews_controller')
     router.get('catalog/books/:id/reviews', [Reviews, 'publicIndex'])
+    router.get('catalog/authors', [Catalog, 'authors'])
+    router.get('catalog/categories', [Catalog, 'categories'])
+    const Readers = () => import('#controllers/readers_controller')
+    router.get('readers/:id', [Readers, 'show'])
+    const PublicAvatars = () => import('#controllers/user_avatars_controller')
+    router.get('readers/:id/avatar', [PublicAvatars, 'publicShow'])
     router.get('catalog/books', [Catalog, 'index'])
     router.get('catalog/books/:id', [Catalog, 'show'])
 

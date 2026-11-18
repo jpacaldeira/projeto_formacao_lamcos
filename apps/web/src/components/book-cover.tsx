@@ -10,6 +10,20 @@ export function BookCover({
   className?: string
   miniature?: boolean
 }) {
+  if (book.coverUrl)
+    return (
+      <div
+        aria-hidden="true"
+        className={cn('book-cover', className, miniature && 'is-miniature')}
+        style={{ padding: 0 }}
+      >
+        <img
+          src={book.coverUrl}
+          alt=""
+          style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 'inherit' }}
+        />
+      </div>
+    )
   return (
     <div
       aria-hidden="true"

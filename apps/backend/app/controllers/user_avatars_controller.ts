@@ -5,6 +5,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import type { MultipartFile } from '@adonisjs/core/bodyparser'
 import drive from '@adonisjs/drive/services/main'
 import UserService from '#services/user_service'
+import User from '#models/user'
 import UserTransformer from '#transformers/user_transformer'
 import { UserError } from '#exceptions/user_error'
 import { userIdValidator, userAvatarValidator } from '#validators/user_management'
@@ -41,6 +42,22 @@ export default class UserAvatarsController {
       .header('X-Content-Type-Options', 'nosniff')
     const { id } = await userIdValidator.validate(params)
     const user = await UserService.avatarOwner(auth.getUserOrFail().id, id)
+    return this.sendAvatar(user, request, response)
+  }
+  async publicShow({ params, request, response }: HttpContext) {
+    response
+      .header('Cache-Control', 'private, no-store')
+      .header('X-Content-Type-Options', 'nosniff')
+    const { id } = await userIdValidator.validate(params)
+    const user = await User.query().where({ id, isPublic: true, isActive: true }).first()
+    if (!user) return this.missing(response)
+    return this.sendAvatar(user, request, response)
+  }
+  private async sendAvatar(
+    user: User,
+    request: HttpContext['request'],
+    response: HttpContext['response']
+  ) {
     const disk = drive.use('avatars')
     if (!user.avatarPath || !(await disk.exists(user.avatarPath))) return this.missing(response)
     const type = {

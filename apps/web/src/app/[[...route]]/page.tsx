@@ -1,7 +1,6 @@
 import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import Storefront from '@/components/storefront'
-import { bookById } from '@/lib/books'
 export default async function Page({ params }: { params: Promise<{ route?: string[] }> }) {
   const { route = [] } = await params
   const single = [
@@ -18,8 +17,9 @@ export default async function Page({ params }: { params: Promise<{ route?: strin
     route.length > 2 ||
     (route.length === 1 && !single.includes(route[0])) ||
     (route.length === 2 &&
-      (!['livros', 'biblioteca', 'ler'].includes(route[0]) ||
-        (!(route[0] === 'ler' && route[1] === 'local') && !bookById(Number(route[1])))))
+      (!['livros', 'biblioteca', 'ler', 'leitores'].includes(route[0]) ||
+        (!(route[0] === 'ler' && route[1] === 'local') &&
+          (!/^[1-9]\d*$/.test(route[1]) || Number(route[1]) > 2147483647))))
   )
     notFound()
   return (

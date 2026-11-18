@@ -146,9 +146,25 @@ async function auditOrder(
 export default class CommerceService {
   static async create(
     actor: CommerceActor,
-    input: { bookIds: number[]; paymentMethod: Order['paymentMethod'] }
+    input: {
+      bookIds: number[]
+      paymentMethod: Order['paymentMethod']
+      paymentInstallments?: number
+    }
   ) {
     requireRole(actor, ['reader', 'admin'])
+    const paymentInstallments = input.paymentInstallments ?? 1
+    if (
+      !Number.isInteger(paymentInstallments) ||
+      paymentInstallments < 1 ||
+      paymentInstallments > 3 ||
+      (input.paymentMethod === 'pix' && paymentInstallments !== 1)
+    )
+      throw new CommerceError(
+        'INVALID_PAYMENT_INSTALLMENTS',
+        'Escolha de uma a três parcelas no cartão; PIX permite somente uma.',
+        422
+      )
     return db.transaction(async (trx) => {
       await lockUser(trx, actor.id)
       const books = await purchasable(trx, input.bookIds)
@@ -170,6 +186,7 @@ export default class CommerceService {
           userId: actor.id,
           status: 'pending',
           paymentMethod: input.paymentMethod,
+          paymentInstallments,
           totalAmount: decimal(total),
           refundReason: null,
         },

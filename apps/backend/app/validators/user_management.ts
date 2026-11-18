@@ -46,6 +46,10 @@ export const updateProfileValidator = vine.create({
     .optional()
     .requiredWhen((field) => field.value !== undefined),
   currentPassword: vine.string().maxLength(32).optional(),
+  favoriteBookId: id().nullable().optional(),
+  favoriteAuthorId: id().nullable().optional(),
+  isPublic: vine.boolean().optional(),
+  showReadCount: vine.boolean().optional(),
 })
 export const changePasswordValidator = vine.create({
   currentPassword: vine.string().maxLength(32),

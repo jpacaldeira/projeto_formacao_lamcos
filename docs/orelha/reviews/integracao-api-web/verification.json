@@ -1,0 +1,22 @@
+{
+  "base": "bdfe5ebb08d3d5adf4069b103dfbc37eb8197543",
+  "backend": {
+    "typecheck": "passed",
+    "unitContracts": 4,
+    "postgresFunctionalTests": "not run",
+    "migration": "prepared, not applied"
+  },
+  "web": {
+    "build": "passed (Webpack + TypeScript)",
+    "apiAndLocalCases": 7,
+    "protectedEpubCfiCases": 1,
+    "upstream": "isolated HTTP fixture; not PostgreSQL",
+    "legacyDemoSuite": "not migrated or used as evidence"
+  },
+  "review": {
+    "independent": "4 findings resolved by static reading",
+    "graphNodes": 1265,
+    "graphEdges": 2952
+  },
+  "commitPush": "not requested in this task; not performed"
+}

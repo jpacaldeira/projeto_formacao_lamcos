@@ -5,6 +5,8 @@ import drive from '@adonisjs/drive/services/main'
 export interface BookRelations {
   authorIds: number[]
   categoryIds: number[]
+  authors?: { id: number; name: string; photoUrl: string | null }[]
+  categories?: { id: number; name: string }[]
 }
 
 export interface BookResource {
@@ -26,6 +28,8 @@ export interface BookResource {
   averageRating: number | null
   authorIds: number[]
   categoryIds: number[]
+  authors: { id: number; name: string; photoUrl: string | null }[]
+  categories: { id: number; name: string }[]
   createdAt: string
   updatedAt: string
 }
@@ -50,6 +54,8 @@ export async function toBookResource(book: Book, relations: BookRelations): Prom
     averageRating: book.averageRating ? Number(book.averageRating) : null,
     authorIds: relations.authorIds,
     categoryIds: relations.categoryIds,
+    authors: relations.authors ?? [],
+    categories: relations.categories ?? [],
     createdAt: book.createdAt.toISO() ?? book.createdAt.toString(),
     updatedAt: book.updatedAt.toISO() ?? book.updatedAt.toString(),
   }

@@ -1,11 +1,6 @@
 import { test, expect } from '@playwright/test'
-import { initialState, STORAGE_KEY } from '../src/lib/demo-state'
 import path from 'node:path'
 test.beforeEach(async ({ page }) => {
-  await page.addInitScript(({ key, state }) => localStorage.setItem(key, JSON.stringify(state)), {
-    key: STORAGE_KEY,
-    state: { ...initialState(), signedIn: true },
-  })
   await page.goto('/ler/local')
 })
 test('PDF local renderiza e acompanha largura menor', async ({ page }) => {

@@ -5,6 +5,10 @@ const pagination = () => ({
   page: id().optional(),
   perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
 })
+export const catalogSelectorValidator = vine.create({
+  ...pagination(),
+  search: vine.string().trim().maxLength(255).optional(),
+})
 export const commerceIdValidator = vine.create({ id: id() })
 export const bookAccessValidator = vine.create({ bookId: id() })
 export const createOrderValidator = vine.create({
@@ -14,6 +18,7 @@ export const createOrderValidator = vine.create({
     .maxLength(100)
     .distinct(),
   paymentMethod: vine.enum(['card', 'pix']),
+  paymentInstallments: vine.number({ strict: true }).withoutDecimals().min(1).max(3).optional(),
 })
 export const simulatePaymentValidator = vine.create({ outcome: vine.enum(['approved', 'refused']) })
 export const refundValidator = vine.create({

@@ -13,7 +13,12 @@ export default class UserTransformer extends BaseTransformer<User> {
         'createdAt',
         'updatedAt',
         'initials',
+        'favoriteBookId',
+        'favoriteAuthorId',
+        'isPublic',
+        'showReadCount',
       ]),
+      favoriteAuthorName: this.resource.favoriteAuthor?.name ?? null,
       avatarUrl: this.resource.avatarPath ? `/api/v1/users/${this.resource.id}/avatar` : null,
     }
   }

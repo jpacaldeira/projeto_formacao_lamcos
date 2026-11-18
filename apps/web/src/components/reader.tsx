@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import {
   ArrowLeft,
   List,
@@ -16,90 +16,362 @@ import {
   Trash2,
 } from 'lucide-react'
 import type { Book } from '@/lib/books'
-import { chapters, samplePages } from '@/lib/books'
-import { normalize } from '@/lib/utils'
 import type { ReaderPreferences, ReaderTheme } from '@/lib/demo-state'
+import { api, payload, listAll, getSessionGeneration } from '@/lib/api-client'
 import { useStore } from './store-provider'
 import { Button } from './ui/button'
 import { Input } from './ui/input'
-import { LocalDocument } from './local-document'
+import {
+  LocalDocument,
+  type RemoteDocument,
+  type DocumentControls,
+  type DocumentEntry,
+  type DocumentPosition,
+} from './local-document'
+
 type Panel = 'contents' | 'search' | 'notes' | 'appearance' | null
+type ProgressResponse = {
+  position: string
+  percentage: number
+  updatedAt: string
+  lastDevice?: string
+}
+type AccessResponse = {
+  url: string
+  format: string
+  progress: ProgressResponse | null
+}
+type Annotation = {
+  id: number
+  type: 'bookmark' | 'highlight'
+  startPosition: string
+  endPosition: string | null
+  color: string
+  note: string | null
+  highlightedText: string | null
+}
+type PendingProgress = {
+  key: string
+  userId: number
+  bookId: number
+  value: {
+    position: string
+    percentage: number
+    lastDevice: 'web'
+    capturedAt: string
+  }
+}
 const themes: { id: ReaderTheme; name: string }[] = [
   { id: 'paper', name: 'Papel' },
   { id: 'blue', name: 'Orelha' },
   { id: 'white', name: 'Branco' },
   { id: 'black', name: 'Preto' },
 ]
-function Highlight({ text, query }: { text: string; query: string }) {
-  const index = normalize(text).indexOf(normalize(query))
-  if (!query.trim() || index < 0) return <>{text}</>
-  return (
-    <>
-      {text.slice(0, index)}
-      <mark>{text.slice(index, index + query.length)}</mark>
-      {text.slice(index + query.length)}
-    </>
-  )
-}
+const message = (error: unknown, fallback: string) =>
+  error instanceof Error ? error.message : fallback
+const positionLabel = (value: string) =>
+  /^page:\d+$/.test(value) ? `Página ${value.slice(5)}` : 'Posição no EPUB'
+
 export function Reader({ book, restart = false }: { book?: Book; restart?: boolean }) {
   const { state, setState, notify, ready } = useStore()
-  const [page, setPage] = useState(() =>
-    restart ? 0 : book ? (state.progress[book.id]?.page ?? 0) : 0,
-  )
   const [panel, setPanel] = useState<Panel>(null)
   const [query, setQuery] = useState('')
   const [draft, setDraft] = useState('')
   const [focus, setFocus] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const [fullscreenAvailable, setFullscreenAvailable] = useState(false)
-  const [positionReady, setPositionReady] = useState(false)
-  const [wide, setWide] = useState(false)
+  const [remote, setRemote] = useState<RemoteDocument & { ownerKey: string }>()
+  const [loading, setLoading] = useState(false)
+  const [loadError, setLoadError] = useState('')
+  const [engineError, setEngineError] = useState('')
+  const [openAttempt, setOpenAttempt] = useState(0)
+  const [position, setPosition] = useState<DocumentPosition | null>(null)
+  const [contents, setContents] = useState<DocumentEntry[]>([])
+  const [matches, setMatches] = useState<DocumentEntry[]>([])
+  const [searchBusy, setSearchBusy] = useState(false)
+  const [searchError, setSearchError] = useState('')
+  const [annotations, setAnnotations] = useState<Annotation[]>([])
+  const [annotationsError, setAnnotationsError] = useState('')
+  const [annotationsLoading, setAnnotationsLoading] = useState(false)
+  const [annotationBusy, setAnnotationBusy] = useState(false)
+  const [editingNote, setEditingNote] = useState<number | null>(null)
+  const [syncStatus, setSyncStatus] = useState<
+    'idle' | 'pending' | 'saving' | 'saved' | 'error' | 'conflict'
+  >('idle')
+  const [serverPosition, setServerPosition] = useState<string | null>(null)
   const shell = useRef<HTMLElement>(null)
-  const restoredBook = useRef<string | null>(null)
   const opener = useRef<HTMLElement | null>(null)
   const panelRef = useRef<HTMLElement>(null)
+  const controls = useRef<DocumentControls | null>(null)
+  const pending = useRef<PendingProgress | null>(null)
+  const saving = useRef<PendingProgress | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastPosition = useRef<DocumentPosition | null>(null)
+  const restartHandled = useRef('')
+  const mounted = useRef(true)
   const preferences = state.reader
-  const spread = wide && !panel && preferences.columns === 2 ? 2 : 1
-  const end = Math.min(11, page + spread - 1)
-  const saved = book ? (state.bookmarks[book.id] ?? []) : []
+  const userId = state.userId
+  const bookId = book?.id
   const allowed = !book || state.owned.includes(book.id)
-  const reachedPage = useRef(-1)
+  const key = `${userId ?? 'guest'}:${bookId ?? 'local'}`
+  const identity = useRef(key)
+  identity.current = key
+  const isBookmarked =
+    !!position &&
+    annotations.some((item) => item.type === 'bookmark' && item.startPosition === position.position)
+
+  const cacheProgress = useCallback(
+    (owner: number, id: number, progress: ProgressResponse) => {
+      setState((s) => {
+        if (s.userId !== owner) return s
+        const updatedAt = Date.parse(progress.updatedAt) || 0
+        if ((s.progress[id]?.updatedAt ?? 0) > updatedAt) return s
+        const pdfPage = /^page:(\d+)$/.exec(progress.position)
+        return {
+          ...s,
+          progress: {
+            ...s.progress,
+            [id]: {
+              position: progress.position,
+              page: pdfPage ? Number(pdfPage[1]) - 1 : 0,
+              percentage: Number(progress.percentage),
+              updatedAt,
+            },
+          },
+        }
+      })
+    },
+    [setState],
+  )
+  const flush = useCallback(
+    async (keepalive = false): Promise<void> => {
+      const item = pending.current
+      if (
+        !item ||
+        identity.current !== item.key ||
+        (saving.current && (!keepalive || saving.current === item))
+      )
+        return
+      if (timer.current) clearTimeout(timer.current)
+      saving.current = item
+      if (mounted.current) setSyncStatus('saving')
+      try {
+        const response = payload<ProgressResponse>(
+          await api(`/library/${item.bookId}/progress`, {
+            method: 'PUT',
+            json: item.value,
+            keepalive,
+          }),
+        )
+        if (identity.current !== item.key) return
+        cacheProgress(item.userId, item.bookId, response)
+        if (pending.current === item) pending.current = null
+        const conflict =
+          response.position !== item.value.position ||
+          Math.abs(Number(response.percentage) - item.value.percentage) > 0.01
+        if (mounted.current) {
+          setServerPosition(conflict ? response.position : null)
+          setSyncStatus(pending.current ? 'pending' : conflict ? 'conflict' : 'saved')
+        }
+      } catch {
+        if (identity.current === item.key && mounted.current) setSyncStatus('error')
+      } finally {
+        if (saving.current === item) saving.current = null
+        // A later movement captured while the request was in flight must still be saved.
+        if (
+          pending.current &&
+          identity.current === pending.current.key &&
+          pending.current !== item &&
+          mounted.current
+        )
+          timer.current = setTimeout(() => void flush(), 700)
+      }
+    },
+    [cacheProgress],
+  )
+
+  function moved(next: DocumentPosition) {
+    if (!bookId || userId == null || !allowed || remote?.ownerKey !== key) return
+    const previous = lastPosition.current
+    lastPosition.current = next
+    setPosition(next)
+    if (next.restored && (!restart || restartHandled.current === key)) return
+    if (next.restored && restart) restartHandled.current = key
+    if (
+      !next.restored &&
+      previous?.position === next.position &&
+      previous.percentage === next.percentage
+    )
+      return
+    const percentage = next.restored && restart ? 0 : next.percentage
+    if (percentage !== next.percentage) setPosition({ ...next, percentage })
+    pending.current = {
+      key,
+      userId,
+      bookId,
+      value: {
+        position: next.position,
+        percentage,
+        lastDevice: 'web',
+        capturedAt: new Date().toISOString(),
+      },
+    }
+    setSyncStatus('pending')
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => void flush(), 700)
+  }
+
   useEffect(() => {
-    if (!ready) return
-    const key = `${book?.id ?? 'local'}:${restart}`
-    if (restoredBook.current === key) return
-    restoredBook.current = key
-    reachedPage.current = -1
-    setPage(restart ? 0 : book ? (state.progress[book.id]?.page ?? 0) : 0)
-    setPositionReady(true)
-  }, [ready, book, restart, state.progress])
+    mounted.current = true
+    const leave = () => {
+      void flush(true)
+    }
+    const hide = () => {
+      if (document.visibilityState === 'hidden') leave()
+    }
+    window.addEventListener('pagehide', leave)
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      mounted.current = false
+      if (timer.current) clearTimeout(timer.current)
+      void flush(true)
+      window.removeEventListener('pagehide', leave)
+      document.removeEventListener('visibilitychange', hide)
+    }
+  }, [flush])
+
+  useEffect(() => {
+    if (!ready || !bookId || userId == null || !allowed) return
+    const activeKey = key
+    const abort = new AbortController()
+    let active = true
+    setLoading(true)
+    setLoadError('')
+    setEngineError('')
+    setRemote(undefined)
+    setPosition(null)
+    setContents([])
+    setAnnotations([])
+    setDraft('')
+    setEditingNote(null)
+    setSyncStatus('idle')
+    setServerPosition(null)
+    setAnnotationBusy(false)
+    pending.current = pending.current?.key === activeKey ? pending.current : null
+    async function open() {
+      try {
+        const access = payload<AccessResponse>(
+          await api(`/library/${bookId}/access`, {
+            method: 'POST',
+            signal: abort.signal,
+          }),
+        )
+        if (!active || identity.current !== activeKey) return
+        if (access.progress) cacheProgress(userId!, bookId!, access.progress)
+        const format = access.format.toLowerCase()
+        if (format !== 'epub' && format !== 'pdf')
+          throw new Error('O formato deste arquivo não é compatível com o leitor.')
+        const query = new URL(access.url, 'http://backend').search
+        const response = await fetch(`/api/backend/library/${bookId}/file${query}`, {
+          credentials: 'same-origin',
+          cache: 'no-store',
+          signal: abort.signal,
+        })
+        if (!response.ok)
+          throw new Error(
+            response.status === 403
+              ? 'O link expirou ou a licença está indisponível. Tente abrir o livro novamente.'
+              : 'Não foi possível obter o arquivo do livro. Tente novamente.',
+          )
+        const blob = await response.blob()
+        if (!active || identity.current !== activeKey) return
+        const currentPosition = lastPosition.current
+        const initialPosition =
+          restart && restartHandled.current !== activeKey
+            ? undefined
+            : (currentPosition?.position ?? access.progress?.position)
+        setRemote({
+          file: new File([blob], `livro-${bookId}.${format}`, {
+            type: format === 'pdf' ? 'application/pdf' : 'application/epub+zip',
+          }),
+          initialPosition,
+          ownerKey: activeKey,
+        })
+      } catch (error) {
+        if (active && identity.current === activeKey)
+          setLoadError(message(error, 'Não foi possível abrir este livro.'))
+      } finally {
+        if (active && identity.current === activeKey) setLoading(false)
+      }
+    }
+    void open()
+    return () => {
+      active = false
+      abort.abort()
+    }
+  }, [ready, bookId, userId, allowed, key, restart, openAttempt, cacheProgress])
+
+  useEffect(() => {
+    // Clear position references before opening another account's or another book's file.
+    lastPosition.current = null
+    if (timer.current) clearTimeout(timer.current)
+    pending.current = null
+  }, [key])
+  useEffect(() => {
+    if (!restart) restartHandled.current = ''
+  }, [restart])
+
+  const loadAnnotations = useCallback(async () => {
+    if (!bookId || userId == null || !allowed) return
+    const activeKey = key
+    setAnnotationsLoading(true)
+    setAnnotationsError('')
+    try {
+      const items = await listAll<Annotation>(`/library/${bookId}/annotations`)
+      if (identity.current === activeKey) setAnnotations(items)
+    } catch (error) {
+      if (identity.current === activeKey)
+        setAnnotationsError(message(error, 'Não foi possível carregar suas marcações.'))
+    } finally {
+      if (identity.current === activeKey) setAnnotationsLoading(false)
+    }
+  }, [bookId, userId, allowed, key])
+  useEffect(() => {
+    if (ready) void loadAnnotations()
+  }, [ready, loadAnnotations])
+  useEffect(() => {
+    const abort = new AbortController()
+    setMatches([])
+    setSearchError('')
+    setSearchBusy(false)
+    if (!query.trim() || !remote || !position) return
+    const timeout = setTimeout(async () => {
+      setSearchBusy(true)
+      try {
+        const results = (await controls.current?.search(query, abort.signal)) ?? []
+        if (!abort.signal.aborted) setMatches(results)
+      } catch (error) {
+        if (!abort.signal.aborted)
+          setSearchError(message(error, 'Não foi possível pesquisar no arquivo.'))
+      } finally {
+        if (!abort.signal.aborted) setSearchBusy(false)
+      }
+    }, 250)
+    return () => {
+      clearTimeout(timeout)
+      abort.abort()
+    }
+  }, [query, remote, !!position])
+
   useEffect(() => {
     setFullscreenAvailable(!!document.fullscreenEnabled && !!shell.current?.requestFullscreen)
     const change = () => setFullscreen(document.fullscreenElement === shell.current)
     document.addEventListener('fullscreenchange', change)
     return () => document.removeEventListener('fullscreenchange', change)
-  }, [])
+  }, [ready, allowed])
   useEffect(() => {
-    const media = matchMedia('(min-width: 1000px)')
-    const change = () => setWide(media.matches)
-    change()
-    media.addEventListener('change', change)
-    return () => media.removeEventListener('change', change)
-  }, [])
-  useEffect(() => {
-    if (!book || !allowed || !ready || !positionReady) return
-    const percentage = end === 11 ? 100 : page === 0 ? 0 : Math.round(((page + 1) / 12) * 100)
-    // Opening a panel must not rewrite an unchanged reading position or undo completion.
-    if (reachedPage.current === page && percentage < 100) return
-    reachedPage.current = page
-    setState((s) => ({
-      ...s,
-      progress: { ...s.progress, [book.id]: { page, percentage, updatedAt: Date.now() } },
-    }))
-  }, [page, book, end, setState, allowed, ready, positionReady])
-  useEffect(() => {
-    function key(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
+    function keydown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
         if (panel) {
           setPanel(null)
           requestAnimationFrame(() => opener.current?.focus())
@@ -109,30 +381,32 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       if (
         !book ||
         !allowed ||
-        ['INPUT', 'TEXTAREA', 'SELECT'].includes((e.target as HTMLElement)?.tagName) ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.metaKey
+        !position ||
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement)?.tagName) ||
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey
       )
         return
-      if (e.key === 'ArrowRight') {
-        e.preventDefault()
-        setPage((p) => Math.min(11, p + spread))
+      if (event.key === 'ArrowRight') {
+        event.preventDefault()
+        void run(() => controls.current?.next())
       }
-      if (e.key === 'ArrowLeft') {
-        e.preventDefault()
-        setPage((p) => Math.max(0, p - spread))
+      if (event.key === 'ArrowLeft') {
+        event.preventDefault()
+        void run(() => controls.current?.prev())
       }
     }
-    document.addEventListener('keydown', key)
-    return () => document.removeEventListener('keydown', key)
-  }, [panel, spread, book, allowed])
+    document.addEventListener('keydown', keydown)
+    return () => document.removeEventListener('keydown', keydown)
+  }, [panel, book, allowed, position])
   useEffect(() => {
     if (panel) panelRef.current?.querySelector<HTMLElement>('input,button,select')?.focus()
   }, [panel])
+
   function toggle(next: Panel, button: HTMLElement) {
     opener.current = button
-    setPanel((p) => (p === next ? null : next))
+    setPanel((current) => (current === next ? null : next))
   }
   function close() {
     setPanel(null)
@@ -140,6 +414,17 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   }
   function settings(patch: Partial<ReaderPreferences>) {
     setState((s) => ({ ...s, reader: { ...s.reader, ...patch } }))
+  }
+  async function run(action: () => Promise<void> | undefined) {
+    try {
+      await action()
+    } catch (error) {
+      notify(message(error, 'Não foi possível mudar a posição. Tente novamente.'))
+    }
+  }
+  function goTo(target: string) {
+    void run(() => controls.current?.goTo(target))
+    close()
   }
   async function toggleFullscreen() {
     try {
@@ -149,25 +434,109 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       notify('Não foi possível abrir a tela cheia. Você pode usar o modo foco.')
     }
   }
-  function bookmark() {
-    if (!book) return
-    setState((s) => ({
-      ...s,
-      bookmarks: {
-        ...s.bookmarks,
-        [book.id]: saved.includes(page)
-          ? saved.filter((p) => p !== page)
-          : [...saved, page].sort((a, b) => a - b),
-      },
-    }))
-    notify(saved.includes(page) ? 'Marcador removido.' : 'Página marcada.')
+  async function removeAnnotation(item: Annotation) {
+    const activeKey = key
+    setAnnotationBusy(true)
+    try {
+      await api(`/library/${bookId}/annotations/${item.id}`, {
+        method: 'DELETE',
+      })
+      if (identity.current !== activeKey) return
+      setAnnotations((items) => items.filter((entry) => entry.id !== item.id))
+      if (editingNote === item.id) {
+        setEditingNote(null)
+        setDraft('')
+      }
+      notify('Marcação removida.')
+    } catch (error) {
+      if (identity.current === activeKey)
+        notify(message(error, 'Não foi possível remover. Tente novamente.'))
+    } finally {
+      if (identity.current === activeKey) setAnnotationBusy(false)
+    }
   }
-  const matches = query.trim()
-    ? samplePages
-        .map((text, i) => ({ text, i }))
-        .filter((p) => normalize(p.text).includes(normalize(query)))
-    : []
-  if (!allowed)
+  async function bookmark() {
+    if (!bookId || !position || annotationBusy) return
+    const existing = annotations.find(
+      (item) => item.type === 'bookmark' && item.startPosition === position.position,
+    )
+    if (existing) return removeAnnotation(existing)
+    const activeKey = key
+    setAnnotationBusy(true)
+    try {
+      const item = payload<Annotation>(
+        await api(`/library/${bookId}/annotations`, {
+          method: 'POST',
+          json: {
+            type: 'bookmark',
+            startPosition: position.position,
+            color: '#d6ac48',
+          },
+        }),
+      )
+      if (identity.current !== activeKey) return
+      setAnnotations((items) => [item, ...items])
+      notify('Posição marcada na sua conta.')
+    } catch (error) {
+      if (identity.current === activeKey)
+        notify(message(error, 'Não foi possível marcar. Tente novamente.'))
+    } finally {
+      if (identity.current === activeKey) setAnnotationBusy(false)
+    }
+  }
+  async function saveNote() {
+    if (!bookId || !draft.trim() || !position || annotationBusy) return
+    const activeKey = key
+    const activeSession = getSessionGeneration()
+    setAnnotationBusy(true)
+    try {
+      const excerpt = editingNote ? null : await controls.current?.excerpt()
+      if (
+        !mounted.current ||
+        identity.current !== activeKey ||
+        getSessionGeneration() !== activeSession
+      )
+        return
+      if (!editingNote && !excerpt)
+        throw new Error(
+          'Não há texto selecionável nesta posição. Selecione um trecho no EPUB; PDFs de imagem não permitem anexar uma nota ao texto.',
+        )
+      const body = editingNote
+        ? { note: draft.trim() }
+        : {
+            type: 'highlight',
+            ...excerpt,
+            color: '#d6ac48',
+            note: draft.trim(),
+          }
+      const item = payload<Annotation>(
+        await api(`/library/${bookId}/annotations${editingNote ? `/${editingNote}` : ''}`, {
+          method: editingNote ? 'PATCH' : 'POST',
+          json: body,
+        }),
+      )
+      if (identity.current !== activeKey) return
+      setAnnotations((items) => [item, ...items.filter((entry) => entry.id !== item.id)])
+      setDraft('')
+      setEditingNote(null)
+      notify('Nota salva na sua conta.')
+    } catch (error) {
+      if (identity.current === activeKey)
+        notify(
+          message(error, 'Não foi possível salvar. Seu texto foi mantido para tentar novamente.'),
+        )
+    } finally {
+      if (identity.current === activeKey) setAnnotationBusy(false)
+    }
+  }
+
+  if (book && !ready)
+    return (
+      <main className="page empty-state" id="main">
+        <p role="status">Carregando sua biblioteca…</p>
+      </main>
+    )
+  if (!allowed || (book && userId == null))
     return (
       <main className="page empty-state" id="main">
         <h1>Este livro ainda não está na sua biblioteca</h1>
@@ -235,12 +604,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                 variant="ghost"
                 size="icon"
                 className="reader-secondary"
-                aria-label={saved.includes(page) ? 'Remover marcador' : 'Marcar página'}
-                aria-pressed={saved.includes(page)}
-                title={saved.includes(page) ? 'Remover marcador' : 'Marcar página'}
-                onClick={bookmark}
+                aria-label={isBookmarked ? 'Remover marcador' : 'Marcar página'}
+                aria-pressed={isBookmarked}
+                title={isBookmarked ? 'Remover marcador' : 'Marcar página'}
+                disabled={!position || annotationBusy || annotationsLoading || !!annotationsError}
+                onClick={() => void bookmark()}
               >
-                <Bookmark size={21} fill={saved.includes(page) ? 'currentColor' : 'none'} />
+                <Bookmark size={21} fill={isBookmarked ? 'currentColor' : 'none'} />
               </Button>
               <Button
                 variant="ghost"
@@ -414,19 +784,21 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
               </>
             ) : panel === 'contents' ? (
               <nav aria-label="Capítulos">
-                {chapters.map((chapter, i) => (
+                {!contents.length && (
+                  <p className="reader-help">
+                    {position
+                      ? 'Este EPUB não fornece um sumário.'
+                      : 'Abra o arquivo para consultar o sumário.'}
+                  </p>
+                )}
+                {contents.map((entry, index) => (
                   <button
                     type="button"
                     className="chapter-link"
-                    key={chapter}
-                    aria-current={Math.floor(page / 4) === i ? 'page' : undefined}
-                    onClick={() => {
-                      setPage(i * 4)
-                      close()
-                    }}
+                    key={`${entry.position}:${index}`}
+                    onClick={() => goTo(entry.position)}
                   >
-                    <small>Capítulo {i + 1}</small>
-                    {chapter}
+                    {entry.label}
                   </button>
                 ))}
               </nav>
@@ -436,122 +808,153 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                   Pesquisar texto
                   <Input
                     value={query}
-                    onChange={(e) => setQuery(e.target.value)}
+                    onChange={(event) => setQuery(event.target.value)}
                     placeholder="Digite uma palavra"
                   />
                 </label>
                 <p className="reader-help" role="status">
-                  {query.trim()
-                    ? `${matches.length} páginas encontradas`
-                    : 'Encontre uma palavra ou trecho nesta amostra.'}
+                  {searchBusy
+                    ? 'Pesquisando no arquivo…'
+                    : query.trim()
+                      ? `${matches.length} resultados encontrados`
+                      : 'Encontre uma palavra ou trecho neste arquivo. PDFs de imagem não contêm texto pesquisável.'}
                 </p>
-                {matches.map((match) => (
+                {searchError && (
+                  <p className="error-message" role="alert">
+                    {searchError}
+                  </p>
+                )}
+                {matches.map((match, index) => (
                   <button
                     className="reader-search-result"
                     type="button"
-                    key={match.i}
-                    onClick={() => {
-                      setPage(match.i)
-                      close()
-                    }}
+                    key={`${match.position}:${index}`}
+                    onClick={() => goTo(match.position)}
                   >
-                    <strong>Página {match.i + 1}</strong>
-                    <span>
-                      {match.text.slice(
-                        Math.max(0, normalize(match.text).indexOf(normalize(query)) - 30),
-                        normalize(match.text).indexOf(normalize(query)) + 100,
-                      )}
-                      …
-                    </span>
+                    <strong>{match.label}</strong>
+                    <span>{match.excerpt}</span>
                   </button>
                 ))}
               </>
             ) : (
               <>
-                <h3>Marcadores</h3>
-                {!saved.length && (
-                  <p className="reader-help">Use o ícone de marcador para guardar uma página.</p>
+                {annotationsLoading && (
+                  <p role="status" className="reader-help">
+                    Carregando suas marcações…
+                  </p>
                 )}
-                {saved.map((p) => (
-                  <div className="reader-note" key={p}>
+                {annotationsError && (
+                  <div role="alert">
+                    <p className="error-message">{annotationsError}</p>
                     <Button
-                      variant="ghost"
-                      onClick={() => {
-                        setPage(p)
-                        close()
-                      }}
+                      variant="outline"
+                      disabled={annotationsLoading || annotationBusy}
+                      onClick={() => void loadAnnotations()}
                     >
-                      Página {p + 1}
-                    </Button>
-                    <Button
-                      size="icon"
-                      variant="ghost"
-                      aria-label={'Remover marcador da página ' + (p + 1)}
-                      onClick={() =>
-                        setState((s) => ({
-                          ...s,
-                          bookmarks: { ...s.bookmarks, [book!.id]: saved.filter((v) => v !== p) },
-                        }))
-                      }
-                    >
-                      <Trash2 size={16} />
+                      Tentar novamente
                     </Button>
                   </div>
-                ))}
+                )}
+                <h3>Marcadores</h3>
+                {!annotations.some((item) => item.type === 'bookmark') && (
+                  <p className="reader-help">
+                    Use o ícone de marcador para guardar a posição atual na sua conta.
+                  </p>
+                )}
+                {annotations
+                  .filter((item) => item.type === 'bookmark')
+                  .map((item) => (
+                    <div className="reader-note" key={item.id}>
+                      <Button
+                        variant="ghost"
+                        disabled={!position}
+                        onClick={() => goTo(item.startPosition)}
+                      >
+                        {positionLabel(item.startPosition)}
+                      </Button>
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        disabled={annotationBusy}
+                        aria-label="Remover marcador"
+                        onClick={() => void removeAnnotation(item)}
+                      >
+                        <Trash2 size={16} />
+                      </Button>
+                    </div>
+                  ))}
                 <h3 className="reader-notes-heading">Notas</h3>
                 <label className="field">
-                  Nota para a página {page + 1}
+                  {editingNote ? 'Editar nota' : 'Nota para a posição atual'}
                   <textarea
                     value={draft}
                     maxLength={2000}
                     rows={4}
-                    onChange={(e) => setDraft(e.target.value)}
+                    onChange={(event) => setDraft(event.target.value)}
                   />
                 </label>
+                <p className="reader-help">
+                  A nota acompanha o trecho selecionado ou visível no EPUB e o texto da página atual
+                  no PDF.
+                </p>
                 <Button
                   className="w-full mt-3"
-                  disabled={!draft.trim()}
-                  onClick={() => {
-                    setState((s) => ({
-                      ...s,
-                      notes: [
-                        ...s.notes,
-                        { id: crypto.randomUUID(), bookId: book!.id, page, text: draft.trim() },
-                      ],
-                    }))
-                    setDraft('')
-                    notify('Nota salva neste navegador.')
-                  }}
+                  disabled={
+                    !draft.trim() ||
+                    !position ||
+                    annotationBusy ||
+                    annotationsLoading ||
+                    !!annotationsError
+                  }
+                  onClick={() => void saveNote()}
                 >
-                  Salvar nota
+                  {annotationBusy ? 'Salvando…' : editingNote ? 'Salvar alteração' : 'Salvar nota'}
                 </Button>
-                {!state.notes.some((note) => note.bookId === book?.id) && (
-                  <p className="reader-help">Suas notas ficam guardadas neste navegador.</p>
+                {editingNote && (
+                  <Button
+                    variant="ghost"
+                    onClick={() => {
+                      setEditingNote(null)
+                      setDraft('')
+                    }}
+                  >
+                    Cancelar edição
+                  </Button>
                 )}
-                {state.notes
-                  .filter((n) => n.bookId === book?.id)
-                  .map((note) => (
-                    <div className="reader-note-entry" key={note.id}>
+                {annotations
+                  .filter((item) => item.type === 'highlight')
+                  .map((item) => (
+                    <div className="reader-note-entry" key={item.id}>
                       <Button
                         variant="ghost"
+                        disabled={!position}
+                        onClick={() => goTo(item.startPosition)}
+                      >
+                        {positionLabel(item.startPosition)}
+                      </Button>
+                      {item.highlightedText && (
+                        <blockquote>
+                          {item.highlightedText.slice(0, 180)}
+                          {item.highlightedText.length > 180 ? '…' : ''}
+                        </blockquote>
+                      )}
+                      <p>{item.note}</p>
+                      <Button
+                        variant="ghost"
+                        disabled={annotationBusy}
                         onClick={() => {
-                          setPage(note.page)
-                          close()
+                          setEditingNote(item.id)
+                          setDraft(item.note ?? '')
                         }}
                       >
-                        Página {note.page + 1}
+                        Editar nota
                       </Button>
-                      <p>{note.text}</p>
                       <Button
                         variant="ghost"
                         size="icon"
+                        disabled={annotationBusy}
                         aria-label="Remover nota"
-                        onClick={() =>
-                          setState((s) => ({
-                            ...s,
-                            notes: s.notes.filter((n) => n.id !== note.id),
-                          }))
-                        }
+                        onClick={() => void removeAnnotation(item)}
                       >
                         <Trash2 size={16} />
                       </Button>
@@ -564,31 +967,33 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
         <section className="reader-document" aria-label="Conteúdo da leitura">
           {book ? (
             <>
-              <div className="demo-reader-label">Amostra demonstrativa · texto fictício</div>
-              <div
-                className={'reader-pages ' + (spread === 2 ? 'two-pages' : 'one-page')}
-                key={page}
-                data-testid="reader-pages"
-              >
-                {Array.from({ length: end - page + 1 }, (_, offset) => page + offset).map(
-                  (index) => (
-                    <article className="reader-page" key={index}>
-                      {index % 4 === 0 && (
-                        <div className="chapter-title">
-                          <span>Capítulo {Math.floor(index / 4) + 1}</span>
-                          <h2>{chapters[Math.floor(index / 4)]}</h2>
-                        </div>
-                      )}
-                      {samplePages[index].split('\n').map((text, i) => (
-                        <p key={i}>
-                          <Highlight text={text} query={query} />
-                        </p>
-                      ))}
-                      <span className="page-number">{index + 1}</span>
-                    </article>
-                  ),
-                )}
-              </div>
+              {loading && (
+                <p className="p-6" role="status">
+                  Obtendo o arquivo protegido…
+                </p>
+              )}
+              {(loadError || engineError) && (
+                <div className="p-6" role="alert">
+                  <p className="error-message">{loadError || engineError}</p>
+                  <Button
+                    variant="outline"
+                    disabled={loading}
+                    onClick={() => setOpenAttempt((attempt) => attempt + 1)}
+                  >
+                    Tentar abrir novamente
+                  </Button>
+                </div>
+              )}
+              {remote?.ownerKey === key && (
+                <LocalDocument
+                  preferences={preferences}
+                  remote={remote}
+                  controlsRef={controls}
+                  onPosition={moved}
+                  onContents={setContents}
+                  onError={setEngineError}
+                />
+              )}
             </>
           ) : (
             <LocalDocument preferences={preferences} />
@@ -596,41 +1001,69 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
         </section>
       </div>
       {book && (
-        <footer className="reader-footer">
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Página anterior"
-            disabled={page === 0}
-            onClick={() => setPage((p) => Math.max(0, p - spread))}
-          >
-            <ChevronLeft size={25} />
-          </Button>
-          <label className="reader-position">
+        <>
+          <div className="local-file-controls" role="status" aria-live="polite">
             <span>
-              Página {page + 1}
-              {end > page ? '–' + (end + 1) : ''} de 12
+              {syncStatus === 'saving'
+                ? 'Salvando progresso…'
+                : syncStatus === 'pending'
+                  ? 'Progresso aguardando envio…'
+                  : syncStatus === 'saved'
+                    ? 'Progresso salvo na sua conta.'
+                    : syncStatus === 'error'
+                      ? 'Não foi possível salvar seu progresso.'
+                      : syncStatus === 'conflict'
+                        ? 'Há uma posição mais recente na sua conta.'
+                        : 'O progresso será salvo conforme você lê.'}
             </span>
-            <input
-              aria-label="Posição no livro"
-              type="range"
-              min="0"
-              max="11"
-              value={page}
-              onChange={(e) => setPage(Number(e.target.value))}
-            />
-          </label>
-          <span className="reader-percentage">{state.progress[book.id]?.percentage ?? 0}%</span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label="Próxima página"
-            disabled={end === 11}
-            onClick={() => setPage((p) => Math.min(11, p + spread))}
-          >
-            <ChevronRight size={25} />
-          </Button>
-        </footer>
+            {syncStatus === 'error' && (
+              <Button variant="outline" onClick={() => void flush()}>
+                Tentar salvar novamente
+              </Button>
+            )}
+            {syncStatus === 'conflict' && serverPosition && (
+              <Button variant="outline" onClick={() => goTo(serverPosition)}>
+                Restaurar posição salva
+              </Button>
+            )}
+          </div>
+          <footer className="reader-footer">
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Página anterior"
+              disabled={!position || position.atStart || !!engineError}
+              onClick={() => void run(() => controls.current?.prev())}
+            >
+              <ChevronLeft size={25} />
+            </Button>
+            <label className="reader-position">
+              <span>{position?.label ?? 'Preparando leitura…'}</span>
+              <input
+                aria-label="Posição no livro"
+                type="range"
+                min="0"
+                max="100"
+                step="0.1"
+                value={position?.percentage ?? 0}
+                disabled={!position || !!engineError}
+                onChange={(event) =>
+                  void run(() => controls.current?.goToPercentage(Number(event.target.value)))
+                }
+              />
+            </label>
+            <span className="reader-percentage">{Math.round(position?.percentage ?? 0)}%</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Próxima página"
+              disabled={!position || position.atEnd || !!engineError}
+              onClick={() => void run(() => controls.current?.next())}
+            >
+              <ChevronRight size={25} />
+            </Button>
+          </footer>
+        </>
       )}
     </main>
   )

@@ -1,5 +1,11 @@
 export type Book = {
   id: number
+  coverUrl?: string | null
+  hasEbook?: boolean
+  averageRating?: number | null
+  authorId?: number
+  language?: string
+  publisher?: string
   title: string
   author: string
   category: string

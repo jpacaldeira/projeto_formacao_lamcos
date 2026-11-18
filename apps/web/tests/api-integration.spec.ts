@@ -1,0 +1,246 @@
+import { readFile } from 'node:fs/promises'
+import filePath from 'node:path'
+import { test, expect } from '@playwright/test'
+import { createServer, type Server } from 'node:http'
+
+let upstream: Server
+let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
+let progressWrites = 0
+let owned = false
+let expireLibrary = false
+let privateLibrary = false
+let order: Record<string, unknown> | null = null
+const token = 'test-only-secret-token'
+const book = {
+  id: 41,
+  title: 'Livro do banco',
+  synopsis: 'Sinopse do catálogo real',
+  price: 19.9,
+  promoPrice: null,
+  format: 'epub',
+  pageCount: 90,
+  publicationYear: 2024,
+  language: 'pt-BR',
+  publisher: 'Editora',
+  coverUrl: null,
+  hasEbook: true,
+  authors: [{ id: 7, name: 'Autora real', photoUrl: null }],
+  categories: [{ id: 8, name: 'Romance' }],
+}
+const user = {
+  id: 9,
+  fullName: 'Leitora API',
+  email: 'api@example.com',
+  role: 'reader',
+  createdAt: '2026-11-18T10:00:00Z',
+  avatarUrl: null,
+  favoriteBookId: null,
+  favoriteAuthorId: null,
+  isPublic: false,
+  showReadCount: true,
+}
+test.beforeAll(async () => {
+  upstream = createServer(async (req, res) => {
+    let text = ''
+    for await (const chunk of req) text += chunk
+    const path = new URL(req.url!, 'http://api').pathname
+    const send = (status: number, data: unknown) => {
+      res.writeHead(status, { 'Content-Type': 'application/json' })
+      res.end(JSON.stringify(data))
+    }
+    const list = (data: unknown[]) => send(200, { data, metadata: { currentPage: 1, lastPage: 1 } })
+    if (path === '/api/v1/catalog/books') return list([book])
+    if (path === '/api/v1/catalog/authors') return list([{ id: 7, name: 'Autora real' }])
+    if (path === '/api/v1/catalog/categories') return list([{ id: 8, name: 'Romance' }])
+    if (path === '/api/v1/auth/login') {
+      if (JSON.parse(text).password !== 'valid-password')
+        return send(400, { message: 'Credenciais inválidas' })
+      return send(200, { data: { user, token } })
+    }
+    if (req.headers.authorization !== `Bearer ${token}`)
+      return send(401, { message: 'Não autenticado' })
+    if (path === '/api/v1/account/profile') return send(200, { data: user })
+    if (path === '/api/v1/account/logout') return send(200, { message: 'ok' })
+    if (path === '/api/v1/library') {
+      if (expireLibrary) return send(401, { message: 'Sessão inválida' })
+      return list(
+        privateLibrary
+          ? [{ book: { ...book, id: 42, title: 'Edição privada' } }]
+          : owned
+            ? [{ book }]
+            : [],
+      )
+    }
+    if (path === '/api/v1/orders' && req.method === 'POST') {
+      const input = JSON.parse(text)
+      const count = input.paymentMethod === 'pix' ? 1 : input.paymentInstallments
+      const amounts = Array.from(
+        { length: count },
+        (_, i) => Math.floor(1990 / count) + (i < 1990 % count ? 1 : 0),
+      )
+      order = {
+        id: 12,
+        orderNumber: 'PED-12',
+        status: 'pending',
+        totalAmount: 19.9,
+        paymentMethod: input.paymentMethod,
+        paymentInstallments: count,
+        payments: amounts,
+        items: [{ bookId: 41, unitPrice: 19.9 }],
+        createdAt: '2026-11-18T10:00:00Z',
+      }
+      return send(201, { data: order })
+    }
+    if (path === '/api/v1/orders/12/simulate-payment') {
+      owned = JSON.parse(text).outcome === 'approved'
+      order = { ...order, status: owned ? 'paid' : 'refused' }
+      return send(200, { data: order })
+    }
+    if (path === '/api/v1/orders') return list(order ? [order] : [])
+    if (path === '/api/v1/library/41/access')
+      return send(200, {
+        data: {
+          url: '/api/v1/library/41/file?userId=9&signature=test-signature',
+          format: 'epub',
+          progress: savedProgress,
+        },
+      })
+    if (path === '/api/v1/library/41/file') {
+      const query = new URL(req.url!, 'http://api').searchParams
+      if (query.get('userId') !== '9' || query.get('signature') !== 'test-signature')
+        return send(403, { message: 'Assinatura inválida' })
+      res.writeHead(200, { 'Content-Type': 'application/epub+zip' })
+      res.end(await readFile(filePath.join(__dirname, 'fixtures/amostra.epub')))
+      return
+    }
+    if (path === '/api/v1/library/41/progress' && req.method === 'PUT') {
+      progressWrites++
+      const data = JSON.parse(text)
+      savedProgress = {
+        position: data.position,
+        percentage: data.percentage,
+        updatedAt: new Date().toISOString(),
+      }
+      return send(200, { data: savedProgress })
+    }
+    if (path === '/api/v1/library/41/annotations') return list([])
+    if (path.match(/^\/api\/v1\/library\/\d+\/(progress|review)$/)) return send(200, { data: null })
+    return send(404, { message: 'Não encontrado' })
+  })
+  await new Promise<void>((resolve) => upstream.listen(3318, '127.0.0.1', resolve))
+})
+test.beforeEach(() => {
+  owned = false
+  savedProgress = null
+  progressWrites = 0
+  expireLibrary = false
+  privateLibrary = false
+  order = null
+})
+test.afterAll(async () => {
+  await new Promise<void>((resolve, reject) =>
+    upstream.close((error) => (error ? reject(error) : resolve())),
+  )
+})
+
+test('proxy protege sessão, origem e rotas privadas', async ({ request, baseURL }) => {
+  expect((await request.get('/api/backend/account/profile')).status()).toBe(401)
+  expect(
+    (
+      await request.post('/api/backend/auth/login', {
+        headers: { Origin: 'https://outro.example' },
+        data: { email: user.email, password: 'valid-password' },
+      })
+    ).status(),
+  ).toBe(403)
+  expect((await request.get('/api/backend/users')).status()).toBe(404)
+  const login = await request.post('/api/backend/auth/login', {
+    headers: { Origin: baseURL! },
+    data: { email: user.email, password: 'valid-password' },
+  })
+  expect(login.status()).toBe(200)
+  expect(await login.text()).not.toContain(token)
+  expect(login.headers()['set-cookie']).toMatch(/HttpOnly/i)
+  expect((await request.get('/api/backend/account/profile')).status()).toBe(200)
+  await request.post('/api/backend/account/logout', { headers: { Origin: baseURL! } })
+  expect((await request.get('/api/backend/account/profile')).status()).toBe(401)
+})
+
+test('catálogo e login reais no navegador sem sessão falsa no storage', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('heading', { name: 'Livro do banco' }).first()).toBeVisible()
+  await page.goto('/entrar')
+  await page.getByLabel('E-mail', { exact: true }).fill(user.email)
+  await page.getByLabel('Senha', { exact: true }).fill('valid-password')
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page).toHaveURL(/biblioteca/)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /Meus livros/ })).toBeVisible()
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(token)
+  expect(await page.evaluate(() => document.cookie)).not.toContain(token)
+})
+
+async function signIn(page: import('@playwright/test').Page) {
+  await page.goto('/entrar')
+  await page.getByLabel('E-mail', { exact: true }).fill(user.email)
+  await page.getByLabel('Senha', { exact: true }).fill('valid-password')
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page).toHaveURL(/biblioteca/)
+}
+test('compra usa preço e parcelas da API e libera licença retornada', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/livros/41')
+  await page.getByRole('button', { name: 'Adicionar ao carrinho', exact: true }).click()
+  await page.getByRole('link', { name: /Carrinho, 1 livros/ }).click()
+  await page.getByRole('link', { name: 'Finalizar compra', exact: true }).click()
+  await page.getByRole('radio', { name: /Cartão/ }).check()
+  await page.getByLabel('Parcelamento sem juros').selectOption('3')
+  await page.getByRole('button', { name: 'Confirmar compra simulada' }).click()
+  await expect(page).toHaveURL(/pedidos\?aprovado=1/)
+  await expect(page.locator('.order-receipt')).toContainText('R$ 19,90')
+  expect(order?.paymentInstallments).toBe(3)
+  expect(order?.payments).toEqual([664, 663, 663])
+  await page.goto('/biblioteca')
+  await expect(page.getByRole('link', { name: 'Ver meu livro: Livro do banco' })).toBeVisible()
+})
+test('livro privado não entra no catálogo e 401 limpa identidade e biblioteca', async ({
+  page,
+}) => {
+  privateLibrary = true
+  await signIn(page)
+  await expect(page.getByRole('link', { name: 'Ver meu livro: Edição privada' })).toBeVisible()
+  await page.getByRole('link', { name: 'Orelha — catálogo', exact: true }).click()
+  await expect(page.getByRole('heading', { name: 'Edição privada' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Abrir menu da conta' }).click()
+  await page.getByRole('menuitem', { name: 'Desconectar' }).click()
+  await expect(page.getByRole('link', { name: 'Entrar', exact: true })).toBeVisible()
+  await page.goto('/livros/42')
+  await expect(page.getByRole('heading', { name: 'Edição privada' })).toHaveCount(0)
+  await signIn(page)
+  expireLibrary = true
+  await page.reload()
+  await expect(page.getByRole('link', { name: 'Entrar', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Ver meu livro: Edição privada' })).toHaveCount(0)
+})
+
+test('leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar', async ({
+  page,
+}) => {
+  owned = true
+  await signIn(page)
+  await page.goto('/ler/41?reiniciar=1')
+  await expect(
+    page
+      .frameLocator('.local-render-area iframe')
+      .getByRole('heading', { name: 'O jardim de teste' }),
+  ).toBeVisible()
+  await expect.poll(() => progressWrites).toBeGreaterThan(0)
+  expect(savedProgress?.position).toMatch(/^epubcfi\(/)
+  expect(savedProgress?.percentage).toBe(0)
+  await page.getByRole('button', { name: 'Alterar aparência' }).click()
+  await page.getByRole('button', { name: /Orelha$/ }).click()
+  await expect(page.frameLocator('.local-render-area iframe').locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(27, 27, 40)',
+  )
+})

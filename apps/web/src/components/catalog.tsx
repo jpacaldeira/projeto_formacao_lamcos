@@ -2,10 +2,11 @@
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
-import { books, categories, type Book } from '@/lib/books'
+import type { Book } from '@/lib/books'
+import { api, payload } from '@/lib/api-client'
 import { searchBooks } from '@/lib/search'
 import { money } from '@/lib/utils'
-import { addToCart } from '@/lib/demo-state'
+
 import { BookCover } from './book-cover'
 import { BookCard } from './book-card'
 import { HomeIntro } from './home-intro'
@@ -132,6 +133,7 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
   )
 }
 export function Catalog({ query }: { query: string }) {
+  const { books, categories } = useStore()
   const root = useRef<HTMLElement>(null)
   useEffect(() => {
     const element = root.current
@@ -166,7 +168,7 @@ export function Catalog({ query }: { query: string }) {
       window.removeEventListener('scrollend', ended, true)
     }
   }, [])
-  const results = searchBooks(query)
+  const results = searchBooks(query, books)
   return (
     <main className="page catalog-page" id="main" ref={root}>
       {query ? (
@@ -211,11 +213,14 @@ export function Catalog({ query }: { query: string }) {
               ))}
             </nav>
             <Shelf title="Para descobrir" list={books} />
+            {!books.length && <p role="status">Ainda não há livros publicados no catálogo.</p>}
             <Shelf title="Entre uma leitura e outra" list={[...books].reverse()} />
             <Shelf
               title="Mundos para explorar"
               list={books.filter((book) =>
-                ['Fantasia', 'Mistério', 'Suspense'].includes(book.category),
+                book.category
+                  .split(', ')
+                  .some((category) => ['Fantasia', 'Mistério', 'Suspense'].includes(category)),
               )}
             />
           </section>
@@ -227,6 +232,26 @@ export function Catalog({ query }: { query: string }) {
 
 export function BookDetail({ book }: { book: Book }) {
   const { state, setState, notify } = useStore()
+  const [publicReviews, setPublicReviews] = useState<
+    { id: number; rating: number; comment: string | null }[]
+  >([])
+  const [reviewError, setReviewError] = useState('')
+  useEffect(() => {
+    let active = true
+    api(`/catalog/books/${book.id}/reviews`)
+      .then((raw) => {
+        if (active)
+          setPublicReviews(
+            payload<{ id: number; rating: number; comment: string | null }[]>(raw) ?? [],
+          )
+      })
+      .catch((e) => {
+        if (active) setReviewError(e.message)
+      })
+    return () => {
+      active = false
+    }
+  }, [book.id])
   const owned = state.owned.includes(book.id)
   const inCart = state.cart.includes(book.id)
   const review = state.reviews[String(book.id)]
@@ -266,7 +291,7 @@ export function BookDetail({ book }: { book: Book }) {
             </div>
             <div>
               <dt>Idioma</dt>
-              <dd>Português</dd>
+              <dd>{book.language || 'Não informado'}</dd>
             </div>
           </dl>
           <div className="purchase-bar">
@@ -284,7 +309,11 @@ export function BookDetail({ book }: { book: Book }) {
                   <Button
                     variant="outline"
                     onClick={() => {
-                      setState((s) => addToCart(s, book.id))
+                      setState((s) =>
+                        s.owned.includes(book.id) || s.cart.includes(book.id)
+                          ? s
+                          : { ...s, cart: [...s.cart, book.id] },
+                      )
                       notify(
                         inCart
                           ? 'Este livro já está no carrinho.'
@@ -296,7 +325,16 @@ export function BookDetail({ book }: { book: Book }) {
                     {inCart ? 'No carrinho' : 'Adicionar ao carrinho'}
                   </Button>
                   <Button asChild>
-                    <Link href="/carrinho" onClick={() => setState((s) => addToCart(s, book.id))}>
+                    <Link
+                      href="/carrinho"
+                      onClick={() =>
+                        setState((s) =>
+                          s.owned.includes(book.id) || s.cart.includes(book.id)
+                            ? s
+                            : { ...s, cart: [...s.cart, book.id] },
+                        )
+                      }
+                    >
                       Comprar agora
                     </Link>
                   </Button>
@@ -320,7 +358,7 @@ export function BookDetail({ book }: { book: Book }) {
             </div>
             <div>
               <dt>Editora</dt>
-              <dd>Orelha</dd>
+              <dd>{book.publisher || 'Não informada'}</dd>
             </div>
             <div>
               <dt>Formato</dt>
@@ -330,6 +368,22 @@ export function BookDetail({ book }: { book: Book }) {
         </section>
         <section aria-labelledby="reviews-title">
           <h2 id="reviews-title">Avaliações dos leitores</h2>
+          {reviewError && <p role="alert">{reviewError}</p>}
+          {publicReviews.map((item) => (
+            <article key={item.id} className="review-entry">
+              <div aria-label={`${item.rating} de 5 estrelas`}>
+                {[1, 2, 3, 4, 5].map((value) => (
+                  <Star
+                    key={value}
+                    size={15}
+                    fill={value <= item.rating ? 'currentColor' : 'none'}
+                    aria-hidden="true"
+                  />
+                ))}
+              </div>
+              <p>{item.comment || 'Avaliação sem comentário.'}</p>
+            </article>
+          ))}
           {review ? (
             <article className="review-entry">
               <div className="review-author">
@@ -357,7 +411,11 @@ export function BookDetail({ book }: { book: Book }) {
             </article>
           ) : (
             <div className="review-empty">
-              <p>Esta história ainda não tem avaliações. A sua pode ser a primeira.</p>
+              <p>
+                {publicReviews.length
+                  ? 'Compartilhe também sua leitura.'
+                  : 'Esta história ainda não tem avaliações. A sua pode ser a primeira.'}
+              </p>
               {owned ? (
                 <Link
                   href={

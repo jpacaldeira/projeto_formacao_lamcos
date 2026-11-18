@@ -1,0 +1,125 @@
+import { NextRequest, NextResponse } from 'next/server'
+
+export const dynamic = 'force-dynamic'
+const cookieName = 'orelha_access'
+const publicPaths =
+  /^(auth\/(login|signup)|catalog\/(books(?:\/\d+(?:\/reviews)?)?|authors|categories)|readers\/\d+(?:\/avatar)?|media\/(authors|book-covers)\/[\w.-]+)$/
+const privatePaths =
+  /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
+
+async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+  const segments = (await context.params).path
+  if (!segments.length || segments.some((p) => !p || p === '.' || p === '..' || /[\\/?#%]/.test(p)))
+    return NextResponse.json({ message: 'Rota inválida.' }, { status: 404 })
+  const path = segments.join('/')
+  if (!publicPaths.test(path) && !privatePaths.test(path))
+    return NextResponse.json({ message: 'Rota não encontrada.' }, { status: 404 })
+  const mutation = !['GET', 'HEAD'].includes(request.method)
+  if (mutation) {
+    const origin = request.headers.get('origin')
+    const host =
+      request.headers.get('x-forwarded-host')?.split(',')[0].trim() ??
+      request.headers.get('host') ??
+      request.nextUrl.host
+    let valid = false
+    try {
+      valid =
+        !!origin &&
+        new URL(origin).host === host &&
+        ['http:', 'https:'].includes(new URL(origin).protocol)
+    } catch {}
+    if (!valid || request.headers.get('sec-fetch-site') === 'cross-site')
+      return NextResponse.json({ message: 'Origem da solicitação inválida.' }, { status: 403 })
+  }
+  const token = request.cookies.get(cookieName)?.value
+  if (!publicPaths.test(path) && !token)
+    return NextResponse.json({ message: 'Entre na sua conta para continuar.' }, { status: 401 })
+  const configured = process.env.API_BASE_URL ?? 'http://127.0.0.1:3333'
+  const base = new URL(configured)
+  const backendPath = path.startsWith('media/') ? '/uploads/' + path.slice(6) : '/api/v1/' + path
+  const target = new URL(backendPath, base)
+  target.search = request.nextUrl.search
+  const headers = new Headers({ Accept: request.headers.get('accept') ?? 'application/json' })
+  if (token && !path.startsWith('auth/')) headers.set('Authorization', `Bearer ${token}`)
+  for (const name of ['content-type', 'range', 'if-range']) {
+    const value = request.headers.get(name)
+    if (value) headers.set(name, value)
+  }
+  const clear = (response: NextResponse) => {
+    response.cookies.set(cookieName, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 })
+    return response
+  }
+  try {
+    const upstream = await fetch(target, {
+      method: request.method,
+      headers,
+      body: mutation ? await request.arrayBuffer() : undefined,
+      cache: 'no-store',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(30000),
+    })
+    const outgoing = new Headers({
+      'Cache-Control': 'private, no-store',
+      'X-Content-Type-Options': 'nosniff',
+    })
+    for (const name of [
+      'content-type',
+      'content-disposition',
+      'content-length',
+      'content-range',
+      'accept-ranges',
+    ]) {
+      const value = upstream.headers.get(name)
+      if (value) outgoing.set(name, value)
+    }
+    const login = path === 'auth/login' || path === 'auth/signup'
+    if (login && upstream.ok) {
+      const raw = await upstream.json()
+      const result = raw.data ?? raw
+      if (typeof result.token !== 'string' || !result.user)
+        return NextResponse.json({ message: 'Resposta de autenticação inválida.' }, { status: 502 })
+      const response = NextResponse.json(
+        { data: { user: result.user } },
+        { headers: { 'Cache-Control': 'no-store' } },
+      )
+      response.cookies.set(cookieName, result.token, {
+        httpOnly: true,
+        sameSite: 'lax',
+        secure:
+          request.nextUrl.protocol === 'https:' ||
+          request.headers.get('x-forwarded-proto') === 'https',
+        path: '/',
+        maxAge: 60 * 60 * 24 * 7,
+      })
+      return response
+    }
+    if (upstream.status >= 500 || (upstream.status >= 300 && upstream.status < 400)) {
+      const result = NextResponse.json(
+        { message: 'A API não conseguiu concluir a solicitação. Tente novamente.' },
+        { status: upstream.status >= 500 ? upstream.status : 502 },
+      )
+      return path === 'account/logout' ? clear(result) : result
+    }
+    const response = new NextResponse(
+      request.method === 'HEAD' || upstream.status === 204 ? null : upstream.body,
+      { status: upstream.status, headers: outgoing },
+    )
+    return path === 'account/logout' || (path === 'account/password' && upstream.ok)
+      ? clear(response)
+      : response
+  } catch {
+    const response = NextResponse.json(
+      { message: 'Não foi possível conectar à API. Confira se o backend está iniciado.' },
+      { status: 502 },
+    )
+    return path === 'account/logout' ? clear(response) : response
+  }
+}
+export {
+  forward as GET,
+  forward as POST,
+  forward as PATCH,
+  forward as PUT,
+  forward as DELETE,
+  forward as HEAD,
+}

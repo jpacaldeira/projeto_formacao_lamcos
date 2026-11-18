@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -14,7 +14,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { bookById, samplePages, type Book } from '@/lib/books'
+import type { Book } from '@/lib/books'
+import { api, payload } from '@/lib/api-client'
 import { normalize } from '@/lib/utils'
 import { useStore } from './store-provider'
 import { BookCover } from './book-cover'
@@ -29,7 +30,7 @@ const filters = [
 ] as const
 
 export function Library() {
-  const { state } = useStore()
+  const { state, ready, bookById } = useStore()
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<string>('all')
   const [sort, setSort] = useState('recent')
@@ -56,6 +57,8 @@ export function Library() {
     setQuery('')
     setFilter('all')
   }
+
+  if (!ready) return <div className="page library-page skeleton" aria-label="Carregando biblioteca" />
 
   return (
     <main className="page library-page restored-library" id="main">
@@ -202,18 +205,49 @@ export function Library() {
 }
 
 export function OwnedBook({ book }: { book: Book }) {
-  const { state, setState, notify } = useStore()
+  const { state, setState, notify, ready, userId } = useStore()
   const saved = state.reviews[book.id]
   const [rating, setRating] = useState(saved?.rating ?? 0)
   const [comment, setComment] = useState(saved?.comment ?? '')
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [downloading, setDownloading] = useState(false)
+  const [reviewLoaded, setReviewLoaded] = useState(false)
+  const request = useRef<AbortController | null>(null)
+  const saveLock = useRef(false)
+  const downloadLock = useRef(false)
   const percentage = state.progress[book.id]?.percentage ?? 0
-  const position = state.progress[book.id]?.page ?? 0
   const owned = state.owned.includes(book.id)
   useEffect(() => {
     setRating(saved?.rating ?? 0)
     setComment(saved?.comment ?? '')
   }, [book.id, saved?.rating, saved?.comment])
+  useEffect(() => {
+    const controller = new AbortController()
+    request.current = controller
+    setReviewLoaded(false)
+    setSaving(false)
+    setDownloading(false)
+    setError('')
+    if (owned && state.signedIn) {
+      void api(`/library/${book.id}/review`, { signal: controller.signal }).then((body) => {
+        if (controller.signal.aborted) return
+        const review = payload<{ rating: number; comment: string | null } | null>(body)
+        setState((current) => {
+          const reviews = { ...current.reviews }
+          if (review) reviews[book.id] = { rating: review.rating, comment: review.comment ?? '' }
+          else delete reviews[book.id]
+          return { ...current, reviews }
+        })
+        setReviewLoaded(true)
+      }).catch((cause) => {
+        if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : 'Não foi possível carregar sua avaliação.')
+      })
+    }
+    return () => controller.abort()
+  }, [book.id, owned, state.signedIn, setState, userId])
+
+  if (!ready) return <div className="page owned-book-page skeleton" aria-label="Carregando seu livro" />
   if (!owned)
     return (
       <main className="page empty-state restored-owned" id="main">
@@ -225,31 +259,91 @@ export function OwnedBook({ book }: { book: Book }) {
       </main>
     )
 
-  function review(event: FormEvent) {
+  async function review(event: FormEvent) {
     event.preventDefault()
-    if (!rating) {
+    if (saveLock.current || !reviewLoaded) return
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
       setError('Escolha uma nota de 1 a 5 estrelas.')
       return
     }
-    setState((current) => ({
-      ...current,
-      reviews: { ...current.reviews, [book.id]: { rating, comment: comment.trim() } },
-    }))
+    saveLock.current = true
+    setSaving(true)
     setError('')
-    notify('Sua avaliação foi salva neste navegador.')
+    const signal = request.current?.signal
+    try {
+      const result = payload<{ rating: number; comment: string | null }>(await api(`/library/${book.id}/review`, {
+        method: saved ? 'PATCH' : 'POST', signal,
+        json: { rating, comment: comment.trim() || null },
+      }))
+      if (signal?.aborted) return
+      setState((current) => ({
+        ...current, reviews: { ...current.reviews, [book.id]: { rating: result.rating, comment: result.comment ?? '' } },
+      }))
+      notify('Sua avaliação foi salva.')
+    } catch (cause) {
+      if (!signal?.aborted) setError(cause instanceof Error ? cause.message : 'Não foi possível salvar sua avaliação.')
+    } finally {
+      saveLock.current = false
+      if (!signal?.aborted) setSaving(false)
+    }
   }
 
-  function download() {
-    const text = `${book.title}\n${book.author}\n\nAMOSTRA DEMONSTRATIVA — conteúdo fictício, não é a edição integral.\n\n${samplePages[0]}`
-    const url = URL.createObjectURL(new Blob([text], { type: 'text/plain;charset=utf-8' }))
-    const anchor = document.createElement('a')
-    anchor.href = url
-    anchor.download = `orelha-amostra-${book.id}.txt`
-    document.body.appendChild(anchor)
-    anchor.click()
-    anchor.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    notify('Amostra demonstrativa em texto baixada.')
+  async function removeReview() {
+    if (saveLock.current || !reviewLoaded) return
+    saveLock.current = true
+    setSaving(true)
+    setError('')
+    const signal = request.current?.signal
+    try {
+      await api(`/library/${book.id}/review`, { method: 'DELETE', signal })
+      if (signal?.aborted) return
+      setState((current) => {
+        const reviews = { ...current.reviews }
+        delete reviews[book.id]
+        return { ...current, reviews }
+      })
+      setRating(0)
+      setComment('')
+      notify('Avaliação removida.')
+    } catch (cause) {
+      if (!signal?.aborted) setError(cause instanceof Error ? cause.message : 'Não foi possível remover sua avaliação.')
+    } finally {
+      saveLock.current = false
+      if (!signal?.aborted) setSaving(false)
+    }
+  }
+
+  async function download() {
+    if (downloadLock.current) return
+    downloadLock.current = true
+    setDownloading(true)
+    const signal = request.current?.signal
+    try {
+      const access = payload<{ url: string; fileName?: string }>(await api(`/library/${book.id}/access`, { method: 'POST', signal }))
+      // Only forward the signed query to this book's authenticated file proxy.
+      const signed = new URL(access.url, 'http://api')
+      const response = await fetch(`/api/backend/library/${book.id}/file${signed.search}`, { signal, credentials: 'same-origin', cache: 'no-store' })
+      if (!response.ok) {
+        const body = await response.json().catch(() => null) as { message?: string } | null
+        throw new Error(body?.message ?? 'O arquivo do livro está indisponível. Tente novamente.')
+      }
+      const file = await response.blob()
+      if (signal?.aborted) return
+      const url = URL.createObjectURL(file)
+      const anchor = document.createElement('a')
+      anchor.href = url
+      anchor.download = access.fileName ?? `livro-${book.id}.${book.format.toLowerCase()}`
+      document.body.appendChild(anchor)
+      anchor.click()
+      anchor.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
+      notify('Download do livro iniciado.')
+    } catch (cause) {
+      if (!signal?.aborted) notify(cause instanceof Error ? cause.message : 'Não foi possível baixar o livro.')
+    } finally {
+      downloadLock.current = false
+      if (!signal?.aborted) setDownloading(false)
+    }
   }
 
   return (
@@ -282,7 +376,7 @@ export function OwnedBook({ book }: { book: Book }) {
                 {percentage === 100
                   ? 'Leitura concluída'
                   : percentage
-                    ? `Amostra · página ${position + 1} de ${samplePages.length}`
+                    ? 'Continue de onde parou'
                     : 'Pronto para começar'}
               </span>
               <span>{percentage}%</span>
@@ -299,9 +393,9 @@ export function OwnedBook({ book }: { book: Book }) {
                     : 'Começar leitura'}
               </Link>
             </Button>
-            <Button variant="outline" onClick={download}>
+            <Button variant="outline" onClick={download} disabled={downloading || book.hasEbook === false} aria-busy={downloading}>
               <Download size={16} />
-              Baixar amostra (.txt)
+              {downloading ? 'Preparando download…' : `Baixar ${book.format}`}
             </Button>
             <Button asChild variant="outline">
               <a href="#sua-avaliacao">
@@ -311,8 +405,7 @@ export function OwnedBook({ book }: { book: Book }) {
             </Button>
           </div>
           <p className="owned-sample-note">
-            A leitura e o download usam uma amostra com texto fictício. A edição integral ainda não
-            está disponível aqui.
+            {book.hasEbook === false ? 'O arquivo desta edição está indisponível no momento.' : 'Leia no navegador ou baixe o arquivo da edição disponível na sua biblioteca.'}
           </p>
         </section>
       </div>
@@ -340,7 +433,7 @@ export function OwnedBook({ book }: { book: Book }) {
         </h2>
         <p>Conte o que achou desta leitura.</p>
         <form onSubmit={review}>
-          <fieldset className="rating-field" aria-describedby={error ? 'review-error' : undefined}>
+          <fieldset disabled={saving || !reviewLoaded} className="rating-field" aria-describedby={error ? 'review-error' : undefined}>
             <legend className="sr-only">Nota de 1 a 5 estrelas</legend>
             <div>
               {[1, 2, 3, 4, 5].map((number) => (
@@ -371,6 +464,7 @@ export function OwnedBook({ book }: { book: Book }) {
           <textarea
             id="owned-comment"
             value={comment}
+            disabled={saving || !reviewLoaded}
             maxLength={1000}
             rows={4}
             onChange={(event) => setComment(event.target.value)}
@@ -382,24 +476,15 @@ export function OwnedBook({ book }: { book: Book }) {
             </p>
           )}
           <div className="owned-review-actions">
-            <Button type="submit" variant="outline">
-              Salvar avaliação
+            <Button type="submit" variant="outline" disabled={saving || !reviewLoaded} aria-busy={saving}>
+              {saving ? 'Salvando…' : 'Salvar avaliação'}
             </Button>
             {saved && (
               <Button
                 type="button"
                 variant="destructive"
-                onClick={() => {
-                  setState((current) => {
-                    const reviews = { ...current.reviews }
-                    delete reviews[book.id]
-                    return { ...current, reviews }
-                  })
-                  setRating(0)
-                  setComment('')
-                  setError('')
-                  notify('Avaliação removida.')
-                }}
+                disabled={saving || !reviewLoaded}
+                onClick={removeReview}
               >
                 <Trash2 size={15} />
                 Remover avaliação

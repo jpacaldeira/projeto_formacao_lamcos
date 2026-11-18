@@ -18,6 +18,7 @@ export const controllers = {
   Panel: () => import('#controllers/panel_controller'),
   Profile: () => import('#controllers/profile_controller'),
   ReaderPanel: () => import('#controllers/reader_panel_controller'),
+  Readers: () => import('#controllers/readers_controller'),
   ReadingProgress: () => import('#controllers/reading_progress_controller'),
   Reviews: () => import('#controllers/reviews_controller'),
   UserAvatars: () => import('#controllers/user_avatars_controller'),

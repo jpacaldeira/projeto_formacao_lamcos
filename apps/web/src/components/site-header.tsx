@@ -20,7 +20,7 @@ import { Button } from './ui/button'
 import { searchBooks } from '@/lib/search'
 import { normalize } from '@/lib/utils'
 export function SiteHeader() {
-  const { state, setState, ready, notify } = useStore()
+  const { state, ready, notify, books, logout } = useStore()
   const router = useRouter()
   const currentQuery = (useSearchParams().get('q') ?? '').slice(0, 120)
   const [query, setQuery] = useState(currentQuery)
@@ -43,7 +43,7 @@ export function SiteHeader() {
     document.addEventListener('pointerdown', close)
     return () => document.removeEventListener('pointerdown', close)
   }, [])
-  const results = searchBooks(debounced)
+  const results = searchBooks(debounced, books)
   const authors = [...new Set(results.map((b) => b.author))].filter((a) =>
     normalize(a).includes(normalize(debounced)),
   )
@@ -233,9 +233,12 @@ export function SiteHeader() {
                     <DropdownMenu.Separator className="menu-separator" />
                     <DropdownMenu.Item
                       onSelect={() => {
-                        setState((s) => ({ ...s, signedIn: false }))
-                        router.push('/')
-                        notify('Você saiu da demonstração.')
+                        void logout()
+                          .then(() => {
+                            router.push('/')
+                            notify('Você saiu da sua conta.')
+                          })
+                          .catch((e) => notify(e.message))
                       }}
                       className="menu-logout"
                     >

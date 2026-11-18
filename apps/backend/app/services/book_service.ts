@@ -1,5 +1,6 @@
 import { DateTime } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
+import drive from '@adonisjs/drive/services/main'
 import type { QueryClientContract } from '@adonisjs/lucid/types/database'
 import type { Infer } from '@vinejs/vine/types'
 import Book from '#models/book'
@@ -52,26 +53,40 @@ export class BookPublicationError extends Error {
 
 async function loadRelationIds(client: QueryClientContract, bookIds: number[]) {
   const relations = new Map<number, BookRelations>(
-    bookIds.map((id) => [id, { authorIds: [], categoryIds: [] }])
+    bookIds.map((id) => [id, { authorIds: [], categoryIds: [], authors: [], categories: [] }])
   )
   if (bookIds.length === 0) return relations
 
   const authors = await client
     .from('author_book')
+    .join('authors', 'authors.id', 'author_book.author_id')
     .whereIn('book_id', bookIds)
-    .select('book_id', 'author_id')
+    .select('book_id', 'author_id', 'authors.name', 'authors.photo_path')
     .orderBy('author_id', 'asc')
   const categories = await client
     .from('category_book')
+    .join('categories', 'categories.id', 'category_book.category_id')
     .whereIn('book_id', bookIds)
-    .select('book_id', 'category_id')
+    .select('book_id', 'category_id', 'categories.name')
     .orderBy('category_id', 'asc')
 
+  // Two batched database queries regardless of the number of books.
+  const photoUrls = new Map<string, string>()
   for (const row of authors) {
-    relations.get(Number(row.book_id))?.authorIds.push(Number(row.author_id))
+    if (row.photo_path && !photoUrls.has(row.photo_path))
+      photoUrls.set(row.photo_path, await drive.use('authors').getUrl(row.photo_path))
+    const relation = relations.get(Number(row.book_id))!
+    relation.authorIds.push(Number(row.author_id))
+    relation.authors!.push({
+      id: Number(row.author_id),
+      name: row.name,
+      photoUrl: row.photo_path ? photoUrls.get(row.photo_path)! : null,
+    })
   }
   for (const row of categories) {
-    relations.get(Number(row.book_id))?.categoryIds.push(Number(row.category_id))
+    const relation = relations.get(Number(row.book_id))!
+    relation.categoryIds.push(Number(row.category_id))
+    relation.categories!.push({ id: Number(row.category_id), name: row.name })
   }
 
   return relations
