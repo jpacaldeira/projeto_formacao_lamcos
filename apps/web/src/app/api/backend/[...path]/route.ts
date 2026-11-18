@@ -15,8 +15,16 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   if (!publicPaths.test(path) && !privatePaths.test(path))
     return NextResponse.json({ message: 'Rota não encontrada.' }, { status: 404 })
   const mutation = !['GET', 'HEAD'].includes(request.method)
+  let fromCodespace = false
   if (mutation) {
     const origin = request.headers.get('origin')
+    const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, PORT } =
+      process.env
+    // The tunnel can present an internal Host to Next while the browser uses the HTTPS URL.
+    if (CODESPACES === 'true' && CODESPACE_NAME && GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN) {
+      const codespaceHost = `${CODESPACE_NAME}-${PORT ?? '3000'}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`
+      fromCodespace = origin === `https://${codespaceHost}`
+    }
     const host =
       request.headers.get('x-forwarded-host')?.split(',')[0].trim() ??
       request.headers.get('host') ??
@@ -28,7 +36,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         new URL(origin).host === host &&
         ['http:', 'https:'].includes(new URL(origin).protocol)
     } catch {}
-    if (!valid || request.headers.get('sec-fetch-site') === 'cross-site')
+    if ((!valid && !fromCodespace) || request.headers.get('sec-fetch-site') === 'cross-site')
       return NextResponse.json({ message: 'Origem da solicitação inválida.' }, { status: 403 })
   }
   const token = request.cookies.get(cookieName)?.value
@@ -86,6 +94,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         httpOnly: true,
         sameSite: 'lax',
         secure:
+          fromCodespace ||
           request.nextUrl.protocol === 'https:' ||
           request.headers.get('x-forwarded-proto') === 'https',
         path: '/',
