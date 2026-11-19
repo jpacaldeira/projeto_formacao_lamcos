@@ -22,14 +22,15 @@ test('login aceita a URL do Codespace atual e rejeita requisições de outros si
     forwarded.push(String(target))
     return Response.json({ data: { token: 'fixture-only', user: { id: 1 } } })
   }
-  const login = (requestOrigin: string | null, site: string, forwardedHost = 'localhost:3000') => {
+  const login = (requestOrigin: string | null, site: string, webRequest = false) => {
     const headers = new Headers({
       host: 'localhost:3000',
-      'x-forwarded-host': forwardedHost,
+      'x-forwarded-host': 'localhost:3000',
       'x-forwarded-proto': 'http',
       'sec-fetch-site': site,
     })
     if (requestOrigin !== null) headers.set('origin', requestOrigin)
+    if (webRequest) headers.set('x-orelha-request', '1')
     return POST(new NextRequest(local + path, { method: 'POST', headers, body: '{}' }), {
       params: Promise.resolve({ path: ['auth', 'login'] }),
     })
@@ -45,7 +46,10 @@ test('login aceita a URL do Codespace atual e rejeita requisições de outros si
     expect((await login(origin, 'cross-site')).status).toBe(403)
     expect((await login(origin.replace('https:', 'http:'), 'same-origin')).status).toBe(403)
     expect((await login(null, 'same-origin')).status).toBe(403)
-    expect(forwarded).toEqual(Array(2).fill('http://127.0.0.1:3333/api/v1/auth/login'))
+    expect((await login('https://outro-3000.app.github.dev', 'same-site', true)).status).toBe(403)
+    expect((await login('https://outro.example', 'cross-site', true)).status).toBe(403)
+    expect((await login('https://web.example', 'same-origin', true)).status).toBe(200)
+    expect(forwarded).toEqual(Array(3).fill('http://127.0.0.1:3333/api/v1/auth/login'))
   } finally {
     globalThis.fetch = originalFetch
     for (const [key, value] of previousEnv) {

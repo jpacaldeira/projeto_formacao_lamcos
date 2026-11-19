@@ -15,9 +15,16 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
   if (!publicPaths.test(path) && !privatePaths.test(path))
     return NextResponse.json({ message: 'Rota não encontrada.' }, { status: 404 })
   const mutation = !['GET', 'HEAD'].includes(request.method)
-  let fromCodespace = false
+  const origin = request.headers.get('origin')
   if (mutation) {
-    const origin = request.headers.get('origin')
+    const fetchSite = request.headers.get('sec-fetch-site')
+    if (fetchSite === 'cross-site' || fetchSite === 'same-site')
+      return NextResponse.json({ message: 'Origem da solicitação inválida.' }, { status: 403 })
+    // A different site needs CORS permission to send this header. This route grants none.
+    const webRequest =
+      request.headers.get('x-orelha-request') === '1' &&
+      (fetchSite === null || fetchSite === 'same-origin')
+    let fromCodespace = false
     const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, PORT } =
       process.env
     // The tunnel can present an internal Host to Next while the browser uses the HTTPS URL.
@@ -36,7 +43,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         new URL(origin).host === host &&
         ['http:', 'https:'].includes(new URL(origin).protocol)
     } catch {}
-    if ((!valid && !fromCodespace) || request.headers.get('sec-fetch-site') === 'cross-site')
+    if (!webRequest && !valid && !fromCodespace)
       return NextResponse.json({ message: 'Origem da solicitação inválida.' }, { status: 403 })
   }
   const token = request.cookies.get(cookieName)?.value
@@ -94,7 +101,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         httpOnly: true,
         sameSite: 'lax',
         secure:
-          fromCodespace ||
+          origin?.startsWith('https://') === true ||
           request.nextUrl.protocol === 'https:' ||
           request.headers.get('x-forwarded-proto') === 'https',
         path: '/',

@@ -24,6 +24,8 @@ export async function api<T = unknown>(
   const generation = sessionGeneration
   const { json, ...init } = options
   const headers = new Headers(init.headers)
+  const method = init.method?.toUpperCase() ?? 'GET'
+  if (method !== 'GET' && method !== 'HEAD') headers.set('X-Orelha-Request', '1')
   if (json !== undefined) headers.set('Content-Type', 'application/json')
   let response: Response
   try {

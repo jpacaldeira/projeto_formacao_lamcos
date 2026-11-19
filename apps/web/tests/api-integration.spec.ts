@@ -343,3 +343,24 @@ test('abertura varia o catálogo por visita e mantém escolha ao navegar', async
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.screenshot({ path: '.impeccable/avatar-abertura/mobile-home.png' })
 })
+
+test('login pelo formulário funciona quando o túnel reescreve o host', async ({ page }) => {
+  await page.route('**/api/backend/auth/login', async (route) => {
+    await route.continue({
+      headers: {
+        ...(await route.request().allHeaders()),
+        'x-forwarded-host': 'next-interno:3000',
+      },
+    })
+  })
+  await page.goto('/entrar')
+  await page.getByLabel('E-mail', { exact: true }).fill(user.email)
+  await page.getByLabel('Senha', { exact: true }).fill('valid-password')
+  const response = page.waitForResponse((res) => res.url().endsWith('/api/backend/auth/login'))
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  const login = await response
+  expect(login.status(), await login.text()).toBe(200)
+  await expect(page).toHaveURL(/biblioteca/)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: /Meus livros/ })).toBeVisible()
+})
