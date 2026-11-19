@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { money } from '@/lib/utils'
-import { demoCatalog, demoOrders, demoReviews, demoUsers, salesPeriods, salesTotal, type DirectoryEntry } from './demo-admin'
+import { demoCatalog, demoOrders, demoReviews, demoUsers, salesPeriods, salesTotal } from './demo-admin'
 import styles from './admin.module.css'
 
 type Column = { label: string; optional?: boolean; numeric?: boolean }
@@ -39,18 +39,14 @@ function Status({ value }: { value: string }) {
   return <span className={`${styles.status} ${statusTones[value]}`}>{value}</span>
 }
 
-export function AdminCatalog({ authors, categories, showDrafts }: {
-  authors: DirectoryEntry[]
-  categories: DirectoryEntry[]
-  showDrafts: boolean
-}) {
+export function AdminCatalog({ showDrafts }: { showDrafts: boolean }) {
   const [filter, setFilter] = useState(showDrafts ? 'draft' : 'all')
   const rows = demoCatalog
     .filter((book) => filter === 'all' || book.draft)
     .map((book) => [
       book.title,
-      authors.find(({ id }) => id === book.authorId)?.name,
-      categories.find(({ id }) => id === book.categoryId)?.name,
+      book.author,
+      book.category,
       money(book.price),
       <Status value={book.draft ? 'Rascunho' : 'Publicado'} />,
     ])

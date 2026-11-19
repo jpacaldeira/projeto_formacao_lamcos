@@ -6,13 +6,19 @@ const publicPaths =
   /^(auth\/(login|signup)|catalog\/(books(?:\/\d+(?:\/reviews)?)?|authors|categories)|readers\/\d+(?:\/avatar)?|media\/(authors|book-covers)\/[\w.-]+)$/
 const privatePaths =
   /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
+const directoryCollection = /^(authors|categories)$/
+const directoryRecord = /^(authors|categories)\/[1-9]\d*$/
 
 async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const segments = (await context.params).path
   if (!segments.length || segments.some((p) => !p || p === '.' || p === '..' || /[\\/?#%]/.test(p)))
     return NextResponse.json({ message: 'Rota inválida.' }, { status: 404 })
   const path = segments.join('/')
-  if (!publicPaths.test(path) && !privatePaths.test(path))
+  // Adonis checks the catalog role for all forwarded collection and record requests.
+  const directoryRequest =
+    (directoryCollection.test(path) && ['GET', 'POST'].includes(request.method)) ||
+    (directoryRecord.test(path) && ['PATCH', 'DELETE'].includes(request.method))
+  if (!publicPaths.test(path) && !privatePaths.test(path) && !directoryRequest)
     return NextResponse.json({ message: 'Rota não encontrada.' }, { status: 404 })
   const mutation = !['GET', 'HEAD'].includes(request.method)
   const origin = request.headers.get('origin')

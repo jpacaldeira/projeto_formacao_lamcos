@@ -1,0 +1,659 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — painel-autores-categorias</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: painel-autores-categorias</h1>
+<p>Base <code>e5daae46bda8</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-19T19:24:59Z">2026-11-19T19:24:59Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/regressoes-loja/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>8</div><div class="card"><b>Grafo base</b><br>1341 nós · 3190 relações</div><div class="card"><b>Grafo atual</b><br>1342 nós · 3187 relações</div><div class="card"><b>Delta estrutural</b><br>7 new nodes, 18 new edges, 6 nodes removed, 21 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/api/backend/[...path]/route.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/restored-storefront.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-directory.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-panel.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-records.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/demo-admin.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/api-client.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index 6b4647b..533b425 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -6,13 +6,19 @@ const publicPaths =
+   /^(auth\/(login|signup)|catalog\/(books(?:\/\d+(?:\/reviews)?)?|authors|categories)|readers\/\d+(?:\/avatar)?|media\/(authors|book-covers)\/[\w.-]+)$/
+ const privatePaths =
+   /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
++const directoryCollection = /^(authors|categories)$/
++const directoryRecord = /^(authors|categories)\/[1-9]\d*$/
+ 
+ async function forward(request: NextRequest, context: { params: Promise&lt;{ path: string[] }&gt; }) {
+   const segments = (await context.params).path
+   if (!segments.length || segments.some((p) =&gt; !p || p === &#x27;.&#x27; || p === &#x27;..&#x27; || /[\\/?#%]/.test(p)))
+     return NextResponse.json({ message: &#x27;Rota inválida.&#x27; }, { status: 404 })
+   const path = segments.join(&#x27;/&#x27;)
+-  if (!publicPaths.test(path) &amp;&amp; !privatePaths.test(path))
++  // Adonis checks the catalog role for all forwarded collection and record requests.
++  const directoryRequest =
++    (directoryCollection.test(path) &amp;&amp; [&#x27;GET&#x27;, &#x27;POST&#x27;].includes(request.method)) ||
++    (directoryRecord.test(path) &amp;&amp; [&#x27;PATCH&#x27;, &#x27;DELETE&#x27;].includes(request.method))
++  if (!publicPaths.test(path) &amp;&amp; !privatePaths.test(path) &amp;&amp; !directoryRequest)
+     return NextResponse.json({ message: &#x27;Rota não encontrada.&#x27; }, { status: 404 })
+   const mutation = ![&#x27;GET&#x27;, &#x27;HEAD&#x27;].includes(request.method)
+   const origin = request.headers.get(&#x27;origin&#x27;)
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index a89c24b..22b530e 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -15,10 +15,10 @@
+   color: var(--muted-foreground);
+   margin-top: 10px;
+ }
+-/* Keep room for the preview inside the clipping area and let it overlap the next heading. */
++/* The reserve lets the preview overlap the next title while leaving its covers clear. */
+ .storefront-restored .shelf-track {
+   padding: 12px 12px 144px;
+-  margin-bottom: -134px;
++  margin-bottom: -94px;
+   scroll-padding-inline: 12px;
+ }
+ @media (hover: hover) and (pointer: fine) {
+diff --git a/apps/web/src/components/admin/admin-directory.tsx b/apps/web/src/components/admin/admin-directory.tsx
+index 9bbcdcf..11baec0 100644
+--- a/apps/web/src/components/admin/admin-directory.tsx
++++ b/apps/web/src/components/admin/admin-directory.tsx
+@@ -1,62 +1,183 @@
+ &#x27;use client&#x27;
+ 
+-import { useRef, useState, type FormEvent } from &#x27;react&#x27;
++import { useEffect, useRef, useState, type FormEvent } from &#x27;react&#x27;
+ import { Pencil, Plus, Search } from &#x27;lucide-react&#x27;
+-import { normalize } from &#x27;@/lib/utils&#x27;
++import { api, ApiError } from &#x27;@/lib/api-client&#x27;
+ import { Button } from &#x27;@/components/ui/button&#x27;
+ import { Input } from &#x27;@/components/ui/input&#x27;
+-import { demoCatalog, type DirectoryEntry, type DirectoryKind } from &#x27;./demo-admin&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
++type DirectoryKind = &#x27;autores&#x27; | &#x27;categorias&#x27;
++type Entry = {
++  id: number
++  name: string
++  bio?: string | null
++  nationality?: string | null
++  birthDate?: string | null
++  description?: string | null
++  slug?: string
++  displayOrder?: number
++}
++type Page = { data: Entry[]; metadata: { lastPage: number } }
++
+ const directory = {
+-  autores: { title: &#x27;Autores&#x27;, create: &#x27;Novo autor&#x27;, edit: &#x27;Editar autor&#x27;, notes: &#x27;Biografia&#x27;, relation: &#x27;authorId&#x27; },
+-  categorias: { title: &#x27;Categorias&#x27;, create: &#x27;Nova categoria&#x27;, edit: &#x27;Editar categoria&#x27;, notes: &#x27;Descrição&#x27;, relation: &#x27;categoryId&#x27; },
++  autores: { endpoint: &#x27;/authors&#x27;, title: &#x27;Autores&#x27;, create: &#x27;Novo autor&#x27;, edit: &#x27;Editar autor&#x27;, notes: &#x27;Biografia&#x27;, column: &#x27;Nacionalidade&#x27; },
++  categorias: { endpoint: &#x27;/categories&#x27;, title: &#x27;Categorias&#x27;, create: &#x27;Nova categoria&#x27;, edit: &#x27;Editar categoria&#x27;, notes: &#x27;Descrição&#x27;, column: &#x27;Slug&#x27; },
+ } as const
+ 
+-export function AdminDirectory({ kind, entries, onSave }: {
++export function AdminDirectory({ kind, busy, setBusy }: {
+   kind: DirectoryKind
+-  entries: DirectoryEntry[]
+-  onSave: (entry: DirectoryEntry) =&gt; void
++  busy: boolean
++  setBusy: (busy: boolean) =&gt; void
+ }) {
+   const labels = directory[kind]
++  const isAuthors = kind === &#x27;autores&#x27;
+   const [query, setQuery] = useState(&#x27;&#x27;)
+-  const [editing, setEditing] = useState&lt;DirectoryEntry | null&gt;(null)
++  const [page, setPage] = useState(1)
++  const [lastPage, setLastPage] = useState(1)
++  const [entries, setEntries] = useState&lt;Entry[]&gt;([])
++  const [loading, setLoading] = useState(true)
++  const [listError, setListError] = useState(&#x27;&#x27;)
++  const [revision, setRevision] = useState(0)
++  const [editing, setEditing] = useState&lt;Entry | null&gt;(null)
++  const [confirmingRemoval, setConfirmingRemoval] = useState(false)
+   const [feedback, setFeedback] = useState(&#x27;&#x27;)
+   const [error, setError] = useState(&#x27;&#x27;)
++  const createButton = useRef&lt;HTMLButtonElement&gt;(null)
++  const removeButton = useRef&lt;HTMLButtonElement&gt;(null)
+   const focusReturn = useRef&lt;HTMLButtonElement&gt;(null)
+-  const results = entries
+-    .filter((entry) =&gt; normalize(entry.name).includes(normalize(query)))
+-    .sort((a, b) =&gt; a.name.localeCompare(b.name, &#x27;pt-BR&#x27;))
+ 
+-  function open(entry: DirectoryEntry, trigger: HTMLButtonElement) {
++  useEffect(() =&gt; {
++    if (editing || busy || !focusReturn.current) return
++    const target = focusReturn.current
++    const available = target.isConnected &amp;&amp; !target.disabled ? target : createButton.current
++    available?.focus()
++    focusReturn.current = null
++  }, [editing, busy])
++
++  useEffect(() =&gt; {
++    const controller = new AbortController()
++    setLoading(true)
++    setListError(&#x27;&#x27;)
++    const timer = window.setTimeout(async () =&gt; {
++      const params = new URLSearchParams({ page: String(page), perPage: &#x27;20&#x27; })
++      if (query.trim()) params.set(&#x27;search&#x27;, query.trim())
++      try {
++        const result = await api&lt;Page&gt;(`${labels.endpoint}?${params}`, { signal: controller.signal })
++        if (controller.signal.aborted) return
++        if (!Array.isArray(result?.data) || !Number.isInteger(result.metadata?.lastPage)) {
++          throw new ApiError(&#x27;Não foi possível ler a lista devolvida pela API.&#x27;, 502)
++        }
++        const last = Math.max(1, result.metadata.lastPage)
++        if (page &gt; last) {
++          setPage(last)
++          return
++        }
++        setEntries(result.data)
++        setLastPage(last)
++      } catch (cause) {
++        if (!controller.signal.aborted)
++          setListError(cause instanceof Error ? cause.message : &#x27;Não foi possível carregar a lista.&#x27;)
++      } finally {
++        if (!controller.signal.aborted) setLoading(false)
++      }
++    }, 220)
++    return () =&gt; {
++      clearTimeout(timer)
++      controller.abort()
++    }
++  }, [labels.endpoint, page, query, revision])
++
++  function open(entry: Entry, trigger: HTMLButtonElement) {
+     setError(&#x27;&#x27;)
+     setFeedback(&#x27;&#x27;)
++    setConfirmingRemoval(false)
+     focusReturn.current = trigger
+     setEditing(entry)
+   }
+ 
+-  function close() {
++  function close(focus = focusReturn.current) {
++    focusReturn.current = focus
+     setEditing(null)
+-    focusReturn.current?.focus()
++    setConfirmingRemoval(false)
++    setError(&#x27;&#x27;)
+   }
+ 
+-  function save(event: FormEvent&lt;HTMLFormElement&gt;) {
++  function refresh() {
++    setLoading(true)
++    setRevision((previous) =&gt; previous + 1)
++  }
++
++  async function save(event: FormEvent&lt;HTMLFormElement&gt;) {
+     event.preventDefault()
+-    if (!editing) return
++    if (!editing || busy || confirmingRemoval) return
+     const fields = new FormData(event.currentTarget)
+-    const name = String(fields.get(&#x27;name&#x27;)).trim()
++    const asText = (value: unknown) =&gt; String(value ?? &#x27;&#x27;).replace(/\r\n?/g, &#x27;\n&#x27;).trim()
++    const field = (name: string) =&gt; asText(fields.get(name))
++    const name = field(&#x27;name&#x27;)
+     if (!name) {
+       setError(&#x27;Informe um nome.&#x27;)
+       return
+     }
+-    if (entries.some((entry) =&gt; entry.id !== editing.id &amp;&amp; normalize(entry.name) === normalize(name))) {
+-      setError(&#x27;Já existe um registro com esse nome.&#x27;)
++    const notes = field(&#x27;description&#x27;) || null
++    const slug = field(&#x27;slug&#x27;)
++    const values = isAuthors
++      ? { name, bio: notes, nationality: field(&#x27;nationality&#x27;) || null, birthDate: field(&#x27;birthDate&#x27;) || null }
++      : { name, description: notes, displayOrder: Number(field(&#x27;displayOrder&#x27;)), ...(slug &amp;&amp; { slug }) }
++    const editingExisting = editing.id &gt; 0
++    const json = editingExisting
++      ? Object.fromEntries(
++          Object.entries(values).filter(([key, value]) =&gt; asText(value) !== asText(editing[key as keyof Entry])),
++        )
++      : values
++    if (editingExisting &amp;&amp; !Object.keys(json).length) {
++      close()
+       return
+     }
+-    onSave({ ...editing, name, description: String(fields.get(&#x27;description&#x27;)).trim() })
+-    setFeedback(editing.id ? &#x27;Alteração salva na demonstração.&#x27; : &#x27;Cadastro incluído na demonstração.&#x27;)
+-    close()
+-    setQuery(&#x27;&#x27;)
++    setBusy(true)
++    setError(&#x27;&#x27;)
++    try {
++      const result = await api&lt;{ warnings?: { message: string }[] }&gt;(
++        editingExisting ? `${labels.endpoint}/${editing.id}` : labels.endpoint,
++        { method: editingExisting ? &#x27;PATCH&#x27; : &#x27;POST&#x27;, json },
++      )
++      close()
++      const notice = editingExisting ? &#x27;Alterações salvas.&#x27; : &#x27;Cadastro concluído.&#x27;
++      const warnings = Array.isArray(result?.warnings) &amp;&amp; result.warnings.map(({ message }) =&gt; message).join(&#x27; &#x27;)
++      setFeedback(warnings ? `${notice} ${warnings}` : notice)
++      refresh()
++    } catch (cause) {
++      setError(cause instanceof Error ? cause.message : &#x27;Não foi possível salvar.&#x27;)
++    } finally {
++      setBusy(false)
++    }
++  }
++
++  async function remove() {
++    if (!editing?.id || !confirmingRemoval || busy) return
++    setBusy(true)
++    setError(&#x27;&#x27;)
++    try {
++      await api(`${labels.endpoint}/${editing.id}`, { method: &#x27;DELETE&#x27; })
++      close(createButton.current)
++      setFeedback(&#x27;Registro excluído.&#x27;)
++      refresh()
++    } catch (cause) {
++      setError(cause instanceof Error ? cause.message : &#x27;Não foi possível excluir.&#x27;)
++    } finally {
++      setBusy(false)
++    }
++  }
++
++  function changePage(next: number) {
++    setLoading(true)
++    setPage(next)
++  }
++
++  function cancelRemoval() {
++    setConfirmingRemoval(false)
++    setError(&#x27;&#x27;)
++    requestAnimationFrame(() =&gt; removeButton.current?.focus())
+   }
+ 
+   return (
+@@ -67,62 +188,130 @@ export function AdminDirectory({ kind, entries, onSave }: {
+           &lt;Input
+             type=&quot;search&quot;
+             className=&quot;pl-9 text-sm&quot;
+-            aria-label={`Buscar ${labels.title.toLocaleLowerCase(&#x27;pt-BR&#x27;)}`}
+-            placeholder={`Buscar ${labels.title.toLocaleLowerCase(&#x27;pt-BR&#x27;)}`}
++            aria-label={`Buscar ${kind}`}
++            placeholder={`Buscar ${kind}`}
++            maxLength={255}
+             value={query}
+-            onChange={(event) =&gt; setQuery(event.target.value)}
++            onChange={(event) =&gt; {
++              setLoading(true)
++              setQuery(event.target.value)
++              setPage(1)
++            }}
+           /&gt;
+         &lt;/label&gt;
+-        &lt;Button type=&quot;button&quot; onClick={(event) =&gt; open({ id: 0, name: &#x27;&#x27;, description: &#x27;&#x27; }, event.currentTarget)}&gt;
++        &lt;Button ref={createButton} type=&quot;button&quot; disabled={busy} onClick={(event) =&gt; open({ id: 0, name: &#x27;&#x27; }, event.currentTarget)}&gt;
+           &lt;Plus size={17} aria-hidden /&gt; {labels.create}
+         &lt;/Button&gt;
+       &lt;/div&gt;
+       {editing &amp;&amp; (
+         &lt;form key={editing.id} className={`${styles.panel} grid max-w-2xl gap-4 p-5`} onSubmit={save} onInput={() =&gt; setError(&#x27;&#x27;)}&gt;
+           &lt;h2 className={styles.sectionTitle}&gt;{editing.id ? labels.edit : labels.create}&lt;/h2&gt;
+-          &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
+-            Nome
+-            &lt;Input autoFocus name=&quot;name&quot; maxLength={255} defaultValue={editing.name} required /&gt;
+-          &lt;/label&gt;
+-          &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
+-            {labels.notes}
+-            &lt;textarea name=&quot;description&quot; rows={3} defaultValue={editing.description} className=&quot;rounded-lg border border-input bg-background px-3 py-2&quot; /&gt;
+-          &lt;/label&gt;
++          &lt;fieldset disabled={busy || confirmingRemoval} className=&quot;grid min-w-0 gap-4&quot;&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++              Nome
++              &lt;Input autoFocus name=&quot;name&quot; maxLength={255} defaultValue={editing.name} required /&gt;
++            &lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++              {labels.notes}
++              &lt;textarea name=&quot;description&quot; rows={3} defaultValue={(isAuthors ? editing.bio : editing.description) ?? &#x27;&#x27;} className=&quot;rounded-lg border border-input bg-background px-3 py-2&quot; /&gt;
++            &lt;/label&gt;
++            &lt;div className=&quot;grid gap-4 sm:grid-cols-2&quot;&gt;
++              {isAuthors ? (
++                &lt;&gt;
++                  &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++                    Nacionalidade
++                    &lt;Input name=&quot;nationality&quot; maxLength={100} defaultValue={editing.nationality ?? &#x27;&#x27;} /&gt;
++                  &lt;/label&gt;
++                  &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++                    Data de nascimento
++                    &lt;Input type=&quot;date&quot; name=&quot;birthDate&quot; max=&quot;9999-12-31&quot; defaultValue={editing.birthDate ?? &#x27;&#x27;} /&gt;
++                  &lt;/label&gt;
++                &lt;/&gt;
++              ) : (
++                &lt;&gt;
++                  &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++                    Slug
++                    &lt;Input name=&quot;slug&quot; maxLength={255} pattern=&quot;[a-z0-9]+(-[a-z0-9]+)*&quot; defaultValue={editing.slug ?? &#x27;&#x27;} required={Boolean(editing.id)} placeholder=&quot;Gerado pelo nome&quot; /&gt;
++                  &lt;/label&gt;
++                  &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++                    Ordem de exibição
++                    &lt;Input type=&quot;number&quot; name=&quot;displayOrder&quot; min={0} max={2147483647} step={1} defaultValue={editing.displayOrder ?? 0} /&gt;
++                  &lt;/label&gt;
++                &lt;/&gt;
++              )}
++            &lt;/div&gt;
++          &lt;/fieldset&gt;
+           {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
+-          &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
+-            &lt;Button type=&quot;submit&quot;&gt;Salvar&lt;/Button&gt;
+-            &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; onClick={close}&gt;Cancelar&lt;/Button&gt;
+-          &lt;/div&gt;
++          {confirmingRemoval ? (
++            &lt;div className=&quot;grid gap-2&quot;&gt;
++              &lt;p&gt;Excluir “{editing.name}”?&lt;/p&gt;
++              &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++                &lt;Button type=&quot;button&quot; variant=&quot;destructive&quot; disabled={busy} onClick={remove}&gt;{busy ? &#x27;Excluindo…&#x27; : &#x27;Confirmar exclusão&#x27;}&lt;/Button&gt;
++                &lt;Button autoFocus type=&quot;button&quot; variant=&quot;ghost&quot; disabled={busy} onClick={cancelRemoval}&gt;Voltar&lt;/Button&gt;
++              &lt;/div&gt;
++            &lt;/div&gt;
++          ) : (
++            &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++              &lt;Button type=&quot;submit&quot; disabled={busy}&gt;{busy ? &#x27;Salvando…&#x27; : &#x27;Salvar&#x27;}&lt;/Button&gt;
++              &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; disabled={busy} onClick={() =&gt; close()}&gt;Cancelar&lt;/Button&gt;
++              {editing.id &gt; 0 &amp;&amp; &lt;Button ref={removeButton} type=&quot;button&quot; variant=&quot;destructive&quot; disabled={busy} onClick={() =&gt; { setConfirmingRemoval(true); setError(&#x27;&#x27;) }}&gt;Excluir&lt;/Button&gt;}
++            &lt;/div&gt;
++          )}
+         &lt;/form&gt;
+       )}
+       {feedback &amp;&amp; &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;{feedback}&lt;/p&gt;}
+-      &lt;div className={`${styles.panel} ${styles.tableScroll}`}&gt;
++      {listError &amp;&amp; (
++        &lt;div className=&quot;flex flex-wrap items-center gap-2&quot;&gt;
++          &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{listError}&lt;/p&gt;
++          &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; onClick={refresh}&gt;Tentar novamente&lt;/Button&gt;
++        &lt;/div&gt;
++      )}
++      &lt;div className={`${styles.panel} ${styles.tableScroll}`} aria-busy={loading}&gt;
+         &lt;table className={styles.table} aria-label={labels.title}&gt;
+           &lt;thead&gt;
+             &lt;tr&gt;
+               &lt;th scope=&quot;col&quot;&gt;Nome&lt;/th&gt;
+               &lt;th scope=&quot;col&quot; className={styles.optionalColumn}&gt;{labels.notes}&lt;/th&gt;
+-              &lt;th scope=&quot;col&quot; className=&quot;whitespace-nowrap&quot;&gt;Livros&lt;/th&gt;
++              &lt;th scope=&quot;col&quot; className={styles.optionalColumn}&gt;{labels.column}&lt;/th&gt;
+               &lt;th scope=&quot;col&quot;&gt;&lt;span className=&quot;sr-only&quot;&gt;Ações&lt;/span&gt;&lt;/th&gt;
+             &lt;/tr&gt;
+           &lt;/thead&gt;
+           &lt;tbody&gt;
+-            {results.map((entry) =&gt; (
+-              &lt;tr key={entry.id}&gt;
+-                &lt;td&gt;&lt;span&gt;{entry.name}&lt;/span&gt;{entry.description &amp;&amp; &lt;span className={styles.mobileMeta}&gt;{entry.description}&lt;/span&gt;}&lt;/td&gt;
+-                &lt;td className={`${styles.optionalColumn} max-w-sm break-words text-muted-foreground`}&gt;{entry.description || &#x27;—&#x27;}&lt;/td&gt;
+-                &lt;td className=&quot;tabular-nums&quot;&gt;{demoCatalog.filter((book) =&gt; book[labels.relation] === entry.id).length}&lt;/td&gt;
+-                &lt;td className=&quot;text-right&quot;&gt;
+-                  &lt;Button variant=&quot;ghost&quot; size=&quot;sm&quot; aria-label={`Editar ${entry.name}`} onClick={(event) =&gt; open(entry, event.currentTarget)}&gt;
+-                    &lt;Pencil size={15} aria-hidden /&gt; &lt;span className=&quot;hidden sm:inline&quot;&gt;Editar&lt;/span&gt;
+-                  &lt;/Button&gt;
+-                &lt;/td&gt;
+-              &lt;/tr&gt;
+-            ))}
+-            {!results.length &amp;&amp; &lt;tr&gt;&lt;td colSpan={4} className=&quot;text-muted-foreground&quot;&gt;Nenhum resultado para a busca.&lt;/td&gt;&lt;/tr&gt;}
++            {entries.map((entry) =&gt; {
++              const notes = isAuthors ? entry.bio : entry.description
++              const detail = isAuthors ? entry.nationality : entry.slug
++              return (
++                &lt;tr key={entry.id}&gt;
++                  &lt;td&gt;
++                    &lt;span&gt;{entry.name}&lt;/span&gt;
++                    {notes &amp;&amp; &lt;span className={styles.mobileMeta}&gt;{notes}&lt;/span&gt;}
++                    {detail &amp;&amp; &lt;span className={styles.mobileMeta}&gt;{detail}&lt;/span&gt;}
++                  &lt;/td&gt;
++                  &lt;td className={`${styles.optionalColumn} max-w-sm break-words text-muted-foreground`}&gt;{notes || &#x27;—&#x27;}&lt;/td&gt;
++                  &lt;td className={styles.optionalColumn}&gt;{detail || &#x27;—&#x27;}&lt;/td&gt;
++                  &lt;td className=&quot;text-right&quot;&gt;
++                    &lt;Button variant=&quot;ghost&quot; size=&quot;sm&quot; disabled={busy || loading || !!listError} aria-label={`Editar ${entry.name}`} onClick={(event) =&gt; open(entry, event.currentTarget)}&gt;
++                      &lt;Pencil size={15} aria-hidden /&gt; &lt;span className=&quot;hidden sm:inline&quot;&gt;Editar&lt;/span&gt;
++                    &lt;/Button&gt;
++                  &lt;/td&gt;
++                &lt;/tr&gt;
++              )
++            })}
++            {!entries.length &amp;&amp; (
++              &lt;tr&gt;&lt;td colSpan={4} className=&quot;text-muted-foreground&quot;&gt;
++                {loading ? &#x27;Carregando…&#x27; : listError ? &#x27;Lista indisponível.&#x27; : query.trim() ? &#x27;Nenhum resultado para a busca.&#x27; : &#x27;Nenhum registro cadastrado.&#x27;}
++              &lt;/td&gt;&lt;/tr&gt;
++            )}
+           &lt;/tbody&gt;
+         &lt;/table&gt;
+       &lt;/div&gt;
++      {lastPage &gt; 1 &amp;&amp; (
++        &lt;nav aria-label={`Paginação de ${kind}`} className=&quot;flex flex-wrap items-center gap-3&quot;&gt;
++          &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; disabled={loading || page &lt;= 1 || !!listError} onClick={() =&gt; changePage(page - 1)}&gt;Anterior&lt;/Button&gt;
++          &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;Página {page} de {lastPage}&lt;/span&gt;
++          &lt;Button variant=&quot;outline&quot; size=&quot;sm&quot; disabled={loading || page &gt;= lastPage || !!listError} onClick={() =&gt; changePage(page + 1)}&gt;Próxima&lt;/Button&gt;
++        &lt;/nav&gt;
++      )}
+     &lt;/div&gt;
+   )
+ }
+diff --git a/apps/web/src/components/admin/admin-panel.tsx b/apps/web/src/components/admin/admin-panel.tsx
+index 6a8f32c..777af48 100644
+--- a/apps/web/src/components/admin/admin-panel.tsx
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -9,7 +9,6 @@ import type { StaffUser } from &#x27;@/lib/staff-session&#x27;
+ import { AdminDirectory } from &#x27;./admin-directory&#x27;
+ import { AdminOverview } from &#x27;./admin-overview&#x27;
+ import { AdminCatalog, AdminOrders, AdminReports, AdminReviews, AdminUsers } from &#x27;./admin-records&#x27;
+-import { demoAuthors, demoCategories, type DirectoryEntry, type DirectoryKind } from &#x27;./demo-admin&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
+ const navigation = {
+@@ -29,9 +28,10 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   const sections: readonly AdminSection[] = adminAccess[user.role]
+   const [section, setSection] = useState&lt;AdminSection&gt;(sections[0])
+   const [shortcut, setShortcut] = useState(false)
+-  const [directories, setDirectories] = useState({ autores: demoAuthors, categorias: demoCategories })
++  const [directoryBusy, setDirectoryBusy] = useState(false)
+   const [signingOut, setSigningOut] = useState(false)
+   const [error, setError] = useState(&#x27;&#x27;)
++  const liveDirectory = section === &#x27;autores&#x27; || section === &#x27;categorias&#x27;
+   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) =&gt; part[0]).join(&#x27;&#x27;).toUpperCase()
+ 
+   useEffect(() =&gt; {
+@@ -39,26 +39,21 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+     const recheck = (event: PageTransitionEvent) =&gt; {
+       if (event.persisted) window.location.reload()
+     }
++    const expired = () =&gt; window.location.replace(&#x27;/entrar?voltar=%2Fadmin&#x27;)
+     window.addEventListener(&#x27;pageshow&#x27;, recheck)
+-    return () =&gt; window.removeEventListener(&#x27;pageshow&#x27;, recheck)
++    window.addEventListener(&#x27;orelha:session-expired&#x27;, expired)
++    return () =&gt; {
++      window.removeEventListener(&#x27;pageshow&#x27;, recheck)
++      window.removeEventListener(&#x27;orelha:session-expired&#x27;, expired)
++    }
+   }, [])
+ 
+   function open(next: AdminSection, filtered = false) {
+-    if (!sections.includes(next)) return
++    if (directoryBusy || !sections.includes(next)) return
+     setSection(next)
+     setShortcut(filtered)
+   }
+ 
+-  function save(kind: DirectoryKind, entry: DirectoryEntry) {
+-    setDirectories((previous) =&gt; {
+-      const entries = previous[kind]
+-      const updated = entry.id
+-        ? entries.map((item) =&gt; item.id === entry.id ? entry : item)
+-        : [...entries, { ...entry, id: Math.max(0, ...entries.map((item) =&gt; item.id)) + 1 }]
+-      return { ...previous, [kind]: updated }
+-    })
+-  }
+-
+   async function signOut() {
+     setSigningOut(true)
+     setError(&#x27;&#x27;)
+@@ -80,10 +75,10 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+         return &lt;AdminOverview openDrafts={() =&gt; open(&#x27;livros&#x27;, true)} openPending={() =&gt; open(&#x27;pedidos&#x27;, true)}
+           openReviews={() =&gt; open(&#x27;avaliacoes&#x27;)} recentOrders={&lt;AdminOrders recent={() =&gt; open(&#x27;pedidos&#x27;)} /&gt;} /&gt;
+       case &#x27;livros&#x27;:
+-        return &lt;AdminCatalog key={String(shortcut)} authors={directories.autores} categories={directories.categorias} showDrafts={shortcut} /&gt;
++        return &lt;AdminCatalog key={String(shortcut)} showDrafts={shortcut} /&gt;
+       case &#x27;autores&#x27;:
+       case &#x27;categorias&#x27;:
+-        return &lt;AdminDirectory key={section} kind={section} entries={directories[section]} onSave={(entry) =&gt; save(section, entry)} /&gt;
++        return &lt;AdminDirectory key={section} kind={section} busy={directoryBusy || signingOut} setBusy={setDirectoryBusy} /&gt;
+       case &#x27;pedidos&#x27;:
+         return &lt;AdminOrders key={String(shortcut)} showPending={shortcut} /&gt;
+       case &#x27;usuarios&#x27;:
+@@ -105,7 +100,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+         &lt;nav className={styles.navigation} aria-label=&quot;Administração&quot;&gt;
+           {sections.map((tab) =&gt; {
+             const { icon: Icon, name } = navigation[tab]
+-            return &lt;button type=&quot;button&quot; key={tab} aria-current={section === tab ? &#x27;page&#x27; : undefined} onClick={() =&gt; open(tab)}&gt;
++            return &lt;button type=&quot;button&quot; key={tab} disabled={directoryBusy} aria-current={section === tab ? &#x27;page&#x27; : undefined} onClick={() =&gt; open(tab)}&gt;
+               &lt;Icon size={17} aria-hidden /&gt;{name}
+             &lt;/button&gt;
+           })}
+@@ -115,7 +110,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+             &lt;span aria-hidden&gt;{initials}&lt;/span&gt;
+             &lt;div&gt;&lt;strong&gt;{user.name}&lt;/strong&gt;&lt;small&gt;{roleNames[user.role]}&lt;/small&gt;&lt;/div&gt;
+           &lt;/div&gt;
+-          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; onClick={signOut} disabled={signingOut}&gt;
++          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; onClick={signOut} disabled={signingOut || directoryBusy}&gt;
+             &lt;LogOut size={16} aria-hidden /&gt;{signingOut ? &#x27;Saindo…&#x27; : &#x27;Sair&#x27;}
+           &lt;/Button&gt;
+           {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
+@@ -123,12 +118,12 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+       &lt;/aside&gt;
+       &lt;main id=&quot;main&quot; className={styles.main}&gt;
+         &lt;div className={styles.toolbar}&gt;
+-          &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;Modo demonstração&lt;/span&gt;
++          &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;{liveDirectory ? &#x27;Catálogo da loja&#x27; : &#x27;Modo demonstração&#x27;}&lt;/span&gt;
+           &lt;a className={styles.textAction} href=&quot;/&quot;&gt;Ver loja &lt;ArrowUpRight size={15} aria-hidden /&gt;&lt;/a&gt;
+         &lt;/div&gt;
+         {section !== &#x27;visao-geral&#x27; &amp;&amp; &lt;div className={styles.pageHeading}&gt;&lt;h1&gt;{navigation[section].name}&lt;/h1&gt;&lt;/div&gt;}
+         {content()}
+-        &lt;p className={styles.note}&gt;Dados fictícios. As alterações da demonstração são descartadas ao sair ou recarregar.&lt;/p&gt;
++        {!liveDirectory &amp;&amp; &lt;p className={styles.note}&gt;Dados fictícios para demonstração.&lt;/p&gt;}
+       &lt;/main&gt;
+     &lt;/div&gt;
+   )
+diff --git a/apps/web/src/components/admin/admin-records.tsx b/apps/web/src/components/admin/admin-records.tsx
+index 5df95dc..ec06b2b 100644
+--- a/apps/web/src/components/admin/admin-records.tsx
++++ b/apps/web/src/components/admin/admin-records.tsx
+@@ -1,7 +1,7 @@
+ import { useLayoutEffect, useRef, useState, type ReactNode } from &#x27;react&#x27;
+ import { Button } from &#x27;@/components/ui/button&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+-import { demoCatalog, demoOrders, demoReviews, demoUsers, salesPeriods, salesTotal, type DirectoryEntry } from &#x27;./demo-admin&#x27;
++import { demoCatalog, demoOrders, demoReviews, demoUsers, salesPeriods, salesTotal } from &#x27;./demo-admin&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
+ type Column = { label: string; optional?: boolean; numeric?: boolean }
+@@ -39,18 +39,14 @@ function Status({ value }: { value: string }) {
+   return &lt;span className={`${styles.status} ${statusTones[value]}`}&gt;{value}&lt;/span&gt;
+ }
+ 
+-export function AdminCatalog({ authors, categories, showDrafts }: {
+-  authors: DirectoryEntry[]
+-  categories: DirectoryEntry[]
+-  showDrafts: boolean
+-}) {
++export function AdminCatalog({ showDrafts }: { showDrafts: boolean }) {
+   const [filter, setFilter] = useState(showDrafts ? &#x27;draft&#x27; : &#x27;all&#x27;)
+   const rows = demoCatalog
+     .filter((book) =&gt; filter === &#x27;all&#x27; || book.draft)
+     .map((book) =&gt; [
+       book.title,
+-      authors.find(({ id }) =&gt; id === book.authorId)?.name,
+-      categories.find(({ id }) =&gt; id === book.categoryId)?.name,
++      book.author,
++      book.category,
+       money(book.price),
+       &lt;Status value={book.draft ? &#x27;Rascunho&#x27; : &#x27;Publicado&#x27;} /&gt;,
+     ])
+diff --git a/apps/web/src/components/admin/demo-admin.ts b/apps/web/src/components/admin/demo-admin.ts
+index aa2600a..ece269c 100644
+--- a/apps/web/src/components/admin/demo-admin.ts
++++ b/apps/web/src/components/admin/demo-admin.ts
+@@ -1,36 +1,7 @@
+ import { books } from &#x27;@/lib/books&#x27;
+ 
+-export type DirectoryEntry = { id: number; name: string; description: string }
+-export type DirectoryKind = &#x27;autores&#x27; | &#x27;categorias&#x27;
+-
+-function entries(names: string[], descriptions: Record&lt;string, string&gt;): DirectoryEntry[] {
+-  return [...new Set(names)].map((name, index) =&gt; ({
+-    id: index + 1,
+-    name,
+-    description: descriptions[name] ?? &#x27;&#x27;,
+-  }))
+-}
+-
+-export const demoAuthors = entries(books.map((book) =&gt; book.author), {
+-  &#x27;Marina Costa&#x27;: &#x27;Escreve sobre memória, família e cidades à beira-mar.&#x27;,
+-  &#x27;André Lima&#x27;: &#x27;Autor de romances e histórias de mistério.&#x27;,
+-  &#x27;Lia Martins&#x27;: &#x27;Escreve fantasia, com cidades imaginárias e bibliotecas no centro das histórias.&#x27;,
+-  &#x27;Clara Nunes&#x27;: &#x27;Escreve contos e romances sobre as pequenas mudanças do cotidiano.&#x27;,
+-  &#x27;Rafael Dias&#x27;: &#x27;Autor de contos e narrativas sobre viagens e reencontros.&#x27;,
+-})
+-export const demoCategories = entries(books.map((book) =&gt; book.category), {
+-  Romance: &#x27;Narrativas longas centradas em personagens e suas relações.&#x27;,
+-  Fantasia: &#x27;Histórias com magia, mundos imaginários e acontecimentos sobrenaturais.&#x27;,
+-  Contos: &#x27;Narrativas curtas, reunidas em coletâneas ou publicadas individualmente.&#x27;,
+-  Mistério: &#x27;Histórias que giram em torno de um enigma.&#x27;,
+-  Literatura: &#x27;Ficção literária e obras de interesse geral.&#x27;,
+-  Suspense: &#x27;Histórias que criam tensão em torno de uma ameaça ou descoberta.&#x27;,
+-})
+-
+ export const demoCatalog = books.map((book) =&gt; ({
+   ...book,
+-  authorId: demoAuthors.find((entry) =&gt; entry.name === book.author)!.id,
+-  categoryId: demoCategories.find((entry) =&gt; entry.name === book.category)!.id,
+   draft: [&#x27;As formas do tempo&#x27;, &#x27;Um lugar no horizonte&#x27;].includes(book.title),
+ }))
+ 
+diff --git a/apps/web/src/lib/api-client.ts b/apps/web/src/lib/api-client.ts
+index 7f15309..3db3100 100644
+--- a/apps/web/src/lib/api-client.ts
++++ b/apps/web/src/lib/api-client.ts
+@@ -42,7 +42,7 @@ export async function api&lt;T = unknown&gt;(
+   }
+   const raw = response.status === 204 ? null : await response.json().catch(() =&gt; null)
+   if (!response.ok) {
+-    const field = raw?.errors?.[0]?.message
++    const field = raw?.fields?.[0]?.message ?? raw?.errors?.[0]?.message
+     const message =
+       typeof field === &#x27;string&#x27;
+         ? field
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 8f09d63..d334c8a 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -467,7 +467,7 @@ test(&#x27;leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
+     const lastBookBottom = Math.max(...Array.from(shelf.querySelectorAll(&#x27;.book-card&#x27;), (book) =&gt; book.getBoundingClientRect().bottom))
+     return shelf.nextElementSibling!.getBoundingClientRect().top - lastBookBottom
+   })
+-  expect(gap).toBeLessThan(50)
++  expect(gap).toBeLessThan(85)
+   await card.scrollIntoViewIfNeeded()
+   await expect(page.locator(&#x27;.catalog-page&#x27;)).not.toHaveAttribute(&#x27;data-scrolling&#x27;, &#x27;true&#x27;)
+   await card.locator(&#x27;.book-cover&#x27;).hover()
+@@ -475,7 +475,11 @@ test(&#x27;leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
+   await expect(panel).toBeVisible()
+   const arrowBounds = await arrow.boundingBox()
+   const panelBounds = await panel.boundingBox()
++  const nextTitle = await second.getByRole(&#x27;heading&#x27;, { name: &#x27;Entre uma leitura e outra&#x27;, exact: true }).boundingBox()
++  const nextCover = await second.locator(&#x27;.book-cover&#x27;).first().boundingBox()
+   expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(arrowBounds!.x)
++  expect(panelBounds!.y + panelBounds!.height).toBeGreaterThan(nextTitle!.y)
++  expect(panelBounds!.y + panelBounds!.height).toBeLessThanOrEqual(nextCover!.y)
+   const track = second.locator(&#x27;.shelf-track&#x27;)
+   const before = await track.evaluate((el) =&gt; el.scrollLeft)
+   await arrow.click()
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

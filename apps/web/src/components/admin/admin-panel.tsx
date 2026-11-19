@@ -9,7 +9,6 @@ import type { StaffUser } from '@/lib/staff-session'
 import { AdminDirectory } from './admin-directory'
 import { AdminOverview } from './admin-overview'
 import { AdminCatalog, AdminOrders, AdminReports, AdminReviews, AdminUsers } from './admin-records'
-import { demoAuthors, demoCategories, type DirectoryEntry, type DirectoryKind } from './demo-admin'
 import styles from './admin.module.css'
 
 const navigation = {
@@ -29,9 +28,10 @@ export function AdminPanel({ user }: { user: StaffUser }) {
   const sections: readonly AdminSection[] = adminAccess[user.role]
   const [section, setSection] = useState<AdminSection>(sections[0])
   const [shortcut, setShortcut] = useState(false)
-  const [directories, setDirectories] = useState({ autores: demoAuthors, categorias: demoCategories })
+  const [directoryBusy, setDirectoryBusy] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
+  const liveDirectory = section === 'autores' || section === 'categorias'
   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
 
   useEffect(() => {
@@ -39,24 +39,19 @@ export function AdminPanel({ user }: { user: StaffUser }) {
     const recheck = (event: PageTransitionEvent) => {
       if (event.persisted) window.location.reload()
     }
+    const expired = () => window.location.replace('/entrar?voltar=%2Fadmin')
     window.addEventListener('pageshow', recheck)
-    return () => window.removeEventListener('pageshow', recheck)
+    window.addEventListener('orelha:session-expired', expired)
+    return () => {
+      window.removeEventListener('pageshow', recheck)
+      window.removeEventListener('orelha:session-expired', expired)
+    }
   }, [])
 
   function open(next: AdminSection, filtered = false) {
-    if (!sections.includes(next)) return
+    if (directoryBusy || !sections.includes(next)) return
     setSection(next)
     setShortcut(filtered)
-  }
-
-  function save(kind: DirectoryKind, entry: DirectoryEntry) {
-    setDirectories((previous) => {
-      const entries = previous[kind]
-      const updated = entry.id
-        ? entries.map((item) => item.id === entry.id ? entry : item)
-        : [...entries, { ...entry, id: Math.max(0, ...entries.map((item) => item.id)) + 1 }]
-      return { ...previous, [kind]: updated }
-    })
   }
 
   async function signOut() {
@@ -80,10 +75,10 @@ export function AdminPanel({ user }: { user: StaffUser }) {
         return <AdminOverview openDrafts={() => open('livros', true)} openPending={() => open('pedidos', true)}
           openReviews={() => open('avaliacoes')} recentOrders={<AdminOrders recent={() => open('pedidos')} />} />
       case 'livros':
-        return <AdminCatalog key={String(shortcut)} authors={directories.autores} categories={directories.categorias} showDrafts={shortcut} />
+        return <AdminCatalog key={String(shortcut)} showDrafts={shortcut} />
       case 'autores':
       case 'categorias':
-        return <AdminDirectory key={section} kind={section} entries={directories[section]} onSave={(entry) => save(section, entry)} />
+        return <AdminDirectory key={section} kind={section} busy={directoryBusy || signingOut} setBusy={setDirectoryBusy} />
       case 'pedidos':
         return <AdminOrders key={String(shortcut)} showPending={shortcut} />
       case 'usuarios':
@@ -105,7 +100,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
         <nav className={styles.navigation} aria-label="Administração">
           {sections.map((tab) => {
             const { icon: Icon, name } = navigation[tab]
-            return <button type="button" key={tab} aria-current={section === tab ? 'page' : undefined} onClick={() => open(tab)}>
+            return <button type="button" key={tab} disabled={directoryBusy} aria-current={section === tab ? 'page' : undefined} onClick={() => open(tab)}>
               <Icon size={17} aria-hidden />{name}
             </button>
           })}
@@ -115,7 +110,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
             <span aria-hidden>{initials}</span>
             <div><strong>{user.name}</strong><small>{roleNames[user.role]}</small></div>
           </div>
-          <Button type="button" variant="ghost" size="sm" onClick={signOut} disabled={signingOut}>
+          <Button type="button" variant="ghost" size="sm" onClick={signOut} disabled={signingOut || directoryBusy}>
             <LogOut size={16} aria-hidden />{signingOut ? 'Saindo…' : 'Sair'}
           </Button>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -123,12 +118,12 @@ export function AdminPanel({ user }: { user: StaffUser }) {
       </aside>
       <main id="main" className={styles.main}>
         <div className={styles.toolbar}>
-          <span className="text-sm text-muted-foreground">Modo demonstração</span>
+          <span className="text-sm text-muted-foreground">{liveDirectory ? 'Catálogo da loja' : 'Modo demonstração'}</span>
           <a className={styles.textAction} href="/">Ver loja <ArrowUpRight size={15} aria-hidden /></a>
         </div>
         {section !== 'visao-geral' && <div className={styles.pageHeading}><h1>{navigation[section].name}</h1></div>}
         {content()}
-        <p className={styles.note}>Dados fictícios. As alterações da demonstração são descartadas ao sair ou recarregar.</p>
+        {!liveDirectory && <p className={styles.note}>Dados fictícios para demonstração.</p>}
       </main>
     </div>
   )

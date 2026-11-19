@@ -1,36 +1,7 @@
 import { books } from '@/lib/books'
 
-export type DirectoryEntry = { id: number; name: string; description: string }
-export type DirectoryKind = 'autores' | 'categorias'
-
-function entries(names: string[], descriptions: Record<string, string>): DirectoryEntry[] {
-  return [...new Set(names)].map((name, index) => ({
-    id: index + 1,
-    name,
-    description: descriptions[name] ?? '',
-  }))
-}
-
-export const demoAuthors = entries(books.map((book) => book.author), {
-  'Marina Costa': 'Escreve sobre memória, família e cidades à beira-mar.',
-  'André Lima': 'Autor de romances e histórias de mistério.',
-  'Lia Martins': 'Escreve fantasia, com cidades imaginárias e bibliotecas no centro das histórias.',
-  'Clara Nunes': 'Escreve contos e romances sobre as pequenas mudanças do cotidiano.',
-  'Rafael Dias': 'Autor de contos e narrativas sobre viagens e reencontros.',
-})
-export const demoCategories = entries(books.map((book) => book.category), {
-  Romance: 'Narrativas longas centradas em personagens e suas relações.',
-  Fantasia: 'Histórias com magia, mundos imaginários e acontecimentos sobrenaturais.',
-  Contos: 'Narrativas curtas, reunidas em coletâneas ou publicadas individualmente.',
-  Mistério: 'Histórias que giram em torno de um enigma.',
-  Literatura: 'Ficção literária e obras de interesse geral.',
-  Suspense: 'Histórias que criam tensão em torno de uma ameaça ou descoberta.',
-})
-
 export const demoCatalog = books.map((book) => ({
   ...book,
-  authorId: demoAuthors.find((entry) => entry.name === book.author)!.id,
-  categoryId: demoCategories.find((entry) => entry.name === book.category)!.id,
   draft: ['As formas do tempo', 'Um lugar no horizonte'].includes(book.title),
 }))
 

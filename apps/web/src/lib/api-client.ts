@@ -42,7 +42,7 @@ export async function api<T = unknown>(
   }
   const raw = response.status === 204 ? null : await response.json().catch(() => null)
   if (!response.ok) {
-    const field = raw?.errors?.[0]?.message
+    const field = raw?.fields?.[0]?.message ?? raw?.errors?.[0]?.message
     const message =
       typeof field === 'string'
         ? field

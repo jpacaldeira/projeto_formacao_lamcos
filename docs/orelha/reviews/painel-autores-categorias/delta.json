@@ -1,0 +1,297 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_admin_admin_directory_admindirectory_cancelremoval",
+      "label": "cancelRemoval()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_directory_admindirectory_changepage",
+      "label": "changePage()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_directory_admindirectory_refresh",
+      "label": "refresh()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_directory_admindirectory_remove",
+      "label": "remove()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_directory_directorykind",
+      "label": "DirectoryKind"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_directory_entry",
+      "label": "Entry"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_directory_page",
+      "label": "Page"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_admin_admin_panel_adminpanel_save",
+      "label": "save()"
+    },
+    {
+      "id": "apps_web_src_components_admin_demo_admin_demoauthors",
+      "label": "demoAuthors"
+    },
+    {
+      "id": "apps_web_src_components_admin_demo_admin_democategories",
+      "label": "demoCategories"
+    },
+    {
+      "id": "apps_web_src_components_admin_demo_admin_directoryentry",
+      "label": "DirectoryEntry"
+    },
+    {
+      "id": "apps_web_src_components_admin_demo_admin_directorykind",
+      "label": "DirectoryKind"
+    },
+    {
+      "id": "apps_web_src_components_admin_demo_admin_entries",
+      "label": "entries()"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory",
+      "target": "apps_web_src_components_admin_admin_directory_admindirectory_changepage",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory",
+      "target": "apps_web_src_components_admin_admin_directory_admindirectory_close",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory",
+      "target": "apps_web_src_lib_api_client_apierror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory_remove",
+      "target": "apps_web_src_components_admin_admin_directory_admindirectory_close",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory_remove",
+      "target": "apps_web_src_components_admin_admin_directory_admindirectory_refresh",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory_remove",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory_save",
+      "target": "apps_web_src_components_admin_admin_directory_admindirectory_refresh",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_components_admin_admin_directory_directorykind",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_components_admin_admin_directory_entry",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_components_admin_admin_directory_page",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory",
+      "target": "apps_web_src_components_admin_admin_directory_admindirectory_cancelremoval",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory",
+      "target": "apps_web_src_components_admin_admin_directory_admindirectory_changepage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory",
+      "target": "apps_web_src_components_admin_admin_directory_admindirectory_refresh",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory",
+      "target": "apps_web_src_components_admin_admin_directory_admindirectory_remove",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_lib_api_client_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_lib_api_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory",
+      "target": "apps_web_src_lib_utils_normalize",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory_admindirectory_save",
+      "target": "apps_web_src_lib_utils_normalize",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel_adminpanel_content",
+      "target": "apps_web_src_components_admin_admin_panel_adminpanel_save",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel_adminpanel",
+      "target": "apps_web_src_components_admin_admin_panel_adminpanel_save",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_components_admin_demo_admin_demoauthors",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_components_admin_demo_admin_democategories",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_components_admin_demo_admin_directoryentry",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_components_admin_demo_admin_directorykind",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_components_admin_demo_admin_entries",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_components_admin_demo_admin_democatalog",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_components_admin_demo_admin_directoryentry",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_components_admin_demo_admin_directorykind",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_lib_utils_normalize",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_demo_admin_demoauthors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_demo_admin_democategories",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_demo_admin_directoryentry",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_demo_admin_directorykind",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_demo_admin_directoryentry",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_components_admin_demo_admin",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_directory",
+      "target": "apps_web_src_lib_utils",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_demo_admin",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "7 new nodes, 18 new edges, 6 nodes removed, 21 edges removed"
+}
