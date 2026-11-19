@@ -42,10 +42,13 @@
 
 /* Access retains the original split editorial panel. */
 .restored-auth.page {
-  width: min(1152px, calc(100% - 80px));
-  margin: clamp(16px, 4svh, 38px) auto 64px;
+  --auth-gutter: clamp(16px, 3.5svh, 36px);
+  --auth-inset: clamp(24px, 4vw, 46px);
+  --auth-padding-block: clamp(20px, 4svh, 40px);
+  width: min(1152px, calc(100% - 64px));
+  margin: var(--auth-gutter) auto;
   padding: 0;
-  min-height: clamp(525px, calc(100svh - 64px), 760px);
+  min-height: min(760px, calc(100svh - 2 * var(--auth-gutter)));
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
@@ -53,9 +56,11 @@
   background: var(--account-bg);
 }
 .restored-auth .auth-intro {
-  padding: clamp(24px, 5.3svh, 44px) 46px clamp(20px, 5svh, 38px);
+  padding: var(--auth-padding-block) var(--auth-inset);
   display: flex;
   flex-direction: column;
+  gap: clamp(20px, 4svh, 38px);
+  justify-content: space-between;
   background: #232332;
   min-width: 0;
 }
@@ -74,12 +79,9 @@
   width: 45px;
   height: 44px;
 }
-.restored-auth .restored-auth-editorial {
-  margin-top: clamp(24px, 7.8svh, 78px);
-}
 .restored-auth .auth-intro h1 {
   font:
-    400 clamp(33px, min(4.2vw, 6svh), 52px)/1.14 Georgia,
+    400 clamp(32px, min(4.2vw, 6svh), 52px)/1.14 Georgia,
     serif;
   letter-spacing: -0.035em;
   color: var(--account-cream);
@@ -96,11 +98,11 @@
   margin-top: clamp(14px, 3svh, 24px);
 }
 .restored-auth .auth-books {
-  --auth-cover-width: clamp(59px, 12svh, 84px);
+  --auth-cover-width: clamp(46px, 11svh, 88px);
   display: flex;
   align-items: flex-end;
-  gap: clamp(10px, 1.35vw, 18px);
-  margin-top: clamp(24px, 6svh, 54px);
+  gap: clamp(8px, 1.1vw, 15px);
+  margin: 0;
   padding: 8px 4px 0;
   border-bottom: 2px solid #fff5d630;
 }
@@ -112,9 +114,9 @@
 }
 .restored-auth .auth-books .book-cover:nth-child(2) {
   width: calc(var(--auth-cover-width) + 8px);
-  transform: rotate(-8deg);
+  transform: translateY(-5px) rotate(-8deg);
   transform-origin: center bottom;
-  margin: 0 8px 0 0;
+  margin: 0 2px;
 }
 .restored-auth .auth-books .cover-name {
   font-size: clamp(9px, 21cqw, 16px);
@@ -126,9 +128,10 @@
   display: none;
 }
 .restored-auth .restored-auth-access {
-  padding: 34px 45px 38px;
+  padding: var(--auth-padding-block) var(--auth-inset);
   display: flex;
   flex-direction: column;
+  gap: clamp(14px, 4svh, 36px);
   min-width: 0;
 }
 .restored-auth .restored-auth-back {
@@ -146,7 +149,7 @@
   width: 100%;
   align-self: center;
   margin: auto 0;
-  padding: 35px 0 0;
+  padding: 0;
 }
 .restored-auth .auth-form h2 {
   font-size: 29px;
@@ -202,6 +205,37 @@
 .restored-auth .auth-divider {
   margin: 17px 0;
   font-size: 11px;
+}
+@media (max-height: 690px), (max-width: 600px) {
+  .restored-auth .auth-form h2 {
+    margin-bottom: 8px;
+  }
+  .restored-auth .auth-form form {
+    margin-top: 18px;
+  }
+  .restored-auth .auth-form .field {
+    gap: 5px;
+  }
+  .restored-auth .auth-form .field + .field {
+    margin-top: 12px;
+  }
+  .restored-auth .auth-disclaimer {
+    margin: 12px 0;
+  }
+  .restored-auth .auth-form .auth-switch {
+    margin-top: 10px;
+  }
+}
+@media (max-height: 560px) and (min-width: 801px) {
+  .restored-auth.page {
+    --auth-padding-block: 16px;
+  }
+  .restored-auth .restored-auth-access {
+    gap: 8px;
+  }
+  .restored-auth .auth-form .auth-switch {
+    margin-top: 4px;
+  }
 }
 
 /* Reader identity, favorites and real local reviews. */
@@ -1142,9 +1176,7 @@
   }
   .restored-auth .auth-intro {
     padding: 28px;
-  }
-  .restored-auth .restored-auth-editorial {
-    margin-top: 30px;
+    gap: 20px;
   }
   .restored-auth .auth-intro h1 {
     max-width: 19ch;
@@ -1158,14 +1190,12 @@
   .restored-auth .auth-books {
     --auth-cover-width: clamp(48px, 15vw, 64px);
     gap: 12px;
-    margin-top: 18px;
   }
   .restored-auth .restored-auth-access {
     padding: 20px 28px 30px;
   }
   .restored-auth .auth-form {
     max-width: none;
-    padding-top: 22px;
   }
   .restored-settings .restored-settings-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -1234,28 +1264,50 @@
 @media (max-width: 600px) {
   .restored-auth.page {
     width: calc(100% - 32px);
-    margin: 18px auto 42px;
+    margin: 12px auto 24px;
     border-radius: 12px;
   }
   .restored-auth .auth-intro {
-    padding: 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 10px 12px;
+    padding: 16px 20px;
   }
   .restored-auth .restored-auth-brand {
+    grid-column: 1 / -1;
     font-size: 24px;
   }
   .restored-auth .restored-auth-brand img {
     width: 36px;
     height: 36px;
   }
-  .restored-auth .restored-auth-editorial {
-    margin-top: 18px;
-  }
   .restored-auth .auth-intro h1 {
-    font-size: clamp(26px, 8vw, 33px);
-    max-width: 17ch;
+    font-size: clamp(22px, 5.8vw, 30px);
+    max-width: 19ch;
+  }
+  .restored-auth .auth-intro p {
+    display: none;
+  }
+  .restored-auth .auth-books {
+    --auth-cover-width: clamp(27px, 8.5vw, 46px);
+    gap: 4px;
+    padding-inline: 0;
+  }
+  .restored-auth .auth-books .book-cover {
+    padding: 5px 3px;
+  }
+  .restored-auth .auth-books .book-cover:nth-child(2) {
+    width: calc(var(--auth-cover-width) + 4px);
+    margin-inline: 1px;
+    transform: translateY(-2px) rotate(-8deg);
+  }
+  .restored-auth .auth-books .cover-name {
+    font-size: clamp(5px, 19cqw, 9px);
   }
   .restored-auth .restored-auth-access {
-    padding: 18px 24px 28px;
+    padding: 10px 20px 22px;
+    gap: 10px;
   }
   .restored-auth .auth-form h2 {
     font-size: 26px;
@@ -1534,6 +1586,18 @@
   }
   .restored-settings .restored-settings-orders {
     padding: 23px;
+  }
+}
+@media (max-width: 360px) and (max-height: 640px) {
+  .restored-auth .auth-intro {
+    padding-block: 12px;
+  }
+  .restored-auth .restored-auth-access {
+    padding-top: 6px;
+    gap: 6px;
+  }
+  .restored-auth .auth-form form {
+    margin-top: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

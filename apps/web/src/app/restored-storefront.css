@@ -15,11 +15,26 @@
   color: var(--muted-foreground);
   margin-top: 10px;
 }
-/* Reserve the preview depth inside its own shelf, above the next controls. */
+/* Keep room for the preview inside the clipping area and let it overlap the next heading. */
 .storefront-restored .shelf-track {
-  padding: 12px 12px 116px;
-  margin-bottom: -12px;
+  padding: 12px 12px 144px;
+  margin-bottom: -134px;
   scroll-padding-inline: 12px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .storefront-restored .shelf {
+    position: relative;
+  }
+  .storefront-restored .shelf-window {
+    margin-inline-end: 50px;
+  }
+  .storefront-restored .shelf-controls {
+    position: absolute;
+    inset-block-start: 7rem;
+    inset-inline-end: 0;
+    flex-direction: column;
+    gap: 4px;
+  }
 }
 @media (hover: none), (pointer: coarse) {
   .storefront-restored .shelf-track {
@@ -413,10 +428,14 @@
 }
 .home-book-motion {
   display: block;
+  pointer-events: none;
   animation: home-fan-unfold 640ms var(--fan-delay, 0ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 .storefront-restored .home-book .book-cover {
-  transition: box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: 50% 88%;
+  transition:
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 @keyframes home-fan-unfold {
   from {
@@ -431,9 +450,11 @@
     filter: blur(0);
   }
 }
-@media (hover: hover) and (pointer: fine) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .storefront-restored .home-book:hover .book-cover,
   .storefront-restored .home-book:focus-visible .book-cover {
+    transform: translateY(calc(-26px - var(--home-y, 0px)))
+      rotate(calc(-1 * var(--home-angle, 0deg)));
     box-shadow:
       inset 3px 0 #0002,
       0 22px 34px #08081166;

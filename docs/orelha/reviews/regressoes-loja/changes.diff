@@ -1,0 +1,341 @@
+diff --git a/apps/web/src/app/restored-account.css b/apps/web/src/app/restored-account.css
+index 04d7ca5..d515daf 100644
+--- a/apps/web/src/app/restored-account.css
++++ b/apps/web/src/app/restored-account.css
+@@ -42,10 +42,13 @@
+ 
+ /* Access retains the original split editorial panel. */
+ .restored-auth.page {
+-  width: min(1152px, calc(100% - 80px));
+-  margin: clamp(16px, 4svh, 38px) auto 64px;
++  --auth-gutter: clamp(16px, 3.5svh, 36px);
++  --auth-inset: clamp(24px, 4vw, 46px);
++  --auth-padding-block: clamp(20px, 4svh, 40px);
++  width: min(1152px, calc(100% - 64px));
++  margin: var(--auth-gutter) auto;
+   padding: 0;
+-  min-height: clamp(525px, calc(100svh - 64px), 760px);
++  min-height: min(760px, calc(100svh - 2 * var(--auth-gutter)));
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   overflow: hidden;
+@@ -53,9 +56,11 @@
+   background: var(--account-bg);
+ }
+ .restored-auth .auth-intro {
+-  padding: clamp(24px, 5.3svh, 44px) 46px clamp(20px, 5svh, 38px);
++  padding: var(--auth-padding-block) var(--auth-inset);
+   display: flex;
+   flex-direction: column;
++  gap: clamp(20px, 4svh, 38px);
++  justify-content: space-between;
+   background: #232332;
+   min-width: 0;
+ }
+@@ -74,12 +79,9 @@
+   width: 45px;
+   height: 44px;
+ }
+-.restored-auth .restored-auth-editorial {
+-  margin-top: clamp(24px, 7.8svh, 78px);
+-}
+ .restored-auth .auth-intro h1 {
+   font:
+-    400 clamp(33px, min(4.2vw, 6svh), 52px)/1.14 Georgia,
++    400 clamp(32px, min(4.2vw, 6svh), 52px)/1.14 Georgia,
+     serif;
+   letter-spacing: -0.035em;
+   color: var(--account-cream);
+@@ -96,11 +98,11 @@
+   margin-top: clamp(14px, 3svh, 24px);
+ }
+ .restored-auth .auth-books {
+-  --auth-cover-width: clamp(59px, 12svh, 84px);
++  --auth-cover-width: clamp(46px, 11svh, 88px);
+   display: flex;
+   align-items: flex-end;
+-  gap: clamp(10px, 1.35vw, 18px);
+-  margin-top: clamp(24px, 6svh, 54px);
++  gap: clamp(8px, 1.1vw, 15px);
++  margin: 0;
+   padding: 8px 4px 0;
+   border-bottom: 2px solid #fff5d630;
+ }
+@@ -112,9 +114,9 @@
+ }
+ .restored-auth .auth-books .book-cover:nth-child(2) {
+   width: calc(var(--auth-cover-width) + 8px);
+-  transform: rotate(-8deg);
++  transform: translateY(-5px) rotate(-8deg);
+   transform-origin: center bottom;
+-  margin: 0 8px 0 0;
++  margin: 0 2px;
+ }
+ .restored-auth .auth-books .cover-name {
+   font-size: clamp(9px, 21cqw, 16px);
+@@ -126,9 +128,10 @@
+   display: none;
+ }
+ .restored-auth .restored-auth-access {
+-  padding: 34px 45px 38px;
++  padding: var(--auth-padding-block) var(--auth-inset);
+   display: flex;
+   flex-direction: column;
++  gap: clamp(14px, 4svh, 36px);
+   min-width: 0;
+ }
+ .restored-auth .restored-auth-back {
+@@ -146,7 +149,7 @@
+   width: 100%;
+   align-self: center;
+   margin: auto 0;
+-  padding: 35px 0 0;
++  padding: 0;
+ }
+ .restored-auth .auth-form h2 {
+   font-size: 29px;
+@@ -203,6 +206,37 @@
+   margin: 17px 0;
+   font-size: 11px;
+ }
++@media (max-height: 690px), (max-width: 600px) {
++  .restored-auth .auth-form h2 {
++    margin-bottom: 8px;
++  }
++  .restored-auth .auth-form form {
++    margin-top: 18px;
++  }
++  .restored-auth .auth-form .field {
++    gap: 5px;
++  }
++  .restored-auth .auth-form .field + .field {
++    margin-top: 12px;
++  }
++  .restored-auth .auth-disclaimer {
++    margin: 12px 0;
++  }
++  .restored-auth .auth-form .auth-switch {
++    margin-top: 10px;
++  }
++}
++@media (max-height: 560px) and (min-width: 801px) {
++  .restored-auth.page {
++    --auth-padding-block: 16px;
++  }
++  .restored-auth .restored-auth-access {
++    gap: 8px;
++  }
++  .restored-auth .auth-form .auth-switch {
++    margin-top: 4px;
++  }
++}
+ 
+ /* Reader identity, favorites and real local reviews. */
+ .restored-profile {
+@@ -1142,9 +1176,7 @@
+   }
+   .restored-auth .auth-intro {
+     padding: 28px;
+-  }
+-  .restored-auth .restored-auth-editorial {
+-    margin-top: 30px;
++    gap: 20px;
+   }
+   .restored-auth .auth-intro h1 {
+     max-width: 19ch;
+@@ -1158,14 +1190,12 @@
+   .restored-auth .auth-books {
+     --auth-cover-width: clamp(48px, 15vw, 64px);
+     gap: 12px;
+-    margin-top: 18px;
+   }
+   .restored-auth .restored-auth-access {
+     padding: 20px 28px 30px;
+   }
+   .restored-auth .auth-form {
+     max-width: none;
+-    padding-top: 22px;
+   }
+   .restored-settings .restored-settings-grid {
+     grid-template-columns: minmax(0, 1fr);
+@@ -1234,28 +1264,50 @@
+ @media (max-width: 600px) {
+   .restored-auth.page {
+     width: calc(100% - 32px);
+-    margin: 18px auto 42px;
++    margin: 12px auto 24px;
+     border-radius: 12px;
+   }
+   .restored-auth .auth-intro {
+-    padding: 24px;
++    display: grid;
++    grid-template-columns: minmax(0, 1fr) auto;
++    align-items: end;
++    gap: 10px 12px;
++    padding: 16px 20px;
+   }
+   .restored-auth .restored-auth-brand {
++    grid-column: 1 / -1;
+     font-size: 24px;
+   }
+   .restored-auth .restored-auth-brand img {
+     width: 36px;
+     height: 36px;
+   }
+-  .restored-auth .restored-auth-editorial {
+-    margin-top: 18px;
+-  }
+   .restored-auth .auth-intro h1 {
+-    font-size: clamp(26px, 8vw, 33px);
+-    max-width: 17ch;
++    font-size: clamp(22px, 5.8vw, 30px);
++    max-width: 19ch;
++  }
++  .restored-auth .auth-intro p {
++    display: none;
++  }
++  .restored-auth .auth-books {
++    --auth-cover-width: clamp(27px, 8.5vw, 46px);
++    gap: 4px;
++    padding-inline: 0;
++  }
++  .restored-auth .auth-books .book-cover {
++    padding: 5px 3px;
++  }
++  .restored-auth .auth-books .book-cover:nth-child(2) {
++    width: calc(var(--auth-cover-width) + 4px);
++    margin-inline: 1px;
++    transform: translateY(-2px) rotate(-8deg);
++  }
++  .restored-auth .auth-books .cover-name {
++    font-size: clamp(5px, 19cqw, 9px);
+   }
+   .restored-auth .restored-auth-access {
+-    padding: 18px 24px 28px;
++    padding: 10px 20px 22px;
++    gap: 10px;
+   }
+   .restored-auth .auth-form h2 {
+     font-size: 26px;
+@@ -1536,6 +1588,18 @@
+     padding: 23px;
+   }
+ }
++@media (max-width: 360px) and (max-height: 640px) {
++  .restored-auth .auth-intro {
++    padding-block: 12px;
++  }
++  .restored-auth .restored-auth-access {
++    padding-top: 6px;
++    gap: 6px;
++  }
++  .restored-auth .auth-form form {
++    margin-top: 12px;
++  }
++}
+ @media (prefers-reduced-motion: reduce) {
+   .restored-auth *,
+   .restored-profile *,
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index e8df0e6..a89c24b 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -15,12 +15,27 @@
+   color: var(--muted-foreground);
+   margin-top: 10px;
+ }
+-/* Reserve the preview depth inside its own shelf, above the next controls. */
++/* Keep room for the preview inside the clipping area and let it overlap the next heading. */
+ .storefront-restored .shelf-track {
+-  padding: 12px 12px 116px;
+-  margin-bottom: -12px;
++  padding: 12px 12px 144px;
++  margin-bottom: -134px;
+   scroll-padding-inline: 12px;
+ }
++@media (hover: hover) and (pointer: fine) {
++  .storefront-restored .shelf {
++    position: relative;
++  }
++  .storefront-restored .shelf-window {
++    margin-inline-end: 50px;
++  }
++  .storefront-restored .shelf-controls {
++    position: absolute;
++    inset-block-start: 7rem;
++    inset-inline-end: 0;
++    flex-direction: column;
++    gap: 4px;
++  }
++}
+ @media (hover: none), (pointer: coarse) {
+   .storefront-restored .shelf-track {
+     padding-bottom: 10px;
+@@ -413,10 +428,14 @@
+ }
+ .home-book-motion {
+   display: block;
++  pointer-events: none;
+   animation: home-fan-unfold 640ms var(--fan-delay, 0ms) cubic-bezier(0.16, 1, 0.3, 1) backwards;
+ }
+ .storefront-restored .home-book .book-cover {
+-  transition: box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1);
++  transform-origin: 50% 88%;
++  transition:
++    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
++    box-shadow 320ms cubic-bezier(0.16, 1, 0.3, 1);
+ }
+ @keyframes home-fan-unfold {
+   from {
+@@ -431,9 +450,11 @@
+     filter: blur(0);
+   }
+ }
+-@media (hover: hover) and (pointer: fine) {
++@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+   .storefront-restored .home-book:hover .book-cover,
+   .storefront-restored .home-book:focus-visible .book-cover {
++    transform: translateY(calc(-26px - var(--home-y, 0px)))
++      rotate(calc(-1 * var(--home-angle, 0deg)));
+     box-shadow:
+       inset 3px 0 #0002,
+       0 22px 34px #08081166;
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index f4704fc..8f09d63 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -449,15 +449,25 @@ test('leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
+       const style = getComputedStyle(element)
+       return { zIndex: style.zIndex, transform: style.transform }
+     })
++  const movingCover = cover.locator('.book-cover')
+   const resting = await stack()
++  await expect(movingCover).toHaveCSS('transform', 'none')
+   await cover.hover()
+   await expect(cover).toHaveCSS('z-index', resting.zIndex)
+   await expect(cover).toHaveCSS('transform', resting.transform)
++  await expect(movingCover).not.toHaveCSS('transform', 'none')
++  await page.mouse.move(0, 0)
++  await expect(movingCover).toHaveCSS('transform', 'none')
+ 
+   const first = page.getByRole('region', { name: 'Para descobrir', exact: true })
+   const second = page.getByRole('region', { name: 'Entre uma leitura e outra', exact: true })
+   const arrow = second.getByRole('button', { name: /Avançar/ })
+   const card = first.locator('.book-card[data-partial="false"]').last()
++  const gap = await first.evaluate((shelf) => {
++    const lastBookBottom = Math.max(...Array.from(shelf.querySelectorAll('.book-card'), (book) => book.getBoundingClientRect().bottom))
++    return shelf.nextElementSibling!.getBoundingClientRect().top - lastBookBottom
++  })
++  expect(gap).toBeLessThan(50)
+   await card.scrollIntoViewIfNeeded()
+   await expect(page.locator('.catalog-page')).not.toHaveAttribute('data-scrolling', 'true')
+   await card.locator('.book-cover').hover()
+@@ -465,7 +475,7 @@ test('leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
+   await expect(panel).toBeVisible()
+   const arrowBounds = await arrow.boundingBox()
+   const panelBounds = await panel.boundingBox()
+-  expect(panelBounds!.y + panelBounds!.height).toBeLessThanOrEqual(arrowBounds!.y)
++  expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(arrowBounds!.x)
+   const track = second.locator('.shelf-track')
+   const before = await track.evaluate((el) => el.scrollLeft)
+   await arrow.click()
