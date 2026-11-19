@@ -405,3 +405,71 @@ test('catálogo abre enquanto a biblioteca privada ainda carrega', async ({ page
   ).toHaveAttribute('aria-valuenow', '30')
   expect(perBook).toEqual([])
 })
+
+test('login mostra as três capas completas em telas baixas e no celular', async ({ page }) => {
+  // The editorial covers render immediately, independently of catalog requests.
+  await page.route('**/api/backend/catalog/**', (route) => route.abort())
+  await page.goto('/entrar')
+  await expect(page.locator('.auth-books .book-cover')).toHaveCount(3)
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 620],
+    [850, 500],
+    [390, 740],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height })
+    const coversFit = await page.locator('.auth-books .book-cover').evaluateAll((covers) =>
+      covers.every((cover) => {
+        const rect = cover.getBoundingClientRect()
+        const panel = cover.closest('.auth-intro')!.getBoundingClientRect()
+        return (
+          rect.width > 0 &&
+          rect.left >= panel.left &&
+          rect.right <= panel.right &&
+          rect.top >= 0 &&
+          rect.bottom <= innerHeight
+        )
+      }),
+    )
+    expect(coversFit, `Capas inteiras a ${width} × ${height}`).toBe(true)
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  }
+})
+
+test('leque mantém a ordem e as setas ficam fora da expansão do cartão anterior', async ({
+  page,
+}) => {
+  variedCatalog = true
+  await page.goto('/')
+  const cover = page.locator('.home-book-1')
+  await expect(cover).toBeVisible()
+  const stack = () =>
+    cover.evaluate((element) => {
+      const style = getComputedStyle(element)
+      return { zIndex: style.zIndex, transform: style.transform }
+    })
+  const resting = await stack()
+  await cover.hover()
+  await expect(cover).toHaveCSS('z-index', resting.zIndex)
+  await expect(cover).toHaveCSS('transform', resting.transform)
+
+  const first = page.getByRole('region', { name: 'Para descobrir', exact: true })
+  const second = page.getByRole('region', { name: 'Entre uma leitura e outra', exact: true })
+  const arrow = second.getByRole('button', { name: /Avançar/ })
+  const card = first.locator('.book-card[data-partial="false"]').last()
+  await card.scrollIntoViewIfNeeded()
+  await expect(page.locator('.catalog-page')).not.toHaveAttribute('data-scrolling', 'true')
+  await card.locator('.book-cover').hover()
+  const panel = card.getByTestId('book-quick-view')
+  await expect(panel).toBeVisible()
+  const arrowBounds = await arrow.boundingBox()
+  const panelBounds = await panel.boundingBox()
+  expect(panelBounds!.y + panelBounds!.height).toBeLessThanOrEqual(arrowBounds!.y)
+  const track = second.locator('.shelf-track')
+  const before = await track.evaluate((el) => el.scrollLeft)
+  await arrow.click()
+  await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeGreaterThan(before)
+  await second.getByRole('button', { name: /Voltar/ }).click()
+  await expect.poll(() => track.evaluate((el) => el.scrollLeft)).toBeLessThanOrEqual(12)
+})

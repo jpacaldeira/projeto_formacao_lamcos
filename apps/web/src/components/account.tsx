@@ -26,14 +26,20 @@ import {
 } from 'lucide-react'
 import { listAll, api, payload, beginSession } from '@/lib/api-client'
 import type { RemoteLicense } from '@/lib/api-data'
+import { books as demoBooks } from '@/lib/books'
 import { money, safeReturnTo } from '@/lib/utils'
 import { useStore } from './store-provider'
 import { BookCover } from './book-cover'
 import { Input } from './ui/input'
 import { Button } from './ui/button'
 
+const authCoverTitles = ['A biblioteca dos ventos', 'A cidade que dormia', 'As formas do tempo']
+const authCovers = authCoverTitles.flatMap((title) =>
+  demoBooks.filter((book) => book.title === title),
+)
+
 export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }) {
-  const { notify, ready, refreshAccount, books } = useStore()
+  const { notify, ready, refreshAccount } = useStore()
   const router = useRouter()
   const [visible, setVisible] = useState(false)
   const [error, setError] = useState('')
@@ -86,8 +92,8 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
           <p>Encontre novos livros e continue suas histórias de onde parou.</p>
         </div>
         <div className="auth-books" aria-hidden="true">
-          {books.slice(0, 3).map((b) => (
-            <BookCover key={b.id} book={b} />
+          {authCovers.map((book) => (
+            <BookCover key={book.id} book={book} />
           ))}
         </div>
       </section>

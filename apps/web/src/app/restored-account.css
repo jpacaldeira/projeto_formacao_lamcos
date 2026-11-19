@@ -43,9 +43,9 @@
 /* Access retains the original split editorial panel. */
 .restored-auth.page {
   width: min(1152px, calc(100% - 80px));
-  margin: 38px auto 64px;
+  margin: clamp(16px, 4svh, 38px) auto 64px;
   padding: 0;
-  min-height: 760px;
+  min-height: clamp(525px, calc(100svh - 64px), 760px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   overflow: hidden;
@@ -53,7 +53,7 @@
   background: var(--account-bg);
 }
 .restored-auth .auth-intro {
-  padding: 44px 46px 38px;
+  padding: clamp(24px, 5.3svh, 44px) 46px clamp(20px, 5svh, 38px);
   display: flex;
   flex-direction: column;
   background: #232332;
@@ -75,11 +75,11 @@
   height: 44px;
 }
 .restored-auth .restored-auth-editorial {
-  margin-top: 84px;
+  margin-top: clamp(24px, 7.8svh, 78px);
 }
 .restored-auth .auth-intro h1 {
   font:
-    400 clamp(38px, 4.2vw, 52px)/1.14 Georgia,
+    400 clamp(33px, min(4.2vw, 6svh), 52px)/1.14 Georgia,
     serif;
   letter-spacing: -0.035em;
   color: var(--account-cream);
@@ -93,30 +93,31 @@
   font-size: 16px;
   line-height: 1.8;
   color: var(--account-muted);
-  margin-top: 24px;
+  margin-top: clamp(14px, 3svh, 24px);
 }
 .restored-auth .auth-books {
+  --auth-cover-width: clamp(59px, 12svh, 84px);
   display: flex;
   align-items: flex-end;
-  gap: 18px;
-  margin-top: auto;
-  padding: 52px 0 0;
+  gap: clamp(10px, 1.35vw, 18px);
+  margin-top: clamp(24px, 6svh, 54px);
+  padding: 8px 4px 0;
   border-bottom: 2px solid #fff5d630;
 }
 .restored-auth .auth-books .book-cover {
-  width: 84px;
+  width: var(--auth-cover-width);
   flex-shrink: 0;
-  padding: 16px 9px 12px;
+  padding: 12px 6px 9px;
   border-radius: 3px 5px 0 0;
 }
 .restored-auth .auth-books .book-cover:nth-child(2) {
-  width: 94px;
+  width: calc(var(--auth-cover-width) + 8px);
   transform: rotate(-8deg);
   transform-origin: center bottom;
   margin: 0 8px 0 0;
 }
 .restored-auth .auth-books .cover-name {
-  font-size: 16px;
+  font-size: clamp(9px, 21cqw, 16px);
   line-height: 1.08;
   margin-top: 0;
 }
@@ -1155,7 +1156,9 @@
     max-width: 45ch;
   }
   .restored-auth .auth-books {
-    display: none;
+    --auth-cover-width: clamp(48px, 15vw, 64px);
+    gap: 12px;
+    margin-top: 18px;
   }
   .restored-auth .restored-auth-access {
     padding: 20px 28px 30px;
@@ -1245,11 +1248,11 @@
     height: 36px;
   }
   .restored-auth .restored-auth-editorial {
-    margin-top: 26px;
+    margin-top: 18px;
   }
   .restored-auth .auth-intro h1 {
-    font-size: 33px;
-    max-width: 15ch;
+    font-size: clamp(26px, 8vw, 33px);
+    max-width: 17ch;
   }
   .restored-auth .restored-auth-access {
     padding: 18px 24px 28px;

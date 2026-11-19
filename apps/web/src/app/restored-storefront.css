@@ -15,9 +15,21 @@
   color: var(--muted-foreground);
   margin-top: 10px;
 }
+/* Reserve the preview depth inside its own shelf, above the next controls. */
 .storefront-restored .shelf-track {
-  padding: 12px 12px 154px;
+  padding: 12px 12px 116px;
+  margin-bottom: -12px;
   scroll-padding-inline: 12px;
+}
+@media (hover: none), (pointer: coarse) {
+  .storefront-restored .shelf-track {
+    padding-bottom: 10px;
+    margin-bottom: 0;
+  }
+}
+.storefront-restored .shelf-track:empty {
+  padding-block: 0;
+  margin-bottom: 0;
 }
 .storefront-restored .book-card {
   text-align: center;
@@ -378,18 +390,9 @@
   }
 }
 
-/* Expansion overflow from the previous shelf must never intercept its controls. */
-.storefront-restored .shelf-controls {
-  position: relative;
-  z-index: 72;
-}
-
 /* The book fan opens once; no autoplay rotation or continuous motion. */
 .storefront-restored .home-book {
   transform: translateY(var(--home-y, 0px)) rotate(var(--home-angle, 0deg));
-  transition:
-    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
-    z-index 0s 320ms;
 }
 .storefront-restored .home-book-0 {
   --home-angle: -17deg;
@@ -429,14 +432,6 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .storefront-restored .home-book:hover,
-  .storefront-restored .home-book:focus-visible {
-    transform: translateY(-26px) rotate(0deg);
-    z-index: 6;
-    transition:
-      transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
-      z-index 0s;
-  }
   .storefront-restored .home-book:hover .book-cover,
   .storefront-restored .home-book:focus-visible .book-cover {
     box-shadow:
@@ -459,13 +454,8 @@
     animation: none;
     filter: none;
   }
-  .storefront-restored .home-book,
   .storefront-restored .home-book .book-cover {
     transition: none;
-  }
-  .storefront-restored .home-book:hover,
-  .storefront-restored .home-book:focus-visible {
-    transform: translateY(var(--home-y, 0px)) rotate(var(--home-angle, 0deg));
   }
 }
 .restored-detail .review-author .suggestion-person {

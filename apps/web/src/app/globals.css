@@ -2563,11 +2563,6 @@ img {
   transform: translateY(14px) rotate(17deg);
   z-index: 1;
 }
-.home-book:hover,
-.home-book:focus-visible {
-  transform: translateY(-23px) rotate(0);
-  z-index: 6;
-}
 .home-discover {
   display: flex;
   align-items: center;
@@ -2928,9 +2923,6 @@ img {
   }
   .book-main:before {
     content: none;
-  }
-  .home-book:hover {
-    transform: inherit;
   }
 }
 @media (prefers-reduced-motion: reduce) {
