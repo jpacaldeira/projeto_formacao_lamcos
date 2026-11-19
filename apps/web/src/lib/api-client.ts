@@ -62,14 +62,14 @@ export async function api<T = unknown>(
   }
   return raw as T
 }
-export async function listAll<T>(path: string): Promise<T[]> {
+export async function listAll<T>(path: string, signal?: AbortSignal): Promise<T[]> {
   const result: T[] = []
   for (let page = 1; page <= 100; page++) {
     const body = await api<{
       data: T[]
       meta?: { lastPage?: number }
       metadata?: { lastPage?: number }
-    }>(`${path}${path.includes('?') ? '&' : '?'}page=${page}&perPage=100`)
+    }>(`${path}${path.includes('?') ? '&' : '?'}page=${page}&perPage=100`, { signal })
     if (!Array.isArray(body.data)) throw new ApiError('A API retornou uma lista inválida.', 502)
     result.push(...body.data)
     const lastPage = body.meta?.lastPage ?? body.metadata?.lastPage

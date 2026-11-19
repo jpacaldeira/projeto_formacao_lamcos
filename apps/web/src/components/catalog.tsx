@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
 import type { Book } from '@/lib/books'
 import { api, payload } from '@/lib/api-client'
+import type { RemoteReview } from '@/lib/api-data'
 import { searchBooks } from '@/lib/search'
 import { money } from '@/lib/utils'
 
@@ -232,7 +233,7 @@ export function Catalog({ query }: { query: string }) {
 }
 
 export function BookDetail({ book }: { book: Book }) {
-  const { state, setState, notify } = useStore()
+  const { state, setState, notify, ready, libraryReady } = useStore()
   const [publicReviews, setPublicReviews] = useState<
     { id: number; rating: number; comment: string | null }[]
   >([])
@@ -254,8 +255,33 @@ export function BookDetail({ book }: { book: Book }) {
     }
   }, [book.id])
   const owned = state.owned.includes(book.id)
+  const { userId, role } = state
+  useEffect(() => {
+    if (!owned || userId === null || role !== 'reader') return
+    const controller = new AbortController()
+    void api(`/library/${book.id}/review`, { signal: controller.signal })
+      .then((body) => {
+        const review = payload<RemoteReview | null>(body)
+        setState((current) => {
+          if (controller.signal.aborted || current.userId !== userId) return current
+          const reviews = { ...current.reviews }
+          if (review)
+            reviews[book.id] = {
+              id: review.id,
+              rating: review.rating,
+              comment: review.comment ?? '',
+            }
+          else delete reviews[book.id]
+          return { ...current, reviews }
+        })
+      })
+      .catch((error) => {
+        if (!controller.signal.aborted) setReviewError(error.message)
+      })
+    return () => controller.abort()
+  }, [book.id, owned, role, userId, setState])
   const inCart = state.cart.includes(book.id)
-  const review = state.reviews[String(book.id)]
+  const review = owned ? state.reviews[String(book.id)] : undefined
   const libraryLink = state.signedIn
     ? '/biblioteca/' + book.id
     : '/entrar?voltar=' + encodeURIComponent('/biblioteca/' + book.id)
@@ -301,7 +327,9 @@ export function BookDetail({ book }: { book: Book }) {
               <strong className="detail-price">{money(book.price)}</strong>
             </div>
             <div className="purchase-buttons">
-              {owned ? (
+              {!ready || (state.signedIn && !libraryReady) ? (
+                <Button disabled>Carregando disponibilidade…</Button>
+              ) : owned ? (
                 <Button asChild>
                   <Link href={libraryLink}>Ver na minha biblioteca</Link>
                 </Button>

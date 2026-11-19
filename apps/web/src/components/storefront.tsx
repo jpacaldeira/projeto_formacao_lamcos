@@ -11,7 +11,7 @@ import { Library, OwnedBook } from './library'
 import { Reader } from './reader'
 import { Button } from './ui/button'
 export default function Storefront() {
-  const { bookById, ready } = useStore()
+  const { state, bookById, ready, catalogReady, libraryReady, ordersReady } = useStore()
   const path = usePathname()
   const params = useSearchParams()
   const parts = path.split('/').filter(Boolean)
@@ -20,15 +20,32 @@ export default function Storefront() {
   const isReader = parts[0] === 'ler'
   const isAuth = path === '/entrar' || path === '/criar-conta'
   const showShell = !isReader && !isAuth
+  const needsCatalog =
+    path === '/' || ['livros', 'carrinho', 'checkout', 'pedidos'].includes(parts[0])
+  const needsAccount =
+    ['carrinho', 'checkout', 'biblioteca', 'pedidos', 'perfil', 'configuracoes'].includes(
+      parts[0],
+    ) ||
+    (isReader && parts[1] !== 'local')
+  const needsLibrary =
+    ['carrinho', 'checkout', 'biblioteca', 'perfil'].includes(parts[0]) ||
+    (isReader && parts[1] !== 'local')
+  const findingOwnedBook =
+    parts[0] === 'livros' && !book && (!ready || (state.signedIn && !libraryReady))
+  const loading =
+    (needsCatalog && !catalogReady) ||
+    (needsAccount && !ready) ||
+    findingOwnedBook ||
+    (state.signedIn && ((needsLibrary && !libraryReady) || (path === '/pedidos' && !ordersReady)))
   let content: React.ReactNode
-  if (!ready)
+  if (loading)
     content = (
       <main id="main" className="page empty-state" aria-busy="true">
         Carregando seus dados…
       </main>
     )
   else if (parts[0] === 'leitores') content = <PublicProfile id={id} />
-  else if (isReader && parts[1] !== 'local' && !book)
+  else if (isReader && parts[1] !== 'local' && state.signedIn && !book)
     content = (
       <main id="main" className="page empty-state">
         <h1>Livro indisponível</h1>
@@ -51,7 +68,7 @@ export default function Storefront() {
         returnTo={params.get('voltar') ?? '/biblioteca'}
       />
     )
-  else if (parts[0] === 'livros' && book) content = <BookDetail book={book} />
+  else if (parts[0] === 'livros' && book) content = <BookDetail key={book.id} book={book} />
   else if (path === '/carrinho') content = <Cart />
   else if (path === '/checkout')
     content = (

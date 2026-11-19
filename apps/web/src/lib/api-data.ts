@@ -19,6 +19,13 @@ export type RemoteBook = {
   publisher?: string
   averageRating?: number | null
 }
+export type RemoteProgress = { position: string; percentage: number; updatedAt: string }
+export type RemoteReview = { id: number; rating: number; comment: string | null }
+export type RemoteLicense = {
+  book: RemoteBook
+  progress?: RemoteProgress | null
+  review?: RemoteReview | null
+}
 export type RemoteUser = {
   id: number
   fullName: string | null

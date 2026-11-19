@@ -20,6 +20,7 @@ import {
   mapProfile,
   type Author,
   type RemoteBook,
+  type RemoteLicense,
   type RemoteUser,
   type RemoteOrder,
 } from '@/lib/api-data'
@@ -55,12 +56,15 @@ type Store = {
   state: State
   setState: Dispatch<SetStateAction<State>>
   ready: boolean
+  catalogReady: boolean
+  libraryReady: boolean
+  ordersReady: boolean
   notify: (text: string) => void
   books: Book[]
   categories: string[]
   authors: Author[]
   bookById: (id: number) => Book | undefined
-  refreshAccount: () => Promise<void>
+  refreshAccount: (waitForDetails?: boolean) => Promise<void>
   logout: () => Promise<void>
   refreshCatalog: () => Promise<void>
 }
@@ -72,6 +76,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [authors, setAuthors] = useState<Author[]>([])
   const [categories, setCategories] = useState<string[]>([])
   const [ready, setReady] = useState(false)
+  const [catalogReady, setCatalogReady] = useState(false)
+  const [libraryReady, setLibraryReady] = useState(false)
+  const [ordersReady, setOrdersReady] = useState(false)
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const generation = useRef(0)
@@ -79,97 +86,115 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   current.current = state
   const notify = useCallback((text: string) => setNotice(text), [])
   const refreshCatalog = useCallback(async () => {
-    const [catalog, people, groups] = await Promise.all([
-      listAll<RemoteBook>('/catalog/books'),
-      listAll<Author>('/catalog/authors'),
-      listAll<{ id: number; name: string }>('/catalog/categories'),
-    ])
-    setBooks(catalog.map(mapBook))
-    setAuthors(people)
-    setCategories(groups.map((c) => c.name))
-    setError('')
+    try {
+      const [catalog, people, groups] = await Promise.all([
+        listAll<RemoteBook>('/catalog/books'),
+        listAll<Author>('/catalog/authors'),
+        listAll<{ id: number; name: string }>('/catalog/categories'),
+      ])
+      setBooks(catalog.map(mapBook))
+      setAuthors(people)
+      setCategories(groups.map((c) => c.name))
+    } finally {
+      setCatalogReady(true)
+    }
   }, [])
   const resetPrivate = useCallback(() => {
     setLibraryBooks([])
+    setLibraryReady(true)
+    setOrdersReady(true)
     setState((previous) => ({ ...initial(), cart: previous.cart, reader: previous.reader }))
   }, [])
-  const refreshAccount = useCallback(async () => {
-    const epoch = ++generation.current
-    let user: RemoteUser
-    try {
-      user = payload<RemoteUser>(await api('/account/profile'))
-    } catch (e) {
-      if (e instanceof ApiError && e.status === 401) {
-        if (epoch === generation.current) resetPrivate()
-        throw e
+  const refreshAccount = useCallback(
+    async (waitForDetails = true) => {
+      const epoch = ++generation.current
+      const isCurrent = () => epoch === generation.current
+      let user: RemoteUser
+      try {
+        user = payload<RemoteUser>(await api('/account/profile'))
+      } catch (error) {
+        if (isCurrent()) {
+          if (error instanceof ApiError && error.status === 401) resetPrivate()
+          setReady(true)
+          throw error
+        }
+        // The client clears the session before a 401 reaches this caller.
+        if (error instanceof ApiError && error.status === 401) throw error
+        return
       }
-      if (epoch !== generation.current) return
-      throw e
-    }
-    if (epoch !== generation.current) return
-    // Only the same account may retain its cache while it is refreshed.
-    if (current.current.userId !== user.id) setLibraryBooks([])
-    setState((previous) => ({
-      ...(previous.userId === user.id
-        ? previous
-        : { ...initial(), cart: previous.cart, reader: previous.reader }),
-      userId: user.id,
-      role: user.role,
-      signedIn: true,
-      profile: mapProfile(user),
-    }))
-    const [licenses, orders] = await Promise.all([
-      listAll<{ book: RemoteBook }>('/library'),
-      ['reader', 'admin', 'support'].includes(user.role)
-        ? listAll<RemoteOrder>('/orders')
-        : Promise.resolve([]),
-    ])
-    const owned = licenses.map((l) => l.book.id)
-    const progress: State['progress'] = {}
-    const reviews: State['reviews'] = {}
-    await Promise.all(
-      owned.map(async (id) => {
-        const [p, r] = await Promise.allSettled([
-          api(`/library/${id}/progress`),
-          user.role === 'reader' ? api(`/library/${id}/review`) : Promise.resolve({ data: null }),
-        ])
-        if (p.status === 'fulfilled') {
-          const data = payload<{ position: string; percentage: number; updatedAt: string } | null>(
-            p.value,
-          )
-          if (data)
-            progress[id] = {
-              position: data.position,
-              page: Number(data.position.replace('page:', '')) || 0,
-              percentage: Number(data.percentage),
-              updatedAt: Date.parse(data.updatedAt) || 0,
+      if (!isCurrent()) return
+      if (current.current.userId !== user.id) {
+        setLibraryBooks([])
+        setLibraryReady(false)
+        setOrdersReady(false)
+      }
+      setState((previous) => ({
+        ...(previous.userId === user.id
+          ? previous
+          : { ...initial(), cart: previous.cart, reader: previous.reader }),
+        userId: user.id,
+        role: user.role,
+        signedIn: true,
+        profile: mapProfile(user),
+      }))
+      setReady(true)
+
+      const library = listAll<RemoteLicense>('/library')
+        .then((licenses) => {
+          if (!isCurrent()) return
+          const owned = licenses.map(({ book }) => book.id)
+          const progress: State['progress'] = {}
+          for (const { book, progress: reading } of licenses) {
+            if (!reading) continue
+            progress[book.id] = {
+              position: reading.position,
+              page: Number(reading.position.replace('page:', '')) || 0,
+              percentage: Number(reading.percentage),
+              updatedAt: Date.parse(reading.updatedAt) || 0,
             }
-        }
-        if (r.status === 'fulfilled') {
-          const data = payload<{ id: number; rating: number; comment: string | null } | null>(
-            r.value,
-          )
-          if (data) reviews[id] = { id: data.id, rating: data.rating, comment: data.comment ?? '' }
-        }
-      }),
-    )
-    if (epoch !== generation.current) return
-    setLibraryBooks(licenses.map((l) => mapBook(l.book)))
-    setState((previous) => ({
-      ...previous,
-      signedIn: true,
-      userId: user.id,
-      role: user.role,
-      profile: mapProfile(user),
-      owned,
-      orders: orders.map(mapOrder),
-      progress,
-      reviews,
-      cart: previous.cart.filter((id) => !owned.includes(id)),
-      notes: [],
-      bookmarks: {},
-    }))
-  }, [resetPrivate])
+          }
+          setLibraryBooks(licenses.map(({ book }) => mapBook(book)))
+          setState((previous) => {
+            if (previous.userId !== user.id) return previous
+            for (const id of owned) {
+              const cached = previous.progress[id]
+              if (cached && cached.updatedAt >= (progress[id]?.updatedAt ?? 0))
+                progress[id] = cached
+            }
+            return {
+              ...previous,
+              owned,
+              progress,
+              cart: previous.cart.filter((id) => !owned.includes(id)),
+            }
+          })
+        })
+        .finally(() => {
+          if (isCurrent()) setLibraryReady(true)
+        })
+      const orderList = ['reader', 'admin', 'support'].includes(user.role)
+        ? listAll<RemoteOrder>('/orders')
+        : Promise.resolve([])
+      const orders = orderList
+        .then((data) => {
+          if (isCurrent())
+            setState((previous) =>
+              previous.userId === user.id ? { ...previous, orders: data.map(mapOrder) } : previous,
+            )
+        })
+        .finally(() => {
+          if (isCurrent()) setOrdersReady(true)
+        })
+      const details = Promise.all([library, orders])
+      if (waitForDetails) await details
+      else
+        void details.catch((error) => {
+          if (isCurrent())
+            setError(error instanceof Error ? error.message : 'Não foi possível carregar a conta.')
+        })
+    },
+    [resetPrivate],
+  )
   const logout = useCallback(async () => {
     ++generation.current
     beginSession()
@@ -185,6 +210,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     const expired = () => {
       ++generation.current
       resetPrivate()
+      setReady(true)
     }
     window.addEventListener('orelha:session-expired', expired)
     window.addEventListener('orelha:session-starting', expired)
@@ -214,22 +240,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         }))
       }
     } catch {}
-    Promise.allSettled([refreshCatalog(), refreshAccount()])
-      .then((results) => {
-        const failed = results.find(
-          (r) =>
-            r.status === 'rejected' && !(r.reason instanceof ApiError && r.reason.status === 401),
-        )
-        if (active && failed?.status === 'rejected')
-          setError(
-            failed.reason instanceof Error
-              ? failed.reason.message
-              : 'Não foi possível carregar os dados.',
-          )
-      })
-      .finally(() => {
-        if (active) setReady(true)
-      })
+    const report = (error: unknown) => {
+      if (active && !(error instanceof ApiError && error.status === 401))
+        setError(error instanceof Error ? error.message : 'Não foi possível carregar os dados.')
+    }
+    void refreshCatalog().catch(report)
+    void refreshAccount().catch(report)
     return () => {
       active = false
       ++generation.current
@@ -265,6 +281,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       state,
       setState,
       ready,
+      catalogReady,
+      libraryReady,
+      ordersReady,
       notify,
       books,
       categories,
@@ -277,6 +296,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [
       state,
       ready,
+      catalogReady,
+      libraryReady,
+      ordersReady,
       notify,
       books,
       categories,
@@ -294,9 +316,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           {error}{' '}
           <button
             onClick={() =>
-              Promise.all([refreshCatalog(), refreshAccount()])
-                .then(() => setError(''))
-                .catch((e) => setError(e.message))
+              Promise.allSettled([refreshCatalog(), refreshAccount()]).then((results) => {
+                const failure = results.find(
+                  (result) =>
+                    result.status === 'rejected' &&
+                    !(result.reason instanceof ApiError && result.reason.status === 401),
+                )
+                setError(
+                  failure?.status === 'rejected'
+                    ? failure.reason instanceof Error
+                      ? failure.reason.message
+                      : 'Não foi possível carregar os dados.'
+                    : '',
+                )
+              })
             }
           >
             Tentar novamente

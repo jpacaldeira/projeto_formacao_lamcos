@@ -36,7 +36,10 @@ export const listLicensesValidator = vine.create({
   bookId: id().optional(),
   status: vine.enum(['active', 'revoked']).optional(),
 })
-export const listLibraryValidator = vine.create(pagination())
+export const listLibraryValidator = vine.create({
+  ...pagination(),
+  includeReviews: vine.enum(['true']).optional(),
+})
 export const catalogValidator = vine.create({
   ...pagination(),
   search: vine.string().trim().maxLength(255).optional(),

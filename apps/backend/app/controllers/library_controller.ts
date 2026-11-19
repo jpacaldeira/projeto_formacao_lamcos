@@ -2,6 +2,8 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import drive from '@adonisjs/drive/services/main'
 import License from '#models/license'
+import ReadingProgress from '#models/reading_progress'
+import Review from '#models/review'
 import Book from '#models/book'
 import BookService from '#services/book_service'
 import LibraryService, { fileVersion, EBOOK_SIGNATURE_PURPOSE } from '#services/library_service'
@@ -11,20 +13,36 @@ import { bookAccessValidator, listLibraryValidator } from '#validators/commerce'
 import { CommerceError, commerceError } from '#exceptions/commerce_error'
 import ReadingProgressService from '#services/reading_progress_service'
 
-async function resources(licenses: License[]) {
-  const books = licenses.length
-    ? await Book.query().whereIn(
-        'id',
-        licenses.map((license) => license.bookId)
-      )
-    : []
-  const relations = await BookService.relationIds(books.map((book) => book.id))
+async function resources(licenses: License[], userId: number, includeReviews = false) {
+  if (!licenses.length) return []
+  const ids = licenses.map((license) => license.bookId)
+  const [books, relations, progress, reviews] = await Promise.all([
+    Book.query().whereIn('id', ids),
+    BookService.relationIds(ids),
+    ReadingProgress.query().where('userId', userId).whereIn('bookId', ids),
+    includeReviews ? Review.query().where('userId', userId).whereIn('bookId', ids) : [],
+  ])
+  const booksById = new Map(books.map((book) => [book.id, book]))
+  const progressByBook = new Map(progress.map((entry) => [entry.bookId, entry]))
+  const reviewsByBook = new Map(reviews.map((entry) => [entry.bookId, entry]))
   return Promise.all(
     licenses.map(async (license) => {
-      const book = books.find((candidate) => candidate.id === license.bookId)!
+      const book = booksById.get(license.bookId)!
+      const reading = progressByBook.get(book.id)
+      const review = reviewsByBook.get(book.id)
       return {
         ...licenseResource(license),
         book: await toBookResource(book, relations.get(book.id)!),
+        progress: reading
+          ? {
+              position: reading.position,
+              percentage: Number(reading.percentage),
+              updatedAt: reading.updatedAt.toUTC().toISO(),
+            }
+          : null,
+        ...(includeReviews && {
+          review: review ? { id: review.id, rating: review.rating, comment: review.comment } : null,
+        }),
       }
     })
   )
@@ -51,20 +69,30 @@ function byteRange(header: string, total: number) {
 }
 
 export default class LibraryController {
-  async index({ auth, request, serialize }: HttpContext) {
-    const { page = 1, perPage = 20 } = await request.validateUsing(listLibraryValidator)
+  async index({ auth, request, response, serialize }: HttpContext) {
+    response.header('Cache-Control', 'private, no-store')
+    const {
+      page = 1,
+      perPage = 20,
+      includeReviews,
+    } = await request.validateUsing(listLibraryValidator)
+    const user = auth.getUserOrFail()
     const licenses = await License.query()
-      .where('user_id', auth.getUserOrFail().id)
+      .where('user_id', user.id)
       .where('status', 'active')
       .orderBy('id', 'desc')
       .paginate(page, perPage)
     licenses.baseUrl('/api/v1/library')
-    licenses.queryString({ perPage })
-    return serialize(
-      LibraryTransformer.paginate(await resources(licenses.all()), licenses.getMeta())
+    licenses.queryString({ perPage, ...(includeReviews && { includeReviews }) })
+    const entries = await resources(
+      licenses.all(),
+      user.id,
+      includeReviews === 'true' && user.role === 'reader'
     )
+    return serialize(LibraryTransformer.paginate(entries, licenses.getMeta()))
   }
   async show({ auth, params, response, serialize }: HttpContext) {
+    response.header('Cache-Control', 'private, no-store')
     const { bookId } = await bookAccessValidator.validate(params)
     const license = await License.query()
       .where({ userId: auth.getUserOrFail().id, bookId, status: 'active' })
@@ -74,7 +102,7 @@ export default class LibraryController {
         code: 'LIBRARY_BOOK_NOT_FOUND',
         message: 'Livro não encontrado na sua biblioteca.',
       })
-    const result = await resources([license])
+    const result = await resources([license], license.userId)
     return serialize(LibraryTransformer.transform(result[0]))
   }
   async access({ auth, params, response }: HttpContext) {

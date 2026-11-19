@@ -87,12 +87,19 @@ test.beforeAll(async () => {
     if (path === '/api/v1/account/profile') return send(200, { data: user })
     if (path === '/api/v1/account/logout') return send(200, { message: 'ok' })
     if (path === '/api/v1/library') {
+      const entry = {
+        book,
+        progress: savedProgress,
+        ...(new URL(req.url!, 'http://api').searchParams.has('includeReviews') && {
+          review: ownReview ? { id: 301, rating: 5, comment: 'Minha avaliação' } : null,
+        }),
+      }
       if (expireLibrary) return send(401, { message: 'Sessão inválida' })
       return list(
         privateLibrary
           ? [{ book: { ...book, id: 42, title: 'Edição privada' } }]
           : owned
-            ? [{ book }]
+            ? [entry]
             : [],
       )
     }
@@ -246,7 +253,7 @@ test('livro privado não entra no catálogo e 401 limpa identidade e biblioteca'
   await signIn(page)
   expireLibrary = true
   await page.reload()
-  await expect(page.getByRole('link', { name: 'Entrar', exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Entre para acessar seus livros' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Ver meu livro: Edição privada' })).toHaveCount(0)
 })
 
@@ -292,6 +299,8 @@ test('foto da conta aparece na avaliação própria sem duplicar a entrada públ
   await page.route('**/api/backend/users/9/avatar', (route) => route.abort())
   await page.reload()
   await expect(own.locator('.suggestion-person')).toHaveText('LA')
+  await page.goto('/perfil')
+  await expect(page.getByText('Minha avaliação', { exact: true })).toBeVisible()
 })
 test('abertura varia o catálogo por visita e mantém escolha ao navegar', async ({ page }) => {
   variedCatalog = true
@@ -363,4 +372,36 @@ test('login pelo formulário funciona quando o túnel reescreve o host', async (
   await expect(page).toHaveURL(/biblioteca/)
   await page.reload()
   await expect(page.getByRole('heading', { name: /Meus livros/ })).toBeVisible()
+})
+
+test('catálogo abre enquanto a biblioteca privada ainda carrega', async ({ page }) => {
+  owned = true
+  savedProgress = { position: 'page:3', percentage: 30, updatedAt: '2026-11-18T10:00:00Z' }
+  await signIn(page)
+  let release = () => {}
+  const blocked = new Promise<void>((resolve) => {
+    release = resolve
+  })
+  const perBook: string[] = []
+  page.on('request', (request) => {
+    if (/\/api\/backend\/library\/\d+\/(progress|review)$/.test(request.url()))
+      perBook.push(request.url())
+  })
+  await page.route('**/api/backend/library?*', async (route) => {
+    await blocked
+    await route.continue()
+  })
+  try {
+    await page.goto('/')
+    await expect(page.getByRole('heading', { name: 'Explore o catálogo' })).toBeVisible()
+  } finally {
+    release()
+  }
+  await page.getByRole('button', { name: 'Abrir menu da conta' }).click()
+  await page.getByRole('menuitem', { name: 'Meus livros' }).click()
+  await expect(page.getByRole('link', { name: 'Ver meu livro: Livro do banco' })).toBeVisible()
+  await expect(
+    page.getByRole('progressbar', { name: /Progresso de Livro do banco/ }),
+  ).toHaveAttribute('aria-valuenow', '30')
+  expect(perBook).toEqual([])
 })

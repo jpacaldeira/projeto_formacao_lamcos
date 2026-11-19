@@ -24,7 +24,8 @@ import {
   Star,
   UserRound,
 } from 'lucide-react'
-import { api, payload, beginSession } from '@/lib/api-client'
+import { listAll, api, payload, beginSession } from '@/lib/api-client'
+import type { RemoteLicense } from '@/lib/api-data'
 import { money, safeReturnTo } from '@/lib/utils'
 import { useStore } from './store-provider'
 import { BookCover } from './book-cover'
@@ -63,7 +64,7 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
             : {}),
         },
       })
-      await refreshAccount()
+      await refreshAccount(false)
       form.reset()
       notify(signup ? 'Conta criada. Bem-vindo!' : 'Você entrou na sua conta.')
       router.replace(safeReturnTo(returnTo))
@@ -239,9 +240,40 @@ function UserInitials({ name }: { name: string }) {
 
 export function Profile() {
   const router = useRouter()
-  const { state, bookById } = useStore()
+  const { state, bookById, setState } = useStore()
+  const [reviewStatus, setReviewStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [visitor] = useState(false)
   const p = state.profile
+  const { owned, userId, role } = state
+  useEffect(() => {
+    if (userId === null || role !== 'reader' || !owned.length) {
+      setReviewStatus('ready')
+      return
+    }
+    setReviewStatus('loading')
+    const controller = new AbortController()
+    void listAll<RemoteLicense>('/library?includeReviews=true', controller.signal)
+      .then((entries) => {
+        if (controller.signal.aborted) return
+        const reviews = Object.fromEntries(
+          entries.flatMap(({ book, review }) =>
+            review
+              ? [[book.id, { id: review.id, rating: review.rating, comment: review.comment ?? '' }]]
+              : [],
+          ),
+        )
+        setState((current) =>
+          controller.signal.aborted || current.userId !== userId
+            ? current
+            : { ...current, reviews },
+        )
+        setReviewStatus('ready')
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setReviewStatus('error')
+      })
+    return () => controller.abort()
+  }, [owned, role, setState, userId])
   const read = state.owned.filter((id) => state.progress[id]?.percentage === 100).length
   const book = bookById(p.favoriteBook)
   const visible = !visitor || p.isPublic
@@ -400,11 +432,17 @@ export function Profile() {
                   <h2 id="profile-reviews-title">Avaliações</h2>
                   <p>Suas impressões sobre as histórias que leu.</p>
                 </div>
-                <span>
-                  {reviews.length} {reviews.length === 1 ? 'avaliação' : 'avaliações'}
-                </span>
+                {reviewStatus === 'ready' && (
+                  <span>
+                    {reviews.length} {reviews.length === 1 ? 'avaliação' : 'avaliações'}
+                  </span>
+                )}
               </div>
-              {reviews.length ? (
+              {reviewStatus === 'loading' ? (
+                <p role="status">Carregando avaliações…</p>
+              ) : reviewStatus === 'error' ? (
+                <p role="alert">Não foi possível carregar suas avaliações.</p>
+              ) : reviews.length ? (
                 reviews.map(([id, review]) => {
                   const reviewed = bookById(Number(id))!
                   return (
@@ -509,7 +547,8 @@ const settingsSections = [
 type SettingsSection = (typeof settingsSections)[number]['id']
 
 export function Settings() {
-  const { state, setState, notify, books, bookById, authors, refreshAccount, logout } = useStore()
+  const { state, setState, notify, books, bookById, authors, refreshAccount, logout, ordersReady } =
+    useStore()
   const router = useRouter()
   const [tab, setTab] = useState<SettingsSection>('profile')
   const [draft, setDraft] = useState(state.profile)
@@ -1034,9 +1073,11 @@ export function Settings() {
                   <h3>Meus pedidos</h3>
                 </div>
                 <p>
-                  {state.orders.length
-                    ? `${state.orders.length} ${state.orders.length === 1 ? 'pedido simulado registrado' : 'pedidos simulados registrados'} na sua conta.`
-                    : 'Você ainda não fez um pedido na sua conta.'}
+                  {!ordersReady
+                    ? 'Carregando pedidos…'
+                    : state.orders.length
+                      ? `${state.orders.length} ${state.orders.length === 1 ? 'pedido simulado registrado' : 'pedidos simulados registrados'} na sua conta.`
+                      : 'Você ainda não fez um pedido na sua conta.'}
                 </p>
                 {latestOrder && (
                   <p className="restored-settings-latest-order">
