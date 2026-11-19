@@ -1,0 +1,37 @@
+import { cookies } from 'next/headers'
+import { isStaffRole, type StaffRole } from './admin-access'
+import { accessCookie, backendUrl } from './backend'
+
+export type StaffUser = { name: string; role: StaffRole }
+type Session =
+  | { status: 'staff'; user: StaffUser }
+  | { status: 'signed-out' | 'forbidden' | 'unavailable' }
+
+export async function staffSession(): Promise<Session> {
+  const access = (await cookies()).get(accessCookie)?.value
+  if (!access) return { status: 'signed-out' }
+
+  try {
+    const response = await fetch(backendUrl('/api/v1/account/profile'), {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${access}` },
+      cache: 'no-store',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10000),
+    })
+    if (response.status === 401) return { status: 'signed-out' }
+    if (response.status === 403) return { status: 'forbidden' }
+    if (!response.ok) return { status: 'unavailable' }
+
+    const raw = await response.json()
+    const profile = raw?.data ?? raw
+    if (typeof profile?.role !== 'string') return { status: 'unavailable' }
+    if (!isStaffRole(profile.role) || profile.isActive === false) return { status: 'forbidden' }
+
+    return {
+      status: 'staff',
+      user: { name: profile.fullName?.trim() || profile.email, role: profile.role },
+    }
+  } catch {
+    return { status: 'unavailable' }
+  }
+}

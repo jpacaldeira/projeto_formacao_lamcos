@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { notFound } from 'next/navigation'
 import Storefront from '@/components/storefront'
+
 export default async function Page({ params }: { params: Promise<{ route?: string[] }> }) {
   const { route = [] } = await params
   const single = [

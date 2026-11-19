@@ -1,0 +1,1180 @@
+diff --git a/apps/web/src/app/[[...route]]/page.tsx b/apps/web/src/app/[[...route]]/page.tsx
+deleted file mode 100644
+index 8245fd4..0000000
+--- a/apps/web/src/app/[[...route]]/page.tsx
++++ /dev/null
+@@ -1,30 +0,0 @@
+-import { Suspense } from 'react'
+-import { notFound } from 'next/navigation'
+-import Storefront from '@/components/storefront'
+-export default async function Page({ params }: { params: Promise<{ route?: string[] }> }) {
+-  const { route = [] } = await params
+-  const single = [
+-    'entrar',
+-    'criar-conta',
+-    'carrinho',
+-    'checkout',
+-    'pedidos',
+-    'biblioteca',
+-    'perfil',
+-    'configuracoes',
+-  ]
+-  if (
+-    route.length > 2 ||
+-    (route.length === 1 && !single.includes(route[0])) ||
+-    (route.length === 2 &&
+-      (!['livros', 'biblioteca', 'ler', 'leitores'].includes(route[0]) ||
+-        (!(route[0] === 'ler' && route[1] === 'local') &&
+-          (!/^[1-9]\d*$/.test(route[1]) || Number(route[1]) > 2147483647))))
+-  )
+-    notFound()
+-  return (
+-    <Suspense fallback={<main className="page skeleton" aria-label="Carregando Orelha" />}>
+-      <Storefront />
+-    </Suspense>
+-  )
+-}
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index 4b15c46..6b4647b 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -1,7 +1,7 @@
+ import { NextRequest, NextResponse } from 'next/server'
++import { accessCookie, backendUrl } from '@/lib/backend'
+ 
+ export const dynamic = 'force-dynamic'
+-const cookieName = 'orelha_access'
+ const publicPaths =
+   /^(auth\/(login|signup)|catalog\/(books(?:\/\d+(?:\/reviews)?)?|authors|categories)|readers\/\d+(?:\/avatar)?|media\/(authors|book-covers)\/[\w.-]+)$/
+ const privatePaths =
+@@ -46,13 +46,11 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+     if (!webRequest && !valid && !fromCodespace)
+       return NextResponse.json({ message: 'Origem da solicitação inválida.' }, { status: 403 })
+   }
+-  const token = request.cookies.get(cookieName)?.value
++  const token = request.cookies.get(accessCookie)?.value
+   if (!publicPaths.test(path) && !token)
+     return NextResponse.json({ message: 'Entre na sua conta para continuar.' }, { status: 401 })
+-  const configured = process.env.API_BASE_URL ?? 'http://127.0.0.1:3333'
+-  const base = new URL(configured)
+   const backendPath = path.startsWith('media/') ? '/uploads/' + path.slice(6) : '/api/v1/' + path
+-  const target = new URL(backendPath, base)
++  const target = backendUrl(backendPath)
+   target.search = request.nextUrl.search
+   const headers = new Headers({ Accept: request.headers.get('accept') ?? 'application/json' })
+   if (token && !path.startsWith('auth/')) headers.set('Authorization', `Bearer ${token}`)
+@@ -61,7 +59,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+     if (value) headers.set(name, value)
+   }
+   const clear = (response: NextResponse) => {
+-    response.cookies.set(cookieName, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 })
++    response.cookies.set(accessCookie, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 })
+     return response
+   }
+   try {
+@@ -97,7 +95,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+         { data: { user: result.user } },
+         { headers: { 'Cache-Control': 'no-store' } },
+       )
+-      response.cookies.set(cookieName, result.token, {
++      response.cookies.set(accessCookie, result.token, {
+         httpOnly: true,
+         sameSite: 'lax',
+         secure:
+diff --git a/apps/web/src/app/layout.tsx b/apps/web/src/app/layout.tsx
+index 0f39c49..28ba40a 100644
+--- a/apps/web/src/app/layout.tsx
++++ b/apps/web/src/app/layout.tsx
+@@ -1,5 +1,4 @@
+ import type { Metadata } from 'next'
+-import { StoreProvider } from '@/components/store-provider'
+ import './globals.css'
+ import './restored-storefront.css'
+ import './restored-commerce.css'
+@@ -15,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode })
+   return (
+     <html lang="pt-BR" className="dark" data-scroll-behavior="smooth">
+       <body className="storefront-restored">
+-        <StoreProvider>{children}</StoreProvider>
++        {children}
+       </body>
+     </html>
+   )
+diff --git a/apps/web/src/components/account.tsx b/apps/web/src/components/account.tsx
+index d855698..c70da35 100644
+--- a/apps/web/src/components/account.tsx
++++ b/apps/web/src/components/account.tsx
+@@ -25,7 +25,8 @@ import {
+   UserRound,
+ } from 'lucide-react'
+ import { listAll, api, payload, beginSession } from '@/lib/api-client'
+-import type { RemoteLicense } from '@/lib/api-data'
++import type { RemoteLicense, RemoteUser } from '@/lib/api-data'
++import { isStaffRole } from '@/lib/admin-access'
+ import { books as demoBooks } from '@/lib/books'
+ import { money, safeReturnTo } from '@/lib/utils'
+ import { useStore } from './store-provider'
+@@ -57,7 +58,7 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
+     setBusy(true)
+     setError('')
+     try {
+-      await api(signup ? '/auth/signup' : '/auth/login', {
++      const response = await api(signup ? '/auth/signup' : '/auth/login', {
+         method: 'POST',
+         json: {
+           email: String(data.get('email')).trim(),
+@@ -70,6 +71,12 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
+             : {}),
+         },
+       })
++      const { user } = payload<{ user: RemoteUser }>(response)
++      if (isStaffRole(user?.role)) {
++        form.reset()
++        window.location.replace('/admin')
++        return
++      }
+       await refreshAccount(false)
+       form.reset()
+       notify(signup ? 'Conta criada. Bem-vindo!' : 'Você entrou na sua conta.')
+diff --git a/apps/web/src/components/site-header.tsx b/apps/web/src/components/site-header.tsx
+index 2c938e3..45e7584 100644
+--- a/apps/web/src/components/site-header.tsx
++++ b/apps/web/src/components/site-header.tsx
+@@ -10,6 +10,7 @@ import {
+   BookOpen,
+   Receipt,
+   Settings,
++  LayoutDashboard,
+   LogOut,
+   Tag,
+   X,
+@@ -19,6 +20,7 @@ import { BookCover } from './book-cover'
+ import { Button } from './ui/button'
+ import { searchBooks } from '@/lib/search'
+ import { normalize } from '@/lib/utils'
++import { isStaffRole } from '@/lib/admin-access'
+ export function SiteHeader() {
+   const { state, ready, notify, books, logout } = useStore()
+   const router = useRouter()
+@@ -51,6 +53,9 @@ export function SiteHeader() {
+     normalize(c).includes(normalize(debounced)),
+   )
+   const links = [
++    ...(isStaffRole(state.role)
++      ? [{ href: '/admin', label: 'Painel administrativo', icon: LayoutDashboard }]
++      : []),
+     { href: '/perfil', label: 'Meu perfil', icon: UserRound },
+     { href: '/biblioteca', label: 'Meus livros', icon: BookOpen },
+     { href: '/pedidos', label: 'Meus pedidos', icon: Receipt },
+@@ -224,10 +229,11 @@ export function SiteHeader() {
+                     </DropdownMenu.Label>
+                     {links.map((link) => (
+                       <DropdownMenu.Item asChild key={link.href}>
+-                        <Link href={link.href}>
+-                          <link.icon size={17} />
+-                          {link.label}
+-                        </Link>
++                        {link.href === '/admin' ? (
++                          <a href={link.href}><link.icon size={17} />{link.label}</a>
++                        ) : (
++                          <Link href={link.href}><link.icon size={17} />{link.label}</Link>
++                        )}
+                       </DropdownMenu.Item>
+                     ))}
+                     <DropdownMenu.Separator className="menu-separator" />
+--- /dev/null
++++ b/apps/web/src/app/(loja)/[[...route]]/page.tsx
+@@ -0,0 +1,31 @@
++import { Suspense } from 'react'
++import { notFound } from 'next/navigation'
++import Storefront from '@/components/storefront'
++
++export default async function Page({ params }: { params: Promise<{ route?: string[] }> }) {
++  const { route = [] } = await params
++  const single = [
++    'entrar',
++    'criar-conta',
++    'carrinho',
++    'checkout',
++    'pedidos',
++    'biblioteca',
++    'perfil',
++    'configuracoes',
++  ]
++  if (
++    route.length > 2 ||
++    (route.length === 1 && !single.includes(route[0])) ||
++    (route.length === 2 &&
++      (!['livros', 'biblioteca', 'ler', 'leitores'].includes(route[0]) ||
++        (!(route[0] === 'ler' && route[1] === 'local') &&
++          (!/^[1-9]\d*$/.test(route[1]) || Number(route[1]) > 2147483647))))
++  )
++    notFound()
++  return (
++    <Suspense fallback={<main className="page skeleton" aria-label="Carregando Orelha" />}>
++      <Storefront />
++    </Suspense>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/app/(loja)/layout.tsx
+@@ -0,0 +1,5 @@
++import { StoreProvider } from '@/components/store-provider'
++
++export default function StoreLayout({ children }: { children: React.ReactNode }) {
++  return <StoreProvider>{children}</StoreProvider>
++}
+--- /dev/null
++++ b/apps/web/src/app/admin/page.tsx
+@@ -0,0 +1,39 @@
++import type { Metadata } from 'next'
++import Link from 'next/link'
++import { redirect } from 'next/navigation'
++import { AdminPanel } from '@/components/admin/admin-panel'
++import { Button } from '@/components/ui/button'
++import { staffSession } from '@/lib/staff-session'
++
++export const metadata: Metadata = { title: 'Painel administrativo' }
++
++export default async function AdminPage() {
++  const session = await staffSession()
++
++  if (session.status === 'signed-out') redirect('/entrar?voltar=%2Fadmin')
++  if (session.status === 'staff') return <AdminPanel user={session.user} />
++
++  const forbidden = session.status === 'forbidden'
++  return (
++    <main className="mx-auto grid min-h-svh max-w-xl content-center justify-items-start gap-4 px-6">
++      <Link href="/" className="inline-flex items-center gap-3 text-xl text-primary">
++        <img src="/orelha-simbolo.svg" width="36" height="35" alt="" />
++        Orelha
++      </Link>
++      <h1 className="font-serif text-primary">
++        {forbidden ? 'Acesso restrito à equipe' : 'O painel está indisponível'}
++      </h1>
++      <p className="text-muted-foreground">
++        {forbidden
++          ? 'Sua conta pode acessar a loja. Para abrir o painel, entre com uma conta da equipe.'
++          : 'Não conseguimos validar sua sessão. Tente abrir o painel novamente.'}
++      </p>
++      <div className="flex flex-wrap gap-2">
++        <Button asChild>
++          {forbidden ? <Link href="/entrar?voltar=%2Fadmin">Entrar com outra conta</Link> : <a href="/admin">Tentar novamente</a>}
++        </Button>
++        <Button variant="ghost" asChild><Link href="/">Voltar para a loja</Link></Button>
++      </div>
++    </main>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-directory.tsx
+@@ -0,0 +1,121 @@
++'use client'
++
++import { useRef, useState, type FormEvent } from 'react'
++import { Pencil, Plus, Search } from 'lucide-react'
++import { normalize } from '@/lib/utils'
++import { Button } from '@/components/ui/button'
++import { Input } from '@/components/ui/input'
++import { demoCatalog, type DirectoryEntry, type DirectoryKind } from './demo-admin'
++import styles from './admin.module.css'
++
++const directory = {
++  autores: { title: 'Autores', create: 'Novo autor', edit: 'Editar autor', notes: 'Biografia', relation: 'authorId' },
++  categorias: { title: 'Categorias', create: 'Nova categoria', edit: 'Editar categoria', notes: 'Descrição', relation: 'categoryId' },
++} as const
++
++export function AdminDirectory({ kind, entries, onSave }: {
++  kind: DirectoryKind
++  entries: DirectoryEntry[]
++  onSave: (entry: DirectoryEntry) => void
++}) {
++  const labels = directory[kind]
++  const [query, setQuery] = useState('')
++  const [editing, setEditing] = useState<DirectoryEntry | null>(null)
++  const [feedback, setFeedback] = useState('')
++  const [error, setError] = useState('')
++  const focusReturn = useRef<HTMLButtonElement>(null)
++  const results = entries
++    .filter((entry) => normalize(entry.name).includes(normalize(query)))
++    .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'))
++
++  function open(entry: DirectoryEntry, trigger: HTMLButtonElement) {
++    setError('')
++    setFeedback('')
++    focusReturn.current = trigger
++    setEditing(entry)
++  }
++
++  function close() {
++    setEditing(null)
++    focusReturn.current?.focus()
++  }
++
++  function save(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault()
++    if (!editing) return
++    const fields = new FormData(event.currentTarget)
++    const name = String(fields.get('name')).trim()
++    if (!name) {
++      setError('Informe um nome.')
++      return
++    }
++    if (entries.some((entry) => entry.id !== editing.id && normalize(entry.name) === normalize(name))) {
++      setError('Já existe um registro com esse nome.')
++      return
++    }
++    onSave({ ...editing, name, description: String(fields.get('description')).trim() })
++    setFeedback(editing.id ? 'Alteração salva na demonstração.' : 'Cadastro incluído na demonstração.')
++    close()
++    setQuery('')
++  }
++
++  return (
++    <div className="grid gap-4">
++      <div className="flex flex-wrap items-center justify-between gap-3">
++        <label className="relative w-full max-w-xs">
++          <Search className="pointer-events-none absolute top-3.5 left-3 text-muted-foreground" size={16} aria-hidden />
++          <Input
++            type="search"
++            className="pl-9 text-sm"
++            aria-label={`Buscar ${labels.title.toLocaleLowerCase('pt-BR')}`}
++            placeholder={`Buscar ${labels.title.toLocaleLowerCase('pt-BR')}`}
++            value={query}
++            onChange={(event) => setQuery(event.target.value)}
++          />
++        </label>
++        <Button type="button" onClick={(event) => open({ id: 0, name: '', description: '' }, event.currentTarget)}>
++          <Plus size={17} aria-hidden /> {labels.create}
++        </Button>
++      </div>
++      {editing && (
++        <form key={editing.id} className={`${styles.panel} grid max-w-2xl gap-4 p-5`} onSubmit={save} onInput={() => setError('')}>
++          <h2 className={styles.sectionTitle}>{editing.id ? labels.edit : labels.create}</h2>
++          <label className="grid gap-1 text-sm">
++            Nome
++            <Input autoFocus name="name" maxLength={255} defaultValue={editing.name} required />
++          </label>
++          <label className="grid gap-1 text-sm">
++            {labels.notes}
++            <textarea name="description" rows={3} defaultValue={editing.description} className="rounded-lg border border-input bg-background px-3 py-2" />
++          </label>
++          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
++          <div className="flex flex-wrap gap-2">
++            <Button type="submit">Salvar</Button>
++            <Button type="button" variant="ghost" onClick={close}>Cancelar</Button>
++          </div>
++        </form>
++      )}
++      {feedback && <p role="status" className="text-sm text-muted-foreground">{feedback}</p>}
++      <div className={`${styles.panel} ${styles.tableScroll}`}>
++        <table className={styles.table} aria-label={labels.title}>
++          <thead><tr><th scope="col">Nome</th><th scope="col" className={styles.optionalColumn}>{labels.notes}</th><th scope="col">Livros</th><th scope="col"><span className="sr-only">Ações</span></th></tr></thead>
++          <tbody>
++            {results.map((entry) => (
++              <tr key={entry.id}>
++                <td><span>{entry.name}</span>{entry.description && <span className={styles.mobileMeta}>{entry.description}</span>}</td>
++                <td className={`${styles.optionalColumn} max-w-sm break-words text-muted-foreground`}>{entry.description || '—'}</td>
++                <td className="tabular-nums">{demoCatalog.filter((book) => book[labels.relation] === entry.id).length}</td>
++                <td className="text-right">
++                  <Button variant="ghost" size="sm" aria-label={`Editar ${entry.name}`} onClick={(event) => open(entry, event.currentTarget)}>
++                    <Pencil size={15} aria-hidden /> <span className="hidden sm:inline">Editar</span>
++                  </Button>
++                </td>
++              </tr>
++            ))}
++            {!results.length && <tr><td colSpan={4} className="text-muted-foreground">Nenhum resultado para a busca.</td></tr>}
++          </tbody>
++        </table>
++      </div>
++    </div>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-overview.tsx
+@@ -0,0 +1,90 @@
++import { useId, useState } from 'react'
++import { BookOpen, CalendarDays, ChevronRight, ShoppingBag, Wallet } from 'lucide-react'
++import { money } from '@/lib/utils'
++import { demoCatalog, demoOrders, demoReviews, salesPeriods, salesTotal } from './demo-admin'
++import styles from './admin.module.css'
++
++export function AdminOverview({
++  openDrafts, openPending, openReviews, recentOrders,
++}: {
++  openDrafts: () => void
++  openPending: () => void
++  openReviews: () => void
++  recentOrders: React.ReactNode
++}) {
++  const [period, setPeriod] = useState<keyof typeof salesPeriods>('week')
++  const fill = useId()
++  const data = salesPeriods[period]
++  const total = salesTotal(data.values)
++  const height = 120
++  const width = 340
++  const points = data.values.map((value, index) => [
++    (width * index) / (data.values.length - 1),
++    height * (1 - value / 100 / data.top),
++  ])
++  const line = 'M ' + points.map(([x, y]) => `${x} ${y}`).join(' L ')
++  const followUp = [
++    { title: 'Livros em rascunho', count: `${demoCatalog.filter((book) => book.draft).length} títulos`, open: openDrafts },
++    { title: 'Pedidos pendentes', count: `${demoOrders.filter((order) => order.status === 'Pendente').length} pedido`, open: openPending },
++    { title: 'Avaliações recentes', count: `${demoReviews.length} avaliações`, open: openReviews },
++  ]
++
++  return (
++    <div className="grid gap-4">
++      <div className={styles.pageHeading}>
++        <h1>Visão geral</h1>
++        <label className={styles.select}>
++          <CalendarDays size={16} aria-hidden />
++          <select aria-label="Período dos indicadores" value={period} onChange={(event) => setPeriod(event.target.value === 'month' ? 'month' : 'week')}>
++            {Object.entries(salesPeriods).map(([key, value]) => <option key={key} value={key}>{value.name}</option>)}
++          </select>
++        </label>
++      </div>
++      <dl className={styles.metrics} aria-live="polite">
++        <div className={styles.panel}><dt><Wallet size={16} aria-hidden />Vendas simuladas</dt><dd>{money(total)}</dd></div>
++        <div className={styles.panel}><dt><ShoppingBag size={16} aria-hidden />Pedidos pagos</dt><dd>{data.paid}</dd></div>
++        <div className={styles.panel}><dt><BookOpen size={16} aria-hidden />Livros publicados</dt><dd>{demoCatalog.filter((book) => !book.draft).length}</dd></div>
++      </dl>
++      <div className={styles.overviewGrid}>
++        <section className={`${styles.panel} p-4 sm:p-5`} aria-label="Vendas no período">
++          <div className="flex flex-wrap items-baseline justify-between gap-2">
++            <h2 className={styles.sectionTitle}>Vendas no período</h2>
++            <span className="text-xs text-muted-foreground">{data.unit}</span>
++          </div>
++          <div className={styles.chart}>
++            <div className={styles.scale} aria-hidden>
++              <span>{data.top.toLocaleString('pt-BR')}</span><span>{data.top / 2}</span><span>0</span>
++            </div>
++            <div className={styles.plot}>
++              <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" role="img" aria-label={`${money(total)} em ${data.paid} pedidos pagos`}>
++                <defs>
++                  <linearGradient id={fill} x1="0" y1="0" x2="0" y2="100%">
++                    <stop offset="0%" stopColor="currentColor" stopOpacity=".3" />
++                    <stop offset="100%" stopColor="currentColor" stopOpacity=".04" />
++                  </linearGradient>
++                </defs>
++                <path d={`${line} L ${width} ${height} L 0 ${height} Z`} fill={`url(#${fill})`} />
++                <path d={line} fill="none" stroke="currentColor" strokeWidth="2" vectorEffect="non-scaling-stroke" />
++              </svg>
++            </div>
++            <div className={styles.dates} aria-hidden>{data.dates.map((date) => <span key={date}>{date}</span>)}</div>
++          </div>
++        </section>
++        <section className={`${styles.panel} p-4 sm:p-5`}>
++          <h2 className={styles.sectionTitle}>Para acompanhar</h2>
++          <ul className={styles.queue}>
++            {followUp.map((item) => (
++              <li key={item.title}>
++                <button type="button" onClick={item.open}>
++                  <span><strong>{item.title}</strong><small>{item.count}</small></span>
++                  <ChevronRight size={17} aria-hidden />
++                </button>
++              </li>
++            ))}
++          </ul>
++        </section>
++      </div>
++      {recentOrders}
++    </div>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -0,0 +1,135 @@
++'use client'
++
++import { useEffect, useState } from 'react'
++import { ArrowUpRight, BarChart3, BookOpen, LayoutDashboard, LogOut, MessageSquare, PenLine, ShoppingBag, Tags, Users } from 'lucide-react'
++import { Button } from '@/components/ui/button'
++import { adminAccess, type AdminSection } from '@/lib/admin-access'
++import { api, ApiError } from '@/lib/api-client'
++import type { StaffUser } from '@/lib/staff-session'
++import { AdminDirectory } from './admin-directory'
++import { AdminOverview } from './admin-overview'
++import { AdminCatalog, AdminOrders, AdminReports, AdminReviews, AdminUsers } from './admin-records'
++import { demoAuthors, demoCategories, type DirectoryEntry, type DirectoryKind } from './demo-admin'
++import styles from './admin.module.css'
++
++const navigation = {
++  'visao-geral': { name: 'Visão geral', icon: LayoutDashboard },
++  livros: { name: 'Livros', icon: BookOpen },
++  autores: { name: 'Autores', icon: PenLine },
++  categorias: { name: 'Categorias', icon: Tags },
++  pedidos: { name: 'Pedidos', icon: ShoppingBag },
++  usuarios: { name: 'Usuários', icon: Users },
++  avaliacoes: { name: 'Avaliações', icon: MessageSquare },
++  relatorios: { name: 'Relatórios', icon: BarChart3 },
++} satisfies Record<AdminSection, { name: string; icon: typeof BookOpen }>
++
++const roleNames = { admin: 'Administração', editor: 'Edição', support: 'Atendimento' }
++
++export function AdminPanel({ user }: { user: StaffUser }) {
++  const sections: readonly AdminSection[] = adminAccess[user.role]
++  const [section, setSection] = useState<AdminSection>(sections[0])
++  const [shortcut, setShortcut] = useState(false)
++  const [directories, setDirectories] = useState({ autores: demoAuthors, categorias: demoCategories })
++  const [signingOut, setSigningOut] = useState(false)
++  const [error, setError] = useState('')
++  const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
++
++  useEffect(() => {
++    // Restore session checks when the browser returns to a cached document.
++    const recheck = (event: PageTransitionEvent) => {
++      if (event.persisted) window.location.reload()
++    }
++    window.addEventListener('pageshow', recheck)
++    return () => window.removeEventListener('pageshow', recheck)
++  }, [])
++
++  function open(next: AdminSection, filtered = false) {
++    if (!sections.includes(next)) return
++    setSection(next)
++    setShortcut(filtered)
++  }
++
++  function save(kind: DirectoryKind, entry: DirectoryEntry) {
++    setDirectories((previous) => {
++      const entries = previous[kind]
++      const updated = entry.id
++        ? entries.map((item) => item.id === entry.id ? entry : item)
++        : [...entries, { ...entry, id: Math.max(0, ...entries.map((item) => item.id)) + 1 }]
++      return { ...previous, [kind]: updated }
++    })
++  }
++
++  async function signOut() {
++    setSigningOut(true)
++    setError('')
++    try {
++      await api('/account/logout', { method: 'POST' })
++    } catch (error) {
++      if (!(error instanceof ApiError && error.status === 401)) {
++        setError('Não foi possível sair da conta. Tente novamente.')
++        setSigningOut(false)
++        return
++      }
++    }
++    window.location.replace('/entrar')
++  }
++
++  function content() {
++    switch (section) {
++      case 'visao-geral':
++        return <AdminOverview openDrafts={() => open('livros', true)} openPending={() => open('pedidos', true)}
++          openReviews={() => open('avaliacoes')} recentOrders={<AdminOrders recent={() => open('pedidos')} />} />
++      case 'livros':
++        return <AdminCatalog key={String(shortcut)} authors={directories.autores} categories={directories.categorias} showDrafts={shortcut} />
++      case 'autores':
++      case 'categorias':
++        return <AdminDirectory key={section} kind={section} entries={directories[section]} onSave={(entry) => save(section, entry)} />
++      case 'pedidos':
++        return <AdminOrders key={String(shortcut)} showPending={shortcut} />
++      case 'usuarios':
++        return <AdminUsers />
++      case 'avaliacoes':
++        return <AdminReviews />
++      case 'relatorios':
++        return <AdminReports />
++    }
++  }
++
++  return (
++    <div className={styles.shell}>
++      <aside className={styles.sidebar}>
++        <a href="/" className={styles.brand} aria-label="Orelha, voltar para a loja">
++          <img src="/orelha-simbolo.svg" width="30" height="29" alt="" />
++          <span>Orelha</span>
++        </a>
++        <nav className={styles.navigation} aria-label="Administração">
++          {sections.map((tab) => {
++            const { icon: Icon, name } = navigation[tab]
++            return <button type="button" key={tab} aria-current={section === tab ? 'page' : undefined} onClick={() => open(tab)}>
++              <Icon size={17} aria-hidden />{name}
++            </button>
++          })}
++        </nav>
++        <div className={styles.sidebarFooter}>
++          <div className={styles.identity}>
++            <span aria-hidden>{initials}</span>
++            <div><strong>{user.name}</strong><small>{roleNames[user.role]}</small></div>
++          </div>
++          <Button type="button" variant="ghost" size="sm" onClick={signOut} disabled={signingOut}>
++            <LogOut size={16} aria-hidden />{signingOut ? 'Saindo…' : 'Sair'}
++          </Button>
++          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
++        </div>
++      </aside>
++      <main id="main" className={styles.main}>
++        <div className={styles.toolbar}>
++          <span className="text-sm text-muted-foreground">Modo demonstração</span>
++          <a className={styles.textAction} href="/">Ver loja <ArrowUpRight size={15} aria-hidden /></a>
++        </div>
++        {section !== 'visao-geral' && <div className={styles.pageHeading}><h1>{navigation[section].name}</h1></div>}
++        {content()}
++        <p className={styles.note}>Dados fictícios. As alterações da demonstração são descartadas ao sair ou recarregar.</p>
++      </main>
++    </div>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-records.tsx
+@@ -0,0 +1,151 @@
++import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
++import { Button } from '@/components/ui/button'
++import { money } from '@/lib/utils'
++import { demoCatalog, demoOrders, demoReviews, demoUsers, salesPeriods, salesTotal, type DirectoryEntry } from './demo-admin'
++import styles from './admin.module.css'
++
++type Column = { label: string; optional?: boolean; numeric?: boolean }
++type RecordDetail = { title: string; fields: [string, string][] }
++
++function RecordsTable({ label, columns, rows }: { label: string; columns: Column[]; rows: ReactNode[][] }) {
++  const cellClass = (column: Column) => column.optional ? styles.optionalColumn : column.numeric ? styles.numeric : undefined
++  return (
++    <div className={styles.tableScroll}>
++      <table className={styles.table} aria-label={label}>
++        <thead><tr>{columns.map((column) => <th scope="col" key={column.label} className={cellClass(column)}>{column.label}</th>)}</tr></thead>
++        <tbody>{rows.map((row, index) => (
++          <tr key={index}>
++            {row.map((cell, column) => (
++              <td key={columns[column].label} className={cellClass(columns[column])}>
++                {cell}
++                {column === 0 && columns.map(({ label, optional }, other) => optional && (
++                  <span className={styles.mobileMeta} key={label}><span className="sr-only">{label} </span>{row[other]}</span>
++                ))}
++              </td>
++            ))}
++          </tr>
++        ))}</tbody>
++      </table>
++    </div>
++  )
++}
++
++const statusTones: Record<string, string> = {
++  Pago: styles.success, Publicado: styles.success, Ativo: styles.success, Visível: styles.success,
++  Pendente: styles.pending, Rascunho: styles.pending, Inativo: styles.inactive, Estornado: styles.inactive,
++}
++
++function Status({ value }: { value: string }) {
++  return <span className={`${styles.status} ${statusTones[value]}`}>{value}</span>
++}
++
++export function AdminCatalog({ authors, categories, showDrafts }: {
++  authors: DirectoryEntry[]
++  categories: DirectoryEntry[]
++  showDrafts: boolean
++}) {
++  const [filter, setFilter] = useState(showDrafts ? 'draft' : 'all')
++  const rows = demoCatalog
++    .filter((book) => filter === 'all' || book.draft)
++    .map((book) => [
++      book.title,
++      authors.find(({ id }) => id === book.authorId)?.name,
++      categories.find(({ id }) => id === book.categoryId)?.name,
++      money(book.price),
++      <Status value={book.draft ? 'Rascunho' : 'Publicado'} />,
++    ])
++  return (
++    <div className="grid gap-4">
++      <label className={`${styles.select} justify-self-start`}>
++        <select aria-label="Filtrar livros por status" value={filter} onChange={(event) => setFilter(event.target.value)}>
++          <option value="all">Todos os livros</option><option value="draft">Rascunhos</option>
++        </select>
++      </label>
++      <div className={styles.panel}>
++        <RecordsTable label="Livros" columns={[{ label: 'Livro' }, { label: 'Autor' }, { label: 'Categoria', optional: true }, { label: 'Preço', numeric: true }, { label: 'Status' }]} rows={rows} />
++      </div>
++    </div>
++  )
++}
++
++export function AdminOrders({ recent, showPending }: { recent?: () => void; showPending?: boolean }) {
++  const [filter, setFilter] = useState(showPending ? 'Pendente' : '')
++  const [detail, setDetail] = useState<RecordDetail>()
++  const dialog = useRef<HTMLDialogElement>(null)
++  const orders = recent ? demoOrders.slice(0, 3) : demoOrders.filter((order) => !filter || order.status === filter)
++  useLayoutEffect(() => {
++    if (detail) dialog.current?.showModal()
++  }, [detail])
++
++  function show(order: (typeof demoOrders)[number]) {
++    setDetail({
++      title: `Pedido #${order.id}`,
++      fields: [['Leitor', order.name], ['Data', order.date], ['Livros', order.books], ['Pagamento simulado', order.payment], ['Total', money(order.amount)], ['Status', order.status]],
++    })
++  }
++  return (
++    <div className="grid gap-4">
++      {!recent && (
++        <label className={`${styles.select} justify-self-start`}>
++          <select aria-label="Filtrar pedidos por status" value={filter} onChange={(event) => setFilter(event.target.value)}>
++            <option value="">Todos os pedidos</option>
++            <option>Pago</option><option>Pendente</option><option>Estornado</option>
++          </select>
++        </label>
++      )}
++      <section className={styles.panel} aria-label={recent ? 'Pedidos recentes' : 'Lista de pedidos'}>
++        {recent && (
++          <div className={styles.tableHeading}>
++            <h2 className={styles.sectionTitle}>Pedidos recentes</h2>
++            <button className={styles.textAction} type="button" onClick={recent}>Ver pedidos</button>
++          </div>
++        )}
++        <RecordsTable
++          label={recent ? 'Pedidos recentes' : 'Pedidos'}
++          columns={[{ label: 'Pedido' }, { label: 'Leitor' }, { label: 'Data', optional: true }, { label: 'Total', numeric: true }, { label: 'Status' }]}
++          rows={orders.map((order) => [
++            <button className={styles.textAction} type="button" onClick={() => show(order)}>#{order.id}</button>,
++            order.name, order.date, money(order.amount), <Status value={order.status} />,
++          ])}
++        />
++      </section>
++      <dialog ref={dialog} className={styles.dialog} aria-labelledby="admin-order-detail">
++        <div className="flex flex-wrap items-center justify-between gap-2">
++          <h2 id="admin-order-detail" className={styles.sectionTitle}>{detail?.title}</h2>
++          <Button type="button" variant="ghost" onClick={() => dialog.current?.close()}>Fechar</Button>
++        </div>
++        <dl className={styles.fields}>{detail?.fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
++      </dialog>
++    </div>
++  )
++}
++
++export function AdminUsers() {
++  return (
++    <div className={styles.panel}>
++      <RecordsTable label="Usuários" columns={[{ label: 'Nome' }, { label: 'E-mail', optional: true }, { label: 'Função' }, { label: 'Status' }]}
++        rows={demoUsers.map((user) => [user.name, user.email, user.role, <Status value={user.status} />])} />
++    </div>
++  )
++}
++
++export function AdminReviews() {
++  return (
++    <div className={styles.panel}>
++      <RecordsTable label="Avaliações" columns={[{ label: 'Livro e comentário' }, { label: 'Leitor', optional: true }, { label: 'Nota' }, { label: 'Status' }]}
++        rows={demoReviews.map((review) => [
++          <div><div>{review.book}</div><div className="text-xs text-muted-foreground">{review.comment}</div></div>,
++          review.reader, review.rating, <Status value="Visível" />,
++        ])} />
++    </div>
++  )
++}
++
++export function AdminReports() {
++  return (
++    <div className={styles.panel}>
++      <RecordsTable label="Relatório de vendas simuladas" columns={[{ label: 'Período' }, { label: 'Pedidos pagos', numeric: true }, { label: 'Vendas simuladas', numeric: true }]}
++        rows={Object.values(salesPeriods).map((period) => [period.name, period.paid, money(salesTotal(period.values))])} />
++    </div>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin.module.css
+@@ -0,0 +1,265 @@
++.shell {
++  display: grid;
++  grid-template-columns: 218px minmax(0, 1fr);
++  align-items: start;
++  min-height: 100svh;
++  background: var(--background);
++  --admin-sidebar: #20202e;
++  --admin-line: #acbce1;
++  --admin-success: #b5d7c1;
++}
++
++.sidebar {
++  display: flex;
++  flex-direction: column;
++  position: sticky;
++  top: 0;
++  min-height: 100svh;
++  padding: 24px 14px 16px;
++  background: var(--admin-sidebar);
++  border-right: 1px solid var(--border);
++}
++
++.brand {
++  display: flex;
++  align-items: center;
++  gap: 11px;
++  width: fit-content;
++  margin: 0 10px 25px;
++  color: var(--primary);
++  font-size: 25px;
++  letter-spacing: -.035em;
++  line-height: 1.2;
++}
++
++.navigation { display: grid; gap: 3px; }
++
++.navigation button {
++  display: flex;
++  align-items: center;
++  gap: 11px;
++  min-height: 43px;
++  padding: 8px 11px;
++  color: var(--muted-foreground);
++  border: 1px solid transparent;
++  border-radius: 9px;
++  text-align: left;
++  font-size: 14px;
++  transition: background-color 160ms, color 160ms;
++}
++
++.navigation button:hover { color: var(--primary); background: var(--card); }
++.navigation button[aria-current='page'] {
++  color: var(--primary);
++  background: var(--secondary);
++  border-color: var(--border);
++}
++
++.sidebarFooter {
++  margin-top: auto;
++  padding-top: 22px;
++  display: grid;
++  gap: 6px;
++}
++
++.sidebarFooter > button { justify-self: start; }
++
++.identity {
++  display: flex;
++  align-items: center;
++  gap: 9px;
++  border-top: 1px solid var(--border);
++  padding: 14px 8px 0;
++  min-width: 0;
++}
++
++.identity > span {
++  display: grid;
++  flex: none;
++  place-items: center;
++  width: 35px;
++  height: 35px;
++  border-radius: 50%;
++  background: var(--accent);
++  color: var(--primary);
++  font: 15px Georgia, serif;
++}
++
++.identity strong, .identity small { display: block; overflow-wrap: anywhere; }
++.identity strong { font-size: 14px; font-weight: 500; }
++.identity small { color: var(--muted-foreground); font-size: 12px; }
++
++.main {
++  min-width: 0;
++  width: min(100%, 1340px);
++  margin-inline: auto;
++  padding: 21px 28px 28px;
++}
++
++.toolbar, .pageHeading, .tableHeading {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: 10px 16px;
++}
++
++.toolbar { margin-bottom: 14px; }
++.pageHeading { margin-bottom: 17px; }
++.pageHeading h1 {
++  color: var(--primary);
++  font: 400 40px/1.1 Georgia, serif;
++  letter-spacing: -.035em;
++}
++
++.select {
++  display: inline-flex;
++  align-items: center;
++  gap: 8px;
++  min-height: 42px;
++  padding: 0 10px;
++  border: 1px solid var(--border);
++  border-radius: 8px;
++  color: var(--foreground);
++  background: var(--card);
++  font-size: 14px;
++}
++.select select { min-height: 40px; padding: 7px 0; border: 0; color: inherit; background: transparent; }
++.select option { background: var(--card); }
++
++.panel {
++  min-width: 0;
++  border: 1px solid var(--border);
++  border-radius: 12px;
++  background: var(--card);
++}
++
++.sectionTitle { color: var(--primary); font-size: 16px; font-weight: 600; }
++.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin: 0; }
++.metrics > div { padding: 14px 17px; }
++.metrics dt { display: flex; align-items: center; gap: 7px; color: var(--muted-foreground); font-size: 13px; }
++.metrics dd {
++  margin: 5px 0 0;
++  color: var(--primary);
++  font: 400 28px/1.15 Georgia, serif;
++  font-variant-numeric: tabular-nums;
++}
++
++.overviewGrid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 15px; }
++.chart {
++  display: grid;
++  grid-template-columns: max-content minmax(0, 1fr);
++  grid-template-rows: 128px auto;
++  gap: 8px 10px;
++  margin-top: 22px;
++}
++.scale, .dates { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
++.scale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; margin-block: -8px; }
++.dates { grid-column: 2; display: flex; justify-content: space-between; gap: 3px; }
++.plot {
++  position: relative;
++  color: var(--admin-line);
++  background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 50%);
++  border-bottom: 1px solid var(--border);
++}
++.plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
++
++.queue { padding: 0; margin: 8px 0 0; list-style: none; }
++.queue li + li { border-top: 1px solid var(--border); }
++.queue button {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++  width: 100%;
++  padding-block: 9px;
++  text-align: left;
++  font-size: 14px;
++}
++.queue button:hover { color: var(--primary); }
++.queue small { display: block; color: var(--muted-foreground); font-size: 12px; }
++
++.tableHeading { padding: 12px 16px; border-bottom: 1px solid var(--border); }
++.tableScroll { overflow-x: auto; }
++.table { width: 100%; border-collapse: collapse; color: var(--foreground); font-size: 14px; }
++.table th, .table td { padding: 10px 13px; text-align: left; overflow-wrap: anywhere; vertical-align: middle; }
++.table th { color: var(--muted-foreground); font-weight: 500; }
++.table tbody tr { border-top: 1px solid var(--border); }
++.mobileMeta { display: none; }
++.table tr > :first-child { padding-left: 16px; }
++.table tr > :last-child { padding-right: 16px; }
++.table .numeric { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
++.textAction {
++  display: inline-flex;
++  align-items: center;
++  gap: 5px;
++  min-height: 30px;
++  color: var(--primary);
++  font-size: 14px;
++}
++.textAction:hover { text-decoration: underline; }
++.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
++.status::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
++.success { color: var(--admin-success); }
++.pending { color: var(--primary); }
++.inactive { color: var(--destructive); }
++
++.dialog {
++  position: fixed;
++  inset: 0;
++  width: min(450px, calc(100% - 28px));
++  max-height: calc(100svh - 28px);
++  margin: auto;
++  padding: 20px;
++  border-radius: 12px;
++  border: 1px solid var(--border);
++  background: var(--card);
++  color: var(--foreground);
++}
++.dialog::backdrop { background: rgb(12 12 19 / 74%); }
++.fields { margin: 12px 0 0; font-size: 14px; }
++.fields div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--border); }
++.fields dt { color: var(--muted-foreground); }
++.fields dd { text-align: right; margin: 0; }
++.note { margin-top: 18px; color: var(--muted-foreground); font-size: 12px; }
++
++@media (max-width: 950px) {
++  .shell { grid-template-columns: 170px minmax(0, 1fr); }
++  .main { padding-inline: 21px; }
++}
++
++@media (max-width: 760px) {
++  .shell { grid-template-columns: minmax(0, 1fr); }
++  .sidebar { position: static; min-height: 0; padding: 15px; border-right: 0; border-bottom: 1px solid var(--border); }
++  .brand { margin: 0 0 13px; }
++  .navigation { grid-template-columns: repeat(4, minmax(0, 1fr)); }
++  .navigation button { justify-content: center; }
++  .sidebarFooter { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 12px; }
++  .identity { border-top: 0; padding: 0; }
++}
++
++@media (max-width: 545px) {
++  .main { padding: 14px; }
++  .overviewGrid { grid-template-columns: minmax(0, 1fr); }
++  .pageHeading h1 { font-size: 32px; }
++  .metrics { gap: 6px; }
++  .metrics > div { padding: 9px 7px; }
++  .metrics dt { font-size: 11px; }
++  .metrics dt svg { display: none; }
++  .metrics dd { font-size: 18px; }
++  .navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
++  .navigation button { padding: 6px 3px; gap: 5px; font-size: 12px; }
++  .navigation svg { width: 14px; height: 14px; }
++  .table { font-size: 12px; }
++  .table .optionalColumn { display: none; }
++  .mobileMeta { display: block; margin-top: 2px; color: var(--muted-foreground); font-size: 12px; }
++  .table th, .table td { padding: 8px 5px; }
++  .table tr > :first-child { padding-left: 8px; }
++  .table tr > :last-child { padding-right: 8px; }
++  .table .numeric { white-space: normal; }
++  .status { font-size: 12px; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .navigation button { transition: none; }
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/demo-admin.ts
+@@ -0,0 +1,69 @@
++import { books } from '@/lib/books'
++
++export type DirectoryEntry = { id: number; name: string; description: string }
++export type DirectoryKind = 'autores' | 'categorias'
++
++function entries(names: string[], descriptions: Record<string, string>): DirectoryEntry[] {
++  return [...new Set(names)].map((name, index) => ({
++    id: index + 1,
++    name,
++    description: descriptions[name] ?? '',
++  }))
++}
++
++export const demoAuthors = entries(books.map((book) => book.author), {
++  'Marina Costa': 'Escreve sobre memória, família e cidades à beira-mar.',
++  'André Lima': 'Autor de romances e histórias de mistério.',
++  'Lia Martins': 'Escreve fantasia, com cidades imaginárias e bibliotecas no centro das histórias.',
++  'Clara Nunes': 'Escreve contos e romances sobre as pequenas mudanças do cotidiano.',
++  'Rafael Dias': 'Autor de contos e narrativas sobre viagens e reencontros.',
++})
++export const demoCategories = entries(books.map((book) => book.category), {
++  Romance: 'Narrativas longas centradas em personagens e suas relações.',
++  Fantasia: 'Histórias com magia, mundos imaginários e acontecimentos sobrenaturais.',
++  Contos: 'Narrativas curtas, reunidas em coletâneas ou publicadas individualmente.',
++  Mistério: 'Histórias que giram em torno de um enigma.',
++  Literatura: 'Ficção literária e obras de interesse geral.',
++  Suspense: 'Histórias que criam tensão em torno de uma ameaça ou descoberta.',
++})
++
++export const demoCatalog = books.map((book) => ({
++  ...book,
++  authorId: demoAuthors.find((entry) => entry.name === book.author)!.id,
++  categoryId: demoCategories.find((entry) => entry.name === book.category)!.id,
++  draft: ['As formas do tempo', 'Um lugar no horizonte'].includes(book.title),
++}))
++
++export const demoOrders = [
++  { id: 1058, name: 'Clara Alves', date: '19 nov.', amount: 3490, status: 'Pago', books: 'O jardim das horas', payment: 'Pix' },
++  { id: 1057, name: 'Rafael Lima', date: '19 nov.', amount: 8180, status: 'Pendente', books: 'A cidade que dormia, Depois da última estação', payment: 'Cartão · 3 parcelas' },
++  { id: 1056, name: 'Beatriz Nunes', date: '18 nov.', amount: 3990, status: 'Pago', books: 'A biblioteca dos ventos', payment: 'Cartão' },
++  { id: 1055, name: 'Lucas Costa', date: '18 nov.', amount: 4190, status: 'Estornado', books: 'A última luz da casa', payment: 'Pix' },
++]
++
++export const demoUsers = [
++  { name: 'Clara Alves', email: 'clara@example.test', role: 'Leitora', status: 'Ativo' },
++  { name: 'Rafael Lima', email: 'rafael@example.test', role: 'Leitor', status: 'Ativo' },
++  { name: 'Beatriz Nunes', email: 'beatriz@example.test', role: 'Leitora', status: 'Ativo' },
++  { name: 'Lucas Costa', email: 'lucas@example.test', role: 'Leitor', status: 'Inativo' },
++]
++
++export const demoReviews = [
++  { reader: 'Clara Alves', book: 'O jardim das horas', rating: '5 de 5', comment: 'Gostei de como a história vai mudando a cada estação.' },
++  { reader: 'Beatriz Nunes', book: 'A cidade que dormia', rating: '4 de 5', comment: 'A cidade foi minha parte favorita do livro.' },
++]
++
++export const salesPeriods = {
++  week: {
++    name: 'Últimos 7 dias', dates: ['13', '15', '17', '19 nov.'], unit: 'R$ por dia',
++    values: [6280, 9670, 7630, 14560, 11440, 19410, 15270], top: 240, paid: 19,
++  },
++  month: {
++    name: 'Últimos 30 dias', dates: ['22 out.', '29 out.', '5 nov.', '12 nov.', '19 nov.'], unit: 'R$ por semana',
++    values: [28850, 53740, 41280, 62160, 84260], top: 1000, paid: 61,
++  },
++}
++
++export function salesTotal(values: number[]) {
++  return values.reduce((amount, value) => amount + value, 0)
++}
+--- /dev/null
++++ b/apps/web/src/lib/admin-access.ts
+@@ -0,0 +1,12 @@
++export const adminAccess = {
++  admin: ['visao-geral', 'livros', 'autores', 'categorias', 'pedidos', 'usuarios', 'avaliacoes', 'relatorios'],
++  editor: ['livros', 'autores', 'categorias'],
++  support: ['pedidos', 'avaliacoes'],
++} as const
++
++export type StaffRole = keyof typeof adminAccess
++export type AdminSection = (typeof adminAccess)[StaffRole][number]
++
++export function isStaffRole(role: unknown): role is StaffRole {
++  return typeof role === 'string' && Object.hasOwn(adminAccess, role)
++}
+--- /dev/null
++++ b/apps/web/src/lib/backend.ts
+@@ -0,0 +1,5 @@
++export const accessCookie = 'orelha_access'
++
++export function backendUrl(path: string) {
++  return new URL(path, process.env.API_BASE_URL ?? 'http://127.0.0.1:3333')
++}
+--- /dev/null
++++ b/apps/web/src/lib/staff-session.ts
+@@ -0,0 +1,37 @@
++import { cookies } from 'next/headers'
++import { isStaffRole, type StaffRole } from './admin-access'
++import { accessCookie, backendUrl } from './backend'
++
++export type StaffUser = { name: string; role: StaffRole }
++type Session =
++  | { status: 'staff'; user: StaffUser }
++  | { status: 'signed-out' | 'forbidden' | 'unavailable' }
++
++export async function staffSession(): Promise<Session> {
++  const access = (await cookies()).get(accessCookie)?.value
++  if (!access) return { status: 'signed-out' }
++
++  try {
++    const response = await fetch(backendUrl('/api/v1/account/profile'), {
++      headers: { Accept: 'application/json', Authorization: `Bearer ${access}` },
++      cache: 'no-store',
++      redirect: 'manual',
++      signal: AbortSignal.timeout(10000),
++    })
++    if (response.status === 401) return { status: 'signed-out' }
++    if (response.status === 403) return { status: 'forbidden' }
++    if (!response.ok) return { status: 'unavailable' }
++
++    const raw = await response.json()
++    const profile = raw?.data ?? raw
++    if (typeof profile?.role !== 'string') return { status: 'unavailable' }
++    if (!isStaffRole(profile.role) || profile.isActive === false) return { status: 'forbidden' }
++
++    return {
++      status: 'staff',
++      user: { name: profile.fullName?.trim() || profile.email, role: profile.role },
++    }
++  } catch {
++    return { status: 'unavailable' }
++  }
++}

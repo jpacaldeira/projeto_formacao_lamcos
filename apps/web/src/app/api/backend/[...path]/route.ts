@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
+import { accessCookie, backendUrl } from '@/lib/backend'
 
 export const dynamic = 'force-dynamic'
-const cookieName = 'orelha_access'
 const publicPaths =
   /^(auth\/(login|signup)|catalog\/(books(?:\/\d+(?:\/reviews)?)?|authors|categories)|readers\/\d+(?:\/avatar)?|media\/(authors|book-covers)\/[\w.-]+)$/
 const privatePaths =
@@ -46,13 +46,11 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     if (!webRequest && !valid && !fromCodespace)
       return NextResponse.json({ message: 'Origem da solicitação inválida.' }, { status: 403 })
   }
-  const token = request.cookies.get(cookieName)?.value
+  const token = request.cookies.get(accessCookie)?.value
   if (!publicPaths.test(path) && !token)
     return NextResponse.json({ message: 'Entre na sua conta para continuar.' }, { status: 401 })
-  const configured = process.env.API_BASE_URL ?? 'http://127.0.0.1:3333'
-  const base = new URL(configured)
   const backendPath = path.startsWith('media/') ? '/uploads/' + path.slice(6) : '/api/v1/' + path
-  const target = new URL(backendPath, base)
+  const target = backendUrl(backendPath)
   target.search = request.nextUrl.search
   const headers = new Headers({ Accept: request.headers.get('accept') ?? 'application/json' })
   if (token && !path.startsWith('auth/')) headers.set('Authorization', `Bearer ${token}`)
@@ -61,7 +59,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     if (value) headers.set(name, value)
   }
   const clear = (response: NextResponse) => {
-    response.cookies.set(cookieName, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 })
+    response.cookies.set(accessCookie, '', { httpOnly: true, sameSite: 'lax', path: '/', maxAge: 0 })
     return response
   }
   try {
@@ -97,7 +95,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
         { data: { user: result.user } },
         { headers: { 'Cache-Control': 'no-store' } },
       )
-      response.cookies.set(cookieName, result.token, {
+      response.cookies.set(accessCookie, result.token, {
         httpOnly: true,
         sameSite: 'lax',
         secure:

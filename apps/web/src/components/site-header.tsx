@@ -10,6 +10,7 @@ import {
   BookOpen,
   Receipt,
   Settings,
+  LayoutDashboard,
   LogOut,
   Tag,
   X,
@@ -19,6 +20,7 @@ import { BookCover } from './book-cover'
 import { Button } from './ui/button'
 import { searchBooks } from '@/lib/search'
 import { normalize } from '@/lib/utils'
+import { isStaffRole } from '@/lib/admin-access'
 export function SiteHeader() {
   const { state, ready, notify, books, logout } = useStore()
   const router = useRouter()
@@ -51,6 +53,9 @@ export function SiteHeader() {
     normalize(c).includes(normalize(debounced)),
   )
   const links = [
+    ...(isStaffRole(state.role)
+      ? [{ href: '/admin', label: 'Painel administrativo', icon: LayoutDashboard }]
+      : []),
     { href: '/perfil', label: 'Meu perfil', icon: UserRound },
     { href: '/biblioteca', label: 'Meus livros', icon: BookOpen },
     { href: '/pedidos', label: 'Meus pedidos', icon: Receipt },
@@ -224,10 +229,11 @@ export function SiteHeader() {
                     </DropdownMenu.Label>
                     {links.map((link) => (
                       <DropdownMenu.Item asChild key={link.href}>
-                        <Link href={link.href}>
-                          <link.icon size={17} />
-                          {link.label}
-                        </Link>
+                        {link.href === '/admin' ? (
+                          <a href={link.href}><link.icon size={17} />{link.label}</a>
+                        ) : (
+                          <Link href={link.href}><link.icon size={17} />{link.label}</Link>
+                        )}
                       </DropdownMenu.Item>
                     ))}
                     <DropdownMenu.Separator className="menu-separator" />

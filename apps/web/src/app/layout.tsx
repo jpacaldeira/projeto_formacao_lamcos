@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { StoreProvider } from '@/components/store-provider'
 import './globals.css'
 import './restored-storefront.css'
 import './restored-commerce.css'
@@ -15,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" className="dark" data-scroll-behavior="smooth">
       <body className="storefront-restored">
-        <StoreProvider>{children}</StoreProvider>
+        {children}
       </body>
     </html>
   )

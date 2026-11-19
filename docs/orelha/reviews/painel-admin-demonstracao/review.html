@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — painel-admin-demonstracao</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: painel-admin-demonstracao</h1>
+<p>Base <code>b0bd6bd24f6f</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-19T18:46:54Z">2026-11-19T18:46:54Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>17</div><div class="card"><b>Grafo base</b><br>1283 nós · 3007 relações</div><div class="card"><b>Grafo atual</b><br>1341 nós · 3190 relações</div><div class="card"><b>Delta estrutural</b><br>60 new nodes, 192 new edges, 2 nodes removed, 9 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>adicionado</td><td><code>apps/web/src/app/(loja)/[[...route]]/page.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/app/(loja)/layout.tsx</code></td></tr>
+<tr><td>removido</td><td><code>apps/web/src/app/[[...route]]/page.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/app/admin/page.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/api/backend/[...path]/route.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/layout.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/account.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-directory.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-overview.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-panel.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-records.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin.module.css</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/demo-admin.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/site-header.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/lib/admin-access.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/lib/backend.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/lib/staff-session.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/[[...route]]/page.tsx b/apps/web/src/app/[[...route]]/page.tsx
+deleted file mode 100644
+index 8245fd4..0000000
+--- a/apps/web/src/app/[[...route]]/page.tsx
++++ /dev/null
+@@ -1,30 +0,0 @@
+-import { Suspense } from &#x27;react&#x27;
+-import { notFound } from &#x27;next/navigation&#x27;
+-import Storefront from &#x27;@/components/storefront&#x27;
+-export default async function Page({ params }: { params: Promise&lt;{ route?: string[] }&gt; }) {
+-  const { route = [] } = await params
+-  const single = [
+-    &#x27;entrar&#x27;,
+-    &#x27;criar-conta&#x27;,
+-    &#x27;carrinho&#x27;,
+-    &#x27;checkout&#x27;,
+-    &#x27;pedidos&#x27;,
+-    &#x27;biblioteca&#x27;,
+-    &#x27;perfil&#x27;,
+-    &#x27;configuracoes&#x27;,
+-  ]
+-  if (
+-    route.length &gt; 2 ||
+-    (route.length === 1 &amp;&amp; !single.includes(route[0])) ||
+-    (route.length === 2 &amp;&amp;
+-      (![&#x27;livros&#x27;, &#x27;biblioteca&#x27;, &#x27;ler&#x27;, &#x27;leitores&#x27;].includes(route[0]) ||
+-        (!(route[0] === &#x27;ler&#x27; &amp;&amp; route[1] === &#x27;local&#x27;) &amp;&amp;
+-          (!/^[1-9]\d*$/.test(route[1]) || Number(route[1]) &gt; 2147483647))))
+-  )
+-    notFound()
+-  return (
+-    &lt;Suspense fallback={&lt;main className=&quot;page skeleton&quot; aria-label=&quot;Carregando Orelha&quot; /&gt;}&gt;
+-      &lt;Storefront /&gt;
+-    &lt;/Suspense&gt;
+-  )
+-}
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index 4b15c46..6b4647b 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -1,7 +1,7 @@
+ import { NextRequest, NextResponse } from &#x27;next/server&#x27;
++import { accessCookie, backendUrl } from &#x27;@/lib/backend&#x27;
+ 
+ export const dynamic = &#x27;force-dynamic&#x27;
+-const cookieName = &#x27;orelha_access&#x27;
+ const publicPaths =
+   /^(auth\/(login|signup)|catalog\/(books(?:\/\d+(?:\/reviews)?)?|authors|categories)|readers\/\d+(?:\/avatar)?|media\/(authors|book-covers)\/[\w.-]+)$/
+ const privatePaths =
+@@ -46,13 +46,11 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+     if (!webRequest &amp;&amp; !valid &amp;&amp; !fromCodespace)
+       return NextResponse.json({ message: &#x27;Origem da solicitação inválida.&#x27; }, { status: 403 })
+   }
+-  const token = request.cookies.get(cookieName)?.value
++  const token = request.cookies.get(accessCookie)?.value
+   if (!publicPaths.test(path) &amp;&amp; !token)
+     return NextResponse.json({ message: &#x27;Entre na sua conta para continuar.&#x27; }, { status: 401 })
+-  const configured = process.env.API_BASE_URL ?? &#x27;http://127.0.0.1:3333&#x27;
+-  const base = new URL(configured)
+   const backendPath = path.startsWith(&#x27;media/&#x27;) ? &#x27;/uploads/&#x27; + path.slice(6) : &#x27;/api/v1/&#x27; + path
+-  const target = new URL(backendPath, base)
++  const target = backendUrl(backendPath)
+   target.search = request.nextUrl.search
+   const headers = new Headers({ Accept: request.headers.get(&#x27;accept&#x27;) ?? &#x27;application/json&#x27; })
+   if (token &amp;&amp; !path.startsWith(&#x27;auth/&#x27;)) headers.set(&#x27;Authorization&#x27;, `Bearer ${token}`)
+@@ -61,7 +59,7 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+     if (value) headers.set(name, value)
+   }
+   const clear = (response: NextResponse) =&gt; {
+-    response.cookies.set(cookieName, &#x27;&#x27;, { httpOnly: true, sameSite: &#x27;lax&#x27;, path: &#x27;/&#x27;, maxAge: 0 })
++    response.cookies.set(accessCookie, &#x27;&#x27;, { httpOnly: true, sameSite: &#x27;lax&#x27;, path: &#x27;/&#x27;, maxAge: 0 })
+     return response
+   }
+   try {
+@@ -97,7 +95,7 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+         { data: { user: result.user } },
+         { headers: { &#x27;Cache-Control&#x27;: &#x27;no-store&#x27; } },
+       )
+-      response.cookies.set(cookieName, result.token, {
++      response.cookies.set(accessCookie, result.token, {
+         httpOnly: true,
+         sameSite: &#x27;lax&#x27;,
+         secure:
+diff --git a/apps/web/src/app/layout.tsx b/apps/web/src/app/layout.tsx
+index 0f39c49..28ba40a 100644
+--- a/apps/web/src/app/layout.tsx
++++ b/apps/web/src/app/layout.tsx
+@@ -1,5 +1,4 @@
+ import type { Metadata } from &#x27;next&#x27;
+-import { StoreProvider } from &#x27;@/components/store-provider&#x27;
+ import &#x27;./globals.css&#x27;
+ import &#x27;./restored-storefront.css&#x27;
+ import &#x27;./restored-commerce.css&#x27;
+@@ -15,7 +14,7 @@ export default function RootLayout({ children }: { children: React.ReactNode })
+   return (
+     &lt;html lang=&quot;pt-BR&quot; className=&quot;dark&quot; data-scroll-behavior=&quot;smooth&quot;&gt;
+       &lt;body className=&quot;storefront-restored&quot;&gt;
+-        &lt;StoreProvider&gt;{children}&lt;/StoreProvider&gt;
++        {children}
+       &lt;/body&gt;
+     &lt;/html&gt;
+   )
+diff --git a/apps/web/src/components/account.tsx b/apps/web/src/components/account.tsx
+index d855698..c70da35 100644
+--- a/apps/web/src/components/account.tsx
++++ b/apps/web/src/components/account.tsx
+@@ -25,7 +25,8 @@ import {
+   UserRound,
+ } from &#x27;lucide-react&#x27;
+ import { listAll, api, payload, beginSession } from &#x27;@/lib/api-client&#x27;
+-import type { RemoteLicense } from &#x27;@/lib/api-data&#x27;
++import type { RemoteLicense, RemoteUser } from &#x27;@/lib/api-data&#x27;
++import { isStaffRole } from &#x27;@/lib/admin-access&#x27;
+ import { books as demoBooks } from &#x27;@/lib/books&#x27;
+ import { money, safeReturnTo } from &#x27;@/lib/utils&#x27;
+ import { useStore } from &#x27;./store-provider&#x27;
+@@ -57,7 +58,7 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
+     setBusy(true)
+     setError(&#x27;&#x27;)
+     try {
+-      await api(signup ? &#x27;/auth/signup&#x27; : &#x27;/auth/login&#x27;, {
++      const response = await api(signup ? &#x27;/auth/signup&#x27; : &#x27;/auth/login&#x27;, {
+         method: &#x27;POST&#x27;,
+         json: {
+           email: String(data.get(&#x27;email&#x27;)).trim(),
+@@ -70,6 +71,12 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
+             : {}),
+         },
+       })
++      const { user } = payload&lt;{ user: RemoteUser }&gt;(response)
++      if (isStaffRole(user?.role)) {
++        form.reset()
++        window.location.replace(&#x27;/admin&#x27;)
++        return
++      }
+       await refreshAccount(false)
+       form.reset()
+       notify(signup ? &#x27;Conta criada. Bem-vindo!&#x27; : &#x27;Você entrou na sua conta.&#x27;)
+diff --git a/apps/web/src/components/site-header.tsx b/apps/web/src/components/site-header.tsx
+index 2c938e3..45e7584 100644
+--- a/apps/web/src/components/site-header.tsx
++++ b/apps/web/src/components/site-header.tsx
+@@ -10,6 +10,7 @@ import {
+   BookOpen,
+   Receipt,
+   Settings,
++  LayoutDashboard,
+   LogOut,
+   Tag,
+   X,
+@@ -19,6 +20,7 @@ import { BookCover } from &#x27;./book-cover&#x27;
+ import { Button } from &#x27;./ui/button&#x27;
+ import { searchBooks } from &#x27;@/lib/search&#x27;
+ import { normalize } from &#x27;@/lib/utils&#x27;
++import { isStaffRole } from &#x27;@/lib/admin-access&#x27;
+ export function SiteHeader() {
+   const { state, ready, notify, books, logout } = useStore()
+   const router = useRouter()
+@@ -51,6 +53,9 @@ export function SiteHeader() {
+     normalize(c).includes(normalize(debounced)),
+   )
+   const links = [
++    ...(isStaffRole(state.role)
++      ? [{ href: &#x27;/admin&#x27;, label: &#x27;Painel administrativo&#x27;, icon: LayoutDashboard }]
++      : []),
+     { href: &#x27;/perfil&#x27;, label: &#x27;Meu perfil&#x27;, icon: UserRound },
+     { href: &#x27;/biblioteca&#x27;, label: &#x27;Meus livros&#x27;, icon: BookOpen },
+     { href: &#x27;/pedidos&#x27;, label: &#x27;Meus pedidos&#x27;, icon: Receipt },
+@@ -224,10 +229,11 @@ export function SiteHeader() {
+                     &lt;/DropdownMenu.Label&gt;
+                     {links.map((link) =&gt; (
+                       &lt;DropdownMenu.Item asChild key={link.href}&gt;
+-                        &lt;Link href={link.href}&gt;
+-                          &lt;link.icon size={17} /&gt;
+-                          {link.label}
+-                        &lt;/Link&gt;
++                        {link.href === &#x27;/admin&#x27; ? (
++                          &lt;a href={link.href}&gt;&lt;link.icon size={17} /&gt;{link.label}&lt;/a&gt;
++                        ) : (
++                          &lt;Link href={link.href}&gt;&lt;link.icon size={17} /&gt;{link.label}&lt;/Link&gt;
++                        )}
+                       &lt;/DropdownMenu.Item&gt;
+                     ))}
+                     &lt;DropdownMenu.Separator className=&quot;menu-separator&quot; /&gt;
+--- /dev/null
++++ b/apps/web/src/app/(loja)/[[...route]]/page.tsx
+@@ -0,0 +1,31 @@
++import { Suspense } from &#x27;react&#x27;
++import { notFound } from &#x27;next/navigation&#x27;
++import Storefront from &#x27;@/components/storefront&#x27;
++
++export default async function Page({ params }: { params: Promise&lt;{ route?: string[] }&gt; }) {
++  const { route = [] } = await params
++  const single = [
++    &#x27;entrar&#x27;,
++    &#x27;criar-conta&#x27;,
++    &#x27;carrinho&#x27;,
++    &#x27;checkout&#x27;,
++    &#x27;pedidos&#x27;,
++    &#x27;biblioteca&#x27;,
++    &#x27;perfil&#x27;,
++    &#x27;configuracoes&#x27;,
++  ]
++  if (
++    route.length &gt; 2 ||
++    (route.length === 1 &amp;&amp; !single.includes(route[0])) ||
++    (route.length === 2 &amp;&amp;
++      (![&#x27;livros&#x27;, &#x27;biblioteca&#x27;, &#x27;ler&#x27;, &#x27;leitores&#x27;].includes(route[0]) ||
++        (!(route[0] === &#x27;ler&#x27; &amp;&amp; route[1] === &#x27;local&#x27;) &amp;&amp;
++          (!/^[1-9]\d*$/.test(route[1]) || Number(route[1]) &gt; 2147483647))))
++  )
++    notFound()
++  return (
++    &lt;Suspense fallback={&lt;main className=&quot;page skeleton&quot; aria-label=&quot;Carregando Orelha&quot; /&gt;}&gt;
++      &lt;Storefront /&gt;
++    &lt;/Suspense&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/app/(loja)/layout.tsx
+@@ -0,0 +1,5 @@
++import { StoreProvider } from &#x27;@/components/store-provider&#x27;
++
++export default function StoreLayout({ children }: { children: React.ReactNode }) {
++  return &lt;StoreProvider&gt;{children}&lt;/StoreProvider&gt;
++}
+--- /dev/null
++++ b/apps/web/src/app/admin/page.tsx
+@@ -0,0 +1,39 @@
++import type { Metadata } from &#x27;next&#x27;
++import Link from &#x27;next/link&#x27;
++import { redirect } from &#x27;next/navigation&#x27;
++import { AdminPanel } from &#x27;@/components/admin/admin-panel&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { staffSession } from &#x27;@/lib/staff-session&#x27;
++
++export const metadata: Metadata = { title: &#x27;Painel administrativo&#x27; }
++
++export default async function AdminPage() {
++  const session = await staffSession()
++
++  if (session.status === &#x27;signed-out&#x27;) redirect(&#x27;/entrar?voltar=%2Fadmin&#x27;)
++  if (session.status === &#x27;staff&#x27;) return &lt;AdminPanel user={session.user} /&gt;
++
++  const forbidden = session.status === &#x27;forbidden&#x27;
++  return (
++    &lt;main className=&quot;mx-auto grid min-h-svh max-w-xl content-center justify-items-start gap-4 px-6&quot;&gt;
++      &lt;Link href=&quot;/&quot; className=&quot;inline-flex items-center gap-3 text-xl text-primary&quot;&gt;
++        &lt;img src=&quot;/orelha-simbolo.svg&quot; width=&quot;36&quot; height=&quot;35&quot; alt=&quot;&quot; /&gt;
++        Orelha
++      &lt;/Link&gt;
++      &lt;h1 className=&quot;font-serif text-primary&quot;&gt;
++        {forbidden ? &#x27;Acesso restrito à equipe&#x27; : &#x27;O painel está indisponível&#x27;}
++      &lt;/h1&gt;
++      &lt;p className=&quot;text-muted-foreground&quot;&gt;
++        {forbidden
++          ? &#x27;Sua conta pode acessar a loja. Para abrir o painel, entre com uma conta da equipe.&#x27;
++          : &#x27;Não conseguimos validar sua sessão. Tente abrir o painel novamente.&#x27;}
++      &lt;/p&gt;
++      &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++        &lt;Button asChild&gt;
++          {forbidden ? &lt;Link href=&quot;/entrar?voltar=%2Fadmin&quot;&gt;Entrar com outra conta&lt;/Link&gt; : &lt;a href=&quot;/admin&quot;&gt;Tentar novamente&lt;/a&gt;}
++        &lt;/Button&gt;
++        &lt;Button variant=&quot;ghost&quot; asChild&gt;&lt;Link href=&quot;/&quot;&gt;Voltar para a loja&lt;/Link&gt;&lt;/Button&gt;
++      &lt;/div&gt;
++    &lt;/main&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-directory.tsx
+@@ -0,0 +1,121 @@
++&#x27;use client&#x27;
++
++import { useRef, useState, type FormEvent } from &#x27;react&#x27;
++import { Pencil, Plus, Search } from &#x27;lucide-react&#x27;
++import { normalize } from &#x27;@/lib/utils&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { Input } from &#x27;@/components/ui/input&#x27;
++import { demoCatalog, type DirectoryEntry, type DirectoryKind } from &#x27;./demo-admin&#x27;
++import styles from &#x27;./admin.module.css&#x27;
++
++const directory = {
++  autores: { title: &#x27;Autores&#x27;, create: &#x27;Novo autor&#x27;, edit: &#x27;Editar autor&#x27;, notes: &#x27;Biografia&#x27;, relation: &#x27;authorId&#x27; },
++  categorias: { title: &#x27;Categorias&#x27;, create: &#x27;Nova categoria&#x27;, edit: &#x27;Editar categoria&#x27;, notes: &#x27;Descrição&#x27;, relation: &#x27;categoryId&#x27; },
++} as const
++
++export function AdminDirectory({ kind, entries, onSave }: {
++  kind: DirectoryKind
++  entries: DirectoryEntry[]
++  onSave: (entry: DirectoryEntry) =&gt; void
++}) {
++  const labels = directory[kind]
++  const [query, setQuery] = useState(&#x27;&#x27;)
++  const [editing, setEditing] = useState&lt;DirectoryEntry | null&gt;(null)
++  const [feedback, setFeedback] = useState(&#x27;&#x27;)
++  const [error, setError] = useState(&#x27;&#x27;)
++  const focusReturn = useRef&lt;HTMLButtonElement&gt;(null)
++  const results = entries
++    .filter((entry) =&gt; normalize(entry.name).includes(normalize(query)))
++    .sort((a, b) =&gt; a.name.localeCompare(b.name, &#x27;pt-BR&#x27;))
++
++  function open(entry: DirectoryEntry, trigger: HTMLButtonElement) {
++    setError(&#x27;&#x27;)
++    setFeedback(&#x27;&#x27;)
++    focusReturn.current = trigger
++    setEditing(entry)
++  }
++
++  function close() {
++    setEditing(null)
++    focusReturn.current?.focus()
++  }
++
++  function save(event: FormEvent&lt;HTMLFormElement&gt;) {
++    event.preventDefault()
++    if (!editing) return
++    const fields = new FormData(event.currentTarget)
++    const name = String(fields.get(&#x27;name&#x27;)).trim()
++    if (!name) {
++      setError(&#x27;Informe um nome.&#x27;)
++      return
++    }
++    if (entries.some((entry) =&gt; entry.id !== editing.id &amp;&amp; normalize(entry.name) === normalize(name))) {
++      setError(&#x27;Já existe um registro com esse nome.&#x27;)
++      return
++    }
++    onSave({ ...editing, name, description: String(fields.get(&#x27;description&#x27;)).trim() })
++    setFeedback(editing.id ? &#x27;Alteração salva na demonstração.&#x27; : &#x27;Cadastro incluído na demonstração.&#x27;)
++    close()
++    setQuery(&#x27;&#x27;)
++  }
++
++  return (
++    &lt;div className=&quot;grid gap-4&quot;&gt;
++      &lt;div className=&quot;flex flex-wrap items-center justify-between gap-3&quot;&gt;
++        &lt;label className=&quot;relative w-full max-w-xs&quot;&gt;
++          &lt;Search className=&quot;pointer-events-none absolute top-3.5 left-3 text-muted-foreground&quot; size={16} aria-hidden /&gt;
++          &lt;Input
++            type=&quot;search&quot;
++            className=&quot;pl-9 text-sm&quot;
++            aria-label={`Buscar ${labels.title.toLocaleLowerCase(&#x27;pt-BR&#x27;)}`}
++            placeholder={`Buscar ${labels.title.toLocaleLowerCase(&#x27;pt-BR&#x27;)}`}
++            value={query}
++            onChange={(event) =&gt; setQuery(event.target.value)}
++          /&gt;
++        &lt;/label&gt;
++        &lt;Button type=&quot;button&quot; onClick={(event) =&gt; open({ id: 0, name: &#x27;&#x27;, description: &#x27;&#x27; }, event.currentTarget)}&gt;
++          &lt;Plus size={17} aria-hidden /&gt; {labels.create}
++        &lt;/Button&gt;
++      &lt;/div&gt;
++      {editing &amp;&amp; (
++        &lt;form key={editing.id} className={`${styles.panel} grid max-w-2xl gap-4 p-5`} onSubmit={save} onInput={() =&gt; setError(&#x27;&#x27;)}&gt;
++          &lt;h2 className={styles.sectionTitle}&gt;{editing.id ? labels.edit : labels.create}&lt;/h2&gt;
++          &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++            Nome
++            &lt;Input autoFocus name=&quot;name&quot; maxLength={255} defaultValue={editing.name} required /&gt;
++          &lt;/label&gt;
++          &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++            {labels.notes}
++            &lt;textarea name=&quot;description&quot; rows={3} defaultValue={editing.description} className=&quot;rounded-lg border border-input bg-background px-3 py-2&quot; /&gt;
++          &lt;/label&gt;
++          {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
++          &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++            &lt;Button type=&quot;submit&quot;&gt;Salvar&lt;/Button&gt;
++            &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; onClick={close}&gt;Cancelar&lt;/Button&gt;
++          &lt;/div&gt;
++        &lt;/form&gt;
++      )}
++      {feedback &amp;&amp; &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;{feedback}&lt;/p&gt;}
++      &lt;div className={`${styles.panel} ${styles.tableScroll}`}&gt;
++        &lt;table className={styles.table} aria-label={labels.title}&gt;
++          &lt;thead&gt;&lt;tr&gt;&lt;th scope=&quot;col&quot;&gt;Nome&lt;/th&gt;&lt;th scope=&quot;col&quot; className={styles.optionalColumn}&gt;{labels.notes}&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;Livros&lt;/th&gt;&lt;th scope=&quot;col&quot;&gt;&lt;span className=&quot;sr-only&quot;&gt;Ações&lt;/span&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
++          &lt;tbody&gt;
++            {results.map((entry) =&gt; (
++              &lt;tr key={entry.id}&gt;
++                &lt;td&gt;&lt;span&gt;{entry.name}&lt;/span&gt;{entry.description &amp;&amp; &lt;span className={styles.mobileMeta}&gt;{entry.description}&lt;/span&gt;}&lt;/td&gt;
++                &lt;td className={`${styles.optionalColumn} max-w-sm break-words text-muted-foreground`}&gt;{entry.description || &#x27;—&#x27;}&lt;/td&gt;
++                &lt;td className=&quot;tabular-nums&quot;&gt;{demoCatalog.filter((book) =&gt; book[labels.relation] === entry.id).length}&lt;/td&gt;
++                &lt;td className=&quot;text-right&quot;&gt;
++                  &lt;Button variant=&quot;ghost&quot; size=&quot;sm&quot; aria-label={`Editar ${entry.name}`} onClick={(event) =&gt; open(entry, event.currentTarget)}&gt;
++                    &lt;Pencil size={15} aria-hidden /&gt; &lt;span className=&quot;hidden sm:inline&quot;&gt;Editar&lt;/span&gt;
++                  &lt;/Button&gt;
++                &lt;/td&gt;
++              &lt;/tr&gt;
++            ))}
++            {!results.length &amp;&amp; &lt;tr&gt;&lt;td colSpan={4} className=&quot;text-muted-foreground&quot;&gt;Nenhum resultado para a busca.&lt;/td&gt;&lt;/tr&gt;}
++          &lt;/tbody&gt;
++        &lt;/table&gt;
++      &lt;/div&gt;
++    &lt;/div&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-overview.tsx
+@@ -0,0 +1,90 @@
++import { useId, useState } from &#x27;react&#x27;
++import { BookOpen, CalendarDays, ChevronRight, ShoppingBag, Wallet } from &#x27;lucide-react&#x27;
++import { money } from &#x27;@/lib/utils&#x27;
++import { demoCatalog, demoOrders, demoReviews, salesPeriods, salesTotal } from &#x27;./demo-admin&#x27;
++import styles from &#x27;./admin.module.css&#x27;
++
++export function AdminOverview({
++  openDrafts, openPending, openReviews, recentOrders,
++}: {
++  openDrafts: () =&gt; void
++  openPending: () =&gt; void
++  openReviews: () =&gt; void
++  recentOrders: React.ReactNode
++}) {
++  const [period, setPeriod] = useState&lt;keyof typeof salesPeriods&gt;(&#x27;week&#x27;)
++  const fill = useId()
++  const data = salesPeriods[period]
++  const total = salesTotal(data.values)
++  const height = 120
++  const width = 340
++  const points = data.values.map((value, index) =&gt; [
++    (width * index) / (data.values.length - 1),
++    height * (1 - value / 100 / data.top),
++  ])
++  const line = &#x27;M &#x27; + points.map(([x, y]) =&gt; `${x} ${y}`).join(&#x27; L &#x27;)
++  const followUp = [
++    { title: &#x27;Livros em rascunho&#x27;, count: `${demoCatalog.filter((book) =&gt; book.draft).length} títulos`, open: openDrafts },
++    { title: &#x27;Pedidos pendentes&#x27;, count: `${demoOrders.filter((order) =&gt; order.status === &#x27;Pendente&#x27;).length} pedido`, open: openPending },
++    { title: &#x27;Avaliações recentes&#x27;, count: `${demoReviews.length} avaliações`, open: openReviews },
++  ]
++
++  return (
++    &lt;div className=&quot;grid gap-4&quot;&gt;
++      &lt;div className={styles.pageHeading}&gt;
++        &lt;h1&gt;Visão geral&lt;/h1&gt;
++        &lt;label className={styles.select}&gt;
++          &lt;CalendarDays size={16} aria-hidden /&gt;
++          &lt;select aria-label=&quot;Período dos indicadores&quot; value={period} onChange={(event) =&gt; setPeriod(event.target.value === &#x27;month&#x27; ? &#x27;month&#x27; : &#x27;week&#x27;)}&gt;
++            {Object.entries(salesPeriods).map(([key, value]) =&gt; &lt;option key={key} value={key}&gt;{value.name}&lt;/option&gt;)}
++          &lt;/select&gt;
++        &lt;/label&gt;
++      &lt;/div&gt;
++      &lt;dl className={styles.metrics} aria-live=&quot;polite&quot;&gt;
++        &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;Wallet size={16} aria-hidden /&gt;Vendas simuladas&lt;/dt&gt;&lt;dd&gt;{money(total)}&lt;/dd&gt;&lt;/div&gt;
++        &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;ShoppingBag size={16} aria-hidden /&gt;Pedidos pagos&lt;/dt&gt;&lt;dd&gt;{data.paid}&lt;/dd&gt;&lt;/div&gt;
++        &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;BookOpen size={16} aria-hidden /&gt;Livros publicados&lt;/dt&gt;&lt;dd&gt;{demoCatalog.filter((book) =&gt; !book.draft).length}&lt;/dd&gt;&lt;/div&gt;
++      &lt;/dl&gt;
++      &lt;div className={styles.overviewGrid}&gt;
++        &lt;section className={`${styles.panel} p-4 sm:p-5`} aria-label=&quot;Vendas no período&quot;&gt;
++          &lt;div className=&quot;flex flex-wrap items-baseline justify-between gap-2&quot;&gt;
++            &lt;h2 className={styles.sectionTitle}&gt;Vendas no período&lt;/h2&gt;
++            &lt;span className=&quot;text-xs text-muted-foreground&quot;&gt;{data.unit}&lt;/span&gt;
++          &lt;/div&gt;
++          &lt;div className={styles.chart}&gt;
++            &lt;div className={styles.scale} aria-hidden&gt;
++              &lt;span&gt;{data.top.toLocaleString(&#x27;pt-BR&#x27;)}&lt;/span&gt;&lt;span&gt;{data.top / 2}&lt;/span&gt;&lt;span&gt;0&lt;/span&gt;
++            &lt;/div&gt;
++            &lt;div className={styles.plot}&gt;
++              &lt;svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio=&quot;none&quot; role=&quot;img&quot; aria-label={`${money(total)} em ${data.paid} pedidos pagos`}&gt;
++                &lt;defs&gt;
++                  &lt;linearGradient id={fill} x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;100%&quot;&gt;
++                    &lt;stop offset=&quot;0%&quot; stopColor=&quot;currentColor&quot; stopOpacity=&quot;.3&quot; /&gt;
++                    &lt;stop offset=&quot;100%&quot; stopColor=&quot;currentColor&quot; stopOpacity=&quot;.04&quot; /&gt;
++                  &lt;/linearGradient&gt;
++                &lt;/defs&gt;
++                &lt;path d={`${line} L ${width} ${height} L 0 ${height} Z`} fill={`url(#${fill})`} /&gt;
++                &lt;path d={line} fill=&quot;none&quot; stroke=&quot;currentColor&quot; strokeWidth=&quot;2&quot; vectorEffect=&quot;non-scaling-stroke&quot; /&gt;
++              &lt;/svg&gt;
++            &lt;/div&gt;
++            &lt;div className={styles.dates} aria-hidden&gt;{data.dates.map((date) =&gt; &lt;span key={date}&gt;{date}&lt;/span&gt;)}&lt;/div&gt;
++          &lt;/div&gt;
++        &lt;/section&gt;
++        &lt;section className={`${styles.panel} p-4 sm:p-5`}&gt;
++          &lt;h2 className={styles.sectionTitle}&gt;Para acompanhar&lt;/h2&gt;
++          &lt;ul className={styles.queue}&gt;
++            {followUp.map((item) =&gt; (
++              &lt;li key={item.title}&gt;
++                &lt;button type=&quot;button&quot; onClick={item.open}&gt;
++                  &lt;span&gt;&lt;strong&gt;{item.title}&lt;/strong&gt;&lt;small&gt;{item.count}&lt;/small&gt;&lt;/span&gt;
++                  &lt;ChevronRight size={17} aria-hidden /&gt;
++                &lt;/button&gt;
++              &lt;/li&gt;
++            ))}
++          &lt;/ul&gt;
++        &lt;/section&gt;
++      &lt;/div&gt;
++      {recentOrders}
++    &lt;/div&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -0,0 +1,135 @@
++&#x27;use client&#x27;
++
++import { useEffect, useState } from &#x27;react&#x27;
++import { ArrowUpRight, BarChart3, BookOpen, LayoutDashboard, LogOut, MessageSquare, PenLine, ShoppingBag, Tags, Users } from &#x27;lucide-react&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { adminAccess, type AdminSection } from &#x27;@/lib/admin-access&#x27;
++import { api, ApiError } from &#x27;@/lib/api-client&#x27;
++import type { StaffUser } from &#x27;@/lib/staff-session&#x27;
++import { AdminDirectory } from &#x27;./admin-directory&#x27;
++import { AdminOverview } from &#x27;./admin-overview&#x27;
++import { AdminCatalog, AdminOrders, AdminReports, AdminReviews, AdminUsers } from &#x27;./admin-records&#x27;
++import { demoAuthors, demoCategories, type DirectoryEntry, type DirectoryKind } from &#x27;./demo-admin&#x27;
++import styles from &#x27;./admin.module.css&#x27;
++
++const navigation = {
++  &#x27;visao-geral&#x27;: { name: &#x27;Visão geral&#x27;, icon: LayoutDashboard },
++  livros: { name: &#x27;Livros&#x27;, icon: BookOpen },
++  autores: { name: &#x27;Autores&#x27;, icon: PenLine },
++  categorias: { name: &#x27;Categorias&#x27;, icon: Tags },
++  pedidos: { name: &#x27;Pedidos&#x27;, icon: ShoppingBag },
++  usuarios: { name: &#x27;Usuários&#x27;, icon: Users },
++  avaliacoes: { name: &#x27;Avaliações&#x27;, icon: MessageSquare },
++  relatorios: { name: &#x27;Relatórios&#x27;, icon: BarChart3 },
++} satisfies Record&lt;AdminSection, { name: string; icon: typeof BookOpen }&gt;
++
++const roleNames = { admin: &#x27;Administração&#x27;, editor: &#x27;Edição&#x27;, support: &#x27;Atendimento&#x27; }
++
++export function AdminPanel({ user }: { user: StaffUser }) {
++  const sections: readonly AdminSection[] = adminAccess[user.role]
++  const [section, setSection] = useState&lt;AdminSection&gt;(sections[0])
++  const [shortcut, setShortcut] = useState(false)
++  const [directories, setDirectories] = useState({ autores: demoAuthors, categorias: demoCategories })
++  const [signingOut, setSigningOut] = useState(false)
++  const [error, setError] = useState(&#x27;&#x27;)
++  const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) =&gt; part[0]).join(&#x27;&#x27;).toUpperCase()
++
++  useEffect(() =&gt; {
++    // Restore session checks when the browser returns to a cached document.
++    const recheck = (event: PageTransitionEvent) =&gt; {
++      if (event.persisted) window.location.reload()
++    }
++    window.addEventListener(&#x27;pageshow&#x27;, recheck)
++    return () =&gt; window.removeEventListener(&#x27;pageshow&#x27;, recheck)
++  }, [])
++
++  function open(next: AdminSection, filtered = false) {
++    if (!sections.includes(next)) return
++    setSection(next)
++    setShortcut(filtered)
++  }
++
++  function save(kind: DirectoryKind, entry: DirectoryEntry) {
++    setDirectories((previous) =&gt; {
++      const entries = previous[kind]
++      const updated = entry.id
++        ? entries.map((item) =&gt; item.id === entry.id ? entry : item)
++        : [...entries, { ...entry, id: Math.max(0, ...entries.map((item) =&gt; item.id)) + 1 }]
++      return { ...previous, [kind]: updated }
++    })
++  }
++
++  async function signOut() {
++    setSigningOut(true)
++    setError(&#x27;&#x27;)
++    try {
++      await api(&#x27;/account/logout&#x27;, { method: &#x27;POST&#x27; })
++    } catch (error) {
++      if (!(error instanceof ApiError &amp;&amp; error.status === 401)) {
++        setError(&#x27;Não foi possível sair da conta. Tente novamente.&#x27;)
++        setSigningOut(false)
++        return
++      }
++    }
++    window.location.replace(&#x27;/entrar&#x27;)
++  }
++
++  function content() {
++    switch (section) {
++      case &#x27;visao-geral&#x27;:
++        return &lt;AdminOverview openDrafts={() =&gt; open(&#x27;livros&#x27;, true)} openPending={() =&gt; open(&#x27;pedidos&#x27;, true)}
++          openReviews={() =&gt; open(&#x27;avaliacoes&#x27;)} recentOrders={&lt;AdminOrders recent={() =&gt; open(&#x27;pedidos&#x27;)} /&gt;} /&gt;
++      case &#x27;livros&#x27;:
++        return &lt;AdminCatalog key={String(shortcut)} authors={directories.autores} categories={directories.categorias} showDrafts={shortcut} /&gt;
++      case &#x27;autores&#x27;:
++      case &#x27;categorias&#x27;:
++        return &lt;AdminDirectory key={section} kind={section} entries={directories[section]} onSave={(entry) =&gt; save(section, entry)} /&gt;
++      case &#x27;pedidos&#x27;:
++        return &lt;AdminOrders key={String(shortcut)} showPending={shortcut} /&gt;
++      case &#x27;usuarios&#x27;:
++        return &lt;AdminUsers /&gt;
++      case &#x27;avaliacoes&#x27;:
++        return &lt;AdminReviews /&gt;
++      case &#x27;relatorios&#x27;:
++        return &lt;AdminReports /&gt;
++    }
++  }
++
++  return (
++    &lt;div className={styles.shell}&gt;
++      &lt;aside className={styles.sidebar}&gt;
++        &lt;a href=&quot;/&quot; className={styles.brand} aria-label=&quot;Orelha, voltar para a loja&quot;&gt;
++          &lt;img src=&quot;/orelha-simbolo.svg&quot; width=&quot;30&quot; height=&quot;29&quot; alt=&quot;&quot; /&gt;
++          &lt;span&gt;Orelha&lt;/span&gt;
++        &lt;/a&gt;
++        &lt;nav className={styles.navigation} aria-label=&quot;Administração&quot;&gt;
++          {sections.map((tab) =&gt; {
++            const { icon: Icon, name } = navigation[tab]
++            return &lt;button type=&quot;button&quot; key={tab} aria-current={section === tab ? &#x27;page&#x27; : undefined} onClick={() =&gt; open(tab)}&gt;
++              &lt;Icon size={17} aria-hidden /&gt;{name}
++            &lt;/button&gt;
++          })}
++        &lt;/nav&gt;
++        &lt;div className={styles.sidebarFooter}&gt;
++          &lt;div className={styles.identity}&gt;
++            &lt;span aria-hidden&gt;{initials}&lt;/span&gt;
++            &lt;div&gt;&lt;strong&gt;{user.name}&lt;/strong&gt;&lt;small&gt;{roleNames[user.role]}&lt;/small&gt;&lt;/div&gt;
++          &lt;/div&gt;
++          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; onClick={signOut} disabled={signingOut}&gt;
++            &lt;LogOut size={16} aria-hidden /&gt;{signingOut ? &#x27;Saindo…&#x27; : &#x27;Sair&#x27;}
++          &lt;/Button&gt;
++          {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
++        &lt;/div&gt;
++      &lt;/aside&gt;
++      &lt;main id=&quot;main&quot; className={styles.main}&gt;
++        &lt;div className={styles.toolbar}&gt;
++          &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;Modo demonstração&lt;/span&gt;
++          &lt;a className={styles.textAction} href=&quot;/&quot;&gt;Ver loja &lt;ArrowUpRight size={15} aria-hidden /&gt;&lt;/a&gt;
++        &lt;/div&gt;
++        {section !== &#x27;visao-geral&#x27; &amp;&amp; &lt;div className={styles.pageHeading}&gt;&lt;h1&gt;{navigation[section].name}&lt;/h1&gt;&lt;/div&gt;}
++        {content()}
++        &lt;p className={styles.note}&gt;Dados fictícios. As alterações da demonstração são descartadas ao sair ou recarregar.&lt;/p&gt;
++      &lt;/main&gt;
++    &lt;/div&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-records.tsx
+@@ -0,0 +1,151 @@
++import { useLayoutEffect, useRef, useState, type ReactNode } from &#x27;react&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { money } from &#x27;@/lib/utils&#x27;
++import { demoCatalog, demoOrders, demoReviews, demoUsers, salesPeriods, salesTotal, type DirectoryEntry } from &#x27;./demo-admin&#x27;
++import styles from &#x27;./admin.module.css&#x27;
++
++type Column = { label: string; optional?: boolean; numeric?: boolean }
++type RecordDetail = { title: string; fields: [string, string][] }
++
++function RecordsTable({ label, columns, rows }: { label: string; columns: Column[]; rows: ReactNode[][] }) {
++  const cellClass = (column: Column) =&gt; column.optional ? styles.optionalColumn : column.numeric ? styles.numeric : undefined
++  return (
++    &lt;div className={styles.tableScroll}&gt;
++      &lt;table className={styles.table} aria-label={label}&gt;
++        &lt;thead&gt;&lt;tr&gt;{columns.map((column) =&gt; &lt;th scope=&quot;col&quot; key={column.label} className={cellClass(column)}&gt;{column.label}&lt;/th&gt;)}&lt;/tr&gt;&lt;/thead&gt;
++        &lt;tbody&gt;{rows.map((row, index) =&gt; (
++          &lt;tr key={index}&gt;
++            {row.map((cell, column) =&gt; (
++              &lt;td key={columns[column].label} className={cellClass(columns[column])}&gt;
++                {cell}
++                {column === 0 &amp;&amp; columns.map(({ label, optional }, other) =&gt; optional &amp;&amp; (
++                  &lt;span className={styles.mobileMeta} key={label}&gt;&lt;span className=&quot;sr-only&quot;&gt;{label} &lt;/span&gt;{row[other]}&lt;/span&gt;
++                ))}
++              &lt;/td&gt;
++            ))}
++          &lt;/tr&gt;
++        ))}&lt;/tbody&gt;
++      &lt;/table&gt;
++    &lt;/div&gt;
++  )
++}
++
++const statusTones: Record&lt;string, string&gt; = {
++  Pago: styles.success, Publicado: styles.success, Ativo: styles.success, Visível: styles.success,
++  Pendente: styles.pending, Rascunho: styles.pending, Inativo: styles.inactive, Estornado: styles.inactive,
++}
++
++function Status({ value }: { value: string }) {
++  return &lt;span className={`${styles.status} ${statusTones[value]}`}&gt;{value}&lt;/span&gt;
++}
++
++export function AdminCatalog({ authors, categories, showDrafts }: {
++  authors: DirectoryEntry[]
++  categories: DirectoryEntry[]
++  showDrafts: boolean
++}) {
++  const [filter, setFilter] = useState(showDrafts ? &#x27;draft&#x27; : &#x27;all&#x27;)
++  const rows = demoCatalog
++    .filter((book) =&gt; filter === &#x27;all&#x27; || book.draft)
++    .map((book) =&gt; [
++      book.title,
++      authors.find(({ id }) =&gt; id === book.authorId)?.name,
++      categories.find(({ id }) =&gt; id === book.categoryId)?.name,
++      money(book.price),
++      &lt;Status value={book.draft ? &#x27;Rascunho&#x27; : &#x27;Publicado&#x27;} /&gt;,
++    ])
++  return (
++    &lt;div className=&quot;grid gap-4&quot;&gt;
++      &lt;label className={`${styles.select} justify-self-start`}&gt;
++        &lt;select aria-label=&quot;Filtrar livros por status&quot; value={filter} onChange={(event) =&gt; setFilter(event.target.value)}&gt;
++          &lt;option value=&quot;all&quot;&gt;Todos os livros&lt;/option&gt;&lt;option value=&quot;draft&quot;&gt;Rascunhos&lt;/option&gt;
++        &lt;/select&gt;
++      &lt;/label&gt;
++      &lt;div className={styles.panel}&gt;
++        &lt;RecordsTable label=&quot;Livros&quot; columns={[{ label: &#x27;Livro&#x27; }, { label: &#x27;Autor&#x27; }, { label: &#x27;Categoria&#x27;, optional: true }, { label: &#x27;Preço&#x27;, numeric: true }, { label: &#x27;Status&#x27; }]} rows={rows} /&gt;
++      &lt;/div&gt;
++    &lt;/div&gt;
++  )
++}
++
++export function AdminOrders({ recent, showPending }: { recent?: () =&gt; void; showPending?: boolean }) {
++  const [filter, setFilter] = useState(showPending ? &#x27;Pendente&#x27; : &#x27;&#x27;)
++  const [detail, setDetail] = useState&lt;RecordDetail&gt;()
++  const dialog = useRef&lt;HTMLDialogElement&gt;(null)
++  const orders = recent ? demoOrders.slice(0, 3) : demoOrders.filter((order) =&gt; !filter || order.status === filter)
++  useLayoutEffect(() =&gt; {
++    if (detail) dialog.current?.showModal()
++  }, [detail])
++
++  function show(order: (typeof demoOrders)[number]) {
++    setDetail({
++      title: `Pedido #${order.id}`,
++      fields: [[&#x27;Leitor&#x27;, order.name], [&#x27;Data&#x27;, order.date], [&#x27;Livros&#x27;, order.books], [&#x27;Pagamento simulado&#x27;, order.payment], [&#x27;Total&#x27;, money(order.amount)], [&#x27;Status&#x27;, order.status]],
++    })
++  }
++  return (
++    &lt;div className=&quot;grid gap-4&quot;&gt;
++      {!recent &amp;&amp; (
++        &lt;label className={`${styles.select} justify-self-start`}&gt;
++          &lt;select aria-label=&quot;Filtrar pedidos por status&quot; value={filter} onChange={(event) =&gt; setFilter(event.target.value)}&gt;
++            &lt;option value=&quot;&quot;&gt;Todos os pedidos&lt;/option&gt;
++            &lt;option&gt;Pago&lt;/option&gt;&lt;option&gt;Pendente&lt;/option&gt;&lt;option&gt;Estornado&lt;/option&gt;
++          &lt;/select&gt;
++        &lt;/label&gt;
++      )}
++      &lt;section className={styles.panel} aria-label={recent ? &#x27;Pedidos recentes&#x27; : &#x27;Lista de pedidos&#x27;}&gt;
++        {recent &amp;&amp; (
++          &lt;div className={styles.tableHeading}&gt;
++            &lt;h2 className={styles.sectionTitle}&gt;Pedidos recentes&lt;/h2&gt;
++            &lt;button className={styles.textAction} type=&quot;button&quot; onClick={recent}&gt;Ver pedidos&lt;/button&gt;
++          &lt;/div&gt;
++        )}
++        &lt;RecordsTable
++          label={recent ? &#x27;Pedidos recentes&#x27; : &#x27;Pedidos&#x27;}
++          columns={[{ label: &#x27;Pedido&#x27; }, { label: &#x27;Leitor&#x27; }, { label: &#x27;Data&#x27;, optional: true }, { label: &#x27;Total&#x27;, numeric: true }, { label: &#x27;Status&#x27; }]}
++          rows={orders.map((order) =&gt; [
++            &lt;button className={styles.textAction} type=&quot;button&quot; onClick={() =&gt; show(order)}&gt;#{order.id}&lt;/button&gt;,
++            order.name, order.date, money(order.amount), &lt;Status value={order.status} /&gt;,
++          ])}
++        /&gt;
++      &lt;/section&gt;
++      &lt;dialog ref={dialog} className={styles.dialog} aria-labelledby=&quot;admin-order-detail&quot;&gt;
++        &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
++          &lt;h2 id=&quot;admin-order-detail&quot; className={styles.sectionTitle}&gt;{detail?.title}&lt;/h2&gt;
++          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; onClick={() =&gt; dialog.current?.close()}&gt;Fechar&lt;/Button&gt;
++        &lt;/div&gt;
++        &lt;dl className={styles.fields}&gt;{detail?.fields.map(([label, value]) =&gt; &lt;div key={label}&gt;&lt;dt&gt;{label}&lt;/dt&gt;&lt;dd&gt;{value}&lt;/dd&gt;&lt;/div&gt;)}&lt;/dl&gt;
++      &lt;/dialog&gt;
++    &lt;/div&gt;
++  )
++}
++
++export function AdminUsers() {
++  return (
++    &lt;div className={styles.panel}&gt;
++      &lt;RecordsTable label=&quot;Usuários&quot; columns={[{ label: &#x27;Nome&#x27; }, { label: &#x27;E-mail&#x27;, optional: true }, { label: &#x27;Função&#x27; }, { label: &#x27;Status&#x27; }]}
++        rows={demoUsers.map((user) =&gt; [user.name, user.email, user.role, &lt;Status value={user.status} /&gt;])} /&gt;
++    &lt;/div&gt;
++  )
++}
++
++export function AdminReviews() {
++  return (
++    &lt;div className={styles.panel}&gt;
++      &lt;RecordsTable label=&quot;Avaliações&quot; columns={[{ label: &#x27;Livro e comentário&#x27; }, { label: &#x27;Leitor&#x27;, optional: true }, { label: &#x27;Nota&#x27; }, { label: &#x27;Status&#x27; }]}
++        rows={demoReviews.map((review) =&gt; [
++          &lt;div&gt;&lt;div&gt;{review.book}&lt;/div&gt;&lt;div className=&quot;text-xs text-muted-foreground&quot;&gt;{review.comment}&lt;/div&gt;&lt;/div&gt;,
++          review.reader, review.rating, &lt;Status value=&quot;Visível&quot; /&gt;,
++        ])} /&gt;
++    &lt;/div&gt;
++  )
++}
++
++export function AdminReports() {
++  return (
++    &lt;div className={styles.panel}&gt;
++      &lt;RecordsTable label=&quot;Relatório de vendas simuladas&quot; columns={[{ label: &#x27;Período&#x27; }, { label: &#x27;Pedidos pagos&#x27;, numeric: true }, { label: &#x27;Vendas simuladas&#x27;, numeric: true }]}
++        rows={Object.values(salesPeriods).map((period) =&gt; [period.name, period.paid, money(salesTotal(period.values))])} /&gt;
++    &lt;/div&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin.module.css
+@@ -0,0 +1,265 @@
++.shell {
++  display: grid;
++  grid-template-columns: 218px minmax(0, 1fr);
++  align-items: start;
++  min-height: 100svh;
++  background: var(--background);
++  --admin-sidebar: #20202e;
++  --admin-line: #acbce1;
++  --admin-success: #b5d7c1;
++}
++
++.sidebar {
++  display: flex;
++  flex-direction: column;
++  position: sticky;
++  top: 0;
++  min-height: 100svh;
++  padding: 24px 14px 16px;
++  background: var(--admin-sidebar);
++  border-right: 1px solid var(--border);
++}
++
++.brand {
++  display: flex;
++  align-items: center;
++  gap: 11px;
++  width: fit-content;
++  margin: 0 10px 25px;
++  color: var(--primary);
++  font-size: 25px;
++  letter-spacing: -.035em;
++  line-height: 1.2;
++}
++
++.navigation { display: grid; gap: 3px; }
++
++.navigation button {
++  display: flex;
++  align-items: center;
++  gap: 11px;
++  min-height: 43px;
++  padding: 8px 11px;
++  color: var(--muted-foreground);
++  border: 1px solid transparent;
++  border-radius: 9px;
++  text-align: left;
++  font-size: 14px;
++  transition: background-color 160ms, color 160ms;
++}
++
++.navigation button:hover { color: var(--primary); background: var(--card); }
++.navigation button[aria-current=&#x27;page&#x27;] {
++  color: var(--primary);
++  background: var(--secondary);
++  border-color: var(--border);
++}
++
++.sidebarFooter {
++  margin-top: auto;
++  padding-top: 22px;
++  display: grid;
++  gap: 6px;
++}
++
++.sidebarFooter &gt; button { justify-self: start; }
++
++.identity {
++  display: flex;
++  align-items: center;
++  gap: 9px;
++  border-top: 1px solid var(--border);
++  padding: 14px 8px 0;
++  min-width: 0;
++}
++
++.identity &gt; span {
++  display: grid;
++  flex: none;
++  place-items: center;
++  width: 35px;
++  height: 35px;
++  border-radius: 50%;
++  background: var(--accent);
++  color: var(--primary);
++  font: 15px Georgia, serif;
++}
++
++.identity strong, .identity small { display: block; overflow-wrap: anywhere; }
++.identity strong { font-size: 14px; font-weight: 500; }
++.identity small { color: var(--muted-foreground); font-size: 12px; }
++
++.main {
++  min-width: 0;
++  width: min(100%, 1340px);
++  margin-inline: auto;
++  padding: 21px 28px 28px;
++}
++
++.toolbar, .pageHeading, .tableHeading {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  justify-content: space-between;
++  gap: 10px 16px;
++}
++
++.toolbar { margin-bottom: 14px; }
++.pageHeading { margin-bottom: 17px; }
++.pageHeading h1 {
++  color: var(--primary);
++  font: 400 40px/1.1 Georgia, serif;
++  letter-spacing: -.035em;
++}
++
++.select {
++  display: inline-flex;
++  align-items: center;
++  gap: 8px;
++  min-height: 42px;
++  padding: 0 10px;
++  border: 1px solid var(--border);
++  border-radius: 8px;
++  color: var(--foreground);
++  background: var(--card);
++  font-size: 14px;
++}
++.select select { min-height: 40px; padding: 7px 0; border: 0; color: inherit; background: transparent; }
++.select option { background: var(--card); }
++
++.panel {
++  min-width: 0;
++  border: 1px solid var(--border);
++  border-radius: 12px;
++  background: var(--card);
++}
++
++.sectionTitle { color: var(--primary); font-size: 16px; font-weight: 600; }
++.metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 13px; margin: 0; }
++.metrics &gt; div { padding: 14px 17px; }
++.metrics dt { display: flex; align-items: center; gap: 7px; color: var(--muted-foreground); font-size: 13px; }
++.metrics dd {
++  margin: 5px 0 0;
++  color: var(--primary);
++  font: 400 28px/1.15 Georgia, serif;
++  font-variant-numeric: tabular-nums;
++}
++
++.overviewGrid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 15px; }
++.chart {
++  display: grid;
++  grid-template-columns: max-content minmax(0, 1fr);
++  grid-template-rows: 128px auto;
++  gap: 8px 10px;
++  margin-top: 22px;
++}
++.scale, .dates { color: var(--muted-foreground); font-size: 12px; font-variant-numeric: tabular-nums; }
++.scale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; margin-block: -8px; }
++.dates { grid-column: 2; display: flex; justify-content: space-between; gap: 3px; }
++.plot {
++  position: relative;
++  color: var(--admin-line);
++  background: repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px 50%);
++  border-bottom: 1px solid var(--border);
++}
++.plot svg { display: block; width: 100%; height: 100%; overflow: visible; }
++
++.queue { padding: 0; margin: 8px 0 0; list-style: none; }
++.queue li + li { border-top: 1px solid var(--border); }
++.queue button {
++  display: flex;
++  align-items: center;
++  justify-content: space-between;
++  gap: 8px;
++  width: 100%;
++  padding-block: 9px;
++  text-align: left;
++  font-size: 14px;
++}
++.queue button:hover { color: var(--primary); }
++.queue small { display: block; color: var(--muted-foreground); font-size: 12px; }
++
++.tableHeading { padding: 12px 16px; border-bottom: 1px solid var(--border); }
++.tableScroll { overflow-x: auto; }
++.table { width: 100%; border-collapse: collapse; color: var(--foreground); font-size: 14px; }
++.table th, .table td { padding: 10px 13px; text-align: left; overflow-wrap: anywhere; vertical-align: middle; }
++.table th { color: var(--muted-foreground); font-weight: 500; }
++.table tbody tr { border-top: 1px solid var(--border); }
++.mobileMeta { display: none; }
++.table tr &gt; :first-child { padding-left: 16px; }
++.table tr &gt; :last-child { padding-right: 16px; }
++.table .numeric { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
++.textAction {
++  display: inline-flex;
++  align-items: center;
++  gap: 5px;
++  min-height: 30px;
++  color: var(--primary);
++  font-size: 14px;
++}
++.textAction:hover { text-decoration: underline; }
++.status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
++.status::before { content: &#x27;&#x27;; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
++.success { color: var(--admin-success); }
++.pending { color: var(--primary); }
++.inactive { color: var(--destructive); }
++
++.dialog {
++  position: fixed;
++  inset: 0;
++  width: min(450px, calc(100% - 28px));
++  max-height: calc(100svh - 28px);
++  margin: auto;
++  padding: 20px;
++  border-radius: 12px;
++  border: 1px solid var(--border);
++  background: var(--card);
++  color: var(--foreground);
++}
++.dialog::backdrop { background: rgb(12 12 19 / 74%); }
++.fields { margin: 12px 0 0; font-size: 14px; }
++.fields div { display: flex; justify-content: space-between; gap: 16px; padding: 8px 0; border-top: 1px solid var(--border); }
++.fields dt { color: var(--muted-foreground); }
++.fields dd { text-align: right; margin: 0; }
++.note { margin-top: 18px; color: var(--muted-foreground); font-size: 12px; }
++
++@media (max-width: 950px) {
++  .shell { grid-template-columns: 170px minmax(0, 1fr); }
++  .main { padding-inline: 21px; }
++}
++
++@media (max-width: 760px) {
++  .shell { grid-template-columns: minmax(0, 1fr); }
++  .sidebar { position: static; min-height: 0; padding: 15px; border-right: 0; border-bottom: 1px solid var(--border); }
++  .brand { margin: 0 0 13px; }
++  .navigation { grid-template-columns: repeat(4, minmax(0, 1fr)); }
++  .navigation button { justify-content: center; }
++  .sidebarFooter { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-top: 12px; }
++  .identity { border-top: 0; padding: 0; }
++}
++
++@media (max-width: 545px) {
++  .main { padding: 14px; }
++  .overviewGrid { grid-template-columns: minmax(0, 1fr); }
++  .pageHeading h1 { font-size: 32px; }
++  .metrics { gap: 6px; }
++  .metrics &gt; div { padding: 9px 7px; }
++  .metrics dt { font-size: 11px; }
++  .metrics dt svg { display: none; }
++  .metrics dd { font-size: 18px; }
++  .navigation { grid-template-columns: repeat(3, minmax(0, 1fr)); }
++  .navigation button { padding: 6px 3px; gap: 5px; font-size: 12px; }
++  .navigation svg { width: 14px; height: 14px; }
++  .table { font-size: 12px; }
++  .table .optionalColumn { display: none; }
++  .mobileMeta { display: block; margin-top: 2px; color: var(--muted-foreground); font-size: 12px; }
++  .table th, .table td { padding: 8px 5px; }
++  .table tr &gt; :first-child { padding-left: 8px; }
++  .table tr &gt; :last-child { padding-right: 8px; }
++  .table .numeric { white-space: normal; }
++  .status { font-size: 12px; }
++}
++
++@media (prefers-reduced-motion: reduce) {
++  .navigation button { transition: none; }
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/demo-admin.ts
+@@ -0,0 +1,69 @@
++import { books } from &#x27;@/lib/books&#x27;
++
++export type DirectoryEntry = { id: number; name: string; description: string }
++export type DirectoryKind = &#x27;autores&#x27; | &#x27;categorias&#x27;
++
++function entries(names: string[], descriptions: Record&lt;string, string&gt;): DirectoryEntry[] {
++  return [...new Set(names)].map((name, index) =&gt; ({
++    id: index + 1,
++    name,
++    description: descriptions[name] ?? &#x27;&#x27;,
++  }))
++}
++
++export const demoAuthors = entries(books.map((book) =&gt; book.author), {
++  &#x27;Marina Costa&#x27;: &#x27;Escreve sobre memória, família e cidades à beira-mar.&#x27;,
++  &#x27;André Lima&#x27;: &#x27;Autor de romances e histórias de mistério.&#x27;,
++  &#x27;Lia Martins&#x27;: &#x27;Escreve fantasia, com cidades imaginárias e bibliotecas no centro das histórias.&#x27;,
++  &#x27;Clara Nunes&#x27;: &#x27;Escreve contos e romances sobre as pequenas mudanças do cotidiano.&#x27;,
++  &#x27;Rafael Dias&#x27;: &#x27;Autor de contos e narrativas sobre viagens e reencontros.&#x27;,
++})
++export const demoCategories = entries(books.map((book) =&gt; book.category), {
++  Romance: &#x27;Narrativas longas centradas em personagens e suas relações.&#x27;,
++  Fantasia: &#x27;Histórias com magia, mundos imaginários e acontecimentos sobrenaturais.&#x27;,
++  Contos: &#x27;Narrativas curtas, reunidas em coletâneas ou publicadas individualmente.&#x27;,
++  Mistério: &#x27;Histórias que giram em torno de um enigma.&#x27;,
++  Literatura: &#x27;Ficção literária e obras de interesse geral.&#x27;,
++  Suspense: &#x27;Histórias que criam tensão em torno de uma ameaça ou descoberta.&#x27;,
++})
++
++export const demoCatalog = books.map((book) =&gt; ({
++  ...book,
++  authorId: demoAuthors.find((entry) =&gt; entry.name === book.author)!.id,
++  categoryId: demoCategories.find((entry) =&gt; entry.name === book.category)!.id,
++  draft: [&#x27;As formas do tempo&#x27;, &#x27;Um lugar no horizonte&#x27;].includes(book.title),
++}))
++
++export const demoOrders = [
++  { id: 1058, name: &#x27;Clara Alves&#x27;, date: &#x27;19 nov.&#x27;, amount: 3490, status: &#x27;Pago&#x27;, books: &#x27;O jardim das horas&#x27;, payment: &#x27;Pix&#x27; },
++  { id: 1057, name: &#x27;Rafael Lima&#x27;, date: &#x27;19 nov.&#x27;, amount: 8180, status: &#x27;Pendente&#x27;, books: &#x27;A cidade que dormia, Depois da última estação&#x27;, payment: &#x27;Cartão · 3 parcelas&#x27; },
++  { id: 1056, name: &#x27;Beatriz Nunes&#x27;, date: &#x27;18 nov.&#x27;, amount: 3990, status: &#x27;Pago&#x27;, books: &#x27;A biblioteca dos ventos&#x27;, payment: &#x27;Cartão&#x27; },
++  { id: 1055, name: &#x27;Lucas Costa&#x27;, date: &#x27;18 nov.&#x27;, amount: 4190, status: &#x27;Estornado&#x27;, books: &#x27;A última luz da casa&#x27;, payment: &#x27;Pix&#x27; },
++]
++
++export const demoUsers = [
++  { name: &#x27;Clara Alves&#x27;, email: &#x27;clara@example.test&#x27;, role: &#x27;Leitora&#x27;, status: &#x27;Ativo&#x27; },
++  { name: &#x27;Rafael Lima&#x27;, email: &#x27;rafael@example.test&#x27;, role: &#x27;Leitor&#x27;, status: &#x27;Ativo&#x27; },
++  { name: &#x27;Beatriz Nunes&#x27;, email: &#x27;beatriz@example.test&#x27;, role: &#x27;Leitora&#x27;, status: &#x27;Ativo&#x27; },
++  { name: &#x27;Lucas Costa&#x27;, email: &#x27;lucas@example.test&#x27;, role: &#x27;Leitor&#x27;, status: &#x27;Inativo&#x27; },
++]
++
++export const demoReviews = [
++  { reader: &#x27;Clara Alves&#x27;, book: &#x27;O jardim das horas&#x27;, rating: &#x27;5 de 5&#x27;, comment: &#x27;Gostei de como a história vai mudando a cada estação.&#x27; },
++  { reader: &#x27;Beatriz Nunes&#x27;, book: &#x27;A cidade que dormia&#x27;, rating: &#x27;4 de 5&#x27;, comment: &#x27;A cidade foi minha parte favorita do livro.&#x27; },
++]
++
++export const salesPeriods = {
++  week: {
++    name: &#x27;Últimos 7 dias&#x27;, dates: [&#x27;13&#x27;, &#x27;15&#x27;, &#x27;17&#x27;, &#x27;19 nov.&#x27;], unit: &#x27;R$ por dia&#x27;,
++    values: [6280, 9670, 7630, 14560, 11440, 19410, 15270], top: 240, paid: 19,
++  },
++  month: {
++    name: &#x27;Últimos 30 dias&#x27;, dates: [&#x27;22 out.&#x27;, &#x27;29 out.&#x27;, &#x27;5 nov.&#x27;, &#x27;12 nov.&#x27;, &#x27;19 nov.&#x27;], unit: &#x27;R$ por semana&#x27;,
++    values: [28850, 53740, 41280, 62160, 84260], top: 1000, paid: 61,
++  },
++}
++
++export function salesTotal(values: number[]) {
++  return values.reduce((amount, value) =&gt; amount + value, 0)
++}
+--- /dev/null
++++ b/apps/web/src/lib/admin-access.ts
+@@ -0,0 +1,12 @@
++export const adminAccess = {
++  admin: [&#x27;visao-geral&#x27;, &#x27;livros&#x27;, &#x27;autores&#x27;, &#x27;categorias&#x27;, &#x27;pedidos&#x27;, &#x27;usuarios&#x27;, &#x27;avaliacoes&#x27;, &#x27;relatorios&#x27;],
++  editor: [&#x27;livros&#x27;, &#x27;autores&#x27;, &#x27;categorias&#x27;],
++  support: [&#x27;pedidos&#x27;, &#x27;avaliacoes&#x27;],
++} as const
++
++export type StaffRole = keyof typeof adminAccess
++export type AdminSection = (typeof adminAccess)[StaffRole][number]
++
++export function isStaffRole(role: unknown): role is StaffRole {
++  return typeof role === &#x27;string&#x27; &amp;&amp; Object.hasOwn(adminAccess, role)
++}
+--- /dev/null
++++ b/apps/web/src/lib/backend.ts
+@@ -0,0 +1,5 @@
++export const accessCookie = &#x27;orelha_access&#x27;
++
++export function backendUrl(path: string) {
++  return new URL(path, process.env.API_BASE_URL ?? &#x27;http://127.0.0.1:3333&#x27;)
++}
+--- /dev/null
++++ b/apps/web/src/lib/staff-session.ts
+@@ -0,0 +1,37 @@
++import { cookies } from &#x27;next/headers&#x27;
++import { isStaffRole, type StaffRole } from &#x27;./admin-access&#x27;
++import { accessCookie, backendUrl } from &#x27;./backend&#x27;
++
++export type StaffUser = { name: string; role: StaffRole }
++type Session =
++  | { status: &#x27;staff&#x27;; user: StaffUser }
++  | { status: &#x27;signed-out&#x27; | &#x27;forbidden&#x27; | &#x27;unavailable&#x27; }
++
++export async function staffSession(): Promise&lt;Session&gt; {
++  const access = (await cookies()).get(accessCookie)?.value
++  if (!access) return { status: &#x27;signed-out&#x27; }
++
++  try {
++    const response = await fetch(backendUrl(&#x27;/api/v1/account/profile&#x27;), {
++      headers: { Accept: &#x27;application/json&#x27;, Authorization: `Bearer ${access}` },
++      cache: &#x27;no-store&#x27;,
++      redirect: &#x27;manual&#x27;,
++      signal: AbortSignal.timeout(10000),
++    })
++    if (response.status === 401) return { status: &#x27;signed-out&#x27; }
++    if (response.status === 403) return { status: &#x27;forbidden&#x27; }
++    if (!response.ok) return { status: &#x27;unavailable&#x27; }
++
++    const raw = await response.json()
++    const profile = raw?.data ?? raw
++    if (typeof profile?.role !== &#x27;string&#x27;) return { status: &#x27;unavailable&#x27; }
++    if (!isStaffRole(profile.role) || profile.isActive === false) return { status: &#x27;forbidden&#x27; }
++
++    return {
++      status: &#x27;staff&#x27;,
++      user: { name: profile.fullName?.trim() || profile.email, role: profile.role },
++    }
++  } catch {
++    return { status: &#x27;unavailable&#x27; }
++  }
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

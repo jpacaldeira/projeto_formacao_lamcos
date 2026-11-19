@@ -25,7 +25,8 @@ import {
   UserRound,
 } from 'lucide-react'
 import { listAll, api, payload, beginSession } from '@/lib/api-client'
-import type { RemoteLicense } from '@/lib/api-data'
+import type { RemoteLicense, RemoteUser } from '@/lib/api-data'
+import { isStaffRole } from '@/lib/admin-access'
 import { books as demoBooks } from '@/lib/books'
 import { money, safeReturnTo } from '@/lib/utils'
 import { useStore } from './store-provider'
@@ -57,7 +58,7 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
     setBusy(true)
     setError('')
     try {
-      await api(signup ? '/auth/signup' : '/auth/login', {
+      const response = await api(signup ? '/auth/signup' : '/auth/login', {
         method: 'POST',
         json: {
           email: String(data.get('email')).trim(),
@@ -70,6 +71,12 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
             : {}),
         },
       })
+      const { user } = payload<{ user: RemoteUser }>(response)
+      if (isStaffRole(user?.role)) {
+        form.reset()
+        window.location.replace('/admin')
+        return
+      }
       await refreshAccount(false)
       form.reset()
       notify(signup ? 'Conta criada. Bem-vindo!' : 'Você entrou na sua conta.')
