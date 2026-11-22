@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { BookOpen, CalendarDays, ChevronRight, ShoppingBag, Wallet } from 'lucide-react'
 import { money } from '@/lib/utils'
-import { demoCatalog, demoOrders, demoReviews, salesPeriods, salesTotal } from './demo-admin'
+import { demoPublishedBooks, salesPeriods, salesTotal } from './demo-admin'
 import styles from './admin.module.css'
 
 export function AdminOverview({
@@ -24,9 +24,9 @@ export function AdminOverview({
   ])
   const line = 'M ' + points.map(([x, y]) => `${x} ${y}`).join(' L ')
   const followUp = [
-    { title: 'Livros em rascunho', count: `${demoCatalog.filter((book) => book.draft).length} títulos`, open: openDrafts },
-    { title: 'Pedidos pendentes', count: `${demoOrders.filter((order) => order.status === 'Pendente').length} pedido`, open: openPending },
-    { title: 'Avaliações recentes', count: `${demoReviews.length} avaliações`, open: openReviews },
+    { title: 'Livros em rascunho', open: openDrafts },
+    { title: 'Pedidos pendentes', open: openPending },
+    { title: 'Avaliações recentes', open: openReviews },
   ]
 
   return (
@@ -40,10 +40,11 @@ export function AdminOverview({
           </select>
         </label>
       </div>
+      <p className="text-sm text-muted-foreground">Indicadores de demonstração</p>
       <dl className={styles.metrics} aria-live="polite">
         <div className={styles.panel}><dt><Wallet size={16} aria-hidden />Vendas simuladas</dt><dd>{money(total)}</dd></div>
         <div className={styles.panel}><dt><ShoppingBag size={16} aria-hidden />Pedidos pagos</dt><dd>{data.paid}</dd></div>
-        <div className={styles.panel}><dt><BookOpen size={16} aria-hidden />Livros publicados</dt><dd>{demoCatalog.filter((book) => !book.draft).length}</dd></div>
+        <div className={styles.panel}><dt><BookOpen size={16} aria-hidden />Livros publicados</dt><dd>{demoPublishedBooks}</dd></div>
       </dl>
       <div className={styles.overviewGrid}>
         <section className={`${styles.panel} p-4 sm:p-5`} aria-label="Vendas no período">
@@ -76,7 +77,7 @@ export function AdminOverview({
             {followUp.map((item) => (
               <li key={item.title}>
                 <button type="button" onClick={item.open}>
-                  <span><strong>{item.title}</strong><small>{item.count}</small></span>
+                    <span>{item.title}</span>
                   <ChevronRight size={17} aria-hidden />
                 </button>
               </li>

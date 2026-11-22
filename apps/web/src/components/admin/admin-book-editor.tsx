@@ -1,0 +1,259 @@
+import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { api, assetUrl, payload } from '@/lib/api-client'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { AdminListFeedback, AdminPagination, adminError, useAdminList } from './admin-list'
+import type { AdminBook } from './admin-books'
+import styles from './admin.module.css'
+
+type Option = { id: number; name: string }
+type Media = 'cover' | 'ebook'
+
+function Relations({ label, endpoint, linked, ids, onChange }: {
+  label: string
+  endpoint: string
+  linked: Option[]
+  ids: number[]
+  onChange: (ids: number[]) => void
+}) {
+  const [query, setQuery] = useState('')
+  const [names, setNames] = useState(() => Object.fromEntries(linked.map(({ id, name }) => [id, name])))
+  const filters = query.trim() ? new URLSearchParams({ search: query.trim() }).toString() : ''
+  const list = useAdminList<Option>(endpoint, filters, 10)
+
+  function toggle(option: Option, checked: boolean) {
+    if (checked) setNames((previous) => ({ ...previous, [option.id]: option.name }))
+    onChange(checked ? [...ids, option.id] : ids.filter((value) => value !== option.id))
+  }
+
+  return (
+    <fieldset className="grid min-w-0 gap-2">
+      <legend className="mb-1 text-sm">{label}</legend>
+      <Input type="search" className="text-sm" aria-label={`Filtrar ${label.toLowerCase()}`}
+        value={query} maxLength={255} onChange={(event) => { list.setPage(1); setQuery(event.target.value) }} />
+      <div className="grid max-h-36 content-start gap-2 overflow-auto rounded-lg border border-border bg-background px-3 py-2">
+        <AdminListFeedback {...list} />
+        {list.rows.map(({ id, name }) => (
+          <label key={id} className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={ids.includes(id)} className="accent-primary"
+              onChange={(event) => toggle({ id, name }, event.target.checked)} />
+            <span className="break-all">{name}</span>
+          </label>
+        ))}
+        {!list.loading && !list.error && !list.rows.length && <p className="text-sm text-muted-foreground">Nenhum registro encontrado.</p>}
+      </div>
+      <AdminPagination {...list} label={`Paginação de ${label.toLowerCase()}`} />
+      {!!ids.length && (
+        <ul className="flex flex-wrap gap-2" aria-label={`${label} selecionados`}>
+          {ids.map((id) => (
+            <li key={id}>
+              <Button type="button" variant="secondary" size="sm" className="text-left"
+                aria-label={`Remover vínculo com ${names[id] ?? `#${id}`}`} onClick={() => toggle({ id, name: names[id] }, false)}>
+                {names[id] ?? `#${id}`} <span aria-hidden>×</span>
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </fieldset>
+  )
+}
+
+const files = {
+  cover: { label: 'Capa', accept: '.jpg,.jpeg,.png,.webp', limit: 2, hint: 'JPG, PNG ou WebP até 2 MB.' },
+  ebook: { label: 'E-book', accept: '.pdf,.epub', limit: 20, hint: 'EPUB ou PDF até 20 MB.' },
+} as const
+
+export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, onDelete }: {
+  book: AdminBook
+  busy: boolean
+  setBusy: (value: boolean) => void
+  close: () => void
+  onSave: (book: AdminBook) => void
+  onMedia: (book: AdminBook) => void
+  onDelete: () => void
+}) {
+  const [authorIds, setAuthorIds] = useState(book.authorIds)
+  const [categoryIds, setCategoryIds] = useState(book.categoryIds)
+  const [error, setError] = useState('')
+  const [mediaError, setMediaError] = useState('')
+  const [mediaNotice, setMediaNotice] = useState('')
+  const [action, setAction] = useState<'save' | 'delete' | Media>()
+  const title = useRef<HTMLHeadingElement>(null)
+  const canPublish = !!book.coverUrl && book.hasEbook && !!book.format
+
+  useLayoutEffect(() => title.current?.focus(), [])
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (busy) return
+    const form = new FormData(event.currentTarget)
+    const text = (key: string) => String(form.get(key) ?? '').trim()
+    const sortIds = (ids: number[]) => [...ids].sort((a, b) => a - b)
+    const values = {
+      title: text('title'), subtitle: text('subtitle') || null, isbn: text('isbn') || null,
+      synopsis: text('synopsis'), language: text('language'), publisher: text('publisher'),
+      pageCount: Number(text('pageCount')), publicationYear: Number(text('publicationYear')),
+      price: Number(text('price')), promoPrice: text('promoPrice') ? Number(text('promoPrice')) : null,
+      status: text('status'), authorIds: sortIds(authorIds), categoryIds: sortIds(categoryIds),
+    }
+    if (values.status === 'published' && (!canPublish || !authorIds.length || !categoryIds.length)) {
+      setError('Para publicar, envie a capa e o e-book e selecione pelo menos um autor e uma categoria.')
+      return
+    }
+    const comparable = (value: unknown) => Array.isArray(value)
+      ? JSON.stringify(sortIds(value))
+      : String(value ?? '').replace(/\r\n?/g, '\n').trim()
+    const json = book.id
+      ? Object.fromEntries(Object.entries(values).filter(([key, value]) => comparable(value) !== comparable(book[key as keyof AdminBook])))
+      : values
+
+    setError('')
+    if (!Object.keys(json).length) {
+      close()
+      return
+    }
+    setBusy(true)
+    setAction('save')
+    try {
+      const result = await api(book.id ? `/books/${book.id}` : '/books', {
+        method: book.id ? 'PATCH' : 'POST', json,
+      })
+      onSave(payload<AdminBook>(result))
+    } catch (cause) {
+      setError(adminError(cause, 'Não foi possível salvar o livro.'))
+    } finally {
+      setAction(undefined)
+      setBusy(false)
+    }
+  }
+
+  async function removeBook() {
+    if (busy || !window.confirm(`Excluir “${book.title}” do catálogo?`)) return
+    setBusy(true)
+    setAction('delete')
+    setError('')
+    try {
+      await api(`/books/${book.id}`, { method: 'DELETE' })
+      onDelete()
+    } catch (cause) {
+      setError(adminError(cause, 'Não foi possível excluir o livro.'))
+    } finally {
+      setAction(undefined)
+      setBusy(false)
+    }
+  }
+
+  async function updateMedia(kind: Media, form?: HTMLFormElement) {
+    if (busy) return
+    const { label, limit } = files[kind]
+    setMediaNotice('')
+    setMediaError('')
+    const body = form ? new FormData(form) : undefined
+    if (body) {
+      const file = body.get(kind)
+      if (!(file instanceof File) || file.size === 0 || file.size > limit * 1024 * 1024) {
+        setMediaError(`Selecione um arquivo válido de até ${limit} MB.`)
+        return
+      }
+    } else {
+      const message = kind === 'ebook'
+        ? 'Remover o e-book? Quem tem licença ficará sem acesso ao arquivo até que você envie outro.'
+        : 'Remover a capa deste livro?'
+      if (!window.confirm(message)) return
+    }
+    setBusy(true)
+    setAction(kind)
+    try {
+      const result = await api(`/books/${book.id}/${kind}`, { method: form ? 'POST' : 'DELETE', body })
+      onMedia(payload<AdminBook>(result))
+      form?.reset()
+      setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : 'E-book atualizado.') : 'Arquivo removido.')
+    } catch (cause) {
+      setMediaError(adminError(cause, 'Não foi possível atualizar o arquivo.'))
+    } finally {
+      setAction(undefined)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <section className={`${styles.panel} grid max-w-4xl gap-6 p-4 sm:p-5`} aria-label={book.id ? 'Editar livro' : 'Novo livro'}>
+      <h2 ref={title} tabIndex={-1} className={styles.sectionTitle}>{book.id ? `Editar ${book.title}` : 'Novo livro'}</h2>
+      {book.id > 0 && (
+        <div className="grid gap-3 border-b border-border pb-5">
+          <h3 className={styles.sectionTitle}>Arquivos</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(['cover', 'ebook'] as const).map((kind) => {
+              const file = files[kind]
+              const uploaded = kind === 'cover' ? !!book.coverUrl : book.hasEbook
+              return (
+                <form key={kind} className="grid min-w-0 content-start gap-2" onSubmit={(event) => { event.preventDefault(); void updateMedia(kind, event.currentTarget) }}>
+                  <label className="grid min-w-0 gap-1 text-sm">
+                    {file.label}
+                    <Input type="file" name={kind} accept={file.accept} required disabled={busy}
+                      className="min-w-0 text-sm file:mr-2 file:rounded file:bg-secondary file:px-2 file:py-1 file:text-foreground" />
+                  </label>
+                  <p className="text-xs text-muted-foreground">
+                    {uploaded ? (kind === 'cover' ? 'Capa cadastrada. ' : `Arquivo ${book.format?.toUpperCase() ?? ''} cadastrado. `) : ''}
+                    {file.hint}
+                  </p>
+                  {kind === 'cover' && book.coverUrl && (
+                    <img className="h-16 w-12 rounded object-contain object-left" src={assetUrl(book.coverUrl)} alt="Capa atual" />
+                  )}
+                  <div className="flex flex-wrap gap-2">
+                    <Button type="submit" variant="outline" disabled={busy}>{action === kind ? 'Aguarde…' : `Enviar ${file.label.toLowerCase()}`}</Button>
+                    {uploaded && book.status !== 'published' && (
+                      <Button type="button" variant="destructive" disabled={busy} onClick={() => updateMedia(kind)}>Remover {file.label.toLowerCase()}</Button>
+                    )}
+                  </div>
+                </form>
+              )
+            })}
+          </div>
+          {mediaError && <p role="alert" className="text-sm text-destructive">{mediaError}</p>}
+          {mediaNotice && <p role="status" className="text-sm text-muted-foreground">{mediaNotice}</p>}
+        </div>
+      )}
+
+      <form className="grid gap-4" onSubmit={save}>
+        <fieldset className="grid min-w-0 gap-4" disabled={busy}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <label className="grid gap-1 text-sm">Título<Input name="title" maxLength={255} defaultValue={book.title} required /></label>
+            <label className="grid gap-1 text-sm">Subtítulo<Input name="subtitle" maxLength={255} defaultValue={book.subtitle ?? ''} /></label>
+            <label className="grid gap-1 text-sm">Editora<Input name="publisher" maxLength={255} defaultValue={book.publisher} required /></label>
+            <label className="grid gap-1 text-sm">ISBN<Input name="isbn" maxLength={20} defaultValue={book.isbn ?? ''} /></label>
+            <label className="grid gap-1 text-sm">Idioma<Input name="language" maxLength={10} defaultValue={book.language} required /></label>
+            <label className="grid gap-1 text-sm">Número de páginas<Input type="number" min={1} max={2147483647} name="pageCount" defaultValue={book.pageCount || ''} required /></label>
+            <label className="grid gap-1 text-sm">Ano de publicação<Input type="number" min={1} max={32767} name="publicationYear" defaultValue={book.publicationYear || ''} required /></label>
+            <label className="grid gap-1 text-sm">Preço (R$)<Input type="number" name="price" min={0} max={999999.99} step="0.01" defaultValue={book.price} required /></label>
+            <label className="grid gap-1 text-sm">Preço promocional (R$)<Input type="number" name="promoPrice" min={0} max={999999.99} step="0.01" defaultValue={book.promoPrice ?? ''} /></label>
+            <label className="grid gap-1 text-sm">
+              Status
+              <select name="status" aria-label="Status do livro" defaultValue={book.status}>
+                <option value="draft">Rascunho</option>
+                <option value="published" disabled={!book.id}>Publicado</option>
+                <option value="unavailable" disabled={!book.id}>Indisponível</option>
+              </select>
+            </label>
+          </div>
+          {!canPublish && <p className="text-sm text-muted-foreground">Salve o livro e envie a capa e o e-book para publicar.</p>}
+          <label className="grid gap-1 text-sm">
+            Sinopse
+            <textarea name="synopsis" rows={3} defaultValue={book.synopsis} required />
+          </label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Relations label="Autores" endpoint="/catalog/authors" linked={book.authors ?? []} ids={authorIds} onChange={setAuthorIds} />
+            <Relations label="Categorias" endpoint="/catalog/categories" linked={book.categories ?? []} ids={categoryIds} onChange={setCategoryIds} />
+          </div>
+        </fieldset>
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button type="submit" disabled={busy}>{action === 'save' ? 'Salvando…' : 'Salvar livro'}</Button>
+          <Button type="button" variant="ghost" onClick={close} disabled={busy}>Fechar formulário</Button>
+          {book.id > 0 && <Button type="button" variant="destructive" disabled={busy} onClick={removeBook}>{action === 'delete' ? 'Excluindo…' : 'Excluir livro'}</Button>}
+        </div>
+      </form>
+    </section>
+  )
+}

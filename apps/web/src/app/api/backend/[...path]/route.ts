@@ -6,19 +6,25 @@ const publicPaths =
   /^(auth\/(login|signup)|catalog\/(books(?:\/\d+(?:\/reviews)?)?|authors|categories)|readers\/\d+(?:\/avatar)?|media\/(authors|book-covers)\/[\w.-]+)$/
 const privatePaths =
   /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
-const directoryCollection = /^(authors|categories)$/
-const directoryRecord = /^(authors|categories)\/[1-9]\d*$/
+const catalogCollection = /^(authors|categories|books)$/
+const catalogRecord = /^(authors|categories|books)\/[1-9]\d*$/
+const bookMedia = /^books\/[1-9]\d*\/(cover|ebook)$/
+const reviewAction = /^reviews\/[1-9]\d*\/(hide|restore)$/
 
 async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const segments = (await context.params).path
   if (!segments.length || segments.some((p) => !p || p === '.' || p === '..' || /[\\/?#%]/.test(p)))
     return NextResponse.json({ message: 'Rota inválida.' }, { status: 404 })
   const path = segments.join('/')
-  // Adonis checks the catalog role for all forwarded collection and record requests.
-  const directoryRequest =
-    (directoryCollection.test(path) && ['GET', 'POST'].includes(request.method)) ||
-    (directoryRecord.test(path) && ['PATCH', 'DELETE'].includes(request.method))
-  if (!publicPaths.test(path) && !privatePaths.test(path) && !directoryRequest)
+  const method = request.method
+  const isBookMedia = bookMedia.test(path)
+  const adminRequest =
+    (catalogCollection.test(path) && ['GET', 'POST'].includes(method)) ||
+    (catalogRecord.test(path) && ['PATCH', 'DELETE'].includes(method)) ||
+    (isBookMedia && ['POST', 'DELETE'].includes(method)) ||
+    (path === 'reviews' && method === 'GET') ||
+    (reviewAction.test(path) && method === 'POST')
+  if (!publicPaths.test(path) && !privatePaths.test(path) && !adminRequest)
     return NextResponse.json({ message: 'Rota não encontrada.' }, { status: 404 })
   const mutation = !['GET', 'HEAD'].includes(request.method)
   const origin = request.headers.get('origin')
@@ -69,13 +75,15 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     return response
   }
   try {
+    const upload = isBookMedia && method === 'POST'
     const upstream = await fetch(target, {
-      method: request.method,
+      method,
       headers,
-      body: mutation ? await request.arrayBuffer() : undefined,
+      body: upload ? request.body : mutation ? await request.arrayBuffer() : undefined,
+      ...(upload ? { duplex: 'half' as const } : {}),
       cache: 'no-store',
       redirect: 'manual',
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(upload ? 120000 : 30000),
     })
     const outgoing = new Headers({
       'Cache-Control': 'private, no-store',

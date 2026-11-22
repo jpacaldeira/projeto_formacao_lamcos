@@ -1,27 +1,10 @@
-import { books } from '@/lib/books'
-
-export const demoCatalog = books.map((book) => ({
-  ...book,
-  draft: ['As formas do tempo', 'Um lugar no horizonte'].includes(book.title),
-}))
-
-export const demoOrders = [
-  { id: 1058, name: 'Clara Alves', date: '19 nov.', amount: 3490, status: 'Pago', books: 'O jardim das horas', payment: 'Pix' },
-  { id: 1057, name: 'Rafael Lima', date: '19 nov.', amount: 8180, status: 'Pendente', books: 'A cidade que dormia, Depois da última estação', payment: 'Cartão · 3 parcelas' },
-  { id: 1056, name: 'Beatriz Nunes', date: '18 nov.', amount: 3990, status: 'Pago', books: 'A biblioteca dos ventos', payment: 'Cartão' },
-  { id: 1055, name: 'Lucas Costa', date: '18 nov.', amount: 4190, status: 'Estornado', books: 'A última luz da casa', payment: 'Pix' },
-]
+export const demoPublishedBooks = 10
 
 export const demoUsers = [
   { name: 'Clara Alves', email: 'clara@example.test', role: 'Leitora', status: 'Ativo' },
   { name: 'Rafael Lima', email: 'rafael@example.test', role: 'Leitor', status: 'Ativo' },
   { name: 'Beatriz Nunes', email: 'beatriz@example.test', role: 'Leitora', status: 'Ativo' },
   { name: 'Lucas Costa', email: 'lucas@example.test', role: 'Leitor', status: 'Inativo' },
-]
-
-export const demoReviews = [
-  { reader: 'Clara Alves', book: 'O jardim das horas', rating: '5 de 5', comment: 'Gostei de como a história vai mudando a cada estação.' },
-  { reader: 'Beatriz Nunes', book: 'A cidade que dormia', rating: '4 de 5', comment: 'A cidade foi minha parte favorita do livro.' },
 ]
 
 export const salesPeriods = {

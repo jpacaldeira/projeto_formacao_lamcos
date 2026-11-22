@@ -8,7 +8,9 @@ import { api, ApiError } from '@/lib/api-client'
 import type { StaffUser } from '@/lib/staff-session'
 import { AdminDirectory } from './admin-directory'
 import { AdminOverview } from './admin-overview'
-import { AdminCatalog, AdminOrders, AdminReports, AdminReviews, AdminUsers } from './admin-records'
+import { AdminReports, AdminUsers } from './admin-records'
+import { AdminBooks } from './admin-books'
+import { AdminOrders, AdminReviews } from './admin-activity'
 import styles from './admin.module.css'
 
 const navigation = {
@@ -28,10 +30,11 @@ export function AdminPanel({ user }: { user: StaffUser }) {
   const sections: readonly AdminSection[] = adminAccess[user.role]
   const [section, setSection] = useState<AdminSection>(sections[0])
   const [shortcut, setShortcut] = useState(false)
-  const [directoryBusy, setDirectoryBusy] = useState(false)
+  const [working, setWorking] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
-  const liveDirectory = section === 'autores' || section === 'categorias'
+  const demo = section === 'usuarios' || section === 'relatorios'
+  const busy = working || signingOut
   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
 
   useEffect(() => {
@@ -49,7 +52,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
   }, [])
 
   function open(next: AdminSection, filtered = false) {
-    if (directoryBusy || !sections.includes(next)) return
+    if (busy || !sections.includes(next)) return
     setSection(next)
     setShortcut(filtered)
   }
@@ -75,16 +78,16 @@ export function AdminPanel({ user }: { user: StaffUser }) {
         return <AdminOverview openDrafts={() => open('livros', true)} openPending={() => open('pedidos', true)}
           openReviews={() => open('avaliacoes')} recentOrders={<AdminOrders recent={() => open('pedidos')} />} />
       case 'livros':
-        return <AdminCatalog key={String(shortcut)} showDrafts={shortcut} />
+        return <AdminBooks key={String(shortcut)} showDrafts={shortcut} busy={busy} setBusy={setWorking} />
       case 'autores':
       case 'categorias':
-        return <AdminDirectory key={section} kind={section} busy={directoryBusy || signingOut} setBusy={setDirectoryBusy} />
+        return <AdminDirectory key={section} kind={section} busy={busy} setBusy={setWorking} />
       case 'pedidos':
         return <AdminOrders key={String(shortcut)} showPending={shortcut} />
       case 'usuarios':
         return <AdminUsers />
       case 'avaliacoes':
-        return <AdminReviews />
+        return <AdminReviews busy={busy} setBusy={setWorking} />
       case 'relatorios':
         return <AdminReports />
     }
@@ -100,7 +103,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
         <nav className={styles.navigation} aria-label="Administração">
           {sections.map((tab) => {
             const { icon: Icon, name } = navigation[tab]
-            return <button type="button" key={tab} disabled={directoryBusy} aria-current={section === tab ? 'page' : undefined} onClick={() => open(tab)}>
+            return <button type="button" key={tab} disabled={busy} aria-current={section === tab ? 'page' : undefined} onClick={() => open(tab)}>
               <Icon size={17} aria-hidden />{name}
             </button>
           })}
@@ -110,7 +113,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
             <span aria-hidden>{initials}</span>
             <div><strong>{user.name}</strong><small>{roleNames[user.role]}</small></div>
           </div>
-          <Button type="button" variant="ghost" size="sm" onClick={signOut} disabled={signingOut || directoryBusy}>
+          <Button type="button" variant="ghost" size="sm" onClick={signOut} disabled={busy}>
             <LogOut size={16} aria-hidden />{signingOut ? 'Saindo…' : 'Sair'}
           </Button>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
@@ -118,12 +121,12 @@ export function AdminPanel({ user }: { user: StaffUser }) {
       </aside>
       <main id="main" className={styles.main}>
         <div className={styles.toolbar}>
-          <span className="text-sm text-muted-foreground">{liveDirectory ? 'Catálogo da loja' : 'Modo demonstração'}</span>
+          <span className="text-sm text-muted-foreground">{demo ? 'Modo demonstração' : 'Administração da loja'}</span>
           <a className={styles.textAction} href="/">Ver loja <ArrowUpRight size={15} aria-hidden /></a>
         </div>
         {section !== 'visao-geral' && <div className={styles.pageHeading}><h1>{navigation[section].name}</h1></div>}
         {content()}
-        {!liveDirectory && <p className={styles.note}>Dados fictícios para demonstração.</p>}
+        {demo && <p className={styles.note}>Dados fictícios para demonstração.</p>}
       </main>
     </div>
   )

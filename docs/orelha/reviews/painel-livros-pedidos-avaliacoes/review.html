@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — painel-livros-pedidos-avaliacoes</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: painel-livros-pedidos-avaliacoes</h1>
+<p>Base <code>41b4218982e6</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-22T01:11:53Z">2026-11-22T01:11:53Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/painel-autores-categorias/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>10</div><div class="card"><b>Grafo base</b><br>1342 nós · 3187 relações</div><div class="card"><b>Grafo atual</b><br>1371 nós · 3314 relações</div><div class="card"><b>Delta estrutural</b><br>37 new nodes, 162 new edges, 8 nodes removed, 35 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/api/backend/[...path]/route.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-activity.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-book-editor.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-books.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-list.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-overview.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-panel.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-records.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin.module.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/demo-admin.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index 533b425..e056232 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -6,19 +6,25 @@ const publicPaths =
+   /^(auth\/(login|signup)|catalog\/(books(?:\/\d+(?:\/reviews)?)?|authors|categories)|readers\/\d+(?:\/avatar)?|media\/(authors|book-covers)\/[\w.-]+)$/
+ const privatePaths =
+   /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
+-const directoryCollection = /^(authors|categories)$/
+-const directoryRecord = /^(authors|categories)\/[1-9]\d*$/
++const catalogCollection = /^(authors|categories|books)$/
++const catalogRecord = /^(authors|categories|books)\/[1-9]\d*$/
++const bookMedia = /^books\/[1-9]\d*\/(cover|ebook)$/
++const reviewAction = /^reviews\/[1-9]\d*\/(hide|restore)$/
+ 
+ async function forward(request: NextRequest, context: { params: Promise&lt;{ path: string[] }&gt; }) {
+   const segments = (await context.params).path
+   if (!segments.length || segments.some((p) =&gt; !p || p === &#x27;.&#x27; || p === &#x27;..&#x27; || /[\\/?#%]/.test(p)))
+     return NextResponse.json({ message: &#x27;Rota inválida.&#x27; }, { status: 404 })
+   const path = segments.join(&#x27;/&#x27;)
+-  // Adonis checks the catalog role for all forwarded collection and record requests.
+-  const directoryRequest =
+-    (directoryCollection.test(path) &amp;&amp; [&#x27;GET&#x27;, &#x27;POST&#x27;].includes(request.method)) ||
+-    (directoryRecord.test(path) &amp;&amp; [&#x27;PATCH&#x27;, &#x27;DELETE&#x27;].includes(request.method))
+-  if (!publicPaths.test(path) &amp;&amp; !privatePaths.test(path) &amp;&amp; !directoryRequest)
++  const method = request.method
++  const isBookMedia = bookMedia.test(path)
++  const adminRequest =
++    (catalogCollection.test(path) &amp;&amp; [&#x27;GET&#x27;, &#x27;POST&#x27;].includes(method)) ||
++    (catalogRecord.test(path) &amp;&amp; [&#x27;PATCH&#x27;, &#x27;DELETE&#x27;].includes(method)) ||
++    (isBookMedia &amp;&amp; [&#x27;POST&#x27;, &#x27;DELETE&#x27;].includes(method)) ||
++    (path === &#x27;reviews&#x27; &amp;&amp; method === &#x27;GET&#x27;) ||
++    (reviewAction.test(path) &amp;&amp; method === &#x27;POST&#x27;)
++  if (!publicPaths.test(path) &amp;&amp; !privatePaths.test(path) &amp;&amp; !adminRequest)
+     return NextResponse.json({ message: &#x27;Rota não encontrada.&#x27; }, { status: 404 })
+   const mutation = ![&#x27;GET&#x27;, &#x27;HEAD&#x27;].includes(request.method)
+   const origin = request.headers.get(&#x27;origin&#x27;)
+@@ -69,13 +75,15 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+     return response
+   }
+   try {
++    const upload = isBookMedia &amp;&amp; method === &#x27;POST&#x27;
+     const upstream = await fetch(target, {
+-      method: request.method,
++      method,
+       headers,
+-      body: mutation ? await request.arrayBuffer() : undefined,
++      body: upload ? request.body : mutation ? await request.arrayBuffer() : undefined,
++      ...(upload ? { duplex: &#x27;half&#x27; as const } : {}),
+       cache: &#x27;no-store&#x27;,
+       redirect: &#x27;manual&#x27;,
+-      signal: AbortSignal.timeout(30000),
++      signal: AbortSignal.timeout(upload ? 120000 : 30000),
+     })
+     const outgoing = new Headers({
+       &#x27;Cache-Control&#x27;: &#x27;private, no-store&#x27;,
+diff --git a/apps/web/src/components/admin/admin-overview.tsx b/apps/web/src/components/admin/admin-overview.tsx
+index 68f50d4..f78e928 100644
+--- a/apps/web/src/components/admin/admin-overview.tsx
++++ b/apps/web/src/components/admin/admin-overview.tsx
+@@ -1,7 +1,7 @@
+ import { useId, useState } from &#x27;react&#x27;
+ import { BookOpen, CalendarDays, ChevronRight, ShoppingBag, Wallet } from &#x27;lucide-react&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+-import { demoCatalog, demoOrders, demoReviews, salesPeriods, salesTotal } from &#x27;./demo-admin&#x27;
++import { demoPublishedBooks, salesPeriods, salesTotal } from &#x27;./demo-admin&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
+ export function AdminOverview({
+@@ -24,9 +24,9 @@ export function AdminOverview({
+   ])
+   const line = &#x27;M &#x27; + points.map(([x, y]) =&gt; `${x} ${y}`).join(&#x27; L &#x27;)
+   const followUp = [
+-    { title: &#x27;Livros em rascunho&#x27;, count: `${demoCatalog.filter((book) =&gt; book.draft).length} títulos`, open: openDrafts },
+-    { title: &#x27;Pedidos pendentes&#x27;, count: `${demoOrders.filter((order) =&gt; order.status === &#x27;Pendente&#x27;).length} pedido`, open: openPending },
+-    { title: &#x27;Avaliações recentes&#x27;, count: `${demoReviews.length} avaliações`, open: openReviews },
++    { title: &#x27;Livros em rascunho&#x27;, open: openDrafts },
++    { title: &#x27;Pedidos pendentes&#x27;, open: openPending },
++    { title: &#x27;Avaliações recentes&#x27;, open: openReviews },
+   ]
+ 
+   return (
+@@ -40,10 +40,11 @@ export function AdminOverview({
+           &lt;/select&gt;
+         &lt;/label&gt;
+       &lt;/div&gt;
++      &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Indicadores de demonstração&lt;/p&gt;
+       &lt;dl className={styles.metrics} aria-live=&quot;polite&quot;&gt;
+         &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;Wallet size={16} aria-hidden /&gt;Vendas simuladas&lt;/dt&gt;&lt;dd&gt;{money(total)}&lt;/dd&gt;&lt;/div&gt;
+         &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;ShoppingBag size={16} aria-hidden /&gt;Pedidos pagos&lt;/dt&gt;&lt;dd&gt;{data.paid}&lt;/dd&gt;&lt;/div&gt;
+-        &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;BookOpen size={16} aria-hidden /&gt;Livros publicados&lt;/dt&gt;&lt;dd&gt;{demoCatalog.filter((book) =&gt; !book.draft).length}&lt;/dd&gt;&lt;/div&gt;
++        &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;BookOpen size={16} aria-hidden /&gt;Livros publicados&lt;/dt&gt;&lt;dd&gt;{demoPublishedBooks}&lt;/dd&gt;&lt;/div&gt;
+       &lt;/dl&gt;
+       &lt;div className={styles.overviewGrid}&gt;
+         &lt;section className={`${styles.panel} p-4 sm:p-5`} aria-label=&quot;Vendas no período&quot;&gt;
+@@ -76,7 +77,7 @@ export function AdminOverview({
+             {followUp.map((item) =&gt; (
+               &lt;li key={item.title}&gt;
+                 &lt;button type=&quot;button&quot; onClick={item.open}&gt;
+-                  &lt;span&gt;&lt;strong&gt;{item.title}&lt;/strong&gt;&lt;small&gt;{item.count}&lt;/small&gt;&lt;/span&gt;
++                    &lt;span&gt;{item.title}&lt;/span&gt;
+                   &lt;ChevronRight size={17} aria-hidden /&gt;
+                 &lt;/button&gt;
+               &lt;/li&gt;
+diff --git a/apps/web/src/components/admin/admin-panel.tsx b/apps/web/src/components/admin/admin-panel.tsx
+index 777af48..36d3cac 100644
+--- a/apps/web/src/components/admin/admin-panel.tsx
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -8,7 +8,9 @@ import { api, ApiError } from &#x27;@/lib/api-client&#x27;
+ import type { StaffUser } from &#x27;@/lib/staff-session&#x27;
+ import { AdminDirectory } from &#x27;./admin-directory&#x27;
+ import { AdminOverview } from &#x27;./admin-overview&#x27;
+-import { AdminCatalog, AdminOrders, AdminReports, AdminReviews, AdminUsers } from &#x27;./admin-records&#x27;
++import { AdminReports, AdminUsers } from &#x27;./admin-records&#x27;
++import { AdminBooks } from &#x27;./admin-books&#x27;
++import { AdminOrders, AdminReviews } from &#x27;./admin-activity&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
+ const navigation = {
+@@ -28,10 +30,11 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   const sections: readonly AdminSection[] = adminAccess[user.role]
+   const [section, setSection] = useState&lt;AdminSection&gt;(sections[0])
+   const [shortcut, setShortcut] = useState(false)
+-  const [directoryBusy, setDirectoryBusy] = useState(false)
++  const [working, setWorking] = useState(false)
+   const [signingOut, setSigningOut] = useState(false)
+   const [error, setError] = useState(&#x27;&#x27;)
+-  const liveDirectory = section === &#x27;autores&#x27; || section === &#x27;categorias&#x27;
++  const demo = section === &#x27;usuarios&#x27; || section === &#x27;relatorios&#x27;
++  const busy = working || signingOut
+   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) =&gt; part[0]).join(&#x27;&#x27;).toUpperCase()
+ 
+   useEffect(() =&gt; {
+@@ -49,7 +52,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   }, [])
+ 
+   function open(next: AdminSection, filtered = false) {
+-    if (directoryBusy || !sections.includes(next)) return
++    if (busy || !sections.includes(next)) return
+     setSection(next)
+     setShortcut(filtered)
+   }
+@@ -75,16 +78,16 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+         return &lt;AdminOverview openDrafts={() =&gt; open(&#x27;livros&#x27;, true)} openPending={() =&gt; open(&#x27;pedidos&#x27;, true)}
+           openReviews={() =&gt; open(&#x27;avaliacoes&#x27;)} recentOrders={&lt;AdminOrders recent={() =&gt; open(&#x27;pedidos&#x27;)} /&gt;} /&gt;
+       case &#x27;livros&#x27;:
+-        return &lt;AdminCatalog key={String(shortcut)} showDrafts={shortcut} /&gt;
++        return &lt;AdminBooks key={String(shortcut)} showDrafts={shortcut} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;autores&#x27;:
+       case &#x27;categorias&#x27;:
+-        return &lt;AdminDirectory key={section} kind={section} busy={directoryBusy || signingOut} setBusy={setDirectoryBusy} /&gt;
++        return &lt;AdminDirectory key={section} kind={section} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;pedidos&#x27;:
+         return &lt;AdminOrders key={String(shortcut)} showPending={shortcut} /&gt;
+       case &#x27;usuarios&#x27;:
+         return &lt;AdminUsers /&gt;
+       case &#x27;avaliacoes&#x27;:
+-        return &lt;AdminReviews /&gt;
++        return &lt;AdminReviews busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;relatorios&#x27;:
+         return &lt;AdminReports /&gt;
+     }
+@@ -100,7 +103,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+         &lt;nav className={styles.navigation} aria-label=&quot;Administração&quot;&gt;
+           {sections.map((tab) =&gt; {
+             const { icon: Icon, name } = navigation[tab]
+-            return &lt;button type=&quot;button&quot; key={tab} disabled={directoryBusy} aria-current={section === tab ? &#x27;page&#x27; : undefined} onClick={() =&gt; open(tab)}&gt;
++            return &lt;button type=&quot;button&quot; key={tab} disabled={busy} aria-current={section === tab ? &#x27;page&#x27; : undefined} onClick={() =&gt; open(tab)}&gt;
+               &lt;Icon size={17} aria-hidden /&gt;{name}
+             &lt;/button&gt;
+           })}
+@@ -110,7 +113,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+             &lt;span aria-hidden&gt;{initials}&lt;/span&gt;
+             &lt;div&gt;&lt;strong&gt;{user.name}&lt;/strong&gt;&lt;small&gt;{roleNames[user.role]}&lt;/small&gt;&lt;/div&gt;
+           &lt;/div&gt;
+-          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; onClick={signOut} disabled={signingOut || directoryBusy}&gt;
++          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; onClick={signOut} disabled={busy}&gt;
+             &lt;LogOut size={16} aria-hidden /&gt;{signingOut ? &#x27;Saindo…&#x27; : &#x27;Sair&#x27;}
+           &lt;/Button&gt;
+           {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
+@@ -118,12 +121,12 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+       &lt;/aside&gt;
+       &lt;main id=&quot;main&quot; className={styles.main}&gt;
+         &lt;div className={styles.toolbar}&gt;
+-          &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;{liveDirectory ? &#x27;Catálogo da loja&#x27; : &#x27;Modo demonstração&#x27;}&lt;/span&gt;
++          &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;{demo ? &#x27;Modo demonstração&#x27; : &#x27;Administração da loja&#x27;}&lt;/span&gt;
+           &lt;a className={styles.textAction} href=&quot;/&quot;&gt;Ver loja &lt;ArrowUpRight size={15} aria-hidden /&gt;&lt;/a&gt;
+         &lt;/div&gt;
+         {section !== &#x27;visao-geral&#x27; &amp;&amp; &lt;div className={styles.pageHeading}&gt;&lt;h1&gt;{navigation[section].name}&lt;/h1&gt;&lt;/div&gt;}
+         {content()}
+-        {!liveDirectory &amp;&amp; &lt;p className={styles.note}&gt;Dados fictícios para demonstração.&lt;/p&gt;}
++        {demo &amp;&amp; &lt;p className={styles.note}&gt;Dados fictícios para demonstração.&lt;/p&gt;}
+       &lt;/main&gt;
+     &lt;/div&gt;
+   )
+diff --git a/apps/web/src/components/admin/admin-records.tsx b/apps/web/src/components/admin/admin-records.tsx
+index ec06b2b..8d83fef 100644
+--- a/apps/web/src/components/admin/admin-records.tsx
++++ b/apps/web/src/components/admin/admin-records.tsx
+@@ -1,30 +1,43 @@
+-import { useLayoutEffect, useRef, useState, type ReactNode } from &#x27;react&#x27;
+-import { Button } from &#x27;@/components/ui/button&#x27;
++import type { ReactNode } from &#x27;react&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+-import { demoCatalog, demoOrders, demoReviews, demoUsers, salesPeriods, salesTotal } from &#x27;./demo-admin&#x27;
++import { demoUsers, salesPeriods, salesTotal } from &#x27;./demo-admin&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
+-type Column = { label: string; optional?: boolean; numeric?: boolean }
+-type RecordDetail = { title: string; fields: [string, string][] }
++type Column = { label: string; optional?: boolean; numeric?: boolean; hidden?: boolean }
++type Row = { id: string | number; cells: ReactNode[] }
+ 
+-function RecordsTable({ label, columns, rows }: { label: string; columns: Column[]; rows: ReactNode[][] }) {
++export function RecordsTable({ label, columns, rows, empty }: {
++  label: string
++  columns: Column[]
++  rows: Row[]
++  empty?: string
++}) {
+   const cellClass = (column: Column) =&gt; column.optional ? styles.optionalColumn : column.numeric ? styles.numeric : undefined
+   return (
+     &lt;div className={styles.tableScroll}&gt;
+       &lt;table className={styles.table} aria-label={label}&gt;
+-        &lt;thead&gt;&lt;tr&gt;{columns.map((column) =&gt; &lt;th scope=&quot;col&quot; key={column.label} className={cellClass(column)}&gt;{column.label}&lt;/th&gt;)}&lt;/tr&gt;&lt;/thead&gt;
+-        &lt;tbody&gt;{rows.map((row, index) =&gt; (
+-          &lt;tr key={index}&gt;
+-            {row.map((cell, column) =&gt; (
+-              &lt;td key={columns[column].label} className={cellClass(columns[column])}&gt;
+-                {cell}
+-                {column === 0 &amp;&amp; columns.map(({ label, optional }, other) =&gt; optional &amp;&amp; (
+-                  &lt;span className={styles.mobileMeta} key={label}&gt;&lt;span className=&quot;sr-only&quot;&gt;{label} &lt;/span&gt;{row[other]}&lt;/span&gt;
+-                ))}
+-              &lt;/td&gt;
+-            ))}
+-          &lt;/tr&gt;
+-        ))}&lt;/tbody&gt;
++        &lt;thead&gt;
++          &lt;tr&gt;{columns.map((column) =&gt; (
++            &lt;th scope=&quot;col&quot; key={column.label} className={cellClass(column)}&gt;
++              &lt;span className={column.hidden ? &#x27;sr-only&#x27; : undefined}&gt;{column.label}&lt;/span&gt;
++            &lt;/th&gt;
++          ))}&lt;/tr&gt;
++        &lt;/thead&gt;
++        &lt;tbody&gt;
++          {rows.map(({ id, cells }) =&gt; (
++            &lt;tr key={id}&gt;
++              {cells.map((cell, column) =&gt; (
++                &lt;td key={columns[column].label} className={cellClass(columns[column])}&gt;
++                  {cell}
++                  {column === 0 &amp;&amp; columns.map(({ label, optional }, other) =&gt; optional &amp;&amp; (
++                    &lt;span className={styles.mobileMeta} key={label}&gt;&lt;span className=&quot;sr-only&quot;&gt;{label} &lt;/span&gt;{cells[other]}&lt;/span&gt;
++                  ))}
++                &lt;/td&gt;
++              ))}
++            &lt;/tr&gt;
++          ))}
++          {!rows.length &amp;&amp; empty &amp;&amp; &lt;tr&gt;&lt;td colSpan={columns.length} className=&quot;text-muted-foreground&quot;&gt;{empty}&lt;/td&gt;&lt;/tr&gt;}
++        &lt;/tbody&gt;
+       &lt;/table&gt;
+     &lt;/div&gt;
+   )
+@@ -32,107 +45,20 @@ function RecordsTable({ label, columns, rows }: { label: string; columns: Column
+ 
+ const statusTones: Record&lt;string, string&gt; = {
+   Pago: styles.success, Publicado: styles.success, Ativo: styles.success, Visível: styles.success,
+-  Pendente: styles.pending, Rascunho: styles.pending, Inativo: styles.inactive, Estornado: styles.inactive,
++  Pendente: styles.pending, Rascunho: styles.pending,
++  Inativo: styles.inactive, Estornado: styles.inactive, Oculta: styles.inactive,
++  Indisponível: styles.inactive, Recusado: styles.inactive, Cancelado: styles.inactive,
+ }
+ 
+-function Status({ value }: { value: string }) {
+-  return &lt;span className={`${styles.status} ${statusTones[value]}`}&gt;{value}&lt;/span&gt;
+-}
+-
+-export function AdminCatalog({ showDrafts }: { showDrafts: boolean }) {
+-  const [filter, setFilter] = useState(showDrafts ? &#x27;draft&#x27; : &#x27;all&#x27;)
+-  const rows = demoCatalog
+-    .filter((book) =&gt; filter === &#x27;all&#x27; || book.draft)
+-    .map((book) =&gt; [
+-      book.title,
+-      book.author,
+-      book.category,
+-      money(book.price),
+-      &lt;Status value={book.draft ? &#x27;Rascunho&#x27; : &#x27;Publicado&#x27;} /&gt;,
+-    ])
+-  return (
+-    &lt;div className=&quot;grid gap-4&quot;&gt;
+-      &lt;label className={`${styles.select} justify-self-start`}&gt;
+-        &lt;select aria-label=&quot;Filtrar livros por status&quot; value={filter} onChange={(event) =&gt; setFilter(event.target.value)}&gt;
+-          &lt;option value=&quot;all&quot;&gt;Todos os livros&lt;/option&gt;&lt;option value=&quot;draft&quot;&gt;Rascunhos&lt;/option&gt;
+-        &lt;/select&gt;
+-      &lt;/label&gt;
+-      &lt;div className={styles.panel}&gt;
+-        &lt;RecordsTable label=&quot;Livros&quot; columns={[{ label: &#x27;Livro&#x27; }, { label: &#x27;Autor&#x27; }, { label: &#x27;Categoria&#x27;, optional: true }, { label: &#x27;Preço&#x27;, numeric: true }, { label: &#x27;Status&#x27; }]} rows={rows} /&gt;
+-      &lt;/div&gt;
+-    &lt;/div&gt;
+-  )
+-}
+-
+-export function AdminOrders({ recent, showPending }: { recent?: () =&gt; void; showPending?: boolean }) {
+-  const [filter, setFilter] = useState(showPending ? &#x27;Pendente&#x27; : &#x27;&#x27;)
+-  const [detail, setDetail] = useState&lt;RecordDetail&gt;()
+-  const dialog = useRef&lt;HTMLDialogElement&gt;(null)
+-  const orders = recent ? demoOrders.slice(0, 3) : demoOrders.filter((order) =&gt; !filter || order.status === filter)
+-  useLayoutEffect(() =&gt; {
+-    if (detail) dialog.current?.showModal()
+-  }, [detail])
+-
+-  function show(order: (typeof demoOrders)[number]) {
+-    setDetail({
+-      title: `Pedido #${order.id}`,
+-      fields: [[&#x27;Leitor&#x27;, order.name], [&#x27;Data&#x27;, order.date], [&#x27;Livros&#x27;, order.books], [&#x27;Pagamento simulado&#x27;, order.payment], [&#x27;Total&#x27;, money(order.amount)], [&#x27;Status&#x27;, order.status]],
+-    })
+-  }
+-  return (
+-    &lt;div className=&quot;grid gap-4&quot;&gt;
+-      {!recent &amp;&amp; (
+-        &lt;label className={`${styles.select} justify-self-start`}&gt;
+-          &lt;select aria-label=&quot;Filtrar pedidos por status&quot; value={filter} onChange={(event) =&gt; setFilter(event.target.value)}&gt;
+-            &lt;option value=&quot;&quot;&gt;Todos os pedidos&lt;/option&gt;
+-            &lt;option&gt;Pago&lt;/option&gt;&lt;option&gt;Pendente&lt;/option&gt;&lt;option&gt;Estornado&lt;/option&gt;
+-          &lt;/select&gt;
+-        &lt;/label&gt;
+-      )}
+-      &lt;section className={styles.panel} aria-label={recent ? &#x27;Pedidos recentes&#x27; : &#x27;Lista de pedidos&#x27;}&gt;
+-        {recent &amp;&amp; (
+-          &lt;div className={styles.tableHeading}&gt;
+-            &lt;h2 className={styles.sectionTitle}&gt;Pedidos recentes&lt;/h2&gt;
+-            &lt;button className={styles.textAction} type=&quot;button&quot; onClick={recent}&gt;Ver pedidos&lt;/button&gt;
+-          &lt;/div&gt;
+-        )}
+-        &lt;RecordsTable
+-          label={recent ? &#x27;Pedidos recentes&#x27; : &#x27;Pedidos&#x27;}
+-          columns={[{ label: &#x27;Pedido&#x27; }, { label: &#x27;Leitor&#x27; }, { label: &#x27;Data&#x27;, optional: true }, { label: &#x27;Total&#x27;, numeric: true }, { label: &#x27;Status&#x27; }]}
+-          rows={orders.map((order) =&gt; [
+-            &lt;button className={styles.textAction} type=&quot;button&quot; onClick={() =&gt; show(order)}&gt;#{order.id}&lt;/button&gt;,
+-            order.name, order.date, money(order.amount), &lt;Status value={order.status} /&gt;,
+-          ])}
+-        /&gt;
+-      &lt;/section&gt;
+-      &lt;dialog ref={dialog} className={styles.dialog} aria-labelledby=&quot;admin-order-detail&quot;&gt;
+-        &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
+-          &lt;h2 id=&quot;admin-order-detail&quot; className={styles.sectionTitle}&gt;{detail?.title}&lt;/h2&gt;
+-          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; onClick={() =&gt; dialog.current?.close()}&gt;Fechar&lt;/Button&gt;
+-        &lt;/div&gt;
+-        &lt;dl className={styles.fields}&gt;{detail?.fields.map(([label, value]) =&gt; &lt;div key={label}&gt;&lt;dt&gt;{label}&lt;/dt&gt;&lt;dd&gt;{value}&lt;/dd&gt;&lt;/div&gt;)}&lt;/dl&gt;
+-      &lt;/dialog&gt;
+-    &lt;/div&gt;
+-  )
++export function Status({ value }: { value: string }) {
++  return &lt;span className={`${styles.status} ${statusTones[value] ?? &#x27;&#x27;}`}&gt;{value}&lt;/span&gt;
+ }
+ 
+ export function AdminUsers() {
+   return (
+     &lt;div className={styles.panel}&gt;
+       &lt;RecordsTable label=&quot;Usuários&quot; columns={[{ label: &#x27;Nome&#x27; }, { label: &#x27;E-mail&#x27;, optional: true }, { label: &#x27;Função&#x27; }, { label: &#x27;Status&#x27; }]}
+-        rows={demoUsers.map((user) =&gt; [user.name, user.email, user.role, &lt;Status value={user.status} /&gt;])} /&gt;
+-    &lt;/div&gt;
+-  )
+-}
+-
+-export function AdminReviews() {
+-  return (
+-    &lt;div className={styles.panel}&gt;
+-      &lt;RecordsTable label=&quot;Avaliações&quot; columns={[{ label: &#x27;Livro e comentário&#x27; }, { label: &#x27;Leitor&#x27;, optional: true }, { label: &#x27;Nota&#x27; }, { label: &#x27;Status&#x27; }]}
+-        rows={demoReviews.map((review) =&gt; [
+-          &lt;div&gt;&lt;div&gt;{review.book}&lt;/div&gt;&lt;div className=&quot;text-xs text-muted-foreground&quot;&gt;{review.comment}&lt;/div&gt;&lt;/div&gt;,
+-          review.reader, review.rating, &lt;Status value=&quot;Visível&quot; /&gt;,
+-        ])} /&gt;
++        rows={demoUsers.map((user) =&gt; ({ id: user.email, cells: [user.name, user.email, user.role, &lt;Status value={user.status} /&gt;] }))} /&gt;
+     &lt;/div&gt;
+   )
+ }
+@@ -141,7 +67,7 @@ export function AdminReports() {
+   return (
+     &lt;div className={styles.panel}&gt;
+       &lt;RecordsTable label=&quot;Relatório de vendas simuladas&quot; columns={[{ label: &#x27;Período&#x27; }, { label: &#x27;Pedidos pagos&#x27;, numeric: true }, { label: &#x27;Vendas simuladas&#x27;, numeric: true }]}
+-        rows={Object.values(salesPeriods).map((period) =&gt; [period.name, period.paid, money(salesTotal(period.values))])} /&gt;
++        rows={Object.values(salesPeriods).map((period) =&gt; ({ id: period.name, cells: [period.name, period.paid, money(salesTotal(period.values))] }))} /&gt;
+     &lt;/div&gt;
+   )
+ }
+diff --git a/apps/web/src/components/admin/admin.module.css b/apps/web/src/components/admin/admin.module.css
+index 736e7fd..dfce0d5 100644
+--- a/apps/web/src/components/admin/admin.module.css
++++ b/apps/web/src/components/admin/admin.module.css
+@@ -177,7 +177,6 @@
+   font-size: 14px;
+ }
+ .queue button:hover { color: var(--primary); }
+-.queue small { display: block; color: var(--muted-foreground); font-size: 12px; }
+ 
+ .tableHeading { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+ .tableScroll { overflow-x: auto; }
+diff --git a/apps/web/src/components/admin/demo-admin.ts b/apps/web/src/components/admin/demo-admin.ts
+index ece269c..dbacedb 100644
+--- a/apps/web/src/components/admin/demo-admin.ts
++++ b/apps/web/src/components/admin/demo-admin.ts
+@@ -1,16 +1,4 @@
+-import { books } from &#x27;@/lib/books&#x27;
+-
+-export const demoCatalog = books.map((book) =&gt; ({
+-  ...book,
+-  draft: [&#x27;As formas do tempo&#x27;, &#x27;Um lugar no horizonte&#x27;].includes(book.title),
+-}))
+-
+-export const demoOrders = [
+-  { id: 1058, name: &#x27;Clara Alves&#x27;, date: &#x27;19 nov.&#x27;, amount: 3490, status: &#x27;Pago&#x27;, books: &#x27;O jardim das horas&#x27;, payment: &#x27;Pix&#x27; },
+-  { id: 1057, name: &#x27;Rafael Lima&#x27;, date: &#x27;19 nov.&#x27;, amount: 8180, status: &#x27;Pendente&#x27;, books: &#x27;A cidade que dormia, Depois da última estação&#x27;, payment: &#x27;Cartão · 3 parcelas&#x27; },
+-  { id: 1056, name: &#x27;Beatriz Nunes&#x27;, date: &#x27;18 nov.&#x27;, amount: 3990, status: &#x27;Pago&#x27;, books: &#x27;A biblioteca dos ventos&#x27;, payment: &#x27;Cartão&#x27; },
+-  { id: 1055, name: &#x27;Lucas Costa&#x27;, date: &#x27;18 nov.&#x27;, amount: 4190, status: &#x27;Estornado&#x27;, books: &#x27;A última luz da casa&#x27;, payment: &#x27;Pix&#x27; },
+-]
++export const demoPublishedBooks = 10
+ 
+ export const demoUsers = [
+   { name: &#x27;Clara Alves&#x27;, email: &#x27;clara@example.test&#x27;, role: &#x27;Leitora&#x27;, status: &#x27;Ativo&#x27; },
+@@ -19,11 +7,6 @@ export const demoUsers = [
+   { name: &#x27;Lucas Costa&#x27;, email: &#x27;lucas@example.test&#x27;, role: &#x27;Leitor&#x27;, status: &#x27;Inativo&#x27; },
+ ]
+ 
+-export const demoReviews = [
+-  { reader: &#x27;Clara Alves&#x27;, book: &#x27;O jardim das horas&#x27;, rating: &#x27;5 de 5&#x27;, comment: &#x27;Gostei de como a história vai mudando a cada estação.&#x27; },
+-  { reader: &#x27;Beatriz Nunes&#x27;, book: &#x27;A cidade que dormia&#x27;, rating: &#x27;4 de 5&#x27;, comment: &#x27;A cidade foi minha parte favorita do livro.&#x27; },
+-]
+-
+ export const salesPeriods = {
+   week: {
+     name: &#x27;Últimos 7 dias&#x27;, dates: [&#x27;13&#x27;, &#x27;15&#x27;, &#x27;17&#x27;, &#x27;19 nov.&#x27;], unit: &#x27;R$ por dia&#x27;,
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-activity.tsx
+@@ -0,0 +1,183 @@
++import { useLayoutEffect, useRef, useState, type FormEvent } from &#x27;react&#x27;
++import { api } from &#x27;@/lib/api-client&#x27;
++import type { RemoteOrder, RemoteReview } from &#x27;@/lib/api-data&#x27;
++import { money } from &#x27;@/lib/utils&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { AdminListFeedback, AdminPagination, adminError, useAdminList } from &#x27;./admin-list&#x27;
++import { RecordsTable, Status } from &#x27;./admin-records&#x27;
++import styles from &#x27;./admin.module.css&#x27;
++
++type AdminOrder = RemoteOrder &amp; { userId: number; refundReason: string | null }
++type AdminReview = RemoteReview &amp; {
++  bookId: number
++  userId: number
++  moderationStatus: &#x27;visible&#x27; | &#x27;hidden&#x27;
++  hiddenReason: string | null
++}
++
++const orderStatuses: Record&lt;string, string&gt; = {
++  pending: &#x27;Pendente&#x27;, paid: &#x27;Pago&#x27;, refused: &#x27;Recusado&#x27;, cancelled: &#x27;Cancelado&#x27;, refunded: &#x27;Estornado&#x27;,
++}
++const dateFormat = new Intl.DateTimeFormat(&#x27;pt-BR&#x27;, { dateStyle: &#x27;short&#x27;, timeStyle: &#x27;short&#x27; })
++const orderDate = (order: AdminOrder) =&gt; dateFormat.format(new Date(order.createdAt))
++const orderTotal = (order: AdminOrder) =&gt; money(Math.round(order.totalAmount * 100))
++
++export function AdminOrders({ recent, showPending }: { recent?: () =&gt; void; showPending?: boolean }) {
++  const [filter, setFilter] = useState(showPending ? &#x27;pending&#x27; : &#x27;&#x27;)
++  const filters = filter ? new URLSearchParams({ status: filter }).toString() : &#x27;&#x27;
++  const list = useAdminList&lt;AdminOrder&gt;(&#x27;/orders&#x27;, filters, recent ? 3 : 20)
++  const [detail, setDetail] = useState&lt;AdminOrder&gt;()
++  const dialog = useRef&lt;HTMLDialogElement&gt;(null)
++
++  useLayoutEffect(() =&gt; {
++    if (detail) dialog.current?.showModal()
++  }, [detail])
++
++  return (
++    &lt;div className=&quot;grid gap-4&quot;&gt;
++      {!recent &amp;&amp; (
++        &lt;label className={`${styles.select} justify-self-start`}&gt;
++          &lt;select aria-label=&quot;Filtrar pedidos por status&quot; value={filter} onChange={(event) =&gt; { list.setPage(1); setFilter(event.target.value) }}&gt;
++            &lt;option value=&quot;&quot;&gt;Todos os pedidos&lt;/option&gt;
++            {Object.entries(orderStatuses).map(([value, label]) =&gt; &lt;option key={value} value={value}&gt;{label}&lt;/option&gt;)}
++          &lt;/select&gt;
++        &lt;/label&gt;
++      )}
++      &lt;section className={styles.panel} aria-label={recent ? &#x27;Pedidos recentes&#x27; : &#x27;Lista de pedidos&#x27;}&gt;
++        {recent &amp;&amp; (
++          &lt;div className={styles.tableHeading}&gt;
++            &lt;h2 className={styles.sectionTitle}&gt;Pedidos recentes&lt;/h2&gt;
++            &lt;button className={styles.textAction} type=&quot;button&quot; onClick={recent}&gt;Ver pedidos&lt;/button&gt;
++          &lt;/div&gt;
++        )}
++        {(list.loading || list.error) &amp;&amp; &lt;div className=&quot;p-4&quot;&gt;&lt;AdminListFeedback {...list} /&gt;&lt;/div&gt;}
++        {!list.loading &amp;&amp; !list.error &amp;&amp; (
++          &lt;RecordsTable label={recent ? &#x27;Pedidos recentes&#x27; : &#x27;Pedidos&#x27;} columns={[
++            { label: &#x27;Pedido&#x27; }, { label: &#x27;Conta&#x27;, optional: true }, { label: &#x27;Data&#x27;, optional: true },
++            { label: &#x27;Total&#x27;, numeric: true }, { label: &#x27;Status&#x27; },
++          ]} rows={list.rows.map((order) =&gt; ({
++            id: order.id,
++            cells: [
++              &lt;button className={styles.textAction} type=&quot;button&quot; onClick={() =&gt; setDetail(order)}&gt;{order.orderNumber}&lt;/button&gt;,
++              `#${order.userId}`, orderDate(order), orderTotal(order), &lt;Status value={orderStatuses[order.status] ?? order.status} /&gt;,
++            ],
++          }))} empty=&quot;Nenhum pedido encontrado.&quot; /&gt;
++        )}
++      &lt;/section&gt;
++      {!recent &amp;&amp; &lt;AdminPagination {...list} label=&quot;Paginação de pedidos&quot; /&gt;}
++      &lt;dialog ref={dialog} className={styles.dialog} aria-labelledby=&quot;admin-order-detail&quot; onClose={() =&gt; setDetail(undefined)}&gt;
++        &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
++          &lt;h2 id=&quot;admin-order-detail&quot; className={styles.sectionTitle}&gt;{detail?.orderNumber}&lt;/h2&gt;
++          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; onClick={() =&gt; dialog.current?.close()}&gt;Fechar&lt;/Button&gt;
++        &lt;/div&gt;
++        {detail &amp;&amp; (
++          &lt;&gt;
++            &lt;dl className={styles.fields}&gt;
++              &lt;div&gt;&lt;dt&gt;Conta&lt;/dt&gt;&lt;dd&gt;#{detail.userId}&lt;/dd&gt;&lt;/div&gt;
++              &lt;div&gt;&lt;dt&gt;Data&lt;/dt&gt;&lt;dd&gt;{orderDate(detail)}&lt;/dd&gt;&lt;/div&gt;
++              &lt;div&gt;&lt;dt&gt;Status&lt;/dt&gt;&lt;dd&gt;{orderStatuses[detail.status] ?? detail.status}&lt;/dd&gt;&lt;/div&gt;
++              &lt;div&gt;&lt;dt&gt;Total&lt;/dt&gt;&lt;dd&gt;{orderTotal(detail)}&lt;/dd&gt;&lt;/div&gt;
++              &lt;div&gt;&lt;dt&gt;Pagamento&lt;/dt&gt;&lt;dd&gt;{detail.paymentMethod === &#x27;pix&#x27; ? &#x27;Pix&#x27; : &#x27;Cartão&#x27;}&lt;/dd&gt;&lt;/div&gt;
++              {detail.refundReason &amp;&amp; &lt;div&gt;&lt;dt&gt;Motivo do estorno&lt;/dt&gt;&lt;dd className=&quot;break-all&quot;&gt;{detail.refundReason}&lt;/dd&gt;&lt;/div&gt;}
++            &lt;/dl&gt;
++            {detail.payments.length &gt; 1 &amp;&amp; &lt;p className=&quot;my-2 text-sm&quot;&gt;Parcelas: {detail.payments.map(money).join(&#x27; + &#x27;)}&lt;/p&gt;}
++            &lt;h3 className={`${styles.sectionTitle} mt-3`}&gt;Livros do pedido&lt;/h3&gt;
++            &lt;ul className=&quot;mt-2 grid gap-1 text-sm&quot;&gt;
++              {detail.items.map(({ bookId, unitPrice }) =&gt; &lt;li key={bookId}&gt;Livro #{bookId} · {money(Math.round(unitPrice * 100))}&lt;/li&gt;)}
++            &lt;/ul&gt;
++          &lt;/&gt;
++        )}
++      &lt;/dialog&gt;
++    &lt;/div&gt;
++  )
++}
++
++export function AdminReviews({ busy, setBusy }: { busy: boolean; setBusy: (value: boolean) =&gt; void }) {
++  const [filter, setFilter] = useState(&#x27;&#x27;)
++  const filters = filter ? new URLSearchParams({ moderationStatus: filter }).toString() : &#x27;&#x27;
++  const list = useAdminList&lt;AdminReview&gt;(&#x27;/reviews&#x27;, filters)
++  const [editing, setEditing] = useState&lt;AdminReview&gt;()
++  const [error, setError] = useState(&#x27;&#x27;)
++  const [feedback, setFeedback] = useState(&#x27;&#x27;)
++
++  async function moderate(review: AdminReview, reason?: string) {
++    const hide = review.moderationStatus === &#x27;visible&#x27;
++    if (busy) return
++    setError(&#x27;&#x27;)
++    setFeedback(&#x27;&#x27;)
++    if (hide &amp;&amp; !reason) {
++      setError(&#x27;Informe o motivo para ocultar a avaliação.&#x27;)
++      return
++    }
++    setBusy(true)
++    try {
++      await api(`/reviews/${review.id}/${hide ? &#x27;hide&#x27; : &#x27;restore&#x27;}`, {
++        method: &#x27;POST&#x27;,
++        ...(hide ? { json: { reason } } : {}),
++      })
++      setEditing(undefined)
++      setFeedback(hide ? &#x27;Avaliação ocultada.&#x27; : &#x27;Avaliação restaurada.&#x27;)
++      list.reload()
++    } catch (cause) {
++      setError(adminError(cause, &#x27;Não foi possível atualizar a avaliação.&#x27;))
++    } finally {
++      setBusy(false)
++    }
++  }
++
++  function hide(event: FormEvent&lt;HTMLFormElement&gt;) {
++    event.preventDefault()
++    if (editing) void moderate(editing, String(new FormData(event.currentTarget).get(&#x27;reason&#x27;) ?? &#x27;&#x27;).trim())
++  }
++
++  return (
++    &lt;div className=&quot;grid gap-4&quot;&gt;
++      &lt;label className={`${styles.select} justify-self-start`}&gt;
++        &lt;select aria-label=&quot;Filtrar avaliações por status&quot; value={filter} disabled={busy}
++          onChange={(event) =&gt; { list.setPage(1); setFilter(event.target.value) }}&gt;
++          &lt;option value=&quot;&quot;&gt;Todas as avaliações&lt;/option&gt;&lt;option value=&quot;visible&quot;&gt;Visíveis&lt;/option&gt;&lt;option value=&quot;hidden&quot;&gt;Ocultas&lt;/option&gt;
++        &lt;/select&gt;
++      &lt;/label&gt;
++      {feedback &amp;&amp; &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;{feedback}&lt;/p&gt;}
++      {editing ? (
++        &lt;form className={`${styles.panel} grid max-w-2xl gap-3 p-4`} onSubmit={hide}&gt;
++          &lt;h2 className={styles.sectionTitle}&gt;Ocultar avaliação do livro #{editing.bookId}&lt;/h2&gt;
++          {editing.comment &amp;&amp; &lt;p className=&quot;break-all text-sm text-muted-foreground&quot;&gt;{editing.comment}&lt;/p&gt;}
++          &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++            Motivo
++            &lt;textarea name=&quot;reason&quot; autoFocus required rows={3} maxLength={2000} disabled={busy} /&gt;
++          &lt;/label&gt;
++          {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
++          &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++            &lt;Button type=&quot;submit&quot; disabled={busy}&gt;{busy ? &#x27;Salvando…&#x27; : &#x27;Confirmar ocultação&#x27;}&lt;/Button&gt;
++            &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; disabled={busy} onClick={() =&gt; { setEditing(undefined); setError(&#x27;&#x27;) }}&gt;Cancelar&lt;/Button&gt;
++          &lt;/div&gt;
++        &lt;/form&gt;
++      ) : error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
++      &lt;AdminListFeedback {...list} /&gt;
++      {!list.loading &amp;&amp; !list.error &amp;&amp; (
++        &lt;div className={styles.panel}&gt;
++          &lt;RecordsTable label=&quot;Avaliações&quot; columns={[
++            { label: &#x27;Livro e comentário&#x27; }, { label: &#x27;Conta&#x27;, optional: true }, { label: &#x27;Nota&#x27;, numeric: true },
++            { label: &#x27;Status&#x27; }, { label: &#x27;Ações&#x27;, hidden: true },
++          ]} rows={list.rows.map((review) =&gt; ({
++            id: review.id,
++            cells: [
++              &lt;div&gt;
++                Livro #{review.bookId}
++                {review.comment &amp;&amp; &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;{review.comment}&lt;/p&gt;}
++                {review.hiddenReason &amp;&amp; &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;Motivo da ocultação: {review.hiddenReason}&lt;/p&gt;}
++              &lt;/div&gt;,
++              `#${review.userId}`, `${review.rating}/5`, &lt;Status value={review.moderationStatus === &#x27;visible&#x27; ? &#x27;Visível&#x27; : &#x27;Oculta&#x27;} /&gt;,
++              review.moderationStatus === &#x27;visible&#x27;
++                ? &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; disabled={busy || !!editing}
++                    onClick={() =&gt; { setError(&#x27;&#x27;); setFeedback(&#x27;&#x27;); setEditing(review) }}&gt;Ocultar&lt;/Button&gt;
++                : &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; disabled={busy || !!editing} onClick={() =&gt; moderate(review)}&gt;Restaurar&lt;/Button&gt;,
++            ],
++          }))} empty=&quot;Nenhuma avaliação encontrada.&quot; /&gt;
++        &lt;/div&gt;
++      )}
++      &lt;AdminPagination {...list} disabled={busy || !!editing} label=&quot;Paginação de avaliações&quot; /&gt;
++    &lt;/div&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -0,0 +1,259 @@
++import { useLayoutEffect, useRef, useState, type FormEvent } from &#x27;react&#x27;
++import { api, assetUrl, payload } from &#x27;@/lib/api-client&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { Input } from &#x27;@/components/ui/input&#x27;
++import { AdminListFeedback, AdminPagination, adminError, useAdminList } from &#x27;./admin-list&#x27;
++import type { AdminBook } from &#x27;./admin-books&#x27;
++import styles from &#x27;./admin.module.css&#x27;
++
++type Option = { id: number; name: string }
++type Media = &#x27;cover&#x27; | &#x27;ebook&#x27;
++
++function Relations({ label, endpoint, linked, ids, onChange }: {
++  label: string
++  endpoint: string
++  linked: Option[]
++  ids: number[]
++  onChange: (ids: number[]) =&gt; void
++}) {
++  const [query, setQuery] = useState(&#x27;&#x27;)
++  const [names, setNames] = useState(() =&gt; Object.fromEntries(linked.map(({ id, name }) =&gt; [id, name])))
++  const filters = query.trim() ? new URLSearchParams({ search: query.trim() }).toString() : &#x27;&#x27;
++  const list = useAdminList&lt;Option&gt;(endpoint, filters, 10)
++
++  function toggle(option: Option, checked: boolean) {
++    if (checked) setNames((previous) =&gt; ({ ...previous, [option.id]: option.name }))
++    onChange(checked ? [...ids, option.id] : ids.filter((value) =&gt; value !== option.id))
++  }
++
++  return (
++    &lt;fieldset className=&quot;grid min-w-0 gap-2&quot;&gt;
++      &lt;legend className=&quot;mb-1 text-sm&quot;&gt;{label}&lt;/legend&gt;
++      &lt;Input type=&quot;search&quot; className=&quot;text-sm&quot; aria-label={`Filtrar ${label.toLowerCase()}`}
++        value={query} maxLength={255} onChange={(event) =&gt; { list.setPage(1); setQuery(event.target.value) }} /&gt;
++      &lt;div className=&quot;grid max-h-36 content-start gap-2 overflow-auto rounded-lg border border-border bg-background px-3 py-2&quot;&gt;
++        &lt;AdminListFeedback {...list} /&gt;
++        {list.rows.map(({ id, name }) =&gt; (
++          &lt;label key={id} className=&quot;flex items-center gap-2 text-sm&quot;&gt;
++            &lt;input type=&quot;checkbox&quot; checked={ids.includes(id)} className=&quot;accent-primary&quot;
++              onChange={(event) =&gt; toggle({ id, name }, event.target.checked)} /&gt;
++            &lt;span className=&quot;break-all&quot;&gt;{name}&lt;/span&gt;
++          &lt;/label&gt;
++        ))}
++        {!list.loading &amp;&amp; !list.error &amp;&amp; !list.rows.length &amp;&amp; &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Nenhum registro encontrado.&lt;/p&gt;}
++      &lt;/div&gt;
++      &lt;AdminPagination {...list} label={`Paginação de ${label.toLowerCase()}`} /&gt;
++      {!!ids.length &amp;&amp; (
++        &lt;ul className=&quot;flex flex-wrap gap-2&quot; aria-label={`${label} selecionados`}&gt;
++          {ids.map((id) =&gt; (
++            &lt;li key={id}&gt;
++              &lt;Button type=&quot;button&quot; variant=&quot;secondary&quot; size=&quot;sm&quot; className=&quot;text-left&quot;
++                aria-label={`Remover vínculo com ${names[id] ?? `#${id}`}`} onClick={() =&gt; toggle({ id, name: names[id] }, false)}&gt;
++                {names[id] ?? `#${id}`} &lt;span aria-hidden&gt;×&lt;/span&gt;
++              &lt;/Button&gt;
++            &lt;/li&gt;
++          ))}
++        &lt;/ul&gt;
++      )}
++    &lt;/fieldset&gt;
++  )
++}
++
++const files = {
++  cover: { label: &#x27;Capa&#x27;, accept: &#x27;.jpg,.jpeg,.png,.webp&#x27;, limit: 2, hint: &#x27;JPG, PNG ou WebP até 2 MB.&#x27; },
++  ebook: { label: &#x27;E-book&#x27;, accept: &#x27;.pdf,.epub&#x27;, limit: 20, hint: &#x27;EPUB ou PDF até 20 MB.&#x27; },
++} as const
++
++export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, onDelete }: {
++  book: AdminBook
++  busy: boolean
++  setBusy: (value: boolean) =&gt; void
++  close: () =&gt; void
++  onSave: (book: AdminBook) =&gt; void
++  onMedia: (book: AdminBook) =&gt; void
++  onDelete: () =&gt; void
++}) {
++  const [authorIds, setAuthorIds] = useState(book.authorIds)
++  const [categoryIds, setCategoryIds] = useState(book.categoryIds)
++  const [error, setError] = useState(&#x27;&#x27;)
++  const [mediaError, setMediaError] = useState(&#x27;&#x27;)
++  const [mediaNotice, setMediaNotice] = useState(&#x27;&#x27;)
++  const [action, setAction] = useState&lt;&#x27;save&#x27; | &#x27;delete&#x27; | Media&gt;()
++  const title = useRef&lt;HTMLHeadingElement&gt;(null)
++  const canPublish = !!book.coverUrl &amp;&amp; book.hasEbook &amp;&amp; !!book.format
++
++  useLayoutEffect(() =&gt; title.current?.focus(), [])
++
++  async function save(event: FormEvent&lt;HTMLFormElement&gt;) {
++    event.preventDefault()
++    if (busy) return
++    const form = new FormData(event.currentTarget)
++    const text = (key: string) =&gt; String(form.get(key) ?? &#x27;&#x27;).trim()
++    const sortIds = (ids: number[]) =&gt; [...ids].sort((a, b) =&gt; a - b)
++    const values = {
++      title: text(&#x27;title&#x27;), subtitle: text(&#x27;subtitle&#x27;) || null, isbn: text(&#x27;isbn&#x27;) || null,
++      synopsis: text(&#x27;synopsis&#x27;), language: text(&#x27;language&#x27;), publisher: text(&#x27;publisher&#x27;),
++      pageCount: Number(text(&#x27;pageCount&#x27;)), publicationYear: Number(text(&#x27;publicationYear&#x27;)),
++      price: Number(text(&#x27;price&#x27;)), promoPrice: text(&#x27;promoPrice&#x27;) ? Number(text(&#x27;promoPrice&#x27;)) : null,
++      status: text(&#x27;status&#x27;), authorIds: sortIds(authorIds), categoryIds: sortIds(categoryIds),
++    }
++    if (values.status === &#x27;published&#x27; &amp;&amp; (!canPublish || !authorIds.length || !categoryIds.length)) {
++      setError(&#x27;Para publicar, envie a capa e o e-book e selecione pelo menos um autor e uma categoria.&#x27;)
++      return
++    }
++    const comparable = (value: unknown) =&gt; Array.isArray(value)
++      ? JSON.stringify(sortIds(value))
++      : String(value ?? &#x27;&#x27;).replace(/\r\n?/g, &#x27;\n&#x27;).trim()
++    const json = book.id
++      ? Object.fromEntries(Object.entries(values).filter(([key, value]) =&gt; comparable(value) !== comparable(book[key as keyof AdminBook])))
++      : values
++
++    setError(&#x27;&#x27;)
++    if (!Object.keys(json).length) {
++      close()
++      return
++    }
++    setBusy(true)
++    setAction(&#x27;save&#x27;)
++    try {
++      const result = await api(book.id ? `/books/${book.id}` : &#x27;/books&#x27;, {
++        method: book.id ? &#x27;PATCH&#x27; : &#x27;POST&#x27;, json,
++      })
++      onSave(payload&lt;AdminBook&gt;(result))
++    } catch (cause) {
++      setError(adminError(cause, &#x27;Não foi possível salvar o livro.&#x27;))
++    } finally {
++      setAction(undefined)
++      setBusy(false)
++    }
++  }
++
++  async function removeBook() {
++    if (busy || !window.confirm(`Excluir “${book.title}” do catálogo?`)) return
++    setBusy(true)
++    setAction(&#x27;delete&#x27;)
++    setError(&#x27;&#x27;)
++    try {
++      await api(`/books/${book.id}`, { method: &#x27;DELETE&#x27; })
++      onDelete()
++    } catch (cause) {
++      setError(adminError(cause, &#x27;Não foi possível excluir o livro.&#x27;))
++    } finally {
++      setAction(undefined)
++      setBusy(false)
++    }
++  }
++
++  async function updateMedia(kind: Media, form?: HTMLFormElement) {
++    if (busy) return
++    const { label, limit } = files[kind]
++    setMediaNotice(&#x27;&#x27;)
++    setMediaError(&#x27;&#x27;)
++    const body = form ? new FormData(form) : undefined
++    if (body) {
++      const file = body.get(kind)
++      if (!(file instanceof File) || file.size === 0 || file.size &gt; limit * 1024 * 1024) {
++        setMediaError(`Selecione um arquivo válido de até ${limit} MB.`)
++        return
++      }
++    } else {
++      const message = kind === &#x27;ebook&#x27;
++        ? &#x27;Remover o e-book? Quem tem licença ficará sem acesso ao arquivo até que você envie outro.&#x27;
++        : &#x27;Remover a capa deste livro?&#x27;
++      if (!window.confirm(message)) return
++    }
++    setBusy(true)
++    setAction(kind)
++    try {
++      const result = await api(`/books/${book.id}/${kind}`, { method: form ? &#x27;POST&#x27; : &#x27;DELETE&#x27;, body })
++      onMedia(payload&lt;AdminBook&gt;(result))
++      form?.reset()
++      setMediaNotice(form ? (kind === &#x27;cover&#x27; ? &#x27;Capa atualizada.&#x27; : &#x27;E-book atualizado.&#x27;) : &#x27;Arquivo removido.&#x27;)
++    } catch (cause) {
++      setMediaError(adminError(cause, &#x27;Não foi possível atualizar o arquivo.&#x27;))
++    } finally {
++      setAction(undefined)
++      setBusy(false)
++    }
++  }
++
++  return (
++    &lt;section className={`${styles.panel} grid max-w-4xl gap-6 p-4 sm:p-5`} aria-label={book.id ? &#x27;Editar livro&#x27; : &#x27;Novo livro&#x27;}&gt;
++      &lt;h2 ref={title} tabIndex={-1} className={styles.sectionTitle}&gt;{book.id ? `Editar ${book.title}` : &#x27;Novo livro&#x27;}&lt;/h2&gt;
++      {book.id &gt; 0 &amp;&amp; (
++        &lt;div className=&quot;grid gap-3 border-b border-border pb-5&quot;&gt;
++          &lt;h3 className={styles.sectionTitle}&gt;Arquivos&lt;/h3&gt;
++          &lt;div className=&quot;grid gap-4 sm:grid-cols-2&quot;&gt;
++            {([&#x27;cover&#x27;, &#x27;ebook&#x27;] as const).map((kind) =&gt; {
++              const file = files[kind]
++              const uploaded = kind === &#x27;cover&#x27; ? !!book.coverUrl : book.hasEbook
++              return (
++                &lt;form key={kind} className=&quot;grid min-w-0 content-start gap-2&quot; onSubmit={(event) =&gt; { event.preventDefault(); void updateMedia(kind, event.currentTarget) }}&gt;
++                  &lt;label className=&quot;grid min-w-0 gap-1 text-sm&quot;&gt;
++                    {file.label}
++                    &lt;Input type=&quot;file&quot; name={kind} accept={file.accept} required disabled={busy}
++                      className=&quot;min-w-0 text-sm file:mr-2 file:rounded file:bg-secondary file:px-2 file:py-1 file:text-foreground&quot; /&gt;
++                  &lt;/label&gt;
++                  &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;
++                    {uploaded ? (kind === &#x27;cover&#x27; ? &#x27;Capa cadastrada. &#x27; : `Arquivo ${book.format?.toUpperCase() ?? &#x27;&#x27;} cadastrado. `) : &#x27;&#x27;}
++                    {file.hint}
++                  &lt;/p&gt;
++                  {kind === &#x27;cover&#x27; &amp;&amp; book.coverUrl &amp;&amp; (
++                    &lt;img className=&quot;h-16 w-12 rounded object-contain object-left&quot; src={assetUrl(book.coverUrl)} alt=&quot;Capa atual&quot; /&gt;
++                  )}
++                  &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++                    &lt;Button type=&quot;submit&quot; variant=&quot;outline&quot; disabled={busy}&gt;{action === kind ? &#x27;Aguarde…&#x27; : `Enviar ${file.label.toLowerCase()}`}&lt;/Button&gt;
++                    {uploaded &amp;&amp; book.status !== &#x27;published&#x27; &amp;&amp; (
++                      &lt;Button type=&quot;button&quot; variant=&quot;destructive&quot; disabled={busy} onClick={() =&gt; updateMedia(kind)}&gt;Remover {file.label.toLowerCase()}&lt;/Button&gt;
++                    )}
++                  &lt;/div&gt;
++                &lt;/form&gt;
++              )
++            })}
++          &lt;/div&gt;
++          {mediaError &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{mediaError}&lt;/p&gt;}
++          {mediaNotice &amp;&amp; &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;{mediaNotice}&lt;/p&gt;}
++        &lt;/div&gt;
++      )}
++
++      &lt;form className=&quot;grid gap-4&quot; onSubmit={save}&gt;
++        &lt;fieldset className=&quot;grid min-w-0 gap-4&quot; disabled={busy}&gt;
++          &lt;div className=&quot;grid gap-4 sm:grid-cols-2&quot;&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;Título&lt;Input name=&quot;title&quot; maxLength={255} defaultValue={book.title} required /&gt;&lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;Subtítulo&lt;Input name=&quot;subtitle&quot; maxLength={255} defaultValue={book.subtitle ?? &#x27;&#x27;} /&gt;&lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;Editora&lt;Input name=&quot;publisher&quot; maxLength={255} defaultValue={book.publisher} required /&gt;&lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;ISBN&lt;Input name=&quot;isbn&quot; maxLength={20} defaultValue={book.isbn ?? &#x27;&#x27;} /&gt;&lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;Idioma&lt;Input name=&quot;language&quot; maxLength={10} defaultValue={book.language} required /&gt;&lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;Número de páginas&lt;Input type=&quot;number&quot; min={1} max={2147483647} name=&quot;pageCount&quot; defaultValue={book.pageCount || &#x27;&#x27;} required /&gt;&lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;Ano de publicação&lt;Input type=&quot;number&quot; min={1} max={32767} name=&quot;publicationYear&quot; defaultValue={book.publicationYear || &#x27;&#x27;} required /&gt;&lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;Preço (R$)&lt;Input type=&quot;number&quot; name=&quot;price&quot; min={0} max={999999.99} step=&quot;0.01&quot; defaultValue={book.price} required /&gt;&lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;Preço promocional (R$)&lt;Input type=&quot;number&quot; name=&quot;promoPrice&quot; min={0} max={999999.99} step=&quot;0.01&quot; defaultValue={book.promoPrice ?? &#x27;&#x27;} /&gt;&lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++              Status
++              &lt;select name=&quot;status&quot; aria-label=&quot;Status do livro&quot; defaultValue={book.status}&gt;
++                &lt;option value=&quot;draft&quot;&gt;Rascunho&lt;/option&gt;
++                &lt;option value=&quot;published&quot; disabled={!book.id}&gt;Publicado&lt;/option&gt;
++                &lt;option value=&quot;unavailable&quot; disabled={!book.id}&gt;Indisponível&lt;/option&gt;
++              &lt;/select&gt;
++            &lt;/label&gt;
++          &lt;/div&gt;
++          {!canPublish &amp;&amp; &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Salve o livro e envie a capa e o e-book para publicar.&lt;/p&gt;}
++          &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++            Sinopse
++            &lt;textarea name=&quot;synopsis&quot; rows={3} defaultValue={book.synopsis} required /&gt;
++          &lt;/label&gt;
++          &lt;div className=&quot;grid gap-4 sm:grid-cols-2&quot;&gt;
++            &lt;Relations label=&quot;Autores&quot; endpoint=&quot;/catalog/authors&quot; linked={book.authors ?? []} ids={authorIds} onChange={setAuthorIds} /&gt;
++            &lt;Relations label=&quot;Categorias&quot; endpoint=&quot;/catalog/categories&quot; linked={book.categories ?? []} ids={categoryIds} onChange={setCategoryIds} /&gt;
++          &lt;/div&gt;
++        &lt;/fieldset&gt;
++        {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
++        &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++          &lt;Button type=&quot;submit&quot; disabled={busy}&gt;{action === &#x27;save&#x27; ? &#x27;Salvando…&#x27; : &#x27;Salvar livro&#x27;}&lt;/Button&gt;
++          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; onClick={close} disabled={busy}&gt;Fechar formulário&lt;/Button&gt;
++          {book.id &gt; 0 &amp;&amp; &lt;Button type=&quot;button&quot; variant=&quot;destructive&quot; disabled={busy} onClick={removeBook}&gt;{action === &#x27;delete&#x27; ? &#x27;Excluindo…&#x27; : &#x27;Excluir livro&#x27;}&lt;/Button&gt;}
++        &lt;/div&gt;
++      &lt;/form&gt;
++    &lt;/section&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-books.tsx
+@@ -0,0 +1,137 @@
++import { useRef, useState } from &#x27;react&#x27;
++import { Pencil, Plus, Search } from &#x27;lucide-react&#x27;
++import type { RemoteBook } from &#x27;@/lib/api-data&#x27;
++import { money } from &#x27;@/lib/utils&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { Input } from &#x27;@/components/ui/input&#x27;
++import { AdminBookEditor } from &#x27;./admin-book-editor&#x27;
++import { AdminListFeedback, AdminPagination, useAdminList } from &#x27;./admin-list&#x27;
++import { RecordsTable, Status } from &#x27;./admin-records&#x27;
++import styles from &#x27;./admin.module.css&#x27;
++
++export type BookStatus = &#x27;draft&#x27; | &#x27;published&#x27; | &#x27;unavailable&#x27;
++export type AdminBook = Omit&lt;RemoteBook, &#x27;format&#x27; | &#x27;language&#x27; | &#x27;publisher&#x27;&gt; &amp; {
++  isbn: string | null
++  subtitle: string | null
++  language: string
++  publisher: string
++  format: &#x27;pdf&#x27; | &#x27;epub&#x27; | null
++  status: BookStatus
++  authorIds: number[]
++  categoryIds: number[]
++}
++
++export const bookStatuses: Record&lt;BookStatus, string&gt; = {
++  draft: &#x27;Rascunho&#x27;,
++  published: &#x27;Publicado&#x27;,
++  unavailable: &#x27;Indisponível&#x27;,
++}
++
++const newBook: AdminBook = {
++  id: 0, isbn: null, title: &#x27;&#x27;, subtitle: null, synopsis: &#x27;&#x27;, language: &#x27;pt-BR&#x27;,
++  pageCount: 0, publicationYear: 0, publisher: &#x27;&#x27;, format: null, status: &#x27;draft&#x27;,
++  price: 0, promoPrice: null, coverUrl: null, hasEbook: false, authorIds: [], categoryIds: [],
++}
++
++export function AdminBooks({ showDrafts, busy, setBusy }: {
++  showDrafts: boolean
++  busy: boolean
++  setBusy: (value: boolean) =&gt; void
++}) {
++  const [search, setSearch] = useState(&#x27;&#x27;)
++  const [status, setStatus] = useState(showDrafts ? &#x27;draft&#x27; : &#x27;&#x27;)
++  const [editing, setEditing] = useState&lt;AdminBook | null&gt;(null)
++  const [editorRevision, setEditorRevision] = useState(0)
++  const [feedback, setFeedback] = useState(&#x27;&#x27;)
++  const newButton = useRef&lt;HTMLButtonElement&gt;(null)
++  const editorTrigger = useRef&lt;HTMLButtonElement&gt;(null)
++  const filters = new URLSearchParams()
++  if (search.trim()) filters.set(&#x27;search&#x27;, search.trim())
++  if (status) filters.set(&#x27;status&#x27;, status)
++  const list = useAdminList&lt;AdminBook&gt;(&#x27;/books&#x27;, filters.toString())
++
++  function open(book: AdminBook, trigger: HTMLButtonElement) {
++    setFeedback(&#x27;&#x27;)
++    editorTrigger.current = trigger
++    setEditing(book)
++  }
++
++  function close() {
++    setEditing(null)
++    requestAnimationFrame(() =&gt; {
++      const trigger = editorTrigger.current
++      if (trigger?.isConnected &amp;&amp; !trigger.disabled) trigger.focus()
++      else newButton.current?.focus()
++    })
++  }
++
++  return (
++    &lt;div className=&quot;grid gap-4&quot;&gt;
++      &lt;div className=&quot;flex flex-wrap items-center gap-2&quot;&gt;
++        &lt;label className=&quot;relative w-full max-w-xs&quot;&gt;
++          &lt;Search className=&quot;pointer-events-none absolute top-3.5 left-3 text-muted-foreground&quot; size={16} aria-hidden /&gt;
++          &lt;Input type=&quot;search&quot; aria-label=&quot;Buscar por título, subtítulo ou ISBN&quot; placeholder=&quot;Título, subtítulo ou ISBN&quot;
++            className=&quot;pl-9 text-sm&quot; value={search} maxLength={255} onChange={(event) =&gt; { list.setPage(1); setSearch(event.target.value) }} /&gt;
++        &lt;/label&gt;
++        &lt;label className={styles.select}&gt;
++          &lt;select aria-label=&quot;Filtrar livros por status&quot; value={status} onChange={(event) =&gt; { list.setPage(1); setStatus(event.target.value) }}&gt;
++            &lt;option value=&quot;&quot;&gt;Todos os status&lt;/option&gt;
++            {Object.entries(bookStatuses).map(([value, label]) =&gt; &lt;option key={value} value={value}&gt;{label}&lt;/option&gt;)}
++          &lt;/select&gt;
++        &lt;/label&gt;
++        &lt;Button ref={newButton} type=&quot;button&quot; className=&quot;sm:ml-auto&quot; disabled={busy || !!editing} onClick={(event) =&gt; open(newBook, event.currentTarget)}&gt;
++          &lt;Plus size={17} aria-hidden /&gt; Novo livro
++        &lt;/Button&gt;
++      &lt;/div&gt;
++
++      {feedback &amp;&amp; &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;{feedback}&lt;/p&gt;}
++      {editing &amp;&amp; (
++        &lt;AdminBookEditor key={`${editing.id}:${editorRevision}`} book={editing} busy={busy} setBusy={setBusy} close={close}
++          onSave={(book) =&gt; {
++            setFeedback(editing.id ? &#x27;Livro salvo.&#x27; : &#x27;Rascunho criado. Agora você pode enviar os arquivos.&#x27;)
++            setEditing(book)
++            setEditorRevision((previous) =&gt; previous + 1)
++            if (!editing.id) {
++              list.setPage(1)
++              setSearch(&#x27;&#x27;)
++              if (status !== &#x27;draft&#x27;) setStatus(&#x27;&#x27;)
++            }
++            list.reload()
++          }}
++          onMedia={(book) =&gt; {
++            setEditing((current) =&gt; current &amp;&amp; { ...current, coverUrl: book.coverUrl, hasEbook: book.hasEbook, format: book.format })
++            list.reload()
++          }}
++          onDelete={() =&gt; {
++            close()
++            setFeedback(&#x27;Livro excluído.&#x27;)
++            list.reload()
++          }}
++        /&gt;
++      )}
++
++      &lt;AdminListFeedback {...list} /&gt;
++      {!list.loading &amp;&amp; !list.error &amp;&amp; (
++        &lt;div className={styles.panel}&gt;
++          &lt;RecordsTable label=&quot;Livros&quot; columns={[
++            { label: &#x27;Livro&#x27; }, { label: &#x27;Autores&#x27;, optional: true }, { label: &#x27;Categorias&#x27;, optional: true },
++            { label: &#x27;Preço&#x27;, numeric: true }, { label: &#x27;Status&#x27; }, { label: &#x27;Ações&#x27;, hidden: true },
++          ]} rows={list.rows.map((book) =&gt; ({
++            id: book.id,
++            cells: [
++              book.title,
++              book.authors?.map(({ name }) =&gt; name).join(&#x27;, &#x27;) || &#x27;—&#x27;,
++              book.categories?.map(({ name }) =&gt; name).join(&#x27;, &#x27;) || &#x27;—&#x27;,
++              money(Math.round((book.promoPrice ?? book.price) * 100)),
++              &lt;Status value={bookStatuses[book.status]} /&gt;,
++              &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; aria-label={`Editar ${book.title}`} disabled={busy || !!editing} onClick={(event) =&gt; open(book, event.currentTarget)}&gt;
++                &lt;Pencil size={15} aria-hidden /&gt;&lt;span className=&quot;hidden sm:inline&quot;&gt;Editar&lt;/span&gt;
++              &lt;/Button&gt;,
++            ],
++          }))} empty=&quot;Nenhum livro encontrado.&quot; /&gt;
++        &lt;/div&gt;
++      )}
++      &lt;AdminPagination {...list} label=&quot;Paginação de livros&quot; /&gt;
++    &lt;/div&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-list.tsx
+@@ -0,0 +1,93 @@
++import { useEffect, useState } from &#x27;react&#x27;
++import { api, ApiError } from &#x27;@/lib/api-client&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++
++type ListResult&lt;T&gt; = {
++  data: T[]
++  metadata: { lastPage: number }
++}
++
++export function useAdminList&lt;T&gt;(endpoint: string, filters: string, perPage = 20) {
++  const [position, setPosition] = useState({ filters, page: 1 })
++  const [revision, setRevision] = useState(0)
++  const [result, setResult] = useState&lt;{ key: string; rows: T[]; lastPage: number; error: string }&gt;()
++  const page = position.filters === filters ? position.page : 1
++  const params = new URLSearchParams(filters)
++  params.set(&#x27;page&#x27;, String(page))
++  params.set(&#x27;perPage&#x27;, String(perPage))
++  const url = `${endpoint}?${params}`
++  const key = `${url}:${revision}`
++
++  useEffect(() =&gt; {
++    const controller = new AbortController()
++    const timer = window.setTimeout(async () =&gt; {
++      try {
++        const body = await api&lt;ListResult&lt;T&gt;&gt;(url, { signal: controller.signal })
++        if (controller.signal.aborted) return
++        if (!Array.isArray(body?.data) || !Number.isInteger(body.metadata?.lastPage))
++          throw new ApiError(&#x27;Não foi possível ler a lista devolvida pela API.&#x27;, 502)
++        const lastPage = Math.max(1, body.metadata.lastPage)
++        if (page &gt; lastPage) {
++          setPosition({ filters, page: lastPage })
++          return
++        }
++        setResult({ key, rows: body.data, lastPage, error: &#x27;&#x27; })
++      } catch (cause) {
++        if (!controller.signal.aborted) {
++          setResult({ key, rows: [], lastPage: 1, error: adminError(cause, &#x27;Não foi possível carregar a lista.&#x27;) })
++        }
++      }
++    }, new URLSearchParams(filters).has(&#x27;search&#x27;) ? 220 : 0)
++    return () =&gt; {
++      window.clearTimeout(timer)
++      controller.abort()
++    }
++  }, [filters, key, page, url])
++
++  const current = result?.key === key ? result : undefined
++  return {
++    page,
++    rows: current?.rows ?? [],
++    lastPage: current?.lastPage ?? 1,
++    loading: !current,
++    error: current?.error ?? &#x27;&#x27;,
++    setPage: (next: number) =&gt; setPosition({ filters, page: next }),
++    reload: () =&gt; setRevision((previous) =&gt; previous + 1),
++  }
++}
++
++export function adminError(cause: unknown, fallback: string) {
++  return cause instanceof Error ? cause.message : fallback
++}
++
++export function AdminListFeedback({ loading, error, reload }: {
++  loading: boolean
++  error: string
++  reload: () =&gt; void
++}) {
++  if (loading) return &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;Carregando…&lt;/p&gt;
++  if (!error) return null
++  return (
++    &lt;div className=&quot;flex flex-wrap items-center gap-2&quot;&gt;
++      &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;
++      &lt;Button type=&quot;button&quot; variant=&quot;outline&quot; size=&quot;sm&quot; onClick={reload}&gt;Tentar novamente&lt;/Button&gt;
++    &lt;/div&gt;
++  )
++}
++
++export function AdminPagination({ page, lastPage, setPage, label, disabled }: {
++  page: number
++  lastPage: number
++  setPage: (page: number) =&gt; void
++  label: string
++  disabled?: boolean
++}) {
++  if (lastPage &lt;= 1) return null
++  return (
++    &lt;nav aria-label={label} className=&quot;flex flex-wrap items-center gap-3&quot;&gt;
++      &lt;Button type=&quot;button&quot; variant=&quot;outline&quot; size=&quot;sm&quot; disabled={disabled || page &lt;= 1} onClick={() =&gt; setPage(page - 1)}&gt;Anterior&lt;/Button&gt;
++      &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;Página {page} de {lastPage}&lt;/span&gt;
++      &lt;Button type=&quot;button&quot; variant=&quot;outline&quot; size=&quot;sm&quot; disabled={disabled || page &gt;= lastPage} onClick={() =&gt; setPage(page + 1)}&gt;Próxima&lt;/Button&gt;
++    &lt;/nav&gt;
++  )
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

@@ -1,0 +1,1373 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_admin_admin_activity",
+      "label": "admin-activity.tsx"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_adminorder",
+      "label": "AdminOrder"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_adminorders",
+      "label": "AdminOrders()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_adminreview",
+      "label": "AdminReview"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "label": "AdminReviews()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_adminreviews_hide",
+      "label": "hide()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_adminreviews_moderate",
+      "label": "moderate()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_dateformat",
+      "label": "dateFormat"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_orderdate",
+      "label": "orderDate()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_orderstatuses",
+      "label": "orderStatuses"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_activity_ordertotal",
+      "label": "orderTotal()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor",
+      "label": "admin-book-editor.tsx"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "label": "AdminBookEditor()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_removebook",
+      "label": "removeBook()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_save",
+      "label": "save()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_updatemedia",
+      "label": "updateMedia()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_files",
+      "label": "files"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_media",
+      "label": "Media"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_option",
+      "label": "Option"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_relations",
+      "label": "Relations()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_relations_toggle",
+      "label": "toggle()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books",
+      "label": "admin-books.tsx"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_adminbook",
+      "label": "AdminBook"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_adminbooks",
+      "label": "AdminBooks()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_adminbooks_close",
+      "label": "close()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_adminbooks_open",
+      "label": "open()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_bookstatus",
+      "label": "BookStatus"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_bookstatuses",
+      "label": "bookStatuses"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_newbook",
+      "label": "newBook"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_list",
+      "label": "admin-list.tsx"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_list_adminerror",
+      "label": "adminError()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "label": "AdminListFeedback()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_list_adminpagination",
+      "label": "AdminPagination()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_list_listresult",
+      "label": "ListResult"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_list_useadminlist",
+      "label": "useAdminList()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_records_row",
+      "label": "Row"
+    },
+    {
+      "id": "apps_web_src_components_admin_demo_admin_demopublishedbooks",
+      "label": "demoPublishedBooks"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_admin_admin_records_admincatalog",
+      "label": "AdminCatalog()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_records_adminorders",
+      "label": "AdminOrders()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_records_adminorders_show",
+      "label": "show()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_records_adminreviews",
+      "label": "AdminReviews()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_records_recorddetail",
+      "label": "RecordDetail"
+    },
+    {
+      "id": "apps_web_src_components_admin_demo_admin_democatalog",
+      "label": "demoCatalog"
+    },
+    {
+      "id": "apps_web_src_components_admin_demo_admin_demoorders",
+      "label": "demoOrders"
+    },
+    {
+      "id": "apps_web_src_components_admin_demo_admin_demoreviews",
+      "label": "demoReviews"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_components_admin_admin_activity_orderdate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_components_admin_admin_activity_ordertotal",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_components_admin_admin_list_adminpagination",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_components_admin_admin_list_useadminlist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_components_admin_admin_records_recordstable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_components_admin_admin_records_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_admin_admin_activity_adminreviews_moderate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_admin_admin_list_adminpagination",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_admin_admin_list_useadminlist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_admin_admin_records_recordstable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_admin_admin_records_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews_hide",
+      "target": "apps_web_src_components_admin_admin_activity_adminreviews_moderate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews_moderate",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews_moderate",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_ordertotal",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_updatemedia",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_book_editor_relations",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_ui_input_input",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_lib_api_client_asseturl",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_removebook",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_removebook",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_save",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_save",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_save",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_updatemedia",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_updatemedia",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_updatemedia",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_relations",
+      "target": "apps_web_src_components_admin_admin_book_editor_relations_toggle",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_relations",
+      "target": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_relations",
+      "target": "apps_web_src_components_admin_admin_list_adminpagination",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_relations",
+      "target": "apps_web_src_components_admin_admin_list_useadminlist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_relations",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_relations",
+      "target": "apps_web_src_components_ui_input_input",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_books_adminbooks_close",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_list_adminpagination",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_list_useadminlist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_records_recordstable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_records_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_ui_input_input",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list_adminpagination",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list_useadminlist",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list_useadminlist",
+      "target": "apps_web_src_lib_api_client_apierror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel_adminpanel_content",
+      "target": "apps_web_src_components_admin_admin_activity_adminorders",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel_adminpanel_content",
+      "target": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel_adminpanel_content",
+      "target": "apps_web_src_components_admin_admin_books_adminbooks",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_activity_adminorder",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_activity_adminorders",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_activity_adminreview",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_activity_dateformat",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_activity_orderdate",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_activity_orderstatuses",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_activity_ordertotal",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_admin_admin_activity_adminreviews_hide",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "target": "apps_web_src_components_admin_admin_activity_adminreviews_moderate",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_files",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_media",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_option",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_relations",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_removebook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_save",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_updatemedia",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_relations",
+      "target": "apps_web_src_components_admin_admin_book_editor_relations_toggle",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_books_adminbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_books_adminbooks",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_books_bookstatus",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_books_bookstatuses",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_books_newbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_books_adminbooks_close",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_books_adminbooks_open",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_components_admin_admin_list_adminpagination",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_components_admin_admin_list_listresult",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_components_admin_admin_list_useadminlist",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_admin_records_row",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_components_admin_demo_admin_demopublishedbooks",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_list_adminpagination",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_list_useadminlist",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_records_recordstable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_records_status",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_lib_api_data_remoteorder",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_lib_api_data_remotereview",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_books_adminbook",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_list_adminpagination",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_list_useadminlist",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_ui_input_input",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_lib_api_client_asseturl",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_list_adminlistfeedback",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_list_adminpagination",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_list_useadminlist",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_records_recordstable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_records_status",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_ui_input_input",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_lib_api_data_remotebook",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_lib_api_client_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_overview",
+      "target": "apps_web_src_components_admin_demo_admin_demopublishedbooks",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_admin_activity_adminorders",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_admin_activity_adminreviews",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_admin_books_adminbooks",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_list",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_module",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_records",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_ui_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_lib_api_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_lib_api_data",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_lib_utils",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_list",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_module",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_ui_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_ui_input",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_lib_api_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_book_editor",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_list",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_module",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_records",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_ui_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_ui_input",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_lib_api_data",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_lib_utils",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "ref_lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_components_ui_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "apps_web_src_lib_api_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_list",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_admin_activity",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_admin_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_admin_admin_panel_adminpanel_content",
+      "target": "apps_web_src_components_admin_admin_records_admincatalog",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel_adminpanel_content",
+      "target": "apps_web_src_components_admin_admin_records_adminorders",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel_adminpanel_content",
+      "target": "apps_web_src_components_admin_admin_records_adminreviews",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_admincatalog",
+      "target": "apps_web_src_components_admin_admin_records_recordstable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_admincatalog",
+      "target": "apps_web_src_components_admin_admin_records_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_admincatalog",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_adminorders",
+      "target": "apps_web_src_components_admin_admin_records_adminorders_show",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_adminorders",
+      "target": "apps_web_src_components_admin_admin_records_recordstable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_adminorders",
+      "target": "apps_web_src_components_admin_admin_records_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_adminorders",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_adminorders",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_adminorders_show",
+      "target": "apps_web_src_lib_utils_money",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_adminreviews",
+      "target": "apps_web_src_components_admin_admin_records_recordstable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_adminreviews",
+      "target": "apps_web_src_components_admin_admin_records_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_admin_records_admincatalog",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_admin_records_adminorders",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_admin_records_adminreviews",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_admin_records_recorddetail",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records_adminorders",
+      "target": "apps_web_src_components_admin_admin_records_adminorders_show",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_components_admin_demo_admin_democatalog",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_components_admin_demo_admin_demoorders",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_components_admin_demo_admin_demoreviews",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_overview",
+      "target": "apps_web_src_components_admin_demo_admin_democatalog",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_overview",
+      "target": "apps_web_src_components_admin_demo_admin_demoorders",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_overview",
+      "target": "apps_web_src_components_admin_demo_admin_demoreviews",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_admin_records_admincatalog",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_admin_records_adminorders",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_panel",
+      "target": "apps_web_src_components_admin_admin_records_adminreviews",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_demo_admin_democatalog",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_demo_admin_demoorders",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_demo_admin_demoreviews",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_lib_books_books",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_ui_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_demo_admin",
+      "target": "apps_web_src_lib_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "37 new nodes, 162 new edges, 8 nodes removed, 35 edges removed"
+}

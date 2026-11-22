@@ -1,0 +1,1115 @@
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index 533b425..e056232 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -6,19 +6,25 @@ const publicPaths =
+   /^(auth\/(login|signup)|catalog\/(books(?:\/\d+(?:\/reviews)?)?|authors|categories)|readers\/\d+(?:\/avatar)?|media\/(authors|book-covers)\/[\w.-]+)$/
+ const privatePaths =
+   /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
+-const directoryCollection = /^(authors|categories)$/
+-const directoryRecord = /^(authors|categories)\/[1-9]\d*$/
++const catalogCollection = /^(authors|categories|books)$/
++const catalogRecord = /^(authors|categories|books)\/[1-9]\d*$/
++const bookMedia = /^books\/[1-9]\d*\/(cover|ebook)$/
++const reviewAction = /^reviews\/[1-9]\d*\/(hide|restore)$/
+ 
+ async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
+   const segments = (await context.params).path
+   if (!segments.length || segments.some((p) => !p || p === '.' || p === '..' || /[\\/?#%]/.test(p)))
+     return NextResponse.json({ message: 'Rota inválida.' }, { status: 404 })
+   const path = segments.join('/')
+-  // Adonis checks the catalog role for all forwarded collection and record requests.
+-  const directoryRequest =
+-    (directoryCollection.test(path) && ['GET', 'POST'].includes(request.method)) ||
+-    (directoryRecord.test(path) && ['PATCH', 'DELETE'].includes(request.method))
+-  if (!publicPaths.test(path) && !privatePaths.test(path) && !directoryRequest)
++  const method = request.method
++  const isBookMedia = bookMedia.test(path)
++  const adminRequest =
++    (catalogCollection.test(path) && ['GET', 'POST'].includes(method)) ||
++    (catalogRecord.test(path) && ['PATCH', 'DELETE'].includes(method)) ||
++    (isBookMedia && ['POST', 'DELETE'].includes(method)) ||
++    (path === 'reviews' && method === 'GET') ||
++    (reviewAction.test(path) && method === 'POST')
++  if (!publicPaths.test(path) && !privatePaths.test(path) && !adminRequest)
+     return NextResponse.json({ message: 'Rota não encontrada.' }, { status: 404 })
+   const mutation = !['GET', 'HEAD'].includes(request.method)
+   const origin = request.headers.get('origin')
+@@ -69,13 +75,15 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+     return response
+   }
+   try {
++    const upload = isBookMedia && method === 'POST'
+     const upstream = await fetch(target, {
+-      method: request.method,
++      method,
+       headers,
+-      body: mutation ? await request.arrayBuffer() : undefined,
++      body: upload ? request.body : mutation ? await request.arrayBuffer() : undefined,
++      ...(upload ? { duplex: 'half' as const } : {}),
+       cache: 'no-store',
+       redirect: 'manual',
+-      signal: AbortSignal.timeout(30000),
++      signal: AbortSignal.timeout(upload ? 120000 : 30000),
+     })
+     const outgoing = new Headers({
+       'Cache-Control': 'private, no-store',
+diff --git a/apps/web/src/components/admin/admin-overview.tsx b/apps/web/src/components/admin/admin-overview.tsx
+index 68f50d4..f78e928 100644
+--- a/apps/web/src/components/admin/admin-overview.tsx
++++ b/apps/web/src/components/admin/admin-overview.tsx
+@@ -1,7 +1,7 @@
+ import { useId, useState } from 'react'
+ import { BookOpen, CalendarDays, ChevronRight, ShoppingBag, Wallet } from 'lucide-react'
+ import { money } from '@/lib/utils'
+-import { demoCatalog, demoOrders, demoReviews, salesPeriods, salesTotal } from './demo-admin'
++import { demoPublishedBooks, salesPeriods, salesTotal } from './demo-admin'
+ import styles from './admin.module.css'
+ 
+ export function AdminOverview({
+@@ -24,9 +24,9 @@ export function AdminOverview({
+   ])
+   const line = 'M ' + points.map(([x, y]) => `${x} ${y}`).join(' L ')
+   const followUp = [
+-    { title: 'Livros em rascunho', count: `${demoCatalog.filter((book) => book.draft).length} títulos`, open: openDrafts },
+-    { title: 'Pedidos pendentes', count: `${demoOrders.filter((order) => order.status === 'Pendente').length} pedido`, open: openPending },
+-    { title: 'Avaliações recentes', count: `${demoReviews.length} avaliações`, open: openReviews },
++    { title: 'Livros em rascunho', open: openDrafts },
++    { title: 'Pedidos pendentes', open: openPending },
++    { title: 'Avaliações recentes', open: openReviews },
+   ]
+ 
+   return (
+@@ -40,10 +40,11 @@ export function AdminOverview({
+           </select>
+         </label>
+       </div>
++      <p className="text-sm text-muted-foreground">Indicadores de demonstração</p>
+       <dl className={styles.metrics} aria-live="polite">
+         <div className={styles.panel}><dt><Wallet size={16} aria-hidden />Vendas simuladas</dt><dd>{money(total)}</dd></div>
+         <div className={styles.panel}><dt><ShoppingBag size={16} aria-hidden />Pedidos pagos</dt><dd>{data.paid}</dd></div>
+-        <div className={styles.panel}><dt><BookOpen size={16} aria-hidden />Livros publicados</dt><dd>{demoCatalog.filter((book) => !book.draft).length}</dd></div>
++        <div className={styles.panel}><dt><BookOpen size={16} aria-hidden />Livros publicados</dt><dd>{demoPublishedBooks}</dd></div>
+       </dl>
+       <div className={styles.overviewGrid}>
+         <section className={`${styles.panel} p-4 sm:p-5`} aria-label="Vendas no período">
+@@ -76,7 +77,7 @@ export function AdminOverview({
+             {followUp.map((item) => (
+               <li key={item.title}>
+                 <button type="button" onClick={item.open}>
+-                  <span><strong>{item.title}</strong><small>{item.count}</small></span>
++                    <span>{item.title}</span>
+                   <ChevronRight size={17} aria-hidden />
+                 </button>
+               </li>
+diff --git a/apps/web/src/components/admin/admin-panel.tsx b/apps/web/src/components/admin/admin-panel.tsx
+index 777af48..36d3cac 100644
+--- a/apps/web/src/components/admin/admin-panel.tsx
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -8,7 +8,9 @@ import { api, ApiError } from '@/lib/api-client'
+ import type { StaffUser } from '@/lib/staff-session'
+ import { AdminDirectory } from './admin-directory'
+ import { AdminOverview } from './admin-overview'
+-import { AdminCatalog, AdminOrders, AdminReports, AdminReviews, AdminUsers } from './admin-records'
++import { AdminReports, AdminUsers } from './admin-records'
++import { AdminBooks } from './admin-books'
++import { AdminOrders, AdminReviews } from './admin-activity'
+ import styles from './admin.module.css'
+ 
+ const navigation = {
+@@ -28,10 +30,11 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   const sections: readonly AdminSection[] = adminAccess[user.role]
+   const [section, setSection] = useState<AdminSection>(sections[0])
+   const [shortcut, setShortcut] = useState(false)
+-  const [directoryBusy, setDirectoryBusy] = useState(false)
++  const [working, setWorking] = useState(false)
+   const [signingOut, setSigningOut] = useState(false)
+   const [error, setError] = useState('')
+-  const liveDirectory = section === 'autores' || section === 'categorias'
++  const demo = section === 'usuarios' || section === 'relatorios'
++  const busy = working || signingOut
+   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+ 
+   useEffect(() => {
+@@ -49,7 +52,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   }, [])
+ 
+   function open(next: AdminSection, filtered = false) {
+-    if (directoryBusy || !sections.includes(next)) return
++    if (busy || !sections.includes(next)) return
+     setSection(next)
+     setShortcut(filtered)
+   }
+@@ -75,16 +78,16 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+         return <AdminOverview openDrafts={() => open('livros', true)} openPending={() => open('pedidos', true)}
+           openReviews={() => open('avaliacoes')} recentOrders={<AdminOrders recent={() => open('pedidos')} />} />
+       case 'livros':
+-        return <AdminCatalog key={String(shortcut)} showDrafts={shortcut} />
++        return <AdminBooks key={String(shortcut)} showDrafts={shortcut} busy={busy} setBusy={setWorking} />
+       case 'autores':
+       case 'categorias':
+-        return <AdminDirectory key={section} kind={section} busy={directoryBusy || signingOut} setBusy={setDirectoryBusy} />
++        return <AdminDirectory key={section} kind={section} busy={busy} setBusy={setWorking} />
+       case 'pedidos':
+         return <AdminOrders key={String(shortcut)} showPending={shortcut} />
+       case 'usuarios':
+         return <AdminUsers />
+       case 'avaliacoes':
+-        return <AdminReviews />
++        return <AdminReviews busy={busy} setBusy={setWorking} />
+       case 'relatorios':
+         return <AdminReports />
+     }
+@@ -100,7 +103,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+         <nav className={styles.navigation} aria-label="Administração">
+           {sections.map((tab) => {
+             const { icon: Icon, name } = navigation[tab]
+-            return <button type="button" key={tab} disabled={directoryBusy} aria-current={section === tab ? 'page' : undefined} onClick={() => open(tab)}>
++            return <button type="button" key={tab} disabled={busy} aria-current={section === tab ? 'page' : undefined} onClick={() => open(tab)}>
+               <Icon size={17} aria-hidden />{name}
+             </button>
+           })}
+@@ -110,7 +113,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+             <span aria-hidden>{initials}</span>
+             <div><strong>{user.name}</strong><small>{roleNames[user.role]}</small></div>
+           </div>
+-          <Button type="button" variant="ghost" size="sm" onClick={signOut} disabled={signingOut || directoryBusy}>
++          <Button type="button" variant="ghost" size="sm" onClick={signOut} disabled={busy}>
+             <LogOut size={16} aria-hidden />{signingOut ? 'Saindo…' : 'Sair'}
+           </Button>
+           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+@@ -118,12 +121,12 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+       </aside>
+       <main id="main" className={styles.main}>
+         <div className={styles.toolbar}>
+-          <span className="text-sm text-muted-foreground">{liveDirectory ? 'Catálogo da loja' : 'Modo demonstração'}</span>
++          <span className="text-sm text-muted-foreground">{demo ? 'Modo demonstração' : 'Administração da loja'}</span>
+           <a className={styles.textAction} href="/">Ver loja <ArrowUpRight size={15} aria-hidden /></a>
+         </div>
+         {section !== 'visao-geral' && <div className={styles.pageHeading}><h1>{navigation[section].name}</h1></div>}
+         {content()}
+-        {!liveDirectory && <p className={styles.note}>Dados fictícios para demonstração.</p>}
++        {demo && <p className={styles.note}>Dados fictícios para demonstração.</p>}
+       </main>
+     </div>
+   )
+diff --git a/apps/web/src/components/admin/admin-records.tsx b/apps/web/src/components/admin/admin-records.tsx
+index ec06b2b..8d83fef 100644
+--- a/apps/web/src/components/admin/admin-records.tsx
++++ b/apps/web/src/components/admin/admin-records.tsx
+@@ -1,30 +1,43 @@
+-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+-import { Button } from '@/components/ui/button'
++import type { ReactNode } from 'react'
+ import { money } from '@/lib/utils'
+-import { demoCatalog, demoOrders, demoReviews, demoUsers, salesPeriods, salesTotal } from './demo-admin'
++import { demoUsers, salesPeriods, salesTotal } from './demo-admin'
+ import styles from './admin.module.css'
+ 
+-type Column = { label: string; optional?: boolean; numeric?: boolean }
+-type RecordDetail = { title: string; fields: [string, string][] }
++type Column = { label: string; optional?: boolean; numeric?: boolean; hidden?: boolean }
++type Row = { id: string | number; cells: ReactNode[] }
+ 
+-function RecordsTable({ label, columns, rows }: { label: string; columns: Column[]; rows: ReactNode[][] }) {
++export function RecordsTable({ label, columns, rows, empty }: {
++  label: string
++  columns: Column[]
++  rows: Row[]
++  empty?: string
++}) {
+   const cellClass = (column: Column) => column.optional ? styles.optionalColumn : column.numeric ? styles.numeric : undefined
+   return (
+     <div className={styles.tableScroll}>
+       <table className={styles.table} aria-label={label}>
+-        <thead><tr>{columns.map((column) => <th scope="col" key={column.label} className={cellClass(column)}>{column.label}</th>)}</tr></thead>
+-        <tbody>{rows.map((row, index) => (
+-          <tr key={index}>
+-            {row.map((cell, column) => (
+-              <td key={columns[column].label} className={cellClass(columns[column])}>
+-                {cell}
+-                {column === 0 && columns.map(({ label, optional }, other) => optional && (
+-                  <span className={styles.mobileMeta} key={label}><span className="sr-only">{label} </span>{row[other]}</span>
+-                ))}
+-              </td>
+-            ))}
+-          </tr>
+-        ))}</tbody>
++        <thead>
++          <tr>{columns.map((column) => (
++            <th scope="col" key={column.label} className={cellClass(column)}>
++              <span className={column.hidden ? 'sr-only' : undefined}>{column.label}</span>
++            </th>
++          ))}</tr>
++        </thead>
++        <tbody>
++          {rows.map(({ id, cells }) => (
++            <tr key={id}>
++              {cells.map((cell, column) => (
++                <td key={columns[column].label} className={cellClass(columns[column])}>
++                  {cell}
++                  {column === 0 && columns.map(({ label, optional }, other) => optional && (
++                    <span className={styles.mobileMeta} key={label}><span className="sr-only">{label} </span>{cells[other]}</span>
++                  ))}
++                </td>
++              ))}
++            </tr>
++          ))}
++          {!rows.length && empty && <tr><td colSpan={columns.length} className="text-muted-foreground">{empty}</td></tr>}
++        </tbody>
+       </table>
+     </div>
+   )
+@@ -32,107 +45,20 @@ function RecordsTable({ label, columns, rows }: { label: string; columns: Column
+ 
+ const statusTones: Record<string, string> = {
+   Pago: styles.success, Publicado: styles.success, Ativo: styles.success, Visível: styles.success,
+-  Pendente: styles.pending, Rascunho: styles.pending, Inativo: styles.inactive, Estornado: styles.inactive,
++  Pendente: styles.pending, Rascunho: styles.pending,
++  Inativo: styles.inactive, Estornado: styles.inactive, Oculta: styles.inactive,
++  Indisponível: styles.inactive, Recusado: styles.inactive, Cancelado: styles.inactive,
+ }
+ 
+-function Status({ value }: { value: string }) {
+-  return <span className={`${styles.status} ${statusTones[value]}`}>{value}</span>
+-}
+-
+-export function AdminCatalog({ showDrafts }: { showDrafts: boolean }) {
+-  const [filter, setFilter] = useState(showDrafts ? 'draft' : 'all')
+-  const rows = demoCatalog
+-    .filter((book) => filter === 'all' || book.draft)
+-    .map((book) => [
+-      book.title,
+-      book.author,
+-      book.category,
+-      money(book.price),
+-      <Status value={book.draft ? 'Rascunho' : 'Publicado'} />,
+-    ])
+-  return (
+-    <div className="grid gap-4">
+-      <label className={`${styles.select} justify-self-start`}>
+-        <select aria-label="Filtrar livros por status" value={filter} onChange={(event) => setFilter(event.target.value)}>
+-          <option value="all">Todos os livros</option><option value="draft">Rascunhos</option>
+-        </select>
+-      </label>
+-      <div className={styles.panel}>
+-        <RecordsTable label="Livros" columns={[{ label: 'Livro' }, { label: 'Autor' }, { label: 'Categoria', optional: true }, { label: 'Preço', numeric: true }, { label: 'Status' }]} rows={rows} />
+-      </div>
+-    </div>
+-  )
+-}
+-
+-export function AdminOrders({ recent, showPending }: { recent?: () => void; showPending?: boolean }) {
+-  const [filter, setFilter] = useState(showPending ? 'Pendente' : '')
+-  const [detail, setDetail] = useState<RecordDetail>()
+-  const dialog = useRef<HTMLDialogElement>(null)
+-  const orders = recent ? demoOrders.slice(0, 3) : demoOrders.filter((order) => !filter || order.status === filter)
+-  useLayoutEffect(() => {
+-    if (detail) dialog.current?.showModal()
+-  }, [detail])
+-
+-  function show(order: (typeof demoOrders)[number]) {
+-    setDetail({
+-      title: `Pedido #${order.id}`,
+-      fields: [['Leitor', order.name], ['Data', order.date], ['Livros', order.books], ['Pagamento simulado', order.payment], ['Total', money(order.amount)], ['Status', order.status]],
+-    })
+-  }
+-  return (
+-    <div className="grid gap-4">
+-      {!recent && (
+-        <label className={`${styles.select} justify-self-start`}>
+-          <select aria-label="Filtrar pedidos por status" value={filter} onChange={(event) => setFilter(event.target.value)}>
+-            <option value="">Todos os pedidos</option>
+-            <option>Pago</option><option>Pendente</option><option>Estornado</option>
+-          </select>
+-        </label>
+-      )}
+-      <section className={styles.panel} aria-label={recent ? 'Pedidos recentes' : 'Lista de pedidos'}>
+-        {recent && (
+-          <div className={styles.tableHeading}>
+-            <h2 className={styles.sectionTitle}>Pedidos recentes</h2>
+-            <button className={styles.textAction} type="button" onClick={recent}>Ver pedidos</button>
+-          </div>
+-        )}
+-        <RecordsTable
+-          label={recent ? 'Pedidos recentes' : 'Pedidos'}
+-          columns={[{ label: 'Pedido' }, { label: 'Leitor' }, { label: 'Data', optional: true }, { label: 'Total', numeric: true }, { label: 'Status' }]}
+-          rows={orders.map((order) => [
+-            <button className={styles.textAction} type="button" onClick={() => show(order)}>#{order.id}</button>,
+-            order.name, order.date, money(order.amount), <Status value={order.status} />,
+-          ])}
+-        />
+-      </section>
+-      <dialog ref={dialog} className={styles.dialog} aria-labelledby="admin-order-detail">
+-        <div className="flex flex-wrap items-center justify-between gap-2">
+-          <h2 id="admin-order-detail" className={styles.sectionTitle}>{detail?.title}</h2>
+-          <Button type="button" variant="ghost" onClick={() => dialog.current?.close()}>Fechar</Button>
+-        </div>
+-        <dl className={styles.fields}>{detail?.fields.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+-      </dialog>
+-    </div>
+-  )
++export function Status({ value }: { value: string }) {
++  return <span className={`${styles.status} ${statusTones[value] ?? ''}`}>{value}</span>
+ }
+ 
+ export function AdminUsers() {
+   return (
+     <div className={styles.panel}>
+       <RecordsTable label="Usuários" columns={[{ label: 'Nome' }, { label: 'E-mail', optional: true }, { label: 'Função' }, { label: 'Status' }]}
+-        rows={demoUsers.map((user) => [user.name, user.email, user.role, <Status value={user.status} />])} />
+-    </div>
+-  )
+-}
+-
+-export function AdminReviews() {
+-  return (
+-    <div className={styles.panel}>
+-      <RecordsTable label="Avaliações" columns={[{ label: 'Livro e comentário' }, { label: 'Leitor', optional: true }, { label: 'Nota' }, { label: 'Status' }]}
+-        rows={demoReviews.map((review) => [
+-          <div><div>{review.book}</div><div className="text-xs text-muted-foreground">{review.comment}</div></div>,
+-          review.reader, review.rating, <Status value="Visível" />,
+-        ])} />
++        rows={demoUsers.map((user) => ({ id: user.email, cells: [user.name, user.email, user.role, <Status value={user.status} />] }))} />
+     </div>
+   )
+ }
+@@ -141,7 +67,7 @@ export function AdminReports() {
+   return (
+     <div className={styles.panel}>
+       <RecordsTable label="Relatório de vendas simuladas" columns={[{ label: 'Período' }, { label: 'Pedidos pagos', numeric: true }, { label: 'Vendas simuladas', numeric: true }]}
+-        rows={Object.values(salesPeriods).map((period) => [period.name, period.paid, money(salesTotal(period.values))])} />
++        rows={Object.values(salesPeriods).map((period) => ({ id: period.name, cells: [period.name, period.paid, money(salesTotal(period.values))] }))} />
+     </div>
+   )
+ }
+diff --git a/apps/web/src/components/admin/admin.module.css b/apps/web/src/components/admin/admin.module.css
+index 736e7fd..dfce0d5 100644
+--- a/apps/web/src/components/admin/admin.module.css
++++ b/apps/web/src/components/admin/admin.module.css
+@@ -177,7 +177,6 @@
+   font-size: 14px;
+ }
+ .queue button:hover { color: var(--primary); }
+-.queue small { display: block; color: var(--muted-foreground); font-size: 12px; }
+ 
+ .tableHeading { padding: 12px 16px; border-bottom: 1px solid var(--border); }
+ .tableScroll { overflow-x: auto; }
+diff --git a/apps/web/src/components/admin/demo-admin.ts b/apps/web/src/components/admin/demo-admin.ts
+index ece269c..dbacedb 100644
+--- a/apps/web/src/components/admin/demo-admin.ts
++++ b/apps/web/src/components/admin/demo-admin.ts
+@@ -1,16 +1,4 @@
+-import { books } from '@/lib/books'
+-
+-export const demoCatalog = books.map((book) => ({
+-  ...book,
+-  draft: ['As formas do tempo', 'Um lugar no horizonte'].includes(book.title),
+-}))
+-
+-export const demoOrders = [
+-  { id: 1058, name: 'Clara Alves', date: '19 nov.', amount: 3490, status: 'Pago', books: 'O jardim das horas', payment: 'Pix' },
+-  { id: 1057, name: 'Rafael Lima', date: '19 nov.', amount: 8180, status: 'Pendente', books: 'A cidade que dormia, Depois da última estação', payment: 'Cartão · 3 parcelas' },
+-  { id: 1056, name: 'Beatriz Nunes', date: '18 nov.', amount: 3990, status: 'Pago', books: 'A biblioteca dos ventos', payment: 'Cartão' },
+-  { id: 1055, name: 'Lucas Costa', date: '18 nov.', amount: 4190, status: 'Estornado', books: 'A última luz da casa', payment: 'Pix' },
+-]
++export const demoPublishedBooks = 10
+ 
+ export const demoUsers = [
+   { name: 'Clara Alves', email: 'clara@example.test', role: 'Leitora', status: 'Ativo' },
+@@ -19,11 +7,6 @@ export const demoUsers = [
+   { name: 'Lucas Costa', email: 'lucas@example.test', role: 'Leitor', status: 'Inativo' },
+ ]
+ 
+-export const demoReviews = [
+-  { reader: 'Clara Alves', book: 'O jardim das horas', rating: '5 de 5', comment: 'Gostei de como a história vai mudando a cada estação.' },
+-  { reader: 'Beatriz Nunes', book: 'A cidade que dormia', rating: '4 de 5', comment: 'A cidade foi minha parte favorita do livro.' },
+-]
+-
+ export const salesPeriods = {
+   week: {
+     name: 'Últimos 7 dias', dates: ['13', '15', '17', '19 nov.'], unit: 'R$ por dia',
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-activity.tsx
+@@ -0,0 +1,183 @@
++import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
++import { api } from '@/lib/api-client'
++import type { RemoteOrder, RemoteReview } from '@/lib/api-data'
++import { money } from '@/lib/utils'
++import { Button } from '@/components/ui/button'
++import { AdminListFeedback, AdminPagination, adminError, useAdminList } from './admin-list'
++import { RecordsTable, Status } from './admin-records'
++import styles from './admin.module.css'
++
++type AdminOrder = RemoteOrder & { userId: number; refundReason: string | null }
++type AdminReview = RemoteReview & {
++  bookId: number
++  userId: number
++  moderationStatus: 'visible' | 'hidden'
++  hiddenReason: string | null
++}
++
++const orderStatuses: Record<string, string> = {
++  pending: 'Pendente', paid: 'Pago', refused: 'Recusado', cancelled: 'Cancelado', refunded: 'Estornado',
++}
++const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
++const orderDate = (order: AdminOrder) => dateFormat.format(new Date(order.createdAt))
++const orderTotal = (order: AdminOrder) => money(Math.round(order.totalAmount * 100))
++
++export function AdminOrders({ recent, showPending }: { recent?: () => void; showPending?: boolean }) {
++  const [filter, setFilter] = useState(showPending ? 'pending' : '')
++  const filters = filter ? new URLSearchParams({ status: filter }).toString() : ''
++  const list = useAdminList<AdminOrder>('/orders', filters, recent ? 3 : 20)
++  const [detail, setDetail] = useState<AdminOrder>()
++  const dialog = useRef<HTMLDialogElement>(null)
++
++  useLayoutEffect(() => {
++    if (detail) dialog.current?.showModal()
++  }, [detail])
++
++  return (
++    <div className="grid gap-4">
++      {!recent && (
++        <label className={`${styles.select} justify-self-start`}>
++          <select aria-label="Filtrar pedidos por status" value={filter} onChange={(event) => { list.setPage(1); setFilter(event.target.value) }}>
++            <option value="">Todos os pedidos</option>
++            {Object.entries(orderStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
++          </select>
++        </label>
++      )}
++      <section className={styles.panel} aria-label={recent ? 'Pedidos recentes' : 'Lista de pedidos'}>
++        {recent && (
++          <div className={styles.tableHeading}>
++            <h2 className={styles.sectionTitle}>Pedidos recentes</h2>
++            <button className={styles.textAction} type="button" onClick={recent}>Ver pedidos</button>
++          </div>
++        )}
++        {(list.loading || list.error) && <div className="p-4"><AdminListFeedback {...list} /></div>}
++        {!list.loading && !list.error && (
++          <RecordsTable label={recent ? 'Pedidos recentes' : 'Pedidos'} columns={[
++            { label: 'Pedido' }, { label: 'Conta', optional: true }, { label: 'Data', optional: true },
++            { label: 'Total', numeric: true }, { label: 'Status' },
++          ]} rows={list.rows.map((order) => ({
++            id: order.id,
++            cells: [
++              <button className={styles.textAction} type="button" onClick={() => setDetail(order)}>{order.orderNumber}</button>,
++              `#${order.userId}`, orderDate(order), orderTotal(order), <Status value={orderStatuses[order.status] ?? order.status} />,
++            ],
++          }))} empty="Nenhum pedido encontrado." />
++        )}
++      </section>
++      {!recent && <AdminPagination {...list} label="Paginação de pedidos" />}
++      <dialog ref={dialog} className={styles.dialog} aria-labelledby="admin-order-detail" onClose={() => setDetail(undefined)}>
++        <div className="flex flex-wrap items-center justify-between gap-2">
++          <h2 id="admin-order-detail" className={styles.sectionTitle}>{detail?.orderNumber}</h2>
++          <Button type="button" variant="ghost" onClick={() => dialog.current?.close()}>Fechar</Button>
++        </div>
++        {detail && (
++          <>
++            <dl className={styles.fields}>
++              <div><dt>Conta</dt><dd>#{detail.userId}</dd></div>
++              <div><dt>Data</dt><dd>{orderDate(detail)}</dd></div>
++              <div><dt>Status</dt><dd>{orderStatuses[detail.status] ?? detail.status}</dd></div>
++              <div><dt>Total</dt><dd>{orderTotal(detail)}</dd></div>
++              <div><dt>Pagamento</dt><dd>{detail.paymentMethod === 'pix' ? 'Pix' : 'Cartão'}</dd></div>
++              {detail.refundReason && <div><dt>Motivo do estorno</dt><dd className="break-all">{detail.refundReason}</dd></div>}
++            </dl>
++            {detail.payments.length > 1 && <p className="my-2 text-sm">Parcelas: {detail.payments.map(money).join(' + ')}</p>}
++            <h3 className={`${styles.sectionTitle} mt-3`}>Livros do pedido</h3>
++            <ul className="mt-2 grid gap-1 text-sm">
++              {detail.items.map(({ bookId, unitPrice }) => <li key={bookId}>Livro #{bookId} · {money(Math.round(unitPrice * 100))}</li>)}
++            </ul>
++          </>
++        )}
++      </dialog>
++    </div>
++  )
++}
++
++export function AdminReviews({ busy, setBusy }: { busy: boolean; setBusy: (value: boolean) => void }) {
++  const [filter, setFilter] = useState('')
++  const filters = filter ? new URLSearchParams({ moderationStatus: filter }).toString() : ''
++  const list = useAdminList<AdminReview>('/reviews', filters)
++  const [editing, setEditing] = useState<AdminReview>()
++  const [error, setError] = useState('')
++  const [feedback, setFeedback] = useState('')
++
++  async function moderate(review: AdminReview, reason?: string) {
++    const hide = review.moderationStatus === 'visible'
++    if (busy) return
++    setError('')
++    setFeedback('')
++    if (hide && !reason) {
++      setError('Informe o motivo para ocultar a avaliação.')
++      return
++    }
++    setBusy(true)
++    try {
++      await api(`/reviews/${review.id}/${hide ? 'hide' : 'restore'}`, {
++        method: 'POST',
++        ...(hide ? { json: { reason } } : {}),
++      })
++      setEditing(undefined)
++      setFeedback(hide ? 'Avaliação ocultada.' : 'Avaliação restaurada.')
++      list.reload()
++    } catch (cause) {
++      setError(adminError(cause, 'Não foi possível atualizar a avaliação.'))
++    } finally {
++      setBusy(false)
++    }
++  }
++
++  function hide(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault()
++    if (editing) void moderate(editing, String(new FormData(event.currentTarget).get('reason') ?? '').trim())
++  }
++
++  return (
++    <div className="grid gap-4">
++      <label className={`${styles.select} justify-self-start`}>
++        <select aria-label="Filtrar avaliações por status" value={filter} disabled={busy}
++          onChange={(event) => { list.setPage(1); setFilter(event.target.value) }}>
++          <option value="">Todas as avaliações</option><option value="visible">Visíveis</option><option value="hidden">Ocultas</option>
++        </select>
++      </label>
++      {feedback && <p role="status" className="text-sm text-muted-foreground">{feedback}</p>}
++      {editing ? (
++        <form className={`${styles.panel} grid max-w-2xl gap-3 p-4`} onSubmit={hide}>
++          <h2 className={styles.sectionTitle}>Ocultar avaliação do livro #{editing.bookId}</h2>
++          {editing.comment && <p className="break-all text-sm text-muted-foreground">{editing.comment}</p>}
++          <label className="grid gap-1 text-sm">
++            Motivo
++            <textarea name="reason" autoFocus required rows={3} maxLength={2000} disabled={busy} />
++          </label>
++          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
++          <div className="flex flex-wrap gap-2">
++            <Button type="submit" disabled={busy}>{busy ? 'Salvando…' : 'Confirmar ocultação'}</Button>
++            <Button type="button" variant="ghost" disabled={busy} onClick={() => { setEditing(undefined); setError('') }}>Cancelar</Button>
++          </div>
++        </form>
++      ) : error && <p role="alert" className="text-sm text-destructive">{error}</p>}
++      <AdminListFeedback {...list} />
++      {!list.loading && !list.error && (
++        <div className={styles.panel}>
++          <RecordsTable label="Avaliações" columns={[
++            { label: 'Livro e comentário' }, { label: 'Conta', optional: true }, { label: 'Nota', numeric: true },
++            { label: 'Status' }, { label: 'Ações', hidden: true },
++          ]} rows={list.rows.map((review) => ({
++            id: review.id,
++            cells: [
++              <div>
++                Livro #{review.bookId}
++                {review.comment && <p className="text-sm text-muted-foreground">{review.comment}</p>}
++                {review.hiddenReason && <p className="text-xs text-muted-foreground">Motivo da ocultação: {review.hiddenReason}</p>}
++              </div>,
++              `#${review.userId}`, `${review.rating}/5`, <Status value={review.moderationStatus === 'visible' ? 'Visível' : 'Oculta'} />,
++              review.moderationStatus === 'visible'
++                ? <Button type="button" variant="ghost" size="sm" disabled={busy || !!editing}
++                    onClick={() => { setError(''); setFeedback(''); setEditing(review) }}>Ocultar</Button>
++                : <Button type="button" variant="ghost" size="sm" disabled={busy || !!editing} onClick={() => moderate(review)}>Restaurar</Button>,
++            ],
++          }))} empty="Nenhuma avaliação encontrada." />
++        </div>
++      )}
++      <AdminPagination {...list} disabled={busy || !!editing} label="Paginação de avaliações" />
++    </div>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -0,0 +1,259 @@
++import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
++import { api, assetUrl, payload } from '@/lib/api-client'
++import { Button } from '@/components/ui/button'
++import { Input } from '@/components/ui/input'
++import { AdminListFeedback, AdminPagination, adminError, useAdminList } from './admin-list'
++import type { AdminBook } from './admin-books'
++import styles from './admin.module.css'
++
++type Option = { id: number; name: string }
++type Media = 'cover' | 'ebook'
++
++function Relations({ label, endpoint, linked, ids, onChange }: {
++  label: string
++  endpoint: string
++  linked: Option[]
++  ids: number[]
++  onChange: (ids: number[]) => void
++}) {
++  const [query, setQuery] = useState('')
++  const [names, setNames] = useState(() => Object.fromEntries(linked.map(({ id, name }) => [id, name])))
++  const filters = query.trim() ? new URLSearchParams({ search: query.trim() }).toString() : ''
++  const list = useAdminList<Option>(endpoint, filters, 10)
++
++  function toggle(option: Option, checked: boolean) {
++    if (checked) setNames((previous) => ({ ...previous, [option.id]: option.name }))
++    onChange(checked ? [...ids, option.id] : ids.filter((value) => value !== option.id))
++  }
++
++  return (
++    <fieldset className="grid min-w-0 gap-2">
++      <legend className="mb-1 text-sm">{label}</legend>
++      <Input type="search" className="text-sm" aria-label={`Filtrar ${label.toLowerCase()}`}
++        value={query} maxLength={255} onChange={(event) => { list.setPage(1); setQuery(event.target.value) }} />
++      <div className="grid max-h-36 content-start gap-2 overflow-auto rounded-lg border border-border bg-background px-3 py-2">
++        <AdminListFeedback {...list} />
++        {list.rows.map(({ id, name }) => (
++          <label key={id} className="flex items-center gap-2 text-sm">
++            <input type="checkbox" checked={ids.includes(id)} className="accent-primary"
++              onChange={(event) => toggle({ id, name }, event.target.checked)} />
++            <span className="break-all">{name}</span>
++          </label>
++        ))}
++        {!list.loading && !list.error && !list.rows.length && <p className="text-sm text-muted-foreground">Nenhum registro encontrado.</p>}
++      </div>
++      <AdminPagination {...list} label={`Paginação de ${label.toLowerCase()}`} />
++      {!!ids.length && (
++        <ul className="flex flex-wrap gap-2" aria-label={`${label} selecionados`}>
++          {ids.map((id) => (
++            <li key={id}>
++              <Button type="button" variant="secondary" size="sm" className="text-left"
++                aria-label={`Remover vínculo com ${names[id] ?? `#${id}`}`} onClick={() => toggle({ id, name: names[id] }, false)}>
++                {names[id] ?? `#${id}`} <span aria-hidden>×</span>
++              </Button>
++            </li>
++          ))}
++        </ul>
++      )}
++    </fieldset>
++  )
++}
++
++const files = {
++  cover: { label: 'Capa', accept: '.jpg,.jpeg,.png,.webp', limit: 2, hint: 'JPG, PNG ou WebP até 2 MB.' },
++  ebook: { label: 'E-book', accept: '.pdf,.epub', limit: 20, hint: 'EPUB ou PDF até 20 MB.' },
++} as const
++
++export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, onDelete }: {
++  book: AdminBook
++  busy: boolean
++  setBusy: (value: boolean) => void
++  close: () => void
++  onSave: (book: AdminBook) => void
++  onMedia: (book: AdminBook) => void
++  onDelete: () => void
++}) {
++  const [authorIds, setAuthorIds] = useState(book.authorIds)
++  const [categoryIds, setCategoryIds] = useState(book.categoryIds)
++  const [error, setError] = useState('')
++  const [mediaError, setMediaError] = useState('')
++  const [mediaNotice, setMediaNotice] = useState('')
++  const [action, setAction] = useState<'save' | 'delete' | Media>()
++  const title = useRef<HTMLHeadingElement>(null)
++  const canPublish = !!book.coverUrl && book.hasEbook && !!book.format
++
++  useLayoutEffect(() => title.current?.focus(), [])
++
++  async function save(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault()
++    if (busy) return
++    const form = new FormData(event.currentTarget)
++    const text = (key: string) => String(form.get(key) ?? '').trim()
++    const sortIds = (ids: number[]) => [...ids].sort((a, b) => a - b)
++    const values = {
++      title: text('title'), subtitle: text('subtitle') || null, isbn: text('isbn') || null,
++      synopsis: text('synopsis'), language: text('language'), publisher: text('publisher'),
++      pageCount: Number(text('pageCount')), publicationYear: Number(text('publicationYear')),
++      price: Number(text('price')), promoPrice: text('promoPrice') ? Number(text('promoPrice')) : null,
++      status: text('status'), authorIds: sortIds(authorIds), categoryIds: sortIds(categoryIds),
++    }
++    if (values.status === 'published' && (!canPublish || !authorIds.length || !categoryIds.length)) {
++      setError('Para publicar, envie a capa e o e-book e selecione pelo menos um autor e uma categoria.')
++      return
++    }
++    const comparable = (value: unknown) => Array.isArray(value)
++      ? JSON.stringify(sortIds(value))
++      : String(value ?? '').replace(/\r\n?/g, '\n').trim()
++    const json = book.id
++      ? Object.fromEntries(Object.entries(values).filter(([key, value]) => comparable(value) !== comparable(book[key as keyof AdminBook])))
++      : values
++
++    setError('')
++    if (!Object.keys(json).length) {
++      close()
++      return
++    }
++    setBusy(true)
++    setAction('save')
++    try {
++      const result = await api(book.id ? `/books/${book.id}` : '/books', {
++        method: book.id ? 'PATCH' : 'POST', json,
++      })
++      onSave(payload<AdminBook>(result))
++    } catch (cause) {
++      setError(adminError(cause, 'Não foi possível salvar o livro.'))
++    } finally {
++      setAction(undefined)
++      setBusy(false)
++    }
++  }
++
++  async function removeBook() {
++    if (busy || !window.confirm(`Excluir “${book.title}” do catálogo?`)) return
++    setBusy(true)
++    setAction('delete')
++    setError('')
++    try {
++      await api(`/books/${book.id}`, { method: 'DELETE' })
++      onDelete()
++    } catch (cause) {
++      setError(adminError(cause, 'Não foi possível excluir o livro.'))
++    } finally {
++      setAction(undefined)
++      setBusy(false)
++    }
++  }
++
++  async function updateMedia(kind: Media, form?: HTMLFormElement) {
++    if (busy) return
++    const { label, limit } = files[kind]
++    setMediaNotice('')
++    setMediaError('')
++    const body = form ? new FormData(form) : undefined
++    if (body) {
++      const file = body.get(kind)
++      if (!(file instanceof File) || file.size === 0 || file.size > limit * 1024 * 1024) {
++        setMediaError(`Selecione um arquivo válido de até ${limit} MB.`)
++        return
++      }
++    } else {
++      const message = kind === 'ebook'
++        ? 'Remover o e-book? Quem tem licença ficará sem acesso ao arquivo até que você envie outro.'
++        : 'Remover a capa deste livro?'
++      if (!window.confirm(message)) return
++    }
++    setBusy(true)
++    setAction(kind)
++    try {
++      const result = await api(`/books/${book.id}/${kind}`, { method: form ? 'POST' : 'DELETE', body })
++      onMedia(payload<AdminBook>(result))
++      form?.reset()
++      setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : 'E-book atualizado.') : 'Arquivo removido.')
++    } catch (cause) {
++      setMediaError(adminError(cause, 'Não foi possível atualizar o arquivo.'))
++    } finally {
++      setAction(undefined)
++      setBusy(false)
++    }
++  }
++
++  return (
++    <section className={`${styles.panel} grid max-w-4xl gap-6 p-4 sm:p-5`} aria-label={book.id ? 'Editar livro' : 'Novo livro'}>
++      <h2 ref={title} tabIndex={-1} className={styles.sectionTitle}>{book.id ? `Editar ${book.title}` : 'Novo livro'}</h2>
++      {book.id > 0 && (
++        <div className="grid gap-3 border-b border-border pb-5">
++          <h3 className={styles.sectionTitle}>Arquivos</h3>
++          <div className="grid gap-4 sm:grid-cols-2">
++            {(['cover', 'ebook'] as const).map((kind) => {
++              const file = files[kind]
++              const uploaded = kind === 'cover' ? !!book.coverUrl : book.hasEbook
++              return (
++                <form key={kind} className="grid min-w-0 content-start gap-2" onSubmit={(event) => { event.preventDefault(); void updateMedia(kind, event.currentTarget) }}>
++                  <label className="grid min-w-0 gap-1 text-sm">
++                    {file.label}
++                    <Input type="file" name={kind} accept={file.accept} required disabled={busy}
++                      className="min-w-0 text-sm file:mr-2 file:rounded file:bg-secondary file:px-2 file:py-1 file:text-foreground" />
++                  </label>
++                  <p className="text-xs text-muted-foreground">
++                    {uploaded ? (kind === 'cover' ? 'Capa cadastrada. ' : `Arquivo ${book.format?.toUpperCase() ?? ''} cadastrado. `) : ''}
++                    {file.hint}
++                  </p>
++                  {kind === 'cover' && book.coverUrl && (
++                    <img className="h-16 w-12 rounded object-contain object-left" src={assetUrl(book.coverUrl)} alt="Capa atual" />
++                  )}
++                  <div className="flex flex-wrap gap-2">
++                    <Button type="submit" variant="outline" disabled={busy}>{action === kind ? 'Aguarde…' : `Enviar ${file.label.toLowerCase()}`}</Button>
++                    {uploaded && book.status !== 'published' && (
++                      <Button type="button" variant="destructive" disabled={busy} onClick={() => updateMedia(kind)}>Remover {file.label.toLowerCase()}</Button>
++                    )}
++                  </div>
++                </form>
++              )
++            })}
++          </div>
++          {mediaError && <p role="alert" className="text-sm text-destructive">{mediaError}</p>}
++          {mediaNotice && <p role="status" className="text-sm text-muted-foreground">{mediaNotice}</p>}
++        </div>
++      )}
++
++      <form className="grid gap-4" onSubmit={save}>
++        <fieldset className="grid min-w-0 gap-4" disabled={busy}>
++          <div className="grid gap-4 sm:grid-cols-2">
++            <label className="grid gap-1 text-sm">Título<Input name="title" maxLength={255} defaultValue={book.title} required /></label>
++            <label className="grid gap-1 text-sm">Subtítulo<Input name="subtitle" maxLength={255} defaultValue={book.subtitle ?? ''} /></label>
++            <label className="grid gap-1 text-sm">Editora<Input name="publisher" maxLength={255} defaultValue={book.publisher} required /></label>
++            <label className="grid gap-1 text-sm">ISBN<Input name="isbn" maxLength={20} defaultValue={book.isbn ?? ''} /></label>
++            <label className="grid gap-1 text-sm">Idioma<Input name="language" maxLength={10} defaultValue={book.language} required /></label>
++            <label className="grid gap-1 text-sm">Número de páginas<Input type="number" min={1} max={2147483647} name="pageCount" defaultValue={book.pageCount || ''} required /></label>
++            <label className="grid gap-1 text-sm">Ano de publicação<Input type="number" min={1} max={32767} name="publicationYear" defaultValue={book.publicationYear || ''} required /></label>
++            <label className="grid gap-1 text-sm">Preço (R$)<Input type="number" name="price" min={0} max={999999.99} step="0.01" defaultValue={book.price} required /></label>
++            <label className="grid gap-1 text-sm">Preço promocional (R$)<Input type="number" name="promoPrice" min={0} max={999999.99} step="0.01" defaultValue={book.promoPrice ?? ''} /></label>
++            <label className="grid gap-1 text-sm">
++              Status
++              <select name="status" aria-label="Status do livro" defaultValue={book.status}>
++                <option value="draft">Rascunho</option>
++                <option value="published" disabled={!book.id}>Publicado</option>
++                <option value="unavailable" disabled={!book.id}>Indisponível</option>
++              </select>
++            </label>
++          </div>
++          {!canPublish && <p className="text-sm text-muted-foreground">Salve o livro e envie a capa e o e-book para publicar.</p>}
++          <label className="grid gap-1 text-sm">
++            Sinopse
++            <textarea name="synopsis" rows={3} defaultValue={book.synopsis} required />
++          </label>
++          <div className="grid gap-4 sm:grid-cols-2">
++            <Relations label="Autores" endpoint="/catalog/authors" linked={book.authors ?? []} ids={authorIds} onChange={setAuthorIds} />
++            <Relations label="Categorias" endpoint="/catalog/categories" linked={book.categories ?? []} ids={categoryIds} onChange={setCategoryIds} />
++          </div>
++        </fieldset>
++        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
++        <div className="flex flex-wrap gap-2">
++          <Button type="submit" disabled={busy}>{action === 'save' ? 'Salvando…' : 'Salvar livro'}</Button>
++          <Button type="button" variant="ghost" onClick={close} disabled={busy}>Fechar formulário</Button>
++          {book.id > 0 && <Button type="button" variant="destructive" disabled={busy} onClick={removeBook}>{action === 'delete' ? 'Excluindo…' : 'Excluir livro'}</Button>}
++        </div>
++      </form>
++    </section>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-books.tsx
+@@ -0,0 +1,137 @@
++import { useRef, useState } from 'react'
++import { Pencil, Plus, Search } from 'lucide-react'
++import type { RemoteBook } from '@/lib/api-data'
++import { money } from '@/lib/utils'
++import { Button } from '@/components/ui/button'
++import { Input } from '@/components/ui/input'
++import { AdminBookEditor } from './admin-book-editor'
++import { AdminListFeedback, AdminPagination, useAdminList } from './admin-list'
++import { RecordsTable, Status } from './admin-records'
++import styles from './admin.module.css'
++
++export type BookStatus = 'draft' | 'published' | 'unavailable'
++export type AdminBook = Omit<RemoteBook, 'format' | 'language' | 'publisher'> & {
++  isbn: string | null
++  subtitle: string | null
++  language: string
++  publisher: string
++  format: 'pdf' | 'epub' | null
++  status: BookStatus
++  authorIds: number[]
++  categoryIds: number[]
++}
++
++export const bookStatuses: Record<BookStatus, string> = {
++  draft: 'Rascunho',
++  published: 'Publicado',
++  unavailable: 'Indisponível',
++}
++
++const newBook: AdminBook = {
++  id: 0, isbn: null, title: '', subtitle: null, synopsis: '', language: 'pt-BR',
++  pageCount: 0, publicationYear: 0, publisher: '', format: null, status: 'draft',
++  price: 0, promoPrice: null, coverUrl: null, hasEbook: false, authorIds: [], categoryIds: [],
++}
++
++export function AdminBooks({ showDrafts, busy, setBusy }: {
++  showDrafts: boolean
++  busy: boolean
++  setBusy: (value: boolean) => void
++}) {
++  const [search, setSearch] = useState('')
++  const [status, setStatus] = useState(showDrafts ? 'draft' : '')
++  const [editing, setEditing] = useState<AdminBook | null>(null)
++  const [editorRevision, setEditorRevision] = useState(0)
++  const [feedback, setFeedback] = useState('')
++  const newButton = useRef<HTMLButtonElement>(null)
++  const editorTrigger = useRef<HTMLButtonElement>(null)
++  const filters = new URLSearchParams()
++  if (search.trim()) filters.set('search', search.trim())
++  if (status) filters.set('status', status)
++  const list = useAdminList<AdminBook>('/books', filters.toString())
++
++  function open(book: AdminBook, trigger: HTMLButtonElement) {
++    setFeedback('')
++    editorTrigger.current = trigger
++    setEditing(book)
++  }
++
++  function close() {
++    setEditing(null)
++    requestAnimationFrame(() => {
++      const trigger = editorTrigger.current
++      if (trigger?.isConnected && !trigger.disabled) trigger.focus()
++      else newButton.current?.focus()
++    })
++  }
++
++  return (
++    <div className="grid gap-4">
++      <div className="flex flex-wrap items-center gap-2">
++        <label className="relative w-full max-w-xs">
++          <Search className="pointer-events-none absolute top-3.5 left-3 text-muted-foreground" size={16} aria-hidden />
++          <Input type="search" aria-label="Buscar por título, subtítulo ou ISBN" placeholder="Título, subtítulo ou ISBN"
++            className="pl-9 text-sm" value={search} maxLength={255} onChange={(event) => { list.setPage(1); setSearch(event.target.value) }} />
++        </label>
++        <label className={styles.select}>
++          <select aria-label="Filtrar livros por status" value={status} onChange={(event) => { list.setPage(1); setStatus(event.target.value) }}>
++            <option value="">Todos os status</option>
++            {Object.entries(bookStatuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
++          </select>
++        </label>
++        <Button ref={newButton} type="button" className="sm:ml-auto" disabled={busy || !!editing} onClick={(event) => open(newBook, event.currentTarget)}>
++          <Plus size={17} aria-hidden /> Novo livro
++        </Button>
++      </div>
++
++      {feedback && <p role="status" className="text-sm text-muted-foreground">{feedback}</p>}
++      {editing && (
++        <AdminBookEditor key={`${editing.id}:${editorRevision}`} book={editing} busy={busy} setBusy={setBusy} close={close}
++          onSave={(book) => {
++            setFeedback(editing.id ? 'Livro salvo.' : 'Rascunho criado. Agora você pode enviar os arquivos.')
++            setEditing(book)
++            setEditorRevision((previous) => previous + 1)
++            if (!editing.id) {
++              list.setPage(1)
++              setSearch('')
++              if (status !== 'draft') setStatus('')
++            }
++            list.reload()
++          }}
++          onMedia={(book) => {
++            setEditing((current) => current && { ...current, coverUrl: book.coverUrl, hasEbook: book.hasEbook, format: book.format })
++            list.reload()
++          }}
++          onDelete={() => {
++            close()
++            setFeedback('Livro excluído.')
++            list.reload()
++          }}
++        />
++      )}
++
++      <AdminListFeedback {...list} />
++      {!list.loading && !list.error && (
++        <div className={styles.panel}>
++          <RecordsTable label="Livros" columns={[
++            { label: 'Livro' }, { label: 'Autores', optional: true }, { label: 'Categorias', optional: true },
++            { label: 'Preço', numeric: true }, { label: 'Status' }, { label: 'Ações', hidden: true },
++          ]} rows={list.rows.map((book) => ({
++            id: book.id,
++            cells: [
++              book.title,
++              book.authors?.map(({ name }) => name).join(', ') || '—',
++              book.categories?.map(({ name }) => name).join(', ') || '—',
++              money(Math.round((book.promoPrice ?? book.price) * 100)),
++              <Status value={bookStatuses[book.status]} />,
++              <Button type="button" variant="ghost" size="sm" aria-label={`Editar ${book.title}`} disabled={busy || !!editing} onClick={(event) => open(book, event.currentTarget)}>
++                <Pencil size={15} aria-hidden /><span className="hidden sm:inline">Editar</span>
++              </Button>,
++            ],
++          }))} empty="Nenhum livro encontrado." />
++        </div>
++      )}
++      <AdminPagination {...list} label="Paginação de livros" />
++    </div>
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-list.tsx
+@@ -0,0 +1,93 @@
++import { useEffect, useState } from 'react'
++import { api, ApiError } from '@/lib/api-client'
++import { Button } from '@/components/ui/button'
++
++type ListResult<T> = {
++  data: T[]
++  metadata: { lastPage: number }
++}
++
++export function useAdminList<T>(endpoint: string, filters: string, perPage = 20) {
++  const [position, setPosition] = useState({ filters, page: 1 })
++  const [revision, setRevision] = useState(0)
++  const [result, setResult] = useState<{ key: string; rows: T[]; lastPage: number; error: string }>()
++  const page = position.filters === filters ? position.page : 1
++  const params = new URLSearchParams(filters)
++  params.set('page', String(page))
++  params.set('perPage', String(perPage))
++  const url = `${endpoint}?${params}`
++  const key = `${url}:${revision}`
++
++  useEffect(() => {
++    const controller = new AbortController()
++    const timer = window.setTimeout(async () => {
++      try {
++        const body = await api<ListResult<T>>(url, { signal: controller.signal })
++        if (controller.signal.aborted) return
++        if (!Array.isArray(body?.data) || !Number.isInteger(body.metadata?.lastPage))
++          throw new ApiError('Não foi possível ler a lista devolvida pela API.', 502)
++        const lastPage = Math.max(1, body.metadata.lastPage)
++        if (page > lastPage) {
++          setPosition({ filters, page: lastPage })
++          return
++        }
++        setResult({ key, rows: body.data, lastPage, error: '' })
++      } catch (cause) {
++        if (!controller.signal.aborted) {
++          setResult({ key, rows: [], lastPage: 1, error: adminError(cause, 'Não foi possível carregar a lista.') })
++        }
++      }
++    }, new URLSearchParams(filters).has('search') ? 220 : 0)
++    return () => {
++      window.clearTimeout(timer)
++      controller.abort()
++    }
++  }, [filters, key, page, url])
++
++  const current = result?.key === key ? result : undefined
++  return {
++    page,
++    rows: current?.rows ?? [],
++    lastPage: current?.lastPage ?? 1,
++    loading: !current,
++    error: current?.error ?? '',
++    setPage: (next: number) => setPosition({ filters, page: next }),
++    reload: () => setRevision((previous) => previous + 1),
++  }
++}
++
++export function adminError(cause: unknown, fallback: string) {
++  return cause instanceof Error ? cause.message : fallback
++}
++
++export function AdminListFeedback({ loading, error, reload }: {
++  loading: boolean
++  error: string
++  reload: () => void
++}) {
++  if (loading) return <p role="status" className="text-sm text-muted-foreground">Carregando…</p>
++  if (!error) return null
++  return (
++    <div className="flex flex-wrap items-center gap-2">
++      <p role="alert" className="text-sm text-destructive">{error}</p>
++      <Button type="button" variant="outline" size="sm" onClick={reload}>Tentar novamente</Button>
++    </div>
++  )
++}
++
++export function AdminPagination({ page, lastPage, setPage, label, disabled }: {
++  page: number
++  lastPage: number
++  setPage: (page: number) => void
++  label: string
++  disabled?: boolean
++}) {
++  if (lastPage <= 1) return null
++  return (
++    <nav aria-label={label} className="flex flex-wrap items-center gap-3">
++      <Button type="button" variant="outline" size="sm" disabled={disabled || page <= 1} onClick={() => setPage(page - 1)}>Anterior</Button>
++      <span className="text-sm text-muted-foreground">Página {page} de {lastPage}</span>
++      <Button type="button" variant="outline" size="sm" disabled={disabled || page >= lastPage} onClick={() => setPage(page + 1)}>Próxima</Button>
++    </nav>
++  )
++}
