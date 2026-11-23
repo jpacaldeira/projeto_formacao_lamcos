@@ -1,6 +1,7 @@
 import { readFile, stat } from 'node:fs/promises'
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import db from '@adonisjs/lucid/services/db'
+import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import drive from '@adonisjs/drive/services/main'
 import Author from '#models/author'
 import Book from '#models/book'
@@ -34,6 +35,25 @@ async function ensureAsset(disk: 'bookCovers' | 'ebooks', key: string, folder: U
   await storage.put(key, await readFile(source))
 }
 
+async function updateOriginalFreePrice(
+  trx: TransactionClientContract,
+  bookId: number,
+  price: string
+) {
+  const priceEdits = trx
+    .from('audit_logs')
+    .select('id')
+    .where({ entity_type: 'books', entity_id: bookId, action: 'update' })
+    .whereRaw("old_values->>'price' IS DISTINCT FROM new_values->>'price'")
+  await trx
+    .from('books')
+    .where({ id: bookId, price: 0 })
+    .whereNull('deleted_at')
+    .whereNull('promo_price')
+    .whereNotExists(priceEdits)
+    .update({ price, updated_at: new Date() })
+}
+
 export default class DevelopmentCatalogSeeder extends BaseSeeder {
   static environment = ['development']
 
@@ -44,7 +64,7 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
         const books = JSON.parse(
           await readFile(new URL('books.json', fixture), 'utf8')
         ) as DemoBook[]
-        return books.map((sample) => ({ sample, publisher, fixture }))
+        return books.map((sample) => ({ sample, folder, publisher, fixture }))
       })
     )
 
@@ -52,9 +72,10 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
       await trx.rawQuery('SELECT pg_advisory_xact_lock(hashtext(?))', [
         'orelha-development-catalog',
       ])
-      for (const { sample, publisher, fixture } of groups.flat()) {
+      for (const { sample, folder, publisher, fixture } of groups.flat()) {
         const coverPath = sample.key + '.png'
         const ebookPath = sample.key + '.' + sample.format
+        const price = (sample.price / 100).toFixed(2)
         const existing = await Book.query({ client: trx })
           .where('coverPath', coverPath)
           .orWhere('ebookPath', ebookPath)
@@ -65,7 +86,15 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
           await ensureAsset('bookCovers', coverPath, fixture)
         if (!existing || existing.ebookPath === ebookPath)
           await ensureAsset('ebooks', ebookPath, fixture)
-        if (existing) continue
+        if (existing) {
+          if (
+            folder === 'public-domain' &&
+            (existing.coverPath === coverPath || existing.ebookPath === ebookPath)
+          ) {
+            await updateOriginalFreePrice(trx, existing.id, price)
+          }
+          continue
+        }
 
         const author = await Author.firstOrCreate({ name: sample.author }, {}, { client: trx })
         const categoryByName = await Category.query({ client: trx })
@@ -94,7 +123,7 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
             pageCount: sample.pageCount ?? 1,
             publicationYear: sample.year,
             publisher,
-            price: (sample.price / 100).toFixed(2),
+            price,
             format: sample.format,
             status: 'published',
             coverPath,

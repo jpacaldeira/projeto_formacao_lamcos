@@ -1,0 +1,154 @@
+diff --git a/apps/backend/database/fixtures/public-domain/books.json b/apps/backend/database/fixtures/public-domain/books.json
+index f8e7cce..7af7dfd 100644
+--- a/apps/backend/database/fixtures/public-domain/books.json
++++ b/apps/backend/database/fixtures/public-domain/books.json
+@@ -4,7 +4,7 @@
+     "title": "O Alienista",
+     "author": "Machado de Assis",
+     "category": "Contos",
+-    "price": 0,
++    "price": 990,
+     "format": "pdf",
+     "year": 1882,
+     "pageCount": 72,
+@@ -15,7 +15,7 @@
+     "title": "Úrsula",
+     "author": "Maria Firmina dos Reis",
+     "category": "Romance",
+-    "price": 0,
++    "price": 1490,
+     "format": "pdf",
+     "year": 1859,
+     "pageCount": 206,
+@@ -26,7 +26,7 @@
+     "title": "Triste Fim de Policarpo Quaresma",
+     "author": "Lima Barreto",
+     "category": "Romance",
+-    "price": 0,
++    "price": 1690,
+     "format": "epub",
+     "year": 1915,
+     "pageCount": 291,
+@@ -37,7 +37,7 @@
+     "title": "A Falência",
+     "author": "Júlia Lopes de Almeida",
+     "category": "Romance",
+-    "price": 0,
++    "price": 1890,
+     "format": "epub",
+     "year": 1901,
+     "pageCount": 355,
+diff --git a/apps/backend/database/seeders/development_catalog_seeder.ts b/apps/backend/database/seeders/development_catalog_seeder.ts
+index cc0e3bb..a2dff7c 100644
+--- a/apps/backend/database/seeders/development_catalog_seeder.ts
++++ b/apps/backend/database/seeders/development_catalog_seeder.ts
+@@ -1,6 +1,7 @@
+ import { readFile, stat } from 'node:fs/promises'
+ import { BaseSeeder } from '@adonisjs/lucid/seeders'
+ import db from '@adonisjs/lucid/services/db'
++import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
+ import drive from '@adonisjs/drive/services/main'
+ import Author from '#models/author'
+ import Book from '#models/book'
+@@ -34,6 +35,21 @@ async function ensureAsset(disk: 'bookCovers' | 'ebooks', key: string, folder: U
+   await storage.put(key, await readFile(source))
+ }
+ 
++async function updateOriginalFreePrice(trx: TransactionClientContract, bookId: number, price: string) {
++  const priceEdits = trx
++    .from('audit_logs')
++    .select('id')
++    .where({ entity_type: 'books', entity_id: bookId, action: 'update' })
++    .whereRaw("old_values->>'price' IS DISTINCT FROM new_values->>'price'")
++  await trx
++    .from('books')
++    .where({ id: bookId, price: 0 })
++    .whereNull('deleted_at')
++    .whereNull('promo_price')
++    .whereNotExists(priceEdits)
++    .update({ price, updated_at: new Date() })
++}
++
+ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+   static environment = ['development']
+ 
+@@ -44,7 +60,7 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+         const books = JSON.parse(
+           await readFile(new URL('books.json', fixture), 'utf8')
+         ) as DemoBook[]
+-        return books.map((sample) => ({ sample, publisher, fixture }))
++        return books.map((sample) => ({ sample, folder, publisher, fixture }))
+       })
+     )
+ 
+@@ -52,9 +68,10 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+       await trx.rawQuery('SELECT pg_advisory_xact_lock(hashtext(?))', [
+         'orelha-development-catalog',
+       ])
+-      for (const { sample, publisher, fixture } of groups.flat()) {
++      for (const { sample, folder, publisher, fixture } of groups.flat()) {
+         const coverPath = sample.key + '.png'
+         const ebookPath = sample.key + '.' + sample.format
++        const price = (sample.price / 100).toFixed(2)
+         const existing = await Book.query({ client: trx })
+           .where('coverPath', coverPath)
+           .orWhere('ebookPath', ebookPath)
+@@ -65,7 +82,15 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+           await ensureAsset('bookCovers', coverPath, fixture)
+         if (!existing || existing.ebookPath === ebookPath)
+           await ensureAsset('ebooks', ebookPath, fixture)
+-        if (existing) continue
++        if (existing) {
++          if (
++            folder === 'public-domain' &&
++            (existing.coverPath === coverPath || existing.ebookPath === ebookPath)
++          ) {
++            await updateOriginalFreePrice(trx, existing.id, price)
++          }
++          continue
++        }
+ 
+         const author = await Author.firstOrCreate({ name: sample.author }, {}, { client: trx })
+         const categoryByName = await Category.query({ client: trx })
+@@ -94,7 +119,7 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+             pageCount: sample.pageCount ?? 1,
+             publicationYear: sample.year,
+             publisher,
+-            price: (sample.price / 100).toFixed(2),
++            price,
+             format: sample.format,
+             status: 'published',
+             coverPath,
+diff --git a/docs/17-seeders-demonstracao.md b/docs/17-seeders-demonstracao.md
+index 313ffb4..771e093 100644
+--- a/docs/17-seeders-demonstracao.md
++++ b/docs/17-seeders-demonstracao.md
+@@ -1,15 +1,15 @@
+ # Dados de demonstração da Orelha
+ 
+-Com o banco local preparado, execute `node ace db:seed` em `apps/backend`. Os seeders desta etapa rodam em desenvolvimento e usam os arquivos do repositório. O catálogo reúne os 12 títulos fictícios e quatro obras brasileiras em domínio público, com capa e arquivo completo. As obras de domínio público custam R$ 0,00 e usam o fluxo de compra simulada para entrar na biblioteca.
++Com o banco local preparado, execute `node ace db:seed` em `apps/backend`. Os seeders desta etapa rodam em desenvolvimento e usam os arquivos do repositório. O catálogo reúne os 12 títulos fictícios e quatro obras brasileiras em domínio público, com capa e arquivo completo. Os clássicos têm preços fictícios em reais e entram na biblioteca pelo fluxo de compra simulada.
+ 
+ ## Edições
+ 
+-| Obra | Autoria | Ano da publicação em livro | Formato | Fonte do texto |
+-| --- | --- | --- | --- | --- |
+-| O Alienista | Machado de Assis | 1882 | PDF | Conto em [Papéis Avulsos, registro 57001](https://www.gutenberg.org/ebooks/57001), transcrição de Laura Natal Rodrigues e Marc D'Hooghe. |
+-| Úrsula | Maria Firmina dos Reis | 1859 | PDF | [Transcrição da edição original por odanoburu](https://github.com/odanoburu/ursula), publicada sob Unlicense. [Ficha bibliográfica da UFSC](https://literaturamaranhense.ufsc.br/documentos?id=195838&locale=pt_BR). |
+-| Triste Fim de Policarpo Quaresma | Lima Barreto | 1915 | EPUB | [Edição de 1915, registro 67535](https://www.gutenberg.org/ebooks/67535), transcrição de Laura Natal Rodrigues. |
+-| A Falência | Júlia Lopes de Almeida | 1901 | EPUB | [Primeira edição, registro 69229](https://www.gutenberg.org/ebooks/69229), transcrição de Laura Natal Rodrigues. |
++| Obra | Autoria | Ano da publicação em livro | Formato | Preço de teste | Fonte do texto |
++| --- | --- | --- | --- | --- | --- |
++| O Alienista | Machado de Assis | 1882 | PDF | R$ 9,90 | Conto em [Papéis Avulsos, registro 57001](https://www.gutenberg.org/ebooks/57001), transcrição de Laura Natal Rodrigues e Marc D'Hooghe. |
++| Úrsula | Maria Firmina dos Reis | 1859 | PDF | R$ 14,90 | [Transcrição da edição original por odanoburu](https://github.com/odanoburu/ursula), publicada sob Unlicense. [Ficha bibliográfica da UFSC](https://literaturamaranhense.ufsc.br/documentos?id=195838&locale=pt_BR). |
++| Triste Fim de Policarpo Quaresma | Lima Barreto | 1915 | EPUB | R$ 16,90 | [Edição de 1915, registro 67535](https://www.gutenberg.org/ebooks/67535), transcrição de Laura Natal Rodrigues. |
++| A Falência | Júlia Lopes de Almeida | 1901 | EPUB | R$ 18,90 | [Primeira edição, registro 69229](https://www.gutenberg.org/ebooks/69229), transcrição de Laura Natal Rodrigues. |
+ 
+ Os arquivos em `apps/backend/database/fixtures/public-domain` preservam a grafia das transcrições e usam novas capas. Os dois EPUBs têm sumário por capítulo. A contagem de páginas de cada EPUB corresponde a uma edição de referência paginada a partir do mesmo texto. A paginação no leitor varia com o tamanho da fonte e da tela.
+ 
+@@ -25,4 +25,4 @@ Os autores faleceram em 1908, 1917, 1922 e 1934, respectivamente. O prazo de pro
+ 
+ As contas usam a senha local dos demais [usuários de teste](04-crud-autores.md). Os seis comentários são fictícios. Os pedidos passam pelos mesmos serviços de pagamento, licença e reembolso usados no site. As datas dos pedidos são relativas à primeira carga e servem como referência para escolher o período nos relatórios.
+ 
+-A segunda execução identifica pedidos pelo número `ORD-DEMO-*` e avaliações pelo par leitor e livro. Ela preserva as contas, os preços já registrados, as avaliações editadas e as transições já concluídas. O seeder de atividade prepara as contas e o catálogo também quando executado sozinho.
++A segunda execução identifica pedidos pelo número `ORD-DEMO-*` e avaliações pelo par leitor e livro. No catálogo, ela preenche o preço dos clássicos que ainda têm o valor original de R$ 0,00 e preserva valores ajustados pelo painel. Os pedidos existentes preservam o valor registrado na compra. As contas, as avaliações editadas e as transições concluídas também são preservadas. O seeder de atividade prepara as contas e o catálogo também quando executado sozinho.

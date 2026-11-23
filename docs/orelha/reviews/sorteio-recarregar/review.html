@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — sorteio-recarregar</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: sorteio-recarregar</h1>
+<p>Base <code>2d854592cb4a</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-23T17:41:15Z">2026-11-23T17:41:15Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/seeders-demonstracao/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>3</div><div class="card"><b>Grafo base</b><br>1456 nós · 3626 relações</div><div class="card"><b>Grafo atual</b><br>1456 nós · 3626 relações</div><div class="card"><b>Delta estrutural</b><br>no changes</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/docs/avatar-abertura.md</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/home-intro.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/docs/avatar-abertura.md b/apps/web/docs/avatar-abertura.md
+index ccc0c2f..09dfdbb 100644
+--- a/apps/web/docs/avatar-abertura.md
++++ b/apps/web/docs/avatar-abertura.md
+@@ -6,7 +6,7 @@ A avaliação própria usava somente iniciais. Agora `ReviewAvatar` apresenta a
+ 
+ O cache da avaliação preserva seu ID na carga e na gravação. A página de detalhes usa esse ID para evitar duplicatas. Esta etapa adicionou a foto à avaliação própria. A identificação na lista pública foi acrescentada depois e segue a [visibilidade do perfil](../../../docs/11-avaliacoes.md).
+ 
+-Na abertura, até cinco livros do catálogo público são escolhidos a partir de uma semente aleatória guardada em `sessionStorage` (`orelha.home.selection.v1`). A escolha fica estável ao navegar e recarregar na mesma aba; uma nova sessão pode trazer outra seleção. Catálogos pequenos não repetem livros e ficam centralizados. A escolha não representa popularidade ou número de leitores.
++Na abertura, até cinco livros do catálogo público são sorteados. Recarregar a página inicia um novo sorteio. A escolha fica guardada na aba durante a navegação pelo site. Catálogos pequenos mostram cada livro uma vez e ficam centralizados.
+ 
+ O leque se abre em 640 ms, com atraso de até 110 ms entre capas. Mouse e teclado levantam a capa com uma transição de 320 ms e sombra discreta, sem zoom ou movimento contínuo. A preferência de movimento reduzido desativa a animação e os deslocamentos interativos. O layout móvel mantém a composição compacta existente.
+ 
+diff --git a/apps/web/src/components/home-intro.tsx b/apps/web/src/components/home-intro.tsx
+index 12773aa..38daba5 100644
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -8,21 +8,28 @@ import { featuredBooks } from &#x27;@/lib/featured-books&#x27;
+ 
+ let memorySeed: number | undefined
+ function visitSeed() {
++  // The intro can remount during client navigation within the same document.
++  if (memorySeed !== undefined) return memorySeed
+   try {
+-    const stored = sessionStorage.getItem(&#x27;orelha.home.selection.v1&#x27;)
++    const navigation = performance.getEntriesByType(&#x27;navigation&#x27;)[0] as
++      | PerformanceNavigationTiming
++      | undefined
++    const stored =
++      navigation?.type === &#x27;reload&#x27; ? null : sessionStorage.getItem(&#x27;orelha.home.selection.v1&#x27;)
++    const savedSeed = Number(stored)
+     if (
+       stored !== null &amp;&amp;
+-      Number.isInteger(Number(stored)) &amp;&amp;
+-      Number(stored) &gt;= 0 &amp;&amp;
+-      Number(stored) &lt;= 0xffffffff
++      Number.isInteger(savedSeed) &amp;&amp;
++      savedSeed &gt;= 0 &amp;&amp;
++      savedSeed &lt;= 0xffffffff
+     )
+-      return Number(stored)
+-    const seed = crypto.getRandomValues(new Uint32Array(1))[0]
+-    sessionStorage.setItem(&#x27;orelha.home.selection.v1&#x27;, String(seed))
+-    return seed
++      return (memorySeed = savedSeed)
++    memorySeed = crypto.getRandomValues(new Uint32Array(1))[0]
++    sessionStorage.setItem(&#x27;orelha.home.selection.v1&#x27;, String(memorySeed))
+   } catch {
+-    return memorySeed ?? (memorySeed = Math.floor(Math.random() * 0x100000000))
++    memorySeed ??= Math.floor(Math.random() * 0x100000000)
+   }
++  return memorySeed
+ }
+ const slots: Record&lt;number, number[]&gt; = {
+   0: [],
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index d334c8a..3376c14 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -353,6 +353,39 @@ test(&#x27;abertura varia o catálogo por visita e mantém escolha ao navegar&#x27;, async
+   await page.screenshot({ path: &#x27;.impeccable/avatar-abertura/mobile-home.png&#x27; })
+ })
+ 
++test(&#x27;abertura sorteia de novo no reload e mantém a escolha na navegação interna&#x27;, async ({ page }) =&gt; {
++  variedCatalog = true
++  await page.addInitScript(() =&gt; {
++    const key = &#x27;orelha.home.selection.v1&#x27;
++    if (!sessionStorage.getItem(key)) sessionStorage.setItem(key, &#x27;42&#x27;)
++    let nextSeed = 99
++    const random = crypto.getRandomValues.bind(crypto)
++    crypto.getRandomValues = (values) =&gt; {
++      if (values instanceof Uint32Array &amp;&amp; values.length === 1) {
++        values[0] = nextSeed++
++        return values
++      }
++      return random(values)
++    }
++  })
++
++  const covers = page.locator(&#x27;.home-book&#x27;)
++  const titles = () =&gt; covers.evaluateAll((links) =&gt; links.map((link) =&gt; link.getAttribute(&#x27;href&#x27;)))
++  await page.goto(&#x27;/&#x27;)
++  await expect(covers).toHaveCount(5)
++  const original = await titles()
++
++  await page.reload()
++  await expect(covers).toHaveCount(5)
++  const refreshed = await titles()
++  expect(refreshed).not.toEqual(original)
++
++  await page.locator(&#x27;.home-book-2&#x27;).click()
++  await expect(page).toHaveURL(/\/livros\/\d+$/)
++  await page.getByRole(&#x27;link&#x27;, { name: &#x27;Orelha — catálogo&#x27;, exact: true }).click()
++  await expect.poll(titles).toEqual(refreshed)
++})
++
+ test(&#x27;login pelo formulário funciona quando o túnel reescreve o host&#x27;, async ({ page }) =&gt; {
+   await page.route(&#x27;**/api/backend/auth/login&#x27;, async (route) =&gt; {
+     await route.continue({
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

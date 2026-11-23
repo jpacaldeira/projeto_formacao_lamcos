@@ -6,7 +6,7 @@ A avaliação própria usava somente iniciais. Agora `ReviewAvatar` apresenta a 
 
 O cache da avaliação preserva seu ID na carga e na gravação. A página de detalhes usa esse ID para evitar duplicatas. Esta etapa adicionou a foto à avaliação própria. A identificação na lista pública foi acrescentada depois e segue a [visibilidade do perfil](../../../docs/11-avaliacoes.md).
 
-Na abertura, até cinco livros do catálogo público são escolhidos a partir de uma semente aleatória guardada em `sessionStorage` (`orelha.home.selection.v1`). A escolha fica estável ao navegar e recarregar na mesma aba; uma nova sessão pode trazer outra seleção. Catálogos pequenos não repetem livros e ficam centralizados. A escolha não representa popularidade ou número de leitores.
+Na abertura, até cinco livros do catálogo público são sorteados. Recarregar a página inicia um novo sorteio. A escolha fica guardada na aba durante a navegação pelo site. Catálogos pequenos mostram cada livro uma vez e ficam centralizados.
 
 O leque se abre em 640 ms, com atraso de até 110 ms entre capas. Mouse e teclado levantam a capa com uma transição de 320 ms e sombra discreta, sem zoom ou movimento contínuo. A preferência de movimento reduzido desativa a animação e os deslocamentos interativos. O layout móvel mantém a composição compacta existente.
 

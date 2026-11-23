@@ -8,21 +8,28 @@ import { featuredBooks } from '@/lib/featured-books'
 
 let memorySeed: number | undefined
 function visitSeed() {
+  // The intro can remount during client navigation within the same document.
+  if (memorySeed !== undefined) return memorySeed
   try {
-    const stored = sessionStorage.getItem('orelha.home.selection.v1')
+    const navigation = performance.getEntriesByType('navigation')[0] as
+      | PerformanceNavigationTiming
+      | undefined
+    const stored =
+      navigation?.type === 'reload' ? null : sessionStorage.getItem('orelha.home.selection.v1')
+    const savedSeed = Number(stored)
     if (
       stored !== null &&
-      Number.isInteger(Number(stored)) &&
-      Number(stored) >= 0 &&
-      Number(stored) <= 0xffffffff
+      Number.isInteger(savedSeed) &&
+      savedSeed >= 0 &&
+      savedSeed <= 0xffffffff
     )
-      return Number(stored)
-    const seed = crypto.getRandomValues(new Uint32Array(1))[0]
-    sessionStorage.setItem('orelha.home.selection.v1', String(seed))
-    return seed
+      return (memorySeed = savedSeed)
+    memorySeed = crypto.getRandomValues(new Uint32Array(1))[0]
+    sessionStorage.setItem('orelha.home.selection.v1', String(memorySeed))
   } catch {
-    return memorySeed ?? (memorySeed = Math.floor(Math.random() * 0x100000000))
+    memorySeed ??= Math.floor(Math.random() * 0x100000000)
   }
+  return memorySeed
 }
 const slots: Record<number, number[]> = {
   0: [],

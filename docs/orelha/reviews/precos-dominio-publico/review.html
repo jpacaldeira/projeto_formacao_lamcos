@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — precos-dominio-publico</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: precos-dominio-publico</h1>
+<p>Base <code>2d854592cb4a</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-23T17:48:00Z">2026-11-23T17:48:00Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/sorteio-recarregar/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>3</div><div class="card"><b>Grafo base</b><br>1456 nós · 3626 relações</div><div class="card"><b>Grafo atual</b><br>1457 nós · 3628 relações</div><div class="card"><b>Delta estrutural</b><br>1 new node, 2 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/database/fixtures/public-domain/books.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/seeders/development_catalog_seeder.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/17-seeders-demonstracao.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/database/fixtures/public-domain/books.json b/apps/backend/database/fixtures/public-domain/books.json
+index f8e7cce..7af7dfd 100644
+--- a/apps/backend/database/fixtures/public-domain/books.json
++++ b/apps/backend/database/fixtures/public-domain/books.json
+@@ -4,7 +4,7 @@
+     &quot;title&quot;: &quot;O Alienista&quot;,
+     &quot;author&quot;: &quot;Machado de Assis&quot;,
+     &quot;category&quot;: &quot;Contos&quot;,
+-    &quot;price&quot;: 0,
++    &quot;price&quot;: 990,
+     &quot;format&quot;: &quot;pdf&quot;,
+     &quot;year&quot;: 1882,
+     &quot;pageCount&quot;: 72,
+@@ -15,7 +15,7 @@
+     &quot;title&quot;: &quot;Úrsula&quot;,
+     &quot;author&quot;: &quot;Maria Firmina dos Reis&quot;,
+     &quot;category&quot;: &quot;Romance&quot;,
+-    &quot;price&quot;: 0,
++    &quot;price&quot;: 1490,
+     &quot;format&quot;: &quot;pdf&quot;,
+     &quot;year&quot;: 1859,
+     &quot;pageCount&quot;: 206,
+@@ -26,7 +26,7 @@
+     &quot;title&quot;: &quot;Triste Fim de Policarpo Quaresma&quot;,
+     &quot;author&quot;: &quot;Lima Barreto&quot;,
+     &quot;category&quot;: &quot;Romance&quot;,
+-    &quot;price&quot;: 0,
++    &quot;price&quot;: 1690,
+     &quot;format&quot;: &quot;epub&quot;,
+     &quot;year&quot;: 1915,
+     &quot;pageCount&quot;: 291,
+@@ -37,7 +37,7 @@
+     &quot;title&quot;: &quot;A Falência&quot;,
+     &quot;author&quot;: &quot;Júlia Lopes de Almeida&quot;,
+     &quot;category&quot;: &quot;Romance&quot;,
+-    &quot;price&quot;: 0,
++    &quot;price&quot;: 1890,
+     &quot;format&quot;: &quot;epub&quot;,
+     &quot;year&quot;: 1901,
+     &quot;pageCount&quot;: 355,
+diff --git a/apps/backend/database/seeders/development_catalog_seeder.ts b/apps/backend/database/seeders/development_catalog_seeder.ts
+index cc0e3bb..a2dff7c 100644
+--- a/apps/backend/database/seeders/development_catalog_seeder.ts
++++ b/apps/backend/database/seeders/development_catalog_seeder.ts
+@@ -1,6 +1,7 @@
+ import { readFile, stat } from &#x27;node:fs/promises&#x27;
+ import { BaseSeeder } from &#x27;@adonisjs/lucid/seeders&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import type { TransactionClientContract } from &#x27;@adonisjs/lucid/types/database&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import Author from &#x27;#models/author&#x27;
+ import Book from &#x27;#models/book&#x27;
+@@ -34,6 +35,21 @@ async function ensureAsset(disk: &#x27;bookCovers&#x27; | &#x27;ebooks&#x27;, key: string, folder: U
+   await storage.put(key, await readFile(source))
+ }
+ 
++async function updateOriginalFreePrice(trx: TransactionClientContract, bookId: number, price: string) {
++  const priceEdits = trx
++    .from(&#x27;audit_logs&#x27;)
++    .select(&#x27;id&#x27;)
++    .where({ entity_type: &#x27;books&#x27;, entity_id: bookId, action: &#x27;update&#x27; })
++    .whereRaw(&quot;old_values-&gt;&gt;&#x27;price&#x27; IS DISTINCT FROM new_values-&gt;&gt;&#x27;price&#x27;&quot;)
++  await trx
++    .from(&#x27;books&#x27;)
++    .where({ id: bookId, price: 0 })
++    .whereNull(&#x27;deleted_at&#x27;)
++    .whereNull(&#x27;promo_price&#x27;)
++    .whereNotExists(priceEdits)
++    .update({ price, updated_at: new Date() })
++}
++
+ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+   static environment = [&#x27;development&#x27;]
+ 
+@@ -44,7 +60,7 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+         const books = JSON.parse(
+           await readFile(new URL(&#x27;books.json&#x27;, fixture), &#x27;utf8&#x27;)
+         ) as DemoBook[]
+-        return books.map((sample) =&gt; ({ sample, publisher, fixture }))
++        return books.map((sample) =&gt; ({ sample, folder, publisher, fixture }))
+       })
+     )
+ 
+@@ -52,9 +68,10 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+       await trx.rawQuery(&#x27;SELECT pg_advisory_xact_lock(hashtext(?))&#x27;, [
+         &#x27;orelha-development-catalog&#x27;,
+       ])
+-      for (const { sample, publisher, fixture } of groups.flat()) {
++      for (const { sample, folder, publisher, fixture } of groups.flat()) {
+         const coverPath = sample.key + &#x27;.png&#x27;
+         const ebookPath = sample.key + &#x27;.&#x27; + sample.format
++        const price = (sample.price / 100).toFixed(2)
+         const existing = await Book.query({ client: trx })
+           .where(&#x27;coverPath&#x27;, coverPath)
+           .orWhere(&#x27;ebookPath&#x27;, ebookPath)
+@@ -65,7 +82,15 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+           await ensureAsset(&#x27;bookCovers&#x27;, coverPath, fixture)
+         if (!existing || existing.ebookPath === ebookPath)
+           await ensureAsset(&#x27;ebooks&#x27;, ebookPath, fixture)
+-        if (existing) continue
++        if (existing) {
++          if (
++            folder === &#x27;public-domain&#x27; &amp;&amp;
++            (existing.coverPath === coverPath || existing.ebookPath === ebookPath)
++          ) {
++            await updateOriginalFreePrice(trx, existing.id, price)
++          }
++          continue
++        }
+ 
+         const author = await Author.firstOrCreate({ name: sample.author }, {}, { client: trx })
+         const categoryByName = await Category.query({ client: trx })
+@@ -94,7 +119,7 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+             pageCount: sample.pageCount ?? 1,
+             publicationYear: sample.year,
+             publisher,
+-            price: (sample.price / 100).toFixed(2),
++            price,
+             format: sample.format,
+             status: &#x27;published&#x27;,
+             coverPath,
+diff --git a/docs/17-seeders-demonstracao.md b/docs/17-seeders-demonstracao.md
+index 313ffb4..771e093 100644
+--- a/docs/17-seeders-demonstracao.md
++++ b/docs/17-seeders-demonstracao.md
+@@ -1,15 +1,15 @@
+ # Dados de demonstração da Orelha
+ 
+-Com o banco local preparado, execute `node ace db:seed` em `apps/backend`. Os seeders desta etapa rodam em desenvolvimento e usam os arquivos do repositório. O catálogo reúne os 12 títulos fictícios e quatro obras brasileiras em domínio público, com capa e arquivo completo. As obras de domínio público custam R$ 0,00 e usam o fluxo de compra simulada para entrar na biblioteca.
++Com o banco local preparado, execute `node ace db:seed` em `apps/backend`. Os seeders desta etapa rodam em desenvolvimento e usam os arquivos do repositório. O catálogo reúne os 12 títulos fictícios e quatro obras brasileiras em domínio público, com capa e arquivo completo. Os clássicos têm preços fictícios em reais e entram na biblioteca pelo fluxo de compra simulada.
+ 
+ ## Edições
+ 
+-| Obra | Autoria | Ano da publicação em livro | Formato | Fonte do texto |
+-| --- | --- | --- | --- | --- |
+-| O Alienista | Machado de Assis | 1882 | PDF | Conto em [Papéis Avulsos, registro 57001](https://www.gutenberg.org/ebooks/57001), transcrição de Laura Natal Rodrigues e Marc D&#x27;Hooghe. |
+-| Úrsula | Maria Firmina dos Reis | 1859 | PDF | [Transcrição da edição original por odanoburu](https://github.com/odanoburu/ursula), publicada sob Unlicense. [Ficha bibliográfica da UFSC](https://literaturamaranhense.ufsc.br/documentos?id=195838&amp;locale=pt_BR). |
+-| Triste Fim de Policarpo Quaresma | Lima Barreto | 1915 | EPUB | [Edição de 1915, registro 67535](https://www.gutenberg.org/ebooks/67535), transcrição de Laura Natal Rodrigues. |
+-| A Falência | Júlia Lopes de Almeida | 1901 | EPUB | [Primeira edição, registro 69229](https://www.gutenberg.org/ebooks/69229), transcrição de Laura Natal Rodrigues. |
++| Obra | Autoria | Ano da publicação em livro | Formato | Preço de teste | Fonte do texto |
++| --- | --- | --- | --- | --- | --- |
++| O Alienista | Machado de Assis | 1882 | PDF | R$ 9,90 | Conto em [Papéis Avulsos, registro 57001](https://www.gutenberg.org/ebooks/57001), transcrição de Laura Natal Rodrigues e Marc D&#x27;Hooghe. |
++| Úrsula | Maria Firmina dos Reis | 1859 | PDF | R$ 14,90 | [Transcrição da edição original por odanoburu](https://github.com/odanoburu/ursula), publicada sob Unlicense. [Ficha bibliográfica da UFSC](https://literaturamaranhense.ufsc.br/documentos?id=195838&amp;locale=pt_BR). |
++| Triste Fim de Policarpo Quaresma | Lima Barreto | 1915 | EPUB | R$ 16,90 | [Edição de 1915, registro 67535](https://www.gutenberg.org/ebooks/67535), transcrição de Laura Natal Rodrigues. |
++| A Falência | Júlia Lopes de Almeida | 1901 | EPUB | R$ 18,90 | [Primeira edição, registro 69229](https://www.gutenberg.org/ebooks/69229), transcrição de Laura Natal Rodrigues. |
+ 
+ Os arquivos em `apps/backend/database/fixtures/public-domain` preservam a grafia das transcrições e usam novas capas. Os dois EPUBs têm sumário por capítulo. A contagem de páginas de cada EPUB corresponde a uma edição de referência paginada a partir do mesmo texto. A paginação no leitor varia com o tamanho da fonte e da tela.
+ 
+@@ -25,4 +25,4 @@ Os autores faleceram em 1908, 1917, 1922 e 1934, respectivamente. O prazo de pro
+ 
+ As contas usam a senha local dos demais [usuários de teste](04-crud-autores.md). Os seis comentários são fictícios. Os pedidos passam pelos mesmos serviços de pagamento, licença e reembolso usados no site. As datas dos pedidos são relativas à primeira carga e servem como referência para escolher o período nos relatórios.
+ 
+-A segunda execução identifica pedidos pelo número `ORD-DEMO-*` e avaliações pelo par leitor e livro. Ela preserva as contas, os preços já registrados, as avaliações editadas e as transições já concluídas. O seeder de atividade prepara as contas e o catálogo também quando executado sozinho.
++A segunda execução identifica pedidos pelo número `ORD-DEMO-*` e avaliações pelo par leitor e livro. No catálogo, ela preenche o preço dos clássicos que ainda têm o valor original de R$ 0,00 e preserva valores ajustados pelo painel. Os pedidos existentes preservam o valor registrado na compra. As contas, as avaliações editadas e as transições concluídas também são preservadas. O seeder de atividade prepara as contas e o catálogo também quando executado sozinho.
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

@@ -353,6 +353,39 @@ test('abertura varia o catálogo por visita e mantém escolha ao navegar', async
   await page.screenshot({ path: '.impeccable/avatar-abertura/mobile-home.png' })
 })
 
+test('abertura sorteia de novo no reload e mantém a escolha na navegação interna', async ({ page }) => {
+  variedCatalog = true
+  await page.addInitScript(() => {
+    const key = 'orelha.home.selection.v1'
+    if (!sessionStorage.getItem(key)) sessionStorage.setItem(key, '42')
+    let nextSeed = 99
+    const random = crypto.getRandomValues.bind(crypto)
+    crypto.getRandomValues = <T extends ArrayBufferView>(values: T): T => {
+      if (values instanceof Uint32Array && values.length === 1) {
+        values[0] = nextSeed++
+        return values
+      }
+      return random(values)
+    }
+  })
+
+  const covers = page.locator('.home-book')
+  const titles = () => covers.evaluateAll((links) => links.map((link) => link.getAttribute('href')))
+  await page.goto('/')
+  await expect(covers).toHaveCount(5)
+  const original = await titles()
+
+  await page.reload()
+  await expect(covers).toHaveCount(5)
+  const refreshed = await titles()
+  expect(refreshed).not.toEqual(original)
+
+  await page.locator('.home-book-2').click()
+  await expect(page).toHaveURL(/\/livros\/\d+$/)
+  await page.getByRole('link', { name: 'Orelha — catálogo', exact: true }).click()
+  await expect.poll(titles).toEqual(refreshed)
+})
+
 test('login pelo formulário funciona quando o túnel reescreve o host', async ({ page }) => {
   await page.route('**/api/backend/auth/login', async (route) => {
     await route.continue({

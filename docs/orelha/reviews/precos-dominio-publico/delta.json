@@ -1,0 +1,25 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_database_seeders_development_catalog_seeder_updateoriginalfreeprice",
+      "label": "updateOriginalFreePrice()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder_run",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_updateoriginalfreeprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_updateoriginalfreeprice",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "1 new node, 2 new edges"
+}
