@@ -86,6 +86,30 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"catalog"],[0,"books"],[1,"id"],[0,"reviews"]],
     types: placeholder as Registry['reviews.public_index']['types'],
   },
+  'catalog.authors': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/catalog/authors',
+    tokens: [[0,"api"],[0,"v1"],[0,"catalog"],[0,"authors"]],
+    types: placeholder as Registry['catalog.authors']['types'],
+  },
+  'catalog.categories': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/catalog/categories',
+    tokens: [[0,"api"],[0,"v1"],[0,"catalog"],[0,"categories"]],
+    types: placeholder as Registry['catalog.categories']['types'],
+  },
+  'readers.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/readers/:id',
+    tokens: [[0,"api"],[0,"v1"],[0,"readers"],[1,"id"]],
+    types: placeholder as Registry['readers.show']['types'],
+  },
+  'public_avatars.public_show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/readers/:id/avatar',
+    tokens: [[0,"api"],[0,"v1"],[0,"readers"],[1,"id"],[0,"avatar"]],
+    types: placeholder as Registry['public_avatars.public_show']['types'],
+  },
   'catalog.index': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/catalog/books',
@@ -97,6 +121,36 @@ const routes = {
     pattern: '/api/v1/catalog/books/:id',
     tokens: [[0,"api"],[0,"v1"],[0,"catalog"],[0,"books"],[1,"id"]],
     types: placeholder as Registry['catalog.show']['types'],
+  },
+  'reports.sales': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/reports/sales',
+    tokens: [[0,"api"],[0,"v1"],[0,"reports"],[0,"sales"]],
+    types: placeholder as Registry['reports.sales']['types'],
+  },
+  'reports.csv': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/reports/sales.csv',
+    tokens: [[0,"api"],[0,"v1"],[0,"reports"],[0,"sales.csv"]],
+    types: placeholder as Registry['reports.csv']['types'],
+  },
+  'reports.best_sellers': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/reports/best-sellers',
+    tokens: [[0,"api"],[0,"v1"],[0,"reports"],[0,"best-sellers"]],
+    types: placeholder as Registry['reports.best_sellers']['types'],
+  },
+  'reports.reading': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/reports/reading',
+    tokens: [[0,"api"],[0,"v1"],[0,"reports"],[0,"reading"]],
+    types: placeholder as Registry['reports.reading']['types'],
+  },
+  'reports.ratings': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/reports/ratings',
+    tokens: [[0,"api"],[0,"v1"],[0,"reports"],[0,"ratings"]],
+    types: placeholder as Registry['reports.ratings']['types'],
   },
   'reviews.own': {
     methods: ["GET","HEAD"],

@@ -216,7 +216,7 @@ export class OrderItemSchema extends BaseModel {
 }
 
 export class OrderSchema extends BaseModel {
-  static $columns = ['createdAt', 'id', 'orderNumber', 'paymentMethod', 'refundReason', 'status', 'totalAmount', 'updatedAt', 'userId'] as const
+  static $columns = ['createdAt', 'id', 'orderNumber', 'paymentInstallments', 'paymentMethod', 'refundReason', 'status', 'totalAmount', 'updatedAt', 'userId'] as const
   $columns = OrderSchema.$columns
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -224,6 +224,8 @@ export class OrderSchema extends BaseModel {
   declare id: number
   @column()
   declare orderNumber: string
+  @column()
+  declare paymentInstallments: number
   @column()
   declare paymentMethod: 'card' | 'pix'
   @column()
@@ -281,7 +283,7 @@ export class ReviewSchema extends BaseModel {
 }
 
 export class UserSchema extends BaseModel {
-  static $columns = ['avatarPath', 'createdAt', 'email', 'fullName', 'id', 'isActive', 'password', 'role', 'updatedAt'] as const
+  static $columns = ['avatarPath', 'createdAt', 'email', 'favoriteAuthorId', 'favoriteBookId', 'fullName', 'id', 'isActive', 'isPublic', 'password', 'role', 'showReadCount', 'updatedAt'] as const
   $columns = UserSchema.$columns
   @column()
   declare avatarPath: string | null
@@ -290,15 +292,23 @@ export class UserSchema extends BaseModel {
   @column()
   declare email: string
   @column()
+  declare favoriteAuthorId: number | null
+  @column()
+  declare favoriteBookId: number | null
+  @column()
   declare fullName: string | null
   @column({ isPrimary: true })
   declare id: number
   @column()
   declare isActive: boolean
+  @column()
+  declare isPublic: boolean
   @column({ serializeAs: null })
   declare password: string
   @column()
   declare role: 'admin' | 'editor' | 'support' | 'reader'
+  @column()
+  declare showReadCount: boolean
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime | null
 }

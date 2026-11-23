@@ -177,6 +177,58 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reviews_controller').default['publicIndex']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
     }
   }
+  'catalog.authors': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/catalog/authors'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['authors']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['authors']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['authors']>>>
+    }
+  }
+  'catalog.categories': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/catalog/categories'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['categories']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['categories']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['categories']>>>
+    }
+  }
+  'readers.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/readers/:id'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/readers_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/readers_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/readers_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'public_avatars.public_show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/readers/:id/avatar'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/user_management').userIdValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['publicShow']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['publicShow']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/user_avatars_controller').default['publicShow']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
   'catalog.index': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/catalog/books'
@@ -184,10 +236,10 @@ export interface Registry {
       body: {}
       paramsTuple: []
       params: {}
-      query: ExtractQueryForGet<InferInput<(typeof import('#validators/commerce').catalogValidator)>>
+      query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['index']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['index']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['index']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['index']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['index']>>>
     }
   }
   'catalog.show': {
@@ -197,10 +249,75 @@ export interface Registry {
       body: {}
       paramsTuple: [ParamValue]
       params: { id: ParamValue }
-      query: ExtractQueryForGet<InferInput<(typeof import('#validators/commerce').commerceIdValidator)>>
+      query: {}
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>>
-      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
-      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/catalog_controller').default['show']>>>
+    }
+  }
+  'reports.sales': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/reports/sales'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/report').salesReportValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['sales']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['sales']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['sales']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'reports.csv': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/reports/sales.csv'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/report').salesReportValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['csv']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['csv']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['csv']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'reports.best_sellers': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/reports/best-sellers'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/report').salesReportValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['bestSellers']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['bestSellers']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['bestSellers']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'reports.reading': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/reports/reading'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['reading']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['reading']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['reading']>>>
+    }
+  }
+  'reports.ratings': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/reports/ratings'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: ExtractQueryForGet<InferInput<(typeof import('#validators/report').ratingReportValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['ratings']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['ratings']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/reports_controller').default['ratings']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
     }
   }
   'reviews.own': {

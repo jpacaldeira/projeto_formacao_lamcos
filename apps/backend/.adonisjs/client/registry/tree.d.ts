@@ -35,8 +35,23 @@ export interface ApiDefinition {
     restore: typeof routes['reviews.restore']
   }
   catalog: {
+    authors: typeof routes['catalog.authors']
+    categories: typeof routes['catalog.categories']
     index: typeof routes['catalog.index']
     show: typeof routes['catalog.show']
+  }
+  readers: {
+    show: typeof routes['readers.show']
+  }
+  publicAvatars: {
+    publicShow: typeof routes['public_avatars.public_show']
+  }
+  reports: {
+    sales: typeof routes['reports.sales']
+    csv: typeof routes['reports.csv']
+    bestSellers: typeof routes['reports.best_sellers']
+    reading: typeof routes['reports.reading']
+    ratings: typeof routes['reports.ratings']
   }
   orders: {
     index: typeof routes['orders.index']

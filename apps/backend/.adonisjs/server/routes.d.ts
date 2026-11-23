@@ -17,8 +17,17 @@ export type ScannedRoutes = {
     'reader_panel.engine_asset': { paramsTuple: [ParamValue]; params: {'asset': ParamValue} }
     'reader_panel.pdf_asset': { paramsTuple: [ParamValue,ParamValue]; params: {'group': ParamValue,'asset': ParamValue} }
     'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'catalog.authors': { paramsTuple?: []; params?: {} }
+    'catalog.categories': { paramsTuple?: []; params?: {} }
+    'readers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'public_avatars.public_show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'catalog.index': { paramsTuple?: []; params?: {} }
     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'reports.sales': { paramsTuple?: []; params?: {} }
+    'reports.csv': { paramsTuple?: []; params?: {} }
+    'reports.best_sellers': { paramsTuple?: []; params?: {} }
+    'reports.reading': { paramsTuple?: []; params?: {} }
+    'reports.ratings': { paramsTuple?: []; params?: {} }
     'reviews.own': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'reviews.store': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'reviews.update': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
@@ -97,8 +106,17 @@ export type ScannedRoutes = {
     'reader_panel.engine_asset': { paramsTuple: [ParamValue]; params: {'asset': ParamValue} }
     'reader_panel.pdf_asset': { paramsTuple: [ParamValue,ParamValue]; params: {'group': ParamValue,'asset': ParamValue} }
     'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'catalog.authors': { paramsTuple?: []; params?: {} }
+    'catalog.categories': { paramsTuple?: []; params?: {} }
+    'readers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'public_avatars.public_show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'catalog.index': { paramsTuple?: []; params?: {} }
     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'reports.sales': { paramsTuple?: []; params?: {} }
+    'reports.csv': { paramsTuple?: []; params?: {} }
+    'reports.best_sellers': { paramsTuple?: []; params?: {} }
+    'reports.reading': { paramsTuple?: []; params?: {} }
+    'reports.ratings': { paramsTuple?: []; params?: {} }
     'reviews.own': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'reviews.index': { paramsTuple?: []; params?: {} }
     'orders.index': { paramsTuple?: []; params?: {} }
@@ -135,8 +153,17 @@ export type ScannedRoutes = {
     'reader_panel.engine_asset': { paramsTuple: [ParamValue]; params: {'asset': ParamValue} }
     'reader_panel.pdf_asset': { paramsTuple: [ParamValue,ParamValue]; params: {'group': ParamValue,'asset': ParamValue} }
     'reviews.public_index': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'catalog.authors': { paramsTuple?: []; params?: {} }
+    'catalog.categories': { paramsTuple?: []; params?: {} }
+    'readers.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'public_avatars.public_show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'catalog.index': { paramsTuple?: []; params?: {} }
     'catalog.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'reports.sales': { paramsTuple?: []; params?: {} }
+    'reports.csv': { paramsTuple?: []; params?: {} }
+    'reports.best_sellers': { paramsTuple?: []; params?: {} }
+    'reports.reading': { paramsTuple?: []; params?: {} }
+    'reports.ratings': { paramsTuple?: []; params?: {} }
     'reviews.own': { paramsTuple: [ParamValue]; params: {'bookId': ParamValue} }
     'reviews.index': { paramsTuple?: []; params?: {} }
     'orders.index': { paramsTuple?: []; params?: {} }
