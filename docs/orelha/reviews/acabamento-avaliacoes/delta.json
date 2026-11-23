@@ -1,0 +1,403 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_models_review_ts_belongsto",
+      "label": "belongsTo"
+    },
+    {
+      "id": "apps_backend_app_models_user_ts_belongsto",
+      "label": "belongsTo"
+    },
+    {
+      "id": "apps_backend_app_transformers_review_transformer_reviewcontent",
+      "label": "reviewContent()"
+    },
+    {
+      "id": "apps_backend_app_transformers_user_transformer_publicreaderidentity",
+      "label": "publicReaderIdentity()"
+    },
+    {
+      "id": "apps_backend_tests_functional_reviews_spec_reviewsbyid",
+      "label": "reviewsById()"
+    },
+    {
+      "id": "apps_web_src_components_book_reviews",
+      "label": "book-reviews.tsx"
+    },
+    {
+      "id": "apps_web_src_components_book_reviews_bookreviews",
+      "label": "BookReviews()"
+    },
+    {
+      "id": "apps_web_src_components_book_reviews_publicreview",
+      "label": "PublicReview"
+    },
+    {
+      "id": "apps_web_src_components_book_reviews_reviewcard",
+      "label": "ReviewCard()"
+    },
+    {
+      "id": "apps_web_src_components_book_reviews_reviewdate",
+      "label": "reviewDate"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "belongsto",
+      "label": "belongsTo"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_readers_controller_readerscontroller_show",
+      "target": "apps_backend_app_transformers_user_transformer_publicreaderidentity",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer_publicreviewtransformer_toobject",
+      "target": "apps_backend_app_transformers_review_transformer_reviewcontent",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer_publicreviewtransformer_toobject",
+      "target": "apps_backend_app_transformers_user_transformer_publicreaderidentity",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer_reviewtransformer_toobject",
+      "target": "apps_backend_app_transformers_review_transformer_reviewcontent",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_reviewsbyid",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec_reviewsbyid",
+      "target": "apps_backend_tests_functional_reviews_spec_publicurl",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews_bookreviews",
+      "target": "apps_web_src_components_book_reviews_reviewcard",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews_bookreviews",
+      "target": "apps_web_src_components_store_provider_usestore",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews_bookreviews",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews_bookreviews",
+      "target": "apps_web_src_lib_api_client_asseturl",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews_bookreviews",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews_reviewcard",
+      "target": "apps_web_src_components_review_avatar_reviewavatar",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_bookdetail",
+      "target": "apps_web_src_components_book_reviews_bookreviews",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer",
+      "target": "apps_backend_app_transformers_review_transformer_reviewcontent",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_user_transformer",
+      "target": "apps_backend_app_transformers_user_transformer_publicreaderidentity",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_reviews_spec",
+      "target": "apps_backend_tests_functional_reviews_spec_reviewsbyid",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_components_book_reviews_bookreviews",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_components_book_reviews_publicreview",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_components_book_reviews_reviewcard",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_components_book_reviews_reviewdate",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_readers_controller",
+      "target": "apps_backend_app_transformers_user_transformer_publicreaderidentity",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_review",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer",
+      "target": "apps_backend_app_transformers_user_transformer_publicreaderidentity",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_components_review_avatar_reviewavatar",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_components_store_provider_usestore",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_lib_api_client_asseturl",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_lib_api_data_remotereview",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_book_reviews_bookreviews",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_readers_controller",
+      "target": "apps_backend_app_transformers_user_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_review",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_review",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer",
+      "target": "apps_backend_app_transformers_user_transformer",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_components_review_avatar",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_components_store_provider",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_lib_api_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "apps_web_src_lib_api_data",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "ref_lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "ref_next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_book_reviews",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_book_reviews",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_review_avatar",
+      "target": "ref_lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_review_review",
+      "target": "apps_backend_app_models_review_ts_belongsto",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_review_review",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_user_user",
+      "target": "apps_backend_app_models_user_ts_belongsto",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_catalog_bookdetail",
+      "target": "apps_web_src_components_review_avatar_reviewavatar",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_bookdetail",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_bookdetail",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_review_avatar_reviewavatar",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_api_data_remotereview",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_components_review_avatar",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_api_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_api_data",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_review_transformer_reviewtransformer",
+      "target": "apps_backend_app_transformers_review_transformer_publicreviewtransformer",
+      "relation": "inherits",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_models_user_user",
+      "target": "belongsto",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "10 new nodes, 46 new edges, 1 node removed, 12 edges removed"
+}

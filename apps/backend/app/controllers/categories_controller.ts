@@ -20,12 +20,18 @@ const conflictMessages = {
 
 export default class CategoriesController {
   async index({ request, serialize }: HttpContext) {
-    const { page = 1, perPage = 20, search } = await request.validateUsing(listCategoriesValidator)
+    const {
+      page = 1,
+      perPage = 20,
+      search,
+      rootOnly,
+    } = await request.validateUsing(listCategoriesValidator)
     const query = Category.query()
       .orderBy('displayOrder', 'asc')
       .orderBy('name', 'asc')
       .orderBy('id', 'asc')
 
+    if (rootOnly) query.whereNull('parent_id')
     if (search) {
       const escaped = search.replace(/[\\%_]/g, '\\$&')
       query.where((builder) => {
@@ -35,7 +41,11 @@ export default class CategoriesController {
 
     const categories = await query.paginate(page, perPage)
     categories.baseUrl('/api/v1/categories')
-    categories.queryString({ perPage, ...(search ? { search } : {}) })
+    categories.queryString({
+      perPage,
+      ...(search ? { search } : {}),
+      ...(rootOnly ? { rootOnly } : {}),
+    })
     return serialize(CategoryTransformer.paginate(categories.all(), categories.getMeta()))
   }
 

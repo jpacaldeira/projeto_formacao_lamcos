@@ -1,0 +1,2052 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — fechamento-painel</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: fechamento-painel</h1>
+<p>Base <code>bd273b39886d</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-23T16:43:17Z">2026-11-23T16:43:17Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/painel-livros-pedidos-avaliacoes/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>23</div><div class="card"><b>Grafo base</b><br>1371 nós · 3314 relações</div><div class="card"><b>Grafo atual</b><br>1437 nós · 3551 relações</div><div class="card"><b>Delta estrutural</b><br>74 new nodes, 265 new edges, 8 nodes removed, 28 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/app/controllers/categories_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/controllers/reports_controller.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/report_service.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/validators/category.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/validators/report.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/tests/functional/reports.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/api/backend/[...path]/route.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-activity.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-directory.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-list.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-overview.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-panel.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-people.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-picker.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-records.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/components/admin/admin-reports.tsx</code></td></tr>
+<tr><td>removido</td><td><code>apps/web/src/components/admin/demo-admin.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/admin-access.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/staff-session.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>docs/16-fechamento-painel.md</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/README.md b/README.md
+index 730f7d4..2c099f6 100644
+--- a/README.md
++++ b/README.md
+@@ -68,7 +68,9 @@ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o ca
+ 
+ Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
+ 
+-O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. Categorias têm hierarquia de até dois níveis. Livros incluem cadastro, vínculos, auditoria, exclusão lógica e upload de capa/e-book; a publicação exige os requisitos descritos em `docs/05-crud-livros.md`. O painel em `/painel` permite testar os três CRUDs e gerenciar arquivos. Capas são públicas; e-books ficam em disco privado, sem rota pública de download. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos de teste. O Compose contém PostgreSQL e os uploads usam o Drive local. Os módulos seguintes e as interfaces completas de web/mobile serão implementados nas próximas etapas.
++O catálogo inclui autores, categorias e livros. Consulte `docs/05-crud-livros.md` para as regras de publicação. Capas são públicas e os e-books ficam em um disco privado. Os seeders preenchem contas e catálogo de demonstração em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos de teste. O Compose oferece PostgreSQL e os uploads usam o Drive local.
++
++A loja, a biblioteca, o leitor e o painel `/admin` rodam no Next.js. O painel usa as permissões da API e inclui gestão de contas, pedidos, licenças, moderação, indicadores e relatórios com CSV. O passo a passo para iniciar a web está em [apps/web/README.md](apps/web/README.md). O painel de teste do backend continua disponível em `/painel`.
+ 
+ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
+ 
+@@ -110,4 +112,5 @@ esta versão. Consulte `docs/15-gestao-usuarios-avatares.md` e `apps/backend/use
+ - `docs/13-moderacao-leitura.md`: moderação no painel, formato do download e prévia PDF/EPUB
+ - `docs/14-leitura-retomada.md`: URL assinada, renderização PDF/EPUB e retomada automática de página/CFI
+ - `docs/15-gestao-usuarios-avatares.md`: gestão administrativa, perfil/senha próprios, avatares privados e explicação dos seeders/storage pendentes
++- [docs/16-fechamento-painel.md](docs/16-fechamento-painel.md) descreve os relatórios, as permissões do painel e as pendências de entrega da API.
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/app/controllers/categories_controller.ts b/apps/backend/app/controllers/categories_controller.ts
+index fb1705d..f02cd82 100644
+--- a/apps/backend/app/controllers/categories_controller.ts
++++ b/apps/backend/app/controllers/categories_controller.ts
+@@ -20,12 +20,18 @@ const conflictMessages = {
+ 
+ export default class CategoriesController {
+   async index({ request, serialize }: HttpContext) {
+-    const { page = 1, perPage = 20, search } = await request.validateUsing(listCategoriesValidator)
++    const {
++      page = 1,
++      perPage = 20,
++      search,
++      rootOnly,
++    } = await request.validateUsing(listCategoriesValidator)
+     const query = Category.query()
+       .orderBy(&#x27;displayOrder&#x27;, &#x27;asc&#x27;)
+       .orderBy(&#x27;name&#x27;, &#x27;asc&#x27;)
+       .orderBy(&#x27;id&#x27;, &#x27;asc&#x27;)
+ 
++    if (rootOnly) query.whereNull(&#x27;parent_id&#x27;)
+     if (search) {
+       const escaped = search.replace(/[\\%_]/g, &#x27;\\$&amp;&#x27;)
+       query.where((builder) =&gt; {
+@@ -35,7 +41,11 @@ export default class CategoriesController {
+ 
+     const categories = await query.paginate(page, perPage)
+     categories.baseUrl(&#x27;/api/v1/categories&#x27;)
+-    categories.queryString({ perPage, ...(search ? { search } : {}) })
++    categories.queryString({
++      perPage,
++      ...(search ? { search } : {}),
++      ...(rootOnly ? { rootOnly } : {}),
++    })
+     return serialize(CategoryTransformer.paginate(categories.all(), categories.getMeta()))
+   }
+ 
+diff --git a/apps/backend/app/validators/category.ts b/apps/backend/app/validators/category.ts
+index d28ee0f..5b9139f 100644
+--- a/apps/backend/app/validators/category.ts
++++ b/apps/backend/app/validators/category.ts
+@@ -32,6 +32,7 @@ export const listCategoriesValidator = vine.create({
+   page: vine.number().min(1).max(2_147_483_647).withoutDecimals().optional(),
+   perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
+   search: vine.string().trim().maxLength(255).optional(),
++  rootOnly: vine.boolean().optional(),
+ })
+ 
+ export const categoryIdValidator = vine.create({
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 0bde8b1..cf5b702 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -45,6 +45,7 @@ router
+     router.get(&#x27;catalog/books/:id&#x27;, [Catalog, &#x27;show&#x27;])
+ 
+     const Orders = () =&gt; import(&#x27;#controllers/orders_controller&#x27;)
++    const Reports = () =&gt; import(&#x27;#controllers/reports_controller&#x27;)
+     const Licenses = () =&gt; import(&#x27;#controllers/licenses_controller&#x27;)
+     const Library = () =&gt; import(&#x27;#controllers/library_controller&#x27;)
+     const ReadingProgress = () =&gt; import(&#x27;#controllers/reading_progress_controller&#x27;)
+@@ -56,6 +57,11 @@ router
+         const staff = middleware.role({ allow: [&#x27;admin&#x27;, &#x27;support&#x27;] })
+         const admin = middleware.role({ allow: [&#x27;admin&#x27;] })
+         const reader = middleware.role({ allow: [&#x27;reader&#x27;] })
++        router.get(&#x27;reports/sales&#x27;, [Reports, &#x27;sales&#x27;]).use(admin)
++        router.get(&#x27;reports/sales.csv&#x27;, [Reports, &#x27;csv&#x27;]).use(admin)
++        router.get(&#x27;reports/best-sellers&#x27;, [Reports, &#x27;bestSellers&#x27;]).use(admin)
++        router.get(&#x27;reports/reading&#x27;, [Reports, &#x27;reading&#x27;]).use(admin)
++        router.get(&#x27;reports/ratings&#x27;, [Reports, &#x27;ratings&#x27;]).use(admin)
+         router.get(&#x27;library/:bookId/review&#x27;, [Reviews, &#x27;own&#x27;]).use(reader)
+         router.post(&#x27;library/:bookId/review&#x27;, [Reviews, &#x27;store&#x27;]).use(reader)
+         router.patch(&#x27;library/:bookId/review&#x27;, [Reviews, &#x27;update&#x27;]).use(reader)
+diff --git a/apps/web/README.md b/apps/web/README.md
+index 1a85074..6fd143e 100644
+--- a/apps/web/README.md
++++ b/apps/web/README.md
+@@ -29,4 +29,4 @@ O navegador conversa com `/api/backend/*`; o servidor Next guarda a sessão em c
+ 
+ Veja contratos, arquivos envolvidos e limites da verificação em [docs/integracao-api.md](docs/integracao-api.md). `docs/verificacao.md` e `docs/correcao-inicio.md` são históricos da demonstração visual; suas contagens de testes não validam esta integração.
+ 
+-Visual aprovado preservado. Admin, Expo, relatórios, recuperação de senha e pagamentos reais ficam fora do escopo.
++Acesse `/admin` com uma conta de administração, edição ou atendimento. Cada perfil recebe o menu correspondente às permissões da API. O administrador também pode consultar os indicadores, os relatórios e exportar as vendas em CSV. Veja [o guia do painel](../../docs/16-fechamento-painel.md).
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index e056232..391d728 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -8,8 +8,10 @@ const privatePaths =
+   /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
+ const catalogCollection = /^(authors|categories|books)$/
+ const catalogRecord = /^(authors|categories|books)\/[1-9]\d*$/
+-const bookMedia = /^books\/[1-9]\d*\/(cover|ebook)$/
++const catalogMedia = /^(books\/[1-9]\d*\/(cover|ebook)|authors\/[1-9]\d*\/photo)$/
+ const reviewAction = /^reviews\/[1-9]\d*\/(hide|restore)$/
++const staffRead = /^(users|licenses|reviews|reports\/(sales(?:\.csv)?|best-sellers|reading|ratings))$/
++const staffAction = /^(orders\/[1-9]\d*\/refund|licenses\/(courtesy|[1-9]\d*\/revoke))$/
+ 
+ async function forward(request: NextRequest, context: { params: Promise&lt;{ path: string[] }&gt; }) {
+   const segments = (await context.params).path
+@@ -17,13 +19,15 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+     return NextResponse.json({ message: &#x27;Rota inválida.&#x27; }, { status: 404 })
+   const path = segments.join(&#x27;/&#x27;)
+   const method = request.method
+-  const isBookMedia = bookMedia.test(path)
++  const isCatalogMedia = catalogMedia.test(path)
+   const adminRequest =
+     (catalogCollection.test(path) &amp;&amp; [&#x27;GET&#x27;, &#x27;POST&#x27;].includes(method)) ||
+     (catalogRecord.test(path) &amp;&amp; [&#x27;PATCH&#x27;, &#x27;DELETE&#x27;].includes(method)) ||
+-    (isBookMedia &amp;&amp; [&#x27;POST&#x27;, &#x27;DELETE&#x27;].includes(method)) ||
+-    (path === &#x27;reviews&#x27; &amp;&amp; method === &#x27;GET&#x27;) ||
+-    (reviewAction.test(path) &amp;&amp; method === &#x27;POST&#x27;)
++    (/^categories\/[1-9]\d*$/.test(path) &amp;&amp; method === &#x27;GET&#x27;) ||
++    (isCatalogMedia &amp;&amp; [&#x27;POST&#x27;, &#x27;DELETE&#x27;].includes(method)) ||
++    (staffRead.test(path) &amp;&amp; method === &#x27;GET&#x27;) ||
++    ((reviewAction.test(path) || staffAction.test(path) || path === &#x27;users&#x27;) &amp;&amp; method === &#x27;POST&#x27;) ||
++    (/^users\/[1-9]\d*$/.test(path) &amp;&amp; method === &#x27;PATCH&#x27;)
+   if (!publicPaths.test(path) &amp;&amp; !privatePaths.test(path) &amp;&amp; !adminRequest)
+     return NextResponse.json({ message: &#x27;Rota não encontrada.&#x27; }, { status: 404 })
+   const mutation = ![&#x27;GET&#x27;, &#x27;HEAD&#x27;].includes(request.method)
+@@ -75,7 +79,7 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+     return response
+   }
+   try {
+-    const upload = isBookMedia &amp;&amp; method === &#x27;POST&#x27;
++    const upload = isCatalogMedia &amp;&amp; method === &#x27;POST&#x27;
+     const upstream = await fetch(target, {
+       method,
+       headers,
+diff --git a/apps/web/src/components/admin/admin-activity.tsx b/apps/web/src/components/admin/admin-activity.tsx
+index 6cea4b4..a753429 100644
+--- a/apps/web/src/components/admin/admin-activity.tsx
++++ b/apps/web/src/components/admin/admin-activity.tsx
+@@ -1,5 +1,5 @@
+ import { useLayoutEffect, useRef, useState, type FormEvent } from &#x27;react&#x27;
+-import { api } from &#x27;@/lib/api-client&#x27;
++import { api, payload } from &#x27;@/lib/api-client&#x27;
+ import type { RemoteOrder, RemoteReview } from &#x27;@/lib/api-data&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+ import { Button } from &#x27;@/components/ui/button&#x27;
+@@ -16,23 +16,71 @@ type AdminReview = RemoteReview &amp; {
+ }
+ 
+ const orderStatuses: Record&lt;string, string&gt; = {
+-  pending: &#x27;Pendente&#x27;, paid: &#x27;Pago&#x27;, refused: &#x27;Recusado&#x27;, cancelled: &#x27;Cancelado&#x27;, refunded: &#x27;Estornado&#x27;,
++  pending: &#x27;Pendente&#x27;, paid: &#x27;Pago&#x27;, refused: &#x27;Recusado&#x27;, cancelled: &#x27;Cancelado&#x27;, refunded: &#x27;Reembolsado&#x27;,
+ }
+ const dateFormat = new Intl.DateTimeFormat(&#x27;pt-BR&#x27;, { dateStyle: &#x27;short&#x27;, timeStyle: &#x27;short&#x27; })
+ const orderDate = (order: AdminOrder) =&gt; dateFormat.format(new Date(order.createdAt))
+ const orderTotal = (order: AdminOrder) =&gt; money(Math.round(order.totalAmount * 100))
+ 
+-export function AdminOrders({ recent, showPending }: { recent?: () =&gt; void; showPending?: boolean }) {
++type MutationProps = { busy: boolean; setBusy: (value: boolean) =&gt; void }
++
++export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: MutationProps &amp; {
++  recent?: () =&gt; void
++  showPending?: boolean
++  onChange?: () =&gt; void
++}) {
+   const [filter, setFilter] = useState(showPending ? &#x27;pending&#x27; : &#x27;&#x27;)
+   const filters = filter ? new URLSearchParams({ status: filter }).toString() : &#x27;&#x27;
+   const list = useAdminList&lt;AdminOrder&gt;(&#x27;/orders&#x27;, filters, recent ? 3 : 20)
+   const [detail, setDetail] = useState&lt;AdminOrder&gt;()
++  const [refunding, setRefunding] = useState(false)
++  const [error, setError] = useState(&#x27;&#x27;)
++  const [feedback, setFeedback] = useState(&#x27;&#x27;)
+   const dialog = useRef&lt;HTMLDialogElement&gt;(null)
+ 
+   useLayoutEffect(() =&gt; {
+-    if (detail) dialog.current?.showModal()
++    if (detail &amp;&amp; !dialog.current?.open) dialog.current?.showModal()
+   }, [detail])
+ 
++  function openOrder(order: AdminOrder) {
++    setRefunding(false)
++    setError(&#x27;&#x27;)
++    setFeedback(&#x27;&#x27;)
++    setDetail(order)
++  }
++
++  async function change(action: &#x27;cancel&#x27; | &#x27;refund&#x27;, reason?: string) {
++    if (!detail || busy) return
++    setError(&#x27;&#x27;)
++    setFeedback(&#x27;&#x27;)
++    setBusy(true)
++    try {
++      const result = await api(`/orders/${detail.id}/${action}`, {
++        method: &#x27;POST&#x27;,
++        ...(action === &#x27;refund&#x27; ? { json: { reason } } : {}),
++      })
++      setDetail(payload&lt;AdminOrder&gt;(result))
++      setRefunding(false)
++      setFeedback(action === &#x27;refund&#x27; ? &#x27;Pedido reembolsado.&#x27; : &#x27;Pedido cancelado.&#x27;)
++      list.reload()
++      onChange?.()
++    } catch (cause) {
++      setError(adminError(cause, &#x27;Não foi possível atualizar o pedido.&#x27;))
++    } finally {
++      setBusy(false)
++    }
++  }
++
++  function refund(event: FormEvent&lt;HTMLFormElement&gt;) {
++    event.preventDefault()
++    const reason = String(new FormData(event.currentTarget).get(&#x27;reason&#x27;) ?? &#x27;&#x27;).trim()
++    if (!reason) {
++      setError(&#x27;Informe o motivo do reembolso.&#x27;)
++      return
++    }
++    void change(&#x27;refund&#x27;, reason)
++  }
++
+   return (
+     &lt;div className=&quot;grid gap-4&quot;&gt;
+       {!recent &amp;&amp; (
+@@ -58,17 +106,18 @@ export function AdminOrders({ recent, showPending }: { recent?: () =&gt; void; show
+           ]} rows={list.rows.map((order) =&gt; ({
+             id: order.id,
+             cells: [
+-              &lt;button className={styles.textAction} type=&quot;button&quot; onClick={() =&gt; setDetail(order)}&gt;{order.orderNumber}&lt;/button&gt;,
++              &lt;button className={styles.textAction} type=&quot;button&quot; onClick={() =&gt; openOrder(order)}&gt;{order.orderNumber}&lt;/button&gt;,
+               `#${order.userId}`, orderDate(order), orderTotal(order), &lt;Status value={orderStatuses[order.status] ?? order.status} /&gt;,
+             ],
+           }))} empty=&quot;Nenhum pedido encontrado.&quot; /&gt;
+         )}
+       &lt;/section&gt;
+       {!recent &amp;&amp; &lt;AdminPagination {...list} label=&quot;Paginação de pedidos&quot; /&gt;}
+-      &lt;dialog ref={dialog} className={styles.dialog} aria-labelledby=&quot;admin-order-detail&quot; onClose={() =&gt; setDetail(undefined)}&gt;
++      &lt;dialog ref={dialog} className={styles.dialog} aria-labelledby=&quot;admin-order-detail&quot;
++        onCancel={(event) =&gt; { if (busy) event.preventDefault() }} onClose={() =&gt; setDetail(undefined)}&gt;
+         &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
+           &lt;h2 id=&quot;admin-order-detail&quot; className={styles.sectionTitle}&gt;{detail?.orderNumber}&lt;/h2&gt;
+-          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; onClick={() =&gt; dialog.current?.close()}&gt;Fechar&lt;/Button&gt;
++          &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; onClick={() =&gt; dialog.current?.close()} disabled={busy}&gt;Fechar&lt;/Button&gt;
+         &lt;/div&gt;
+         {detail &amp;&amp; (
+           &lt;&gt;
+@@ -78,13 +127,38 @@ export function AdminOrders({ recent, showPending }: { recent?: () =&gt; void; show
+               &lt;div&gt;&lt;dt&gt;Status&lt;/dt&gt;&lt;dd&gt;{orderStatuses[detail.status] ?? detail.status}&lt;/dd&gt;&lt;/div&gt;
+               &lt;div&gt;&lt;dt&gt;Total&lt;/dt&gt;&lt;dd&gt;{orderTotal(detail)}&lt;/dd&gt;&lt;/div&gt;
+               &lt;div&gt;&lt;dt&gt;Pagamento&lt;/dt&gt;&lt;dd&gt;{detail.paymentMethod === &#x27;pix&#x27; ? &#x27;Pix&#x27; : &#x27;Cartão&#x27;}&lt;/dd&gt;&lt;/div&gt;
+-              {detail.refundReason &amp;&amp; &lt;div&gt;&lt;dt&gt;Motivo do estorno&lt;/dt&gt;&lt;dd className=&quot;break-all&quot;&gt;{detail.refundReason}&lt;/dd&gt;&lt;/div&gt;}
++              {detail.refundReason &amp;&amp; &lt;div&gt;&lt;dt&gt;Motivo do reembolso&lt;/dt&gt;&lt;dd className=&quot;break-words&quot;&gt;{detail.refundReason}&lt;/dd&gt;&lt;/div&gt;}
+             &lt;/dl&gt;
+             {detail.payments.length &gt; 1 &amp;&amp; &lt;p className=&quot;my-2 text-sm&quot;&gt;Parcelas: {detail.payments.map(money).join(&#x27; + &#x27;)}&lt;/p&gt;}
+             &lt;h3 className={`${styles.sectionTitle} mt-3`}&gt;Livros do pedido&lt;/h3&gt;
+             &lt;ul className=&quot;mt-2 grid gap-1 text-sm&quot;&gt;
+               {detail.items.map(({ bookId, unitPrice }) =&gt; &lt;li key={bookId}&gt;Livro #{bookId} · {money(Math.round(unitPrice * 100))}&lt;/li&gt;)}
+             &lt;/ul&gt;
++            {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;mt-3 text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
++            {feedback &amp;&amp; &lt;p role=&quot;status&quot; className=&quot;mt-3 text-sm text-muted-foreground&quot;&gt;{feedback}&lt;/p&gt;}
++            {detail.status === &#x27;pending&#x27; &amp;&amp; (
++              &lt;Button type=&quot;button&quot; variant=&quot;destructive&quot; className=&quot;mt-4&quot; disabled={busy} onClick={() =&gt; {
++                if (window.confirm(`Cancelar o pedido ${detail.orderNumber}?`)) void change(&#x27;cancel&#x27;)
++              }}&gt;Cancelar pedido&lt;/Button&gt;
++            )}
++            {detail.status === &#x27;paid&#x27; &amp;&amp; !refunding &amp;&amp; (
++              &lt;Button type=&quot;button&quot; variant=&quot;outline&quot; className=&quot;mt-4&quot; disabled={busy} onClick={() =&gt; setRefunding(true)}&gt;
++                Reembolsar pedido
++              &lt;/Button&gt;
++            )}
++            {detail.status === &#x27;paid&#x27; &amp;&amp; refunding &amp;&amp; (
++              &lt;form className=&quot;mt-4 grid gap-3 border-t border-border pt-4&quot; onSubmit={refund}&gt;
++                &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;O reembolso revoga as licenças concedidas por este pedido.&lt;/p&gt;
++                &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++                  Motivo do reembolso
++                  &lt;textarea name=&quot;reason&quot; autoFocus required rows={3} maxLength={2000} disabled={busy} /&gt;
++                &lt;/label&gt;
++                &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++                  &lt;Button type=&quot;submit&quot; variant=&quot;destructive&quot; disabled={busy}&gt;{busy ? &#x27;Reembolsando…&#x27; : &#x27;Confirmar reembolso&#x27;}&lt;/Button&gt;
++                  &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; disabled={busy} onClick={() =&gt; { setRefunding(false); setError(&#x27;&#x27;) }}&gt;Voltar&lt;/Button&gt;
++                &lt;/div&gt;
++              &lt;/form&gt;
++            )}
+           &lt;/&gt;
+         )}
+       &lt;/dialog&gt;
+@@ -92,8 +166,8 @@ export function AdminOrders({ recent, showPending }: { recent?: () =&gt; void; show
+   )
+ }
+ 
+-export function AdminReviews({ busy, setBusy }: { busy: boolean; setBusy: (value: boolean) =&gt; void }) {
+-  const [filter, setFilter] = useState(&#x27;&#x27;)
++export function AdminReviews({ busy, setBusy, showHidden }: MutationProps &amp; { showHidden?: boolean }) {
++  const [filter, setFilter] = useState(showHidden ? &#x27;hidden&#x27; : &#x27;&#x27;)
+   const filters = filter ? new URLSearchParams({ moderationStatus: filter }).toString() : &#x27;&#x27;
+   const list = useAdminList&lt;AdminReview&gt;(&#x27;/reviews&#x27;, filters)
+   const [editing, setEditing] = useState&lt;AdminReview&gt;()
+diff --git a/apps/web/src/components/admin/admin-directory.tsx b/apps/web/src/components/admin/admin-directory.tsx
+index 11baec0..4d2d1fa 100644
+--- a/apps/web/src/components/admin/admin-directory.tsx
++++ b/apps/web/src/components/admin/admin-directory.tsx
+@@ -2,9 +2,10 @@
+ 
+ import { useEffect, useRef, useState, type FormEvent } from &#x27;react&#x27;
+ import { Pencil, Plus, Search } from &#x27;lucide-react&#x27;
+-import { api, ApiError } from &#x27;@/lib/api-client&#x27;
++import { api, ApiError, assetUrl, payload } from &#x27;@/lib/api-client&#x27;
+ import { Button } from &#x27;@/components/ui/button&#x27;
+ import { Input } from &#x27;@/components/ui/input&#x27;
++import { AdminPicker, type SelectedRecord } from &#x27;./admin-picker&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
+ type DirectoryKind = &#x27;autores&#x27; | &#x27;categorias&#x27;
+@@ -14,9 +15,11 @@ type Entry = {
+   bio?: string | null
+   nationality?: string | null
+   birthDate?: string | null
++  photoUrl?: string | null
+   description?: string | null
+   slug?: string
+   displayOrder?: number
++  parentId?: number | null
+ }
+ type Page = { data: Entry[]; metadata: { lastPage: number } }
+ 
+@@ -40,12 +43,14 @@ export function AdminDirectory({ kind, busy, setBusy }: {
+   const [listError, setListError] = useState(&#x27;&#x27;)
+   const [revision, setRevision] = useState(0)
+   const [editing, setEditing] = useState&lt;Entry | null&gt;(null)
++  const [parent, setParent] = useState&lt;SelectedRecord | null&gt;(null)
+   const [confirmingRemoval, setConfirmingRemoval] = useState(false)
+   const [feedback, setFeedback] = useState(&#x27;&#x27;)
+   const [error, setError] = useState(&#x27;&#x27;)
+   const createButton = useRef&lt;HTMLButtonElement&gt;(null)
+   const removeButton = useRef&lt;HTMLButtonElement&gt;(null)
+   const focusReturn = useRef&lt;HTMLButtonElement&gt;(null)
++  const photoInput = useRef&lt;HTMLInputElement&gt;(null)
+ 
+   useEffect(() =&gt; {
+     if (editing || busy || !focusReturn.current) return
+@@ -88,11 +93,29 @@ export function AdminDirectory({ kind, busy, setBusy }: {
+     }
+   }, [labels.endpoint, page, query, revision])
+ 
++  const currentParentId = editing?.parentId
++  useEffect(() =&gt; {
++    if (!currentParentId) return
++    const controller = new AbortController()
++    api(`/categories/${currentParentId}`, { signal: controller.signal })
++      .then((result) =&gt; {
++        if (controller.signal.aborted) return
++        const category = payload&lt;Entry&gt;(result)
++        setParent((choice) =&gt; choice?.id === currentParentId ? { id: category.id, label: category.name } : choice)
++      })
++      .catch(() =&gt; {})
++    return () =&gt; controller.abort()
++  }, [currentParentId])
++
+   function open(entry: Entry, trigger: HTMLButtonElement) {
+     setError(&#x27;&#x27;)
+     setFeedback(&#x27;&#x27;)
+     setConfirmingRemoval(false)
+     focusReturn.current = trigger
++    setParent(entry.parentId ? {
++      id: entry.parentId,
++      label: entries.find(({ id }) =&gt; id === entry.parentId)?.name ?? `Categoria #${entry.parentId}`,
++    } : null)
+     setEditing(entry)
+   }
+ 
+@@ -123,7 +146,7 @@ export function AdminDirectory({ kind, busy, setBusy }: {
+     const slug = field(&#x27;slug&#x27;)
+     const values = isAuthors
+       ? { name, bio: notes, nationality: field(&#x27;nationality&#x27;) || null, birthDate: field(&#x27;birthDate&#x27;) || null }
+-      : { name, description: notes, displayOrder: Number(field(&#x27;displayOrder&#x27;)), ...(slug &amp;&amp; { slug }) }
++      : { name, description: notes, displayOrder: Number(field(&#x27;displayOrder&#x27;)), parentId: parent?.id ?? null, ...(slug &amp;&amp; { slug }) }
+     const editingExisting = editing.id &gt; 0
+     const json = editingExisting
+       ? Object.fromEntries(
+@@ -153,6 +176,37 @@ export function AdminDirectory({ kind, busy, setBusy }: {
+     }
+   }
+ 
++  async function savePhoto(remove: boolean) {
++    if (!editing?.id || busy) return
++    const file = photoInput.current?.files?.[0]
++    setError(&#x27;&#x27;)
++    setFeedback(&#x27;&#x27;)
++    if (!remove &amp;&amp; (!file || file.size &gt; 2 * 1024 * 1024)) {
++      setError(&#x27;Selecione uma foto de até 2 MB.&#x27;)
++      return
++    }
++    setBusy(true)
++    try {
++      const endpoint = `/authors/${editing.id}/photo`
++      if (remove) {
++        await api(endpoint, { method: &#x27;DELETE&#x27; })
++        setEditing({ ...editing, photoUrl: null })
++      } else if (file) {
++        const body = new FormData()
++        body.set(&#x27;photo&#x27;, file)
++        const author = payload&lt;Entry&gt;(await api(endpoint, { method: &#x27;POST&#x27;, body }))
++        setEditing({ ...editing, photoUrl: author.photoUrl })
++        if (photoInput.current) photoInput.current.value = &#x27;&#x27;
++      }
++      setFeedback(remove ? &#x27;Foto removida.&#x27; : &#x27;Foto atualizada.&#x27;)
++      refresh()
++    } catch (cause) {
++      setError(cause instanceof Error ? cause.message : &#x27;Não foi possível atualizar a foto.&#x27;)
++    } finally {
++      setBusy(false)
++    }
++  }
++
+   async function remove() {
+     if (!editing?.id || !confirmingRemoval || busy) return
+     setBusy(true)
+@@ -240,6 +294,33 @@ export function AdminDirectory({ kind, busy, setBusy }: {
+                 &lt;/&gt;
+               )}
+             &lt;/div&gt;
++            {!isAuthors &amp;&amp; (
++              &lt;div className=&quot;grid max-w-sm gap-1&quot;&gt;
++                &lt;span className=&quot;text-sm&quot;&gt;Categoria pai&lt;/span&gt;
++                &lt;AdminPicker&lt;Entry&gt; label=&quot;Selecionar categoria pai&quot; endpoint=&quot;/categories&quot; fixedFilters=&quot;rootOnly=true&quot;
++                  value={parent} onChange={setParent} displayName={(entry) =&gt; entry.name}
++                  excludeId={editing.id} disabled={busy || confirmingRemoval} /&gt;
++              &lt;/div&gt;
++            )}
++            {isAuthors &amp;&amp; editing.id &gt; 0 &amp;&amp; (
++              &lt;div className=&quot;grid min-w-0 gap-2 border-t border-border pt-4&quot;&gt;
++                {assetUrl(editing.photoUrl) &amp;&amp; (
++                  &lt;img src={assetUrl(editing.photoUrl)} width=&quot;64&quot; height=&quot;64&quot; className=&quot;size-16 rounded-full object-cover&quot; alt={`Foto de ${editing.name}`} /&gt;
++                )}
++                &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++                  Foto do autor
++                  &lt;Input ref={photoInput} type=&quot;file&quot; accept=&quot;image/jpeg,image/png,image/webp&quot; /&gt;
++                &lt;/label&gt;
++                &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++                  &lt;Button type=&quot;button&quot; variant=&quot;outline&quot; size=&quot;sm&quot; onClick={() =&gt; void savePhoto(false)}&gt;Enviar foto&lt;/Button&gt;
++                  {editing.photoUrl &amp;&amp; (
++                    &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; onClick={() =&gt; {
++                      if (window.confirm(`Remover a foto de ${editing.name}?`)) void savePhoto(true)
++                    }}&gt;Remover foto&lt;/Button&gt;
++                  )}
++                &lt;/div&gt;
++              &lt;/div&gt;
++            )}
+           &lt;/fieldset&gt;
+           {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
+           {confirmingRemoval ? (
+diff --git a/apps/web/src/components/admin/admin-list.tsx b/apps/web/src/components/admin/admin-list.tsx
+index 1359a12..5066499 100644
+--- a/apps/web/src/components/admin/admin-list.tsx
++++ b/apps/web/src/components/admin/admin-list.tsx
+@@ -1,5 +1,5 @@
+ import { useEffect, useState } from &#x27;react&#x27;
+-import { api, ApiError } from &#x27;@/lib/api-client&#x27;
++import { api, ApiError, payload } from &#x27;@/lib/api-client&#x27;
+ import { Button } from &#x27;@/components/ui/button&#x27;
+ 
+ type ListResult&lt;T&gt; = {
+@@ -60,6 +60,31 @@ export function adminError(cause: unknown, fallback: string) {
+   return cause instanceof Error ? cause.message : fallback
+ }
+ 
++export function useAdminData&lt;T&gt;(url: string) {
++  const [revision, setRevision] = useState(0)
++  const [result, setResult] = useState&lt;{ key: string; data?: T; error: string }&gt;()
++  const key = `${url}:${revision}`
++  useEffect(() =&gt; {
++    const controller = new AbortController()
++    api(url, { signal: controller.signal })
++      .then((body) =&gt; {
++        if (!controller.signal.aborted) setResult({ key, data: payload&lt;T&gt;(body), error: &#x27;&#x27; })
++      })
++      .catch((cause) =&gt; {
++        if (!controller.signal.aborted)
++          setResult({ key, error: adminError(cause, &#x27;Não foi possível carregar os dados.&#x27;) })
++      })
++    return () =&gt; controller.abort()
++  }, [key, url])
++  const current = result?.key === key ? result : undefined
++  return {
++    data: current?.data,
++    loading: !current,
++    error: current?.error ?? &#x27;&#x27;,
++    reload: () =&gt; setRevision((previous) =&gt; previous + 1),
++  }
++}
++
+ export function AdminListFeedback({ loading, error, reload }: {
+   loading: boolean
+   error: string
+diff --git a/apps/web/src/components/admin/admin-overview.tsx b/apps/web/src/components/admin/admin-overview.tsx
+index f78e928..cbd1ce7 100644
+--- a/apps/web/src/components/admin/admin-overview.tsx
++++ b/apps/web/src/components/admin/admin-overview.tsx
+@@ -1,28 +1,28 @@
+ import { useId, useState } from &#x27;react&#x27;
+-import { BookOpen, CalendarDays, ChevronRight, ShoppingBag, Wallet } from &#x27;lucide-react&#x27;
++import { CalendarDays, ChevronRight, ReceiptText, ShoppingBag, Wallet } from &#x27;lucide-react&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+-import { demoPublishedBooks, salesPeriods, salesTotal } from &#x27;./demo-admin&#x27;
++import { AdminOrders } from &#x27;./admin-activity&#x27;
++import { AdminListFeedback, useAdminData } from &#x27;./admin-list&#x27;
++import { salesRange, type Sales } from &#x27;./admin-reports&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
++const shortDay = new Intl.DateTimeFormat(&#x27;pt-BR&#x27;, { month: &#x27;2-digit&#x27;, day: &#x27;2-digit&#x27;, timeZone: &#x27;UTC&#x27; })
++const amountLabel = new Intl.NumberFormat(&#x27;pt-BR&#x27;, { maximumFractionDigits: 2 })
++
+ export function AdminOverview({
+-  openDrafts, openPending, openReviews, recentOrders,
++  openDrafts, openPending, openReviews, openOrders, busy, setBusy,
+ }: {
+   openDrafts: () =&gt; void
+   openPending: () =&gt; void
+   openReviews: () =&gt; void
+-  recentOrders: React.ReactNode
++  openOrders: () =&gt; void
++  busy: boolean
++  setBusy: (value: boolean) =&gt; void
+ }) {
+-  const [period, setPeriod] = useState&lt;keyof typeof salesPeriods&gt;(&#x27;week&#x27;)
+-  const fill = useId()
+-  const data = salesPeriods[period]
+-  const total = salesTotal(data.values)
+-  const height = 120
+-  const width = 340
+-  const points = data.values.map((value, index) =&gt; [
+-    (width * index) / (data.values.length - 1),
+-    height * (1 - value / 100 / data.top),
+-  ])
+-  const line = &#x27;M &#x27; + points.map(([x, y]) =&gt; `${x} ${y}`).join(&#x27; L &#x27;)
++  const [period, setPeriod] = useState(7)
++  const filters = new URLSearchParams(salesRange(period))
++  const sales = useAdminData&lt;Sales&gt;(`/reports/sales?${filters}`)
++  const { data } = sales
+   const followUp = [
+     { title: &#x27;Livros em rascunho&#x27;, open: openDrafts },
+     { title: &#x27;Pedidos pendentes&#x27;, open: openPending },
+@@ -35,41 +35,29 @@ export function AdminOverview({
+         &lt;h1&gt;Visão geral&lt;/h1&gt;
+         &lt;label className={styles.select}&gt;
+           &lt;CalendarDays size={16} aria-hidden /&gt;
+-          &lt;select aria-label=&quot;Período dos indicadores&quot; value={period} onChange={(event) =&gt; setPeriod(event.target.value === &#x27;month&#x27; ? &#x27;month&#x27; : &#x27;week&#x27;)}&gt;
+-            {Object.entries(salesPeriods).map(([key, value]) =&gt; &lt;option key={key} value={key}&gt;{value.name}&lt;/option&gt;)}
++          &lt;select aria-label=&quot;Período dos indicadores&quot; value={period} onChange={(event) =&gt; setPeriod(Number(event.target.value))}&gt;
++            &lt;option value={7}&gt;Últimos 7 dias&lt;/option&gt;
++            &lt;option value={30}&gt;Últimos 30 dias&lt;/option&gt;
+           &lt;/select&gt;
+         &lt;/label&gt;
+       &lt;/div&gt;
+-      &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Indicadores de demonstração&lt;/p&gt;
+-      &lt;dl className={styles.metrics} aria-live=&quot;polite&quot;&gt;
+-        &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;Wallet size={16} aria-hidden /&gt;Vendas simuladas&lt;/dt&gt;&lt;dd&gt;{money(total)}&lt;/dd&gt;&lt;/div&gt;
+-        &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;ShoppingBag size={16} aria-hidden /&gt;Pedidos pagos&lt;/dt&gt;&lt;dd&gt;{data.paid}&lt;/dd&gt;&lt;/div&gt;
+-        &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;BookOpen size={16} aria-hidden /&gt;Livros publicados&lt;/dt&gt;&lt;dd&gt;{demoPublishedBooks}&lt;/dd&gt;&lt;/div&gt;
+-      &lt;/dl&gt;
++      {data &amp;&amp; (
++        &lt;dl className={styles.metrics} aria-live=&quot;polite&quot;&gt;
++          &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;Wallet size={16} aria-hidden /&gt;Receita líquida&lt;/dt&gt;&lt;dd&gt;{money(data.grossCents - data.refundCents)}&lt;/dd&gt;&lt;/div&gt;
++          &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;ShoppingBag size={16} aria-hidden /&gt;Pedidos pagos&lt;/dt&gt;&lt;dd&gt;{data.paidCount}&lt;/dd&gt;&lt;/div&gt;
++          &lt;div className={styles.panel}&gt;&lt;dt&gt;&lt;ReceiptText size={16} aria-hidden /&gt;Ticket médio bruto&lt;/dt&gt;&lt;dd&gt;{money(data.averageTicketCents)}&lt;/dd&gt;&lt;/div&gt;
++        &lt;/dl&gt;
++      )}
+       &lt;div className={styles.overviewGrid}&gt;
+         &lt;section className={`${styles.panel} p-4 sm:p-5`} aria-label=&quot;Vendas no período&quot;&gt;
+           &lt;div className=&quot;flex flex-wrap items-baseline justify-between gap-2&quot;&gt;
+             &lt;h2 className={styles.sectionTitle}&gt;Vendas no período&lt;/h2&gt;
+-            &lt;span className=&quot;text-xs text-muted-foreground&quot;&gt;{data.unit}&lt;/span&gt;
+-          &lt;/div&gt;
+-          &lt;div className={styles.chart}&gt;
+-            &lt;div className={styles.scale} aria-hidden&gt;
+-              &lt;span&gt;{data.top.toLocaleString(&#x27;pt-BR&#x27;)}&lt;/span&gt;&lt;span&gt;{data.top / 2}&lt;/span&gt;&lt;span&gt;0&lt;/span&gt;
+-            &lt;/div&gt;
+-            &lt;div className={styles.plot}&gt;
+-              &lt;svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio=&quot;none&quot; role=&quot;img&quot; aria-label={`${money(total)} em ${data.paid} pedidos pagos`}&gt;
+-                &lt;defs&gt;
+-                  &lt;linearGradient id={fill} x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;100%&quot;&gt;
+-                    &lt;stop offset=&quot;0%&quot; stopColor=&quot;currentColor&quot; stopOpacity=&quot;.3&quot; /&gt;
+-                    &lt;stop offset=&quot;100%&quot; stopColor=&quot;currentColor&quot; stopOpacity=&quot;.04&quot; /&gt;
+-                  &lt;/linearGradient&gt;
+-                &lt;/defs&gt;
+-                &lt;path d={`${line} L ${width} ${height} L 0 ${height} Z`} fill={`url(#${fill})`} /&gt;
+-                &lt;path d={line} fill=&quot;none&quot; stroke=&quot;currentColor&quot; strokeWidth=&quot;2&quot; vectorEffect=&quot;non-scaling-stroke&quot; /&gt;
+-              &lt;/svg&gt;
+-            &lt;/div&gt;
+-            &lt;div className={styles.dates} aria-hidden&gt;{data.dates.map((date) =&gt; &lt;span key={date}&gt;{date}&lt;/span&gt;)}&lt;/div&gt;
++            {data &amp;&amp; &lt;span className=&quot;text-xs text-muted-foreground&quot;&gt;Receita líquida em R$&lt;/span&gt;}
+           &lt;/div&gt;
++          &lt;div className=&quot;mt-2&quot;&gt;&lt;AdminListFeedback {...sales} /&gt;&lt;/div&gt;
++          {data &amp;&amp; (data.paidCount ? &lt;SalesChart data={data} period={period} /&gt; : (
++            &lt;p className=&quot;mt-3 text-sm text-muted-foreground&quot;&gt;Nenhum pedido pago no período.&lt;/p&gt;
++          ))}
+         &lt;/section&gt;
+         &lt;section className={`${styles.panel} p-4 sm:p-5`}&gt;
+           &lt;h2 className={styles.sectionTitle}&gt;Para acompanhar&lt;/h2&gt;
+@@ -85,7 +73,49 @@ export function AdminOverview({
+           &lt;/ul&gt;
+         &lt;/section&gt;
+       &lt;/div&gt;
+-      {recentOrders}
++      &lt;AdminOrders recent={openOrders} busy={busy} setBusy={setBusy} onChange={sales.reload} /&gt;
++    &lt;/div&gt;
++  )
++}
++
++function SalesChart({ data, period }: { data: Sales; period: number }) {
++  const fill = useId()
++  const amounts = new Map(data.days.map((day) =&gt; [day.day, day.grossCents - day.refundCents]))
++  const start = new Date(`${data.from}T00:00:00Z`)
++  const days = Array.from({ length: period }, (_, offset) =&gt; {
++    const date = new Date(start)
++    date.setUTCDate(date.getUTCDate() + offset)
++    return { label: shortDay.format(date), cents: amounts.get(date.toISOString().slice(0, 10)) ?? 0 }
++  })
++  const top = Math.max(100, ...days.map(({ cents }) =&gt; Math.ceil(cents / 100) * 100))
++  const width = 340
++  const height = 120
++  const line = &#x27;M &#x27; + days.map(({ cents }, index) =&gt; {
++    const x = width * index / (days.length - 1)
++    const y = height * (1 - cents / top)
++    return `${x} ${y}`
++  }).join(&#x27; L &#x27;)
++  const ticks = [days[0], days[Math.floor(period / 2)], days[days.length - 1]]
++  const orderCountLabel = data.paidCount === 1 ? &#x27;1 pedido pago&#x27; : `${data.paidCount} pedidos pagos`
++  return (
++    &lt;div className={styles.chart}&gt;
++      &lt;div className={styles.scale} aria-hidden&gt;
++        &lt;span&gt;{amountLabel.format(top / 100)}&lt;/span&gt;&lt;span&gt;{amountLabel.format(top / 200)}&lt;/span&gt;&lt;span&gt;0&lt;/span&gt;
++      &lt;/div&gt;
++      &lt;div className={styles.plot}&gt;
++        &lt;svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio=&quot;none&quot; role=&quot;img&quot;
++          aria-label={`${money(data.grossCents - data.refundCents)} em ${orderCountLabel}`}&gt;
++          &lt;defs&gt;
++            &lt;linearGradient id={fill} x1=&quot;0&quot; y1=&quot;0&quot; x2=&quot;0&quot; y2=&quot;100%&quot;&gt;
++              &lt;stop offset=&quot;0%&quot; stopColor=&quot;currentColor&quot; stopOpacity=&quot;.3&quot; /&gt;
++              &lt;stop offset=&quot;100%&quot; stopColor=&quot;currentColor&quot; stopOpacity=&quot;.04&quot; /&gt;
++            &lt;/linearGradient&gt;
++          &lt;/defs&gt;
++          &lt;path d={`${line} L ${width} ${height} L 0 ${height} Z`} fill={`url(#${fill})`} /&gt;
++          &lt;path d={line} fill=&quot;none&quot; stroke=&quot;currentColor&quot; strokeWidth=&quot;2&quot; vectorEffect=&quot;non-scaling-stroke&quot; /&gt;
++        &lt;/svg&gt;
++      &lt;/div&gt;
++      &lt;div className={styles.dates} aria-hidden&gt;{ticks.map(({ label }) =&gt; &lt;span key={label}&gt;{label}&lt;/span&gt;)}&lt;/div&gt;
+     &lt;/div&gt;
+   )
+ }
+diff --git a/apps/web/src/components/admin/admin-panel.tsx b/apps/web/src/components/admin/admin-panel.tsx
+index 36d3cac..eeea73c 100644
+--- a/apps/web/src/components/admin/admin-panel.tsx
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -1,14 +1,15 @@
+ &#x27;use client&#x27;
+ 
+ import { useEffect, useState } from &#x27;react&#x27;
+-import { ArrowUpRight, BarChart3, BookOpen, LayoutDashboard, LogOut, MessageSquare, PenLine, ShoppingBag, Tags, Users } from &#x27;lucide-react&#x27;
++import { ArrowUpRight, BarChart3, BookOpen, KeyRound, LayoutDashboard, LogOut, MessageSquare, PenLine, ShoppingBag, Tags, Users } from &#x27;lucide-react&#x27;
+ import { Button } from &#x27;@/components/ui/button&#x27;
+ import { adminAccess, type AdminSection } from &#x27;@/lib/admin-access&#x27;
+ import { api, ApiError } from &#x27;@/lib/api-client&#x27;
+ import type { StaffUser } from &#x27;@/lib/staff-session&#x27;
+ import { AdminDirectory } from &#x27;./admin-directory&#x27;
+ import { AdminOverview } from &#x27;./admin-overview&#x27;
+-import { AdminReports, AdminUsers } from &#x27;./admin-records&#x27;
++import { AdminLicenses, AdminUsers } from &#x27;./admin-people&#x27;
++import { AdminReports } from &#x27;./admin-reports&#x27;
+ import { AdminBooks } from &#x27;./admin-books&#x27;
+ import { AdminOrders, AdminReviews } from &#x27;./admin-activity&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+@@ -19,6 +20,7 @@ const navigation = {
+   autores: { name: &#x27;Autores&#x27;, icon: PenLine },
+   categorias: { name: &#x27;Categorias&#x27;, icon: Tags },
+   pedidos: { name: &#x27;Pedidos&#x27;, icon: ShoppingBag },
++  licencas: { name: &#x27;Licenças&#x27;, icon: KeyRound },
+   usuarios: { name: &#x27;Usuários&#x27;, icon: Users },
+   avaliacoes: { name: &#x27;Avaliações&#x27;, icon: MessageSquare },
+   relatorios: { name: &#x27;Relatórios&#x27;, icon: BarChart3 },
+@@ -33,7 +35,6 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   const [working, setWorking] = useState(false)
+   const [signingOut, setSigningOut] = useState(false)
+   const [error, setError] = useState(&#x27;&#x27;)
+-  const demo = section === &#x27;usuarios&#x27; || section === &#x27;relatorios&#x27;
+   const busy = working || signingOut
+   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) =&gt; part[0]).join(&#x27;&#x27;).toUpperCase()
+ 
+@@ -76,20 +77,22 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+     switch (section) {
+       case &#x27;visao-geral&#x27;:
+         return &lt;AdminOverview openDrafts={() =&gt; open(&#x27;livros&#x27;, true)} openPending={() =&gt; open(&#x27;pedidos&#x27;, true)}
+-          openReviews={() =&gt; open(&#x27;avaliacoes&#x27;)} recentOrders={&lt;AdminOrders recent={() =&gt; open(&#x27;pedidos&#x27;)} /&gt;} /&gt;
++          openReviews={() =&gt; open(&#x27;avaliacoes&#x27;)} openOrders={() =&gt; open(&#x27;pedidos&#x27;)} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;livros&#x27;:
+         return &lt;AdminBooks key={String(shortcut)} showDrafts={shortcut} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;autores&#x27;:
+       case &#x27;categorias&#x27;:
+         return &lt;AdminDirectory key={section} kind={section} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;pedidos&#x27;:
+-        return &lt;AdminOrders key={String(shortcut)} showPending={shortcut} /&gt;
++        return &lt;AdminOrders key={String(shortcut)} showPending={shortcut} busy={busy} setBusy={setWorking} /&gt;
++      case &#x27;licencas&#x27;:
++        return &lt;AdminLicenses mayGrant={user.role === &#x27;admin&#x27;} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;usuarios&#x27;:
+-        return &lt;AdminUsers /&gt;
++        return &lt;AdminUsers currentUserId={user.id} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;avaliacoes&#x27;:
+-        return &lt;AdminReviews busy={busy} setBusy={setWorking} /&gt;
++        return &lt;AdminReviews key={String(shortcut)} showHidden={shortcut} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;relatorios&#x27;:
+-        return &lt;AdminReports /&gt;
++        return &lt;AdminReports openHidden={() =&gt; open(&#x27;avaliacoes&#x27;, true)} /&gt;
+     }
+   }
+ 
+@@ -121,12 +124,11 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+       &lt;/aside&gt;
+       &lt;main id=&quot;main&quot; className={styles.main}&gt;
+         &lt;div className={styles.toolbar}&gt;
+-          &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;{demo ? &#x27;Modo demonstração&#x27; : &#x27;Administração da loja&#x27;}&lt;/span&gt;
++          &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;Administração da loja&lt;/span&gt;
+           &lt;a className={styles.textAction} href=&quot;/&quot;&gt;Ver loja &lt;ArrowUpRight size={15} aria-hidden /&gt;&lt;/a&gt;
+         &lt;/div&gt;
+         {section !== &#x27;visao-geral&#x27; &amp;&amp; &lt;div className={styles.pageHeading}&gt;&lt;h1&gt;{navigation[section].name}&lt;/h1&gt;&lt;/div&gt;}
+         {content()}
+-        {demo &amp;&amp; &lt;p className={styles.note}&gt;Dados fictícios para demonstração.&lt;/p&gt;}
+       &lt;/main&gt;
+     &lt;/div&gt;
+   )
+diff --git a/apps/web/src/components/admin/admin-records.tsx b/apps/web/src/components/admin/admin-records.tsx
+index 8d83fef..e78eaa4 100644
+--- a/apps/web/src/components/admin/admin-records.tsx
++++ b/apps/web/src/components/admin/admin-records.tsx
+@@ -1,6 +1,4 @@
+ import type { ReactNode } from &#x27;react&#x27;
+-import { money } from &#x27;@/lib/utils&#x27;
+-import { demoUsers, salesPeriods, salesTotal } from &#x27;./demo-admin&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
+ type Column = { label: string; optional?: boolean; numeric?: boolean; hidden?: boolean }
+@@ -44,9 +42,9 @@ export function RecordsTable({ label, columns, rows, empty }: {
+ }
+ 
+ const statusTones: Record&lt;string, string&gt; = {
+-  Pago: styles.success, Publicado: styles.success, Ativo: styles.success, Visível: styles.success,
++  Pago: styles.success, Publicado: styles.success, Ativo: styles.success, Ativa: styles.success, Visível: styles.success,
+   Pendente: styles.pending, Rascunho: styles.pending,
+-  Inativo: styles.inactive, Estornado: styles.inactive, Oculta: styles.inactive,
++  Inativo: styles.inactive, Reembolsado: styles.inactive, Revogada: styles.inactive, Oculta: styles.inactive,
+   Indisponível: styles.inactive, Recusado: styles.inactive, Cancelado: styles.inactive,
+ }
+ 
+@@ -54,20 +52,3 @@ export function Status({ value }: { value: string }) {
+   return &lt;span className={`${styles.status} ${statusTones[value] ?? &#x27;&#x27;}`}&gt;{value}&lt;/span&gt;
+ }
+ 
+-export function AdminUsers() {
+-  return (
+-    &lt;div className={styles.panel}&gt;
+-      &lt;RecordsTable label=&quot;Usuários&quot; columns={[{ label: &#x27;Nome&#x27; }, { label: &#x27;E-mail&#x27;, optional: true }, { label: &#x27;Função&#x27; }, { label: &#x27;Status&#x27; }]}
+-        rows={demoUsers.map((user) =&gt; ({ id: user.email, cells: [user.name, user.email, user.role, &lt;Status value={user.status} /&gt;] }))} /&gt;
+-    &lt;/div&gt;
+-  )
+-}
+-
+-export function AdminReports() {
+-  return (
+-    &lt;div className={styles.panel}&gt;
+-      &lt;RecordsTable label=&quot;Relatório de vendas simuladas&quot; columns={[{ label: &#x27;Período&#x27; }, { label: &#x27;Pedidos pagos&#x27;, numeric: true }, { label: &#x27;Vendas simuladas&#x27;, numeric: true }]}
+-        rows={Object.values(salesPeriods).map((period) =&gt; ({ id: period.name, cells: [period.name, period.paid, money(salesTotal(period.values))] }))} /&gt;
+-    &lt;/div&gt;
+-  )
+-}
+diff --git a/apps/web/src/components/admin/demo-admin.ts b/apps/web/src/components/admin/demo-admin.ts
+deleted file mode 100644
+index dbacedb..0000000
+--- a/apps/web/src/components/admin/demo-admin.ts
++++ /dev/null
+@@ -1,23 +0,0 @@
+-export const demoPublishedBooks = 10
+-
+-export const demoUsers = [
+-  { name: &#x27;Clara Alves&#x27;, email: &#x27;clara@example.test&#x27;, role: &#x27;Leitora&#x27;, status: &#x27;Ativo&#x27; },
+-  { name: &#x27;Rafael Lima&#x27;, email: &#x27;rafael@example.test&#x27;, role: &#x27;Leitor&#x27;, status: &#x27;Ativo&#x27; },
+-  { name: &#x27;Beatriz Nunes&#x27;, email: &#x27;beatriz@example.test&#x27;, role: &#x27;Leitora&#x27;, status: &#x27;Ativo&#x27; },
+-  { name: &#x27;Lucas Costa&#x27;, email: &#x27;lucas@example.test&#x27;, role: &#x27;Leitor&#x27;, status: &#x27;Inativo&#x27; },
+-]
+-
+-export const salesPeriods = {
+-  week: {
+-    name: &#x27;Últimos 7 dias&#x27;, dates: [&#x27;13&#x27;, &#x27;15&#x27;, &#x27;17&#x27;, &#x27;19 nov.&#x27;], unit: &#x27;R$ por dia&#x27;,
+-    values: [6280, 9670, 7630, 14560, 11440, 19410, 15270], top: 240, paid: 19,
+-  },
+-  month: {
+-    name: &#x27;Últimos 30 dias&#x27;, dates: [&#x27;22 out.&#x27;, &#x27;29 out.&#x27;, &#x27;5 nov.&#x27;, &#x27;12 nov.&#x27;, &#x27;19 nov.&#x27;], unit: &#x27;R$ por semana&#x27;,
+-    values: [28850, 53740, 41280, 62160, 84260], top: 1000, paid: 61,
+-  },
+-}
+-
+-export function salesTotal(values: number[]) {
+-  return values.reduce((amount, value) =&gt; amount + value, 0)
+-}
+diff --git a/apps/web/src/lib/admin-access.ts b/apps/web/src/lib/admin-access.ts
+index 244e7f9..db5d47d 100644
+--- a/apps/web/src/lib/admin-access.ts
++++ b/apps/web/src/lib/admin-access.ts
+@@ -1,7 +1,7 @@
+ export const adminAccess = {
+-  admin: [&#x27;visao-geral&#x27;, &#x27;livros&#x27;, &#x27;autores&#x27;, &#x27;categorias&#x27;, &#x27;pedidos&#x27;, &#x27;usuarios&#x27;, &#x27;avaliacoes&#x27;, &#x27;relatorios&#x27;],
++  admin: [&#x27;visao-geral&#x27;, &#x27;livros&#x27;, &#x27;autores&#x27;, &#x27;categorias&#x27;, &#x27;pedidos&#x27;, &#x27;licencas&#x27;, &#x27;usuarios&#x27;, &#x27;avaliacoes&#x27;, &#x27;relatorios&#x27;],
+   editor: [&#x27;livros&#x27;, &#x27;autores&#x27;, &#x27;categorias&#x27;],
+-  support: [&#x27;pedidos&#x27;, &#x27;avaliacoes&#x27;],
++  support: [&#x27;pedidos&#x27;, &#x27;licencas&#x27;, &#x27;avaliacoes&#x27;],
+ } as const
+ 
+ export type StaffRole = keyof typeof adminAccess
+diff --git a/apps/web/src/lib/staff-session.ts b/apps/web/src/lib/staff-session.ts
+index 9e27e48..fec9826 100644
+--- a/apps/web/src/lib/staff-session.ts
++++ b/apps/web/src/lib/staff-session.ts
+@@ -2,7 +2,7 @@ import { cookies } from &#x27;next/headers&#x27;
+ import { isStaffRole, type StaffRole } from &#x27;./admin-access&#x27;
+ import { accessCookie, backendUrl } from &#x27;./backend&#x27;
+ 
+-export type StaffUser = { name: string; role: StaffRole }
++export type StaffUser = { id: number; name: string; role: StaffRole }
+ type Session =
+   | { status: &#x27;staff&#x27;; user: StaffUser }
+   | { status: &#x27;signed-out&#x27; | &#x27;forbidden&#x27; | &#x27;unavailable&#x27; }
+@@ -24,12 +24,12 @@ export async function staffSession(): Promise&lt;Session&gt; {
+ 
+     const raw = await response.json()
+     const profile = raw?.data ?? raw
+-    if (typeof profile?.role !== &#x27;string&#x27;) return { status: &#x27;unavailable&#x27; }
++    if (typeof profile?.role !== &#x27;string&#x27; || !Number.isSafeInteger(profile.id)) return { status: &#x27;unavailable&#x27; }
+     if (!isStaffRole(profile.role) || profile.isActive === false) return { status: &#x27;forbidden&#x27; }
+ 
+     return {
+       status: &#x27;staff&#x27;,
+-      user: { name: profile.fullName?.trim() || profile.email, role: profile.role },
++      user: { id: profile.id, name: profile.fullName?.trim() || profile.email, role: profile.role },
+     }
+   } catch {
+     return { status: &#x27;unavailable&#x27; }
+--- /dev/null
++++ b/apps/backend/app/controllers/reports_controller.ts
+@@ -0,0 +1,89 @@
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import ReportService from &#x27;#services/report_service&#x27;
++import { ratingReportValidator, reportPeriod, salesReportValidator } from &#x27;#validators/report&#x27;
++
++const centsForCsv = (cents: number) =&gt; (cents / 100).toFixed(2).replace(&#x27;.&#x27;, &#x27;,&#x27;)
++
++export default class ReportsController {
++  async sales(ctx: HttpContext) {
++    ctx.response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const input = await ctx.request.validateUsing(salesReportValidator)
++    const period = reportPeriod(input)
++    if (!period) return this.invalidPeriod(ctx.response)
++    return { data: await ReportService.sales({ ...period, categoryId: input.categoryId }) }
++  }
++
++  async csv(ctx: HttpContext) {
++    ctx.response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const input = await ctx.request.validateUsing(salesReportValidator)
++    const period = reportPeriod(input)
++    if (!period) return this.invalidPeriod(ctx.response)
++    const { days } = await ReportService.sales({ ...period, categoryId: input.categoryId })
++    const lines = [
++      &#x27;Data;Pedidos;Pagos;Reembolsados;Receita bruta (R$);Reembolsos (R$);Ticket médio (R$)&#x27;,
++    ]
++    for (const day of days) {
++      lines.push(
++        [
++          day.day,
++          day.orderCount,
++          day.paidCount,
++          day.refundedCount,
++          centsForCsv(day.grossCents),
++          centsForCsv(day.refundCents),
++          centsForCsv(day.averageTicketCents),
++        ].join(&#x27;;&#x27;)
++      )
++    }
++    ctx.response.header(&#x27;Content-Type&#x27;, &#x27;text/csv; charset=utf-8&#x27;)
++    ctx.response.header(&#x27;Content-Disposition&#x27;, &#x27;attachment; filename=&quot;vendas.csv&quot;&#x27;)
++    return ctx.response.send(&#x27;\uFEFF&#x27; + lines.join(&#x27;\r\n&#x27;) + &#x27;\r\n&#x27;)
++  }
++
++  async bestSellers(ctx: HttpContext) {
++    ctx.response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const input = await ctx.request.validateUsing(salesReportValidator)
++    const period = reportPeriod(input)
++    if (!period) return this.invalidPeriod(ctx.response)
++    return {
++      data: await ReportService.bestSellers(
++        { ...period, categoryId: input.categoryId },
++        input.sort ?? &#x27;quantity&#x27;
++      ),
++    }
++  }
++
++  async reading({ response }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    return { data: await ReportService.reading() }
++  }
++
++  async ratings({ request, response }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const { page = 1, perPage = 20 } = await request.validateUsing(ratingReportValidator)
++    const result = await db
++      .from(&#x27;books&#x27;)
++      .select(&#x27;id&#x27;, &#x27;title&#x27;, &#x27;average_rating&#x27;)
++      .whereNotNull(&#x27;average_rating&#x27;)
++      .orderBy(&#x27;title&#x27;)
++      .orderBy(&#x27;id&#x27;)
++      .paginate(page, perPage)
++    return {
++      data: result.all().map(({ id, title, average_rating }) =&gt; ({
++        id,
++        title,
++        averageRating: Number(average_rating),
++      })),
++      metadata: result.getMeta(),
++    }
++  }
++
++  private invalidPeriod(response: HttpContext[&#x27;response&#x27;]) {
++    return response.unprocessableEntity({
++      code: &#x27;INVALID_REPORT_PERIOD&#x27;,
++      message: &#x27;Informe datas válidas com início anterior ou igual ao fim.&#x27;,
++      fields: [],
++    })
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/services/report_service.ts
+@@ -0,0 +1,145 @@
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import { reportZone } from &#x27;#validators/report&#x27;
++
++type SalesFilter = {
++  from: string
++  to: string
++  categoryId?: number
++}
++
++type SalesDay = {
++  day: string
++  orderCount: number
++  paidCount: number
++  refundedCount: number
++  grossCents: number
++  refundCents: number
++}
++
++function ticket(grossCents: number, paidCount: number, refundedCount: number) {
++  const approved = paidCount + refundedCount
++  return approved ? Math.round(grossCents / approved) : 0
++}
++
++function scope(filter: SalesFilter) {
++  return [
++    filter.from,
++    reportZone,
++    filter.to,
++    reportZone,
++    filter.categoryId ?? null,
++    filter.categoryId ?? null,
++  ]
++}
++
++const saleConditions = `
++  WHERE sale.created_at &gt;= (?::date::timestamp AT TIME ZONE ?)
++    AND sale.created_at &lt; ((?::date + 1)::timestamp AT TIME ZONE ?)
++    AND (?::integer IS NULL OR EXISTS (
++      SELECT 1 FROM category_book AS link
++      WHERE link.book_id = item.book_id AND link.category_id = ?
++    ))
++`
++
++export default class ReportService {
++  static async sales(filter: SalesFilter) {
++    const result = await db.rawQuery(
++      `
++      WITH matched_orders AS (
++        SELECT sale.id, sale.status, (sale.created_at AT TIME ZONE ?)::date AS day,
++          SUM(item.unit_price) * 100 AS amount_cents
++        FROM order_items AS item JOIN orders AS sale ON sale.id = item.order_id
++        ${saleConditions}
++        GROUP BY sale.id, sale.status, sale.created_at
++      )
++      SELECT to_char(day, &#x27;YYYY-MM-DD&#x27;) AS day,
++        COUNT(*)::integer AS &quot;orderCount&quot;,
++        COUNT(*) FILTER (WHERE status = &#x27;paid&#x27;)::integer AS &quot;paidCount&quot;,
++        COUNT(*) FILTER (WHERE status = &#x27;refunded&#x27;)::integer AS &quot;refundedCount&quot;,
++        COALESCE(SUM(amount_cents) FILTER (WHERE status IN (&#x27;paid&#x27;, &#x27;refunded&#x27;)), 0) AS &quot;grossCents&quot;,
++        COALESCE(SUM(amount_cents) FILTER (WHERE status = &#x27;refunded&#x27;), 0) AS &quot;refundCents&quot;
++      FROM matched_orders GROUP BY day ORDER BY day
++    `,
++      [reportZone, ...scope(filter)]
++    )
++
++    const days = (result.rows as SalesDay[]).map((row) =&gt; ({
++      ...row,
++      grossCents: Number(row.grossCents),
++      refundCents: Number(row.refundCents),
++      averageTicketCents: ticket(Number(row.grossCents), row.paidCount, row.refundedCount),
++    }))
++    const summary = days.reduce(
++      (total, day) =&gt; ({
++        orderCount: total.orderCount + day.orderCount,
++        paidCount: total.paidCount + day.paidCount,
++        refundedCount: total.refundedCount + day.refundedCount,
++        grossCents: total.grossCents + day.grossCents,
++        refundCents: total.refundCents + day.refundCents,
++      }),
++      { orderCount: 0, paidCount: 0, refundedCount: 0, grossCents: 0, refundCents: 0 }
++    )
++    return {
++      from: filter.from,
++      to: filter.to,
++      ...summary,
++      averageTicketCents: ticket(summary.grossCents, summary.paidCount, summary.refundedCount),
++      days,
++    }
++  }
++
++  static async bestSellers(filter: SalesFilter, sort: &#x27;quantity&#x27; | &#x27;revenue&#x27;) {
++    const order = sort === &#x27;revenue&#x27; ? &#x27;revenue DESC, quantity DESC&#x27; : &#x27;quantity DESC, revenue DESC&#x27;
++    const { rows } = await db.rawQuery(
++      `
++      SELECT item.book_id AS &quot;bookId&quot;, MAX(book.title) AS title,
++        COUNT(*)::integer AS quantity, SUM(item.unit_price) * 100 AS revenue
++      FROM order_items AS item
++      JOIN orders AS sale ON sale.id = item.order_id
++      JOIN books AS book ON book.id = item.book_id
++      ${saleConditions}
++      AND sale.status = &#x27;paid&#x27;
++      GROUP BY item.book_id
++      ORDER BY ${order}, item.book_id ASC
++      LIMIT 50
++    `,
++      scope(filter)
++    )
++    return (rows as { bookId: number; title: string; quantity: number; revenue: string }[]).map(
++      ({ revenue, ...row }) =&gt; ({ ...row, revenueCents: Number(revenue) })
++    )
++  }
++
++  static async reading() {
++    const recent =
++      &quot;progress.updated_at &gt;= CURRENT_TIMESTAMP - INTERVAL &#x27;30 days&#x27; AND progress.updated_at &lt;= CURRENT_TIMESTAMP&quot;
++    const [readers, ranking] = await Promise.all([
++      db.rawQuery(`
++        SELECT COUNT(DISTINCT progress.user_id)::integer AS &quot;activeReaders&quot;
++        FROM reading_progress AS progress
++        WHERE ${recent}
++      `),
++      db.rawQuery(`
++        SELECT progress.book_id AS &quot;bookId&quot;, MAX(book.title) AS title,
++          COUNT(*)::integer AS readers,
++          ROUND(AVG(progress.percentage), 2) AS &quot;averagePercentage&quot;
++        FROM reading_progress AS progress JOIN books AS book ON book.id = progress.book_id
++        WHERE ${recent}
++        GROUP BY progress.book_id
++        ORDER BY readers DESC, &quot;averagePercentage&quot; DESC, progress.book_id ASC
++        LIMIT 50
++      `),
++    ])
++    return {
++      activeReaders: Number(readers.rows[0].activeReaders),
++      books: (
++        ranking.rows as {
++          bookId: number
++          title: string
++          readers: number
++          averagePercentage: string
++        }[]
++      ).map((book) =&gt; ({ ...book, averagePercentage: Number(book.averagePercentage) })),
++    }
++  }
++}
+--- /dev/null
++++ b/apps/backend/app/validators/report.ts
+@@ -0,0 +1,37 @@
++import vine from &#x27;@vinejs/vine&#x27;
++import { DateTime } from &#x27;luxon&#x27;
++
++export const reportZone = &#x27;America/Sao_Paulo&#x27;
++
++const date = () =&gt;
++  vine
++    .string()
++    .regex(/^\d{4}-\d{2}-\d{2}$/)
++    .optional()
++const id = () =&gt; vine.number().min(1).max(2_147_483_647).withoutDecimals()
++
++export const salesReportValidator = vine.create({
++  from: date(),
++  to: date(),
++  categoryId: id().optional(),
++  sort: vine.enum([&#x27;quantity&#x27;, &#x27;revenue&#x27;]).optional(),
++})
++
++export const ratingReportValidator = vine.create({
++  page: id().optional(),
++  perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
++})
++
++export function reportPeriod({ from, to }: { from?: string; to?: string }) {
++  const end = to
++    ? DateTime.fromISO(to, { zone: reportZone }).startOf(&#x27;day&#x27;)
++    : DateTime.now().setZone(reportZone).startOf(&#x27;day&#x27;)
++  const start = from
++    ? DateTime.fromISO(from, { zone: reportZone }).startOf(&#x27;day&#x27;)
++    : end.minus({ days: 29 })
++  if (!start.isValid || !end.isValid || start &gt; end || start.year &lt; 1 || end.year &lt; 1) return null
++  return {
++    from: start.toISODate()!,
++    to: end.toISODate()!,
++  }
++}
+--- /dev/null
++++ b/apps/backend/tests/functional/reports.spec.ts
+@@ -0,0 +1,250 @@
++import { randomUUID } from &#x27;node:crypto&#x27;
++import { test } from &#x27;@japa/runner&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import User from &#x27;#models/user&#x27;
++import Book from &#x27;#models/book&#x27;
++import Category from &#x27;#models/category&#x27;
++import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
++
++const sales: string = &#x27;/api/v1/reports/sales&#x27;
++const csv: string = &#x27;/api/v1/reports/sales.csv&#x27;
++const ranking: string = &#x27;/api/v1/reports/best-sellers&#x27;
++const reading: string = &#x27;/api/v1/reports/reading&#x27;
++const ratings: string = &#x27;/api/v1/reports/ratings&#x27;
++
++function createUser(role: User[&#x27;role&#x27;]) {
++  return User.create({
++    fullName: &#x27;Pessoa de teste&#x27;,
++    email: `${randomUUID()}@livraria.test`,
++    password: &#x27;SenhaSintetica123!&#x27;,
++    role,
++    isActive: true,
++  })
++}
++
++function createBook(title: string) {
++  return Book.create({
++    title,
++    synopsis: &#x27;Sinopse&#x27;,
++    publisher: &#x27;Editora&#x27;,
++    publicationYear: 2026,
++    pageCount: 20,
++    language: &#x27;pt-BR&#x27;,
++    price: &#x27;99.90&#x27;,
++    status: &#x27;draft&#x27;,
++  })
++}
++
++async function insertOrder(
++  userId: number,
++  status: string,
++  timestamp: string,
++  items: [number, number][]
++) {
++  const total = items.reduce((sum, [, cents]) =&gt; sum + cents, 0)
++  const [order] = await db
++    .table(&#x27;orders&#x27;)
++    .returning(&#x27;id&#x27;)
++    .insert({
++      user_id: userId,
++      order_number: randomUUID().slice(0, 20),
++      status,
++      created_at: timestamp,
++      updated_at: timestamp,
++      payment_method: &#x27;pix&#x27;,
++      total_amount: (total / 100).toFixed(2),
++      refund_reason: status === &#x27;refunded&#x27; ? &#x27;Motivo de teste&#x27; : null,
++    })
++  await db.table(&#x27;order_items&#x27;).multiInsert(
++    items.map(([bookId, cents]) =&gt; ({
++      order_id: order.id,
++      book_id: bookId,
++      unit_price: (cents / 100).toFixed(2),
++    }))
++  )
++}
++
++test.group(&#x27;Relatórios | Painel&#x27;, (group) =&gt; {
++  group.each.setup(() =&gt; truncateDatabase())
++
++  test(&#x27;restringe relatórios e CSV ao administrador&#x27;, async ({ client }) =&gt; {
++    for (const route of [sales, csv, ranking, reading, ratings]) {
++      const anonymous = await client.get(route)
++      anonymous.assertStatus(401)
++    }
++    for (const role of [&#x27;reader&#x27;, &#x27;editor&#x27;, &#x27;support&#x27;] as const) {
++      const user = await createUser(role)
++      for (const route of [sales, csv, ranking, reading, ratings]) {
++        const restricted = await client.get(route).loginAs(user)
++        restricted.assertStatus(403)
++      }
++    }
++  })
++
++  test(&#x27;usa preço histórico, dia de Brasília e somente itens da categoria&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const admin = await createUser(&#x27;admin&#x27;)
++    const reader = await createUser(&#x27;reader&#x27;)
++    const titleA = await createBook(&#x27;Contos&#x27;)
++    const titleB = await createBook(&#x27;Romance&#x27;)
++    const categoryA = await Category.create({ name: &#x27;Contos&#x27;, slug: &#x27;contos&#x27;, displayOrder: 0 })
++    const categoryB = await Category.create({ name: &#x27;Romance&#x27;, slug: &#x27;romance&#x27;, displayOrder: 0 })
++    await db.table(&#x27;category_book&#x27;).multiInsert([
++      { book_id: titleA.id, category_id: categoryA.id },
++      { book_id: titleA.id, category_id: categoryB.id },
++      { book_id: titleB.id, category_id: categoryB.id },
++    ])
++    await insertOrder(reader.id, &#x27;paid&#x27;, &#x27;2026-11-23T03:00:00Z&#x27;, [
++      [titleA.id, 2000],
++      [titleB.id, 4000],
++    ])
++    await insertOrder(reader.id, &#x27;paid&#x27;, &#x27;2026-11-23T04:00:00Z&#x27;, [[titleA.id, 1000]])
++    await insertOrder(reader.id, &#x27;refunded&#x27;, &#x27;2026-11-23T05:00:00Z&#x27;, [
++      [titleA.id, 500],
++      [titleB.id, 700],
++    ])
++    await insertOrder(reader.id, &#x27;pending&#x27;, &#x27;2026-11-24T02:59:59Z&#x27;, [[titleB.id, 1900]])
++    await insertOrder(reader.id, &#x27;paid&#x27;, &#x27;2026-11-23T02:59:59Z&#x27;, [[titleA.id, 9900]])
++    await insertOrder(reader.id, &#x27;paid&#x27;, &#x27;2026-11-24T03:00:00Z&#x27;, [[titleA.id, 9900]])
++    const dates = { from: &#x27;2026-11-23&#x27;, to: &#x27;2026-11-23&#x27; }
++    const all = await client.get(sales).loginAs(admin).qs(dates)
++    all.assertStatus(200)
++    all.assertBodyContains({
++      data: {
++        orderCount: 4,
++        paidCount: 2,
++        refundedCount: 1,
++        grossCents: 8200,
++        refundCents: 1200,
++        averageTicketCents: 2733,
++      },
++    })
++
++    const filter = { ...dates, categoryId: categoryA.id }
++    const filtered = await client.get(sales).loginAs(admin).qs(filter)
++    filtered.assertStatus(200)
++    filtered.assertBodyContains({
++      data: {
++        orderCount: 3,
++        paidCount: 2,
++        refundedCount: 1,
++        grossCents: 3500,
++        refundCents: 500,
++        averageTicketCents: 1167,
++        days: [
++          {
++            day: &#x27;2026-11-23&#x27;,
++            orderCount: 3,
++            paidCount: 2,
++            refundedCount: 1,
++            grossCents: 3500,
++            refundCents: 500,
++            averageTicketCents: 1167,
++          },
++        ],
++      },
++    })
++    const exported = await client.get(csv).loginAs(admin).qs(filter)
++    exported.assertStatus(200)
++    exported.assertHeader(&#x27;content-disposition&#x27;, &#x27;attachment; filename=&quot;vendas.csv&quot;&#x27;)
++    assert.include(exported.text(), &#x27;2026-11-23;3;2;1;35,00;5,00;11,67&#x27;)
++
++    const best = await client.get(ranking).loginAs(admin).qs(dates)
++    best.assertStatus(200)
++    best.assertBody({
++      data: [
++        { bookId: titleA.id, title: titleA.title, quantity: 2, revenueCents: 3000 },
++        { bookId: titleB.id, title: titleB.title, quantity: 1, revenueCents: 4000 },
++      ],
++    })
++    const byRevenue = await client
++      .get(ranking)
++      .loginAs(admin)
++      .qs({ ...dates, sort: &#x27;revenue&#x27; })
++    byRevenue.assertStatus(200)
++    byRevenue.assertBody({
++      data: [
++        { bookId: titleB.id, title: titleB.title, quantity: 1, revenueCents: 4000 },
++        { bookId: titleA.id, title: titleA.title, quantity: 2, revenueCents: 3000 },
++      ],
++    })
++    const categoryRank = await client.get(ranking).loginAs(admin).qs(filter)
++    categoryRank.assertStatus(200)
++    categoryRank.assertBody({
++      data: [{ bookId: titleA.id, title: titleA.title, quantity: 2, revenueCents: 3000 }],
++    })
++    const invalid = await client
++      .get(sales)
++      .loginAs(admin)
++      .qs({ from: &#x27;2026-02-31&#x27;, to: &#x27;2026-11-23&#x27; })
++    invalid.assertStatus(422)
++  })
++
++  test(&#x27;conta leitores distintos em 30 dias e devolve médias de avaliações&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const admin = await createUser(&#x27;admin&#x27;)
++    const first = await createUser(&#x27;reader&#x27;)
++    const second = await createUser(&#x27;reader&#x27;)
++    const older = await createUser(&#x27;reader&#x27;)
++    const titleA = await createBook(&#x27;Obra A&#x27;)
++    const titleB = await createBook(&#x27;Obra B&#x27;)
++    await db.from(&#x27;books&#x27;).where(&#x27;id&#x27;, titleA.id).update({ average_rating: 4.5 })
++    const now = Date.now()
++    const stale = new Date(now - 31 * 24 * 60 * 60 * 1000)
++    const recent = new Date(now - 60 * 1000)
++    await db.table(&#x27;reading_progress&#x27;).multiInsert([
++      {
++        user_id: first.id,
++        book_id: titleA.id,
++        position: &#x27;3&#x27;,
++        percentage: 20,
++        last_device: &#x27;web&#x27;,
++        updated_at: recent,
++      },
++      {
++        user_id: second.id,
++        book_id: titleA.id,
++        position: &#x27;6&#x27;,
++        percentage: 40,
++        last_device: &#x27;web&#x27;,
++        updated_at: recent,
++      },
++      {
++        user_id: first.id,
++        book_id: titleB.id,
++        position: &#x27;9&#x27;,
++        percentage: 75,
++        last_device: &#x27;web&#x27;,
++        updated_at: recent,
++      },
++      {
++        user_id: older.id,
++        book_id: titleB.id,
++        position: &#x27;2&#x27;,
++        percentage: 10,
++        last_device: &#x27;web&#x27;,
++        updated_at: stale,
++      },
++    ])
++    const result = await client.get(reading).loginAs(admin)
++    result.assertStatus(200)
++    result.assertBody({
++      data: {
++        activeReaders: 2,
++        books: [
++          { bookId: titleA.id, title: titleA.title, readers: 2, averagePercentage: 30 },
++          { bookId: titleB.id, title: titleB.title, readers: 1, averagePercentage: 75 },
++        ],
++      },
++    })
++    const reviews = await client.get(ratings).loginAs(admin).qs({ perPage: 1 })
++    reviews.assertStatus(200)
++    assert.deepEqual((reviews.body() as { data: unknown }).data, [
++      { id: titleA.id, title: titleA.title, averageRating: 4.5 },
++    ])
++  })
++})
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-people.tsx
+@@ -0,0 +1,289 @@
++import { useState, type FormEvent } from &#x27;react&#x27;
++import { Pencil, Plus, Search } from &#x27;lucide-react&#x27;
++import { api } from &#x27;@/lib/api-client&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { Input } from &#x27;@/components/ui/input&#x27;
++import { AdminListFeedback, AdminPagination, adminError, useAdminList } from &#x27;./admin-list&#x27;
++import { AdminPicker, type SelectedRecord } from &#x27;./admin-picker&#x27;
++import { RecordsTable, Status } from &#x27;./admin-records&#x27;
++import styles from &#x27;./admin.module.css&#x27;
++
++const roleLabels = {
++  admin: &#x27;Administrador&#x27;,
++  editor: &#x27;Editor&#x27;,
++  support: &#x27;Atendimento&#x27;,
++  reader: &#x27;Leitor&#x27;,
++}
++
++type ManagedUser = {
++  id: number
++  fullName: string | null
++  email: string
++  role: keyof typeof roleLabels
++  isActive: boolean
++}
++
++const newUser: ManagedUser = { id: 0, fullName: &#x27;&#x27;, email: &#x27;&#x27;, role: &#x27;reader&#x27;, isActive: true }
++type MutationProps = { busy: boolean; setBusy: (value: boolean) =&gt; void }
++
++export function AdminUsers({ currentUserId, busy, setBusy }: MutationProps &amp; { currentUserId: number }) {
++  const [search, setSearch] = useState(&#x27;&#x27;)
++  const [role, setRole] = useState(&#x27;&#x27;)
++  const [active, setActive] = useState(&#x27;&#x27;)
++  const [editing, setEditing] = useState&lt;ManagedUser&gt;()
++  const [feedback, setFeedback] = useState(&#x27;&#x27;)
++  const [error, setError] = useState(&#x27;&#x27;)
++  const filters = new URLSearchParams()
++  if (search.trim()) filters.set(&#x27;search&#x27;, search.trim())
++  if (role) filters.set(&#x27;role&#x27;, role)
++  if (active) filters.set(&#x27;isActive&#x27;, active)
++  const list = useAdminList&lt;ManagedUser&gt;(&#x27;/users&#x27;, filters.toString())
++
++  function open(user: ManagedUser) {
++    setError(&#x27;&#x27;)
++    setFeedback(&#x27;&#x27;)
++    setEditing(user)
++  }
++
++  async function save(event: FormEvent&lt;HTMLFormElement&gt;) {
++    event.preventDefault()
++    if (!editing || busy) return
++    setError(&#x27;&#x27;)
++    const form = new FormData(event.currentTarget)
++    const changes: Record&lt;string, string | boolean&gt; = {}
++    const fullName = String(form.get(&#x27;fullName&#x27;) ?? &#x27;&#x27;).trim()
++    const email = String(form.get(&#x27;email&#x27;) ?? &#x27;&#x27;).trim()
++    const accountRole = String(form.get(&#x27;role&#x27;) ?? editing.role)
++    const isActive = form.has(&#x27;isActive&#x27;) ? form.get(&#x27;isActive&#x27;) === &#x27;true&#x27; : editing.isActive
++    if (!fullName &amp;&amp; (!editing.id || editing.fullName?.trim())) {
++      setError(&#x27;Informe o nome completo.&#x27;)
++      return
++    }
++    if (!editing.id) {
++      const password = String(form.get(&#x27;password&#x27;) ?? &#x27;&#x27;)
++      const passwordConfirmation = String(form.get(&#x27;passwordConfirmation&#x27;) ?? &#x27;&#x27;)
++      if (password !== passwordConfirmation) {
++        setError(&#x27;A confirmação precisa ser igual à senha.&#x27;)
++        return
++      }
++      Object.assign(changes, { fullName, email, role: accountRole, isActive, password, passwordConfirmation })
++    } else {
++      if (fullName &amp;&amp; fullName !== editing.fullName) changes.fullName = fullName
++      if (email !== editing.email) changes.email = email
++      if (accountRole !== editing.role) changes.role = accountRole
++      if (isActive !== editing.isActive) changes.isActive = isActive
++      if (!Object.keys(changes).length) {
++        setEditing(undefined)
++        return
++      }
++      if (editing.isActive &amp;&amp; !isActive &amp;&amp; !window.confirm(`Inativar ${editing.fullName || editing.email}?`)) return
++    }
++    setBusy(true)
++    try {
++      await api(editing.id ? `/users/${editing.id}` : &#x27;/users&#x27;, { method: editing.id ? &#x27;PATCH&#x27; : &#x27;POST&#x27;, json: changes })
++      setFeedback(editing.id ? &#x27;Usuário atualizado.&#x27; : &#x27;Usuário cadastrado.&#x27;)
++      setEditing(undefined)
++      list.reload()
++    } catch (cause) {
++      setError(adminError(cause, &#x27;Não foi possível salvar o usuário.&#x27;))
++    } finally {
++      setBusy(false)
++    }
++  }
++
++  return (
++    &lt;div className=&quot;grid gap-4&quot;&gt;
++      &lt;div className=&quot;flex flex-wrap items-center gap-2&quot;&gt;
++        &lt;label className=&quot;relative w-full max-w-xs&quot;&gt;
++          &lt;Search size={16} className=&quot;pointer-events-none absolute top-3.5 left-3 text-muted-foreground&quot; aria-hidden /&gt;
++          &lt;Input type=&quot;search&quot; className=&quot;pl-9 text-sm&quot; aria-label=&quot;Buscar usuários&quot; placeholder=&quot;Nome ou e-mail&quot;
++            maxLength={255} value={search} onChange={(event) =&gt; { list.setPage(1); setSearch(event.target.value) }} /&gt;
++        &lt;/label&gt;
++        &lt;label className={styles.select}&gt;
++          &lt;select aria-label=&quot;Filtrar usuários por perfil&quot; value={role} onChange={(event) =&gt; { list.setPage(1); setRole(event.target.value) }}&gt;
++            &lt;option value=&quot;&quot;&gt;Todos os perfis&lt;/option&gt;
++            {Object.entries(roleLabels).map(([value, label]) =&gt; &lt;option key={value} value={value}&gt;{label}&lt;/option&gt;)}
++          &lt;/select&gt;
++        &lt;/label&gt;
++        &lt;label className={styles.select}&gt;
++          &lt;select aria-label=&quot;Filtrar usuários por situação&quot; value={active} onChange={(event) =&gt; { list.setPage(1); setActive(event.target.value) }}&gt;
++            &lt;option value=&quot;&quot;&gt;Ativos e inativos&lt;/option&gt;&lt;option value=&quot;true&quot;&gt;Ativos&lt;/option&gt;&lt;option value=&quot;false&quot;&gt;Inativos&lt;/option&gt;
++          &lt;/select&gt;
++        &lt;/label&gt;
++        &lt;Button type=&quot;button&quot; className=&quot;sm:ml-auto&quot; disabled={busy || !!editing} onClick={() =&gt; open(newUser)}&gt;
++          &lt;Plus size={16} aria-hidden /&gt; Novo usuário
++        &lt;/Button&gt;
++      &lt;/div&gt;
++      {feedback &amp;&amp; &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;{feedback}&lt;/p&gt;}
++      {editing &amp;&amp; (
++        &lt;form key={editing.id} className={`${styles.panel} grid max-w-3xl gap-4 p-4 sm:p-5`} onSubmit={save}&gt;
++          &lt;h2 className={styles.sectionTitle}&gt;{editing.id ? &#x27;Editar usuário&#x27; : &#x27;Novo usuário&#x27;}&lt;/h2&gt;
++          &lt;fieldset disabled={busy} className=&quot;grid min-w-0 gap-4 sm:grid-cols-2&quot;&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++              Nome completo&lt;Input name=&quot;fullName&quot; autoFocus required={!editing.id || Boolean(editing.fullName?.trim())}
++                maxLength={255} defaultValue={editing.fullName ?? &#x27;&#x27;} /&gt;
++            &lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++              E-mail&lt;Input name=&quot;email&quot; type=&quot;email&quot; required maxLength={254} defaultValue={editing.email} /&gt;
++            &lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++              Perfil de acesso
++              &lt;select name=&quot;role&quot; aria-label=&quot;Perfil de acesso&quot; defaultValue={editing.role} disabled={editing.id === currentUserId}&gt;
++                {Object.entries(roleLabels).map(([value, label]) =&gt; &lt;option key={value} value={value}&gt;{label}&lt;/option&gt;)}
++              &lt;/select&gt;
++            &lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++              Situação
++              &lt;select name=&quot;isActive&quot; aria-label=&quot;Situação da conta&quot; defaultValue={String(editing.isActive)} disabled={editing.id === currentUserId}&gt;
++                &lt;option value=&quot;true&quot;&gt;Ativo&lt;/option&gt;&lt;option value=&quot;false&quot;&gt;Inativo&lt;/option&gt;
++              &lt;/select&gt;
++            &lt;/label&gt;
++            {!editing.id &amp;&amp; (
++              &lt;&gt;
++                &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++                  Senha&lt;Input name=&quot;password&quot; type=&quot;password&quot; autoComplete=&quot;new-password&quot; required minLength={8} maxLength={32} /&gt;
++                &lt;/label&gt;
++                &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++                  Confirmar senha&lt;Input name=&quot;passwordConfirmation&quot; type=&quot;password&quot; autoComplete=&quot;new-password&quot; required minLength={8} maxLength={32} /&gt;
++                &lt;/label&gt;
++              &lt;/&gt;
++            )}
++          &lt;/fieldset&gt;
++          {error &amp;&amp; &lt;p className=&quot;text-sm text-destructive&quot; role=&quot;alert&quot;&gt;{error}&lt;/p&gt;}
++          &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++            &lt;Button type=&quot;submit&quot; disabled={busy}&gt;{busy ? &#x27;Salvando…&#x27; : &#x27;Salvar usuário&#x27;}&lt;/Button&gt;
++            &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; disabled={busy} onClick={() =&gt; setEditing(undefined)}&gt;Cancelar&lt;/Button&gt;
++          &lt;/div&gt;
++        &lt;/form&gt;
++      )}
++      &lt;AdminListFeedback {...list} /&gt;
++      {!list.loading &amp;&amp; !list.error &amp;&amp; (
++        &lt;div className={styles.panel}&gt;
++          &lt;RecordsTable label=&quot;Usuários&quot; columns={[
++            { label: &#x27;Nome&#x27; }, { label: &#x27;E-mail&#x27;, optional: true }, { label: &#x27;Perfil&#x27; },
++            { label: &#x27;Situação&#x27; }, { label: &#x27;Ações&#x27;, hidden: true },
++          ]} rows={list.rows.map((user) =&gt; ({
++            id: user.id,
++            cells: [
++              user.fullName || user.email, user.email, roleLabels[user.role],
++              &lt;Status value={user.isActive ? &#x27;Ativo&#x27; : &#x27;Inativo&#x27;} /&gt;,
++              &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; aria-label={`Editar ${user.fullName || user.email}`}
++                disabled={busy || !!editing} onClick={() =&gt; open(user)}&gt;
++                &lt;Pencil size={15} aria-hidden /&gt;&lt;span className=&quot;hidden sm:inline&quot;&gt;Editar&lt;/span&gt;
++              &lt;/Button&gt;,
++            ],
++          }))} empty=&quot;Nenhum usuário encontrado.&quot; /&gt;
++        &lt;/div&gt;
++      )}
++      &lt;AdminPagination {...list} label=&quot;Paginação de usuários&quot; /&gt;
++    &lt;/div&gt;
++  )
++}
++
++type License = {
++  id: number
++  userId: number
++  bookId: number
++  origin: &#x27;purchase&#x27; | &#x27;courtesy&#x27;
++  orderId: number | null
++  status: &#x27;active&#x27; | &#x27;revoked&#x27;
++  grantedAt: string
++}
++type PublishedBook = { id: number; title: string }
++const date = new Intl.DateTimeFormat(&#x27;pt-BR&#x27;, { dateStyle: &#x27;short&#x27; })
++
++export function AdminLicenses({ mayGrant, busy, setBusy }: MutationProps &amp; { mayGrant: boolean }) {
++  const [filter, setFilter] = useState(&#x27;&#x27;)
++  const [creating, setCreating] = useState(false)
++  const [person, setPerson] = useState&lt;SelectedRecord | null&gt;(null)
++  const [book, setBook] = useState&lt;SelectedRecord | null&gt;(null)
++  const [error, setError] = useState(&#x27;&#x27;)
++  const [feedback, setFeedback] = useState(&#x27;&#x27;)
++  const filters = filter ? new URLSearchParams({ status: filter }).toString() : &#x27;&#x27;
++  const list = useAdminList&lt;License&gt;(&#x27;/licenses&#x27;, filters)
++
++  async function change(path: string, success: string, json?: { userId: number; bookId: number }) {
++    if (busy || !mayGrant) return
++    setFeedback(&#x27;&#x27;)
++    setError(&#x27;&#x27;)
++    setBusy(true)
++    try {
++      await api(path, { method: &#x27;POST&#x27;, ...(json ? { json } : {}) })
++      if (json) {
++        setCreating(false)
++        setPerson(null)
++        setBook(null)
++      }
++      setFeedback(success)
++      list.reload()
++    } catch (cause) {
++      setError(adminError(cause, &#x27;Não foi possível atualizar a licença.&#x27;))
++    } finally {
++      setBusy(false)
++    }
++  }
++
++  function grant(event: FormEvent&lt;HTMLFormElement&gt;) {
++    event.preventDefault()
++    if (person &amp;&amp; book) void change(&#x27;/licenses/courtesy&#x27;, &#x27;Cortesia concedida.&#x27;, { userId: person.id, bookId: book.id })
++  }
++
++  return (
++    &lt;div className=&quot;grid gap-4&quot;&gt;
++      &lt;div className=&quot;flex flex-wrap items-center justify-between gap-2&quot;&gt;
++        &lt;label className={styles.select}&gt;
++          &lt;select aria-label=&quot;Filtrar licenças por status&quot; value={filter} onChange={(event) =&gt; { list.setPage(1); setFilter(event.target.value) }}&gt;
++            &lt;option value=&quot;&quot;&gt;Todas as licenças&lt;/option&gt;&lt;option value=&quot;active&quot;&gt;Ativas&lt;/option&gt;&lt;option value=&quot;revoked&quot;&gt;Revogadas&lt;/option&gt;
++          &lt;/select&gt;
++        &lt;/label&gt;
++        {mayGrant &amp;&amp; &lt;Button type=&quot;button&quot; disabled={busy || creating} onClick={() =&gt; { setError(&#x27;&#x27;); setFeedback(&#x27;&#x27;); setCreating(true) }}&gt;
++          &lt;Plus size={16} aria-hidden /&gt; Conceder cortesia
++        &lt;/Button&gt;}
++      &lt;/div&gt;
++      {creating &amp;&amp; (
++        &lt;form className={`${styles.panel} grid max-w-3xl gap-4 p-4 sm:p-5`} onSubmit={grant}&gt;
++          &lt;h2 className={styles.sectionTitle}&gt;Conceder cortesia&lt;/h2&gt;
++          &lt;div className=&quot;grid gap-3 sm:grid-cols-2&quot;&gt;
++            &lt;AdminPicker&lt;ManagedUser&gt; label=&quot;Selecionar leitor&quot; endpoint=&quot;/users&quot; fixedFilters=&quot;role=reader&amp;isActive=true&quot;
++              displayName={(user) =&gt; `${user.fullName || user.email} (#${user.id})`}
++              value={person} onChange={setPerson} disabled={busy} /&gt;
++            &lt;AdminPicker&lt;PublishedBook&gt; label=&quot;Selecionar livro&quot; endpoint=&quot;/catalog/books&quot;
++              displayName={(item) =&gt; item.title} value={book} onChange={setBook} disabled={busy} /&gt;
++          &lt;/div&gt;
++          &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
++            &lt;Button type=&quot;submit&quot; disabled={busy || !person || !book}&gt;{busy ? &#x27;Concedendo…&#x27; : &#x27;Confirmar cortesia&#x27;}&lt;/Button&gt;
++            &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; disabled={busy} onClick={() =&gt; { setCreating(false); setPerson(null); setBook(null); setError(&#x27;&#x27;) }}&gt;Cancelar&lt;/Button&gt;
++          &lt;/div&gt;
++        &lt;/form&gt;
++      )}
++      {error &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{error}&lt;/p&gt;}
++      {feedback &amp;&amp; &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;{feedback}&lt;/p&gt;}
++      &lt;AdminListFeedback {...list} /&gt;
++      {!list.loading &amp;&amp; !list.error &amp;&amp; (
++        &lt;div className={styles.panel}&gt;
++          &lt;RecordsTable label=&quot;Licenças&quot; columns={[
++            { label: &#x27;Livro&#x27; }, { label: &#x27;Conta&#x27; }, { label: &#x27;Origem&#x27;, optional: true },
++            { label: &#x27;Concedida em&#x27;, optional: true }, { label: &#x27;Status&#x27; }, ...(mayGrant ? [{ label: &#x27;Ações&#x27;, hidden: true }] : []),
++          ]} rows={list.rows.map((license) =&gt; ({
++            id: license.id,
++            cells: [
++              `#${license.bookId}`, `#${license.userId}`,
++              license.origin === &#x27;purchase&#x27; ? `Pedido #${license.orderId}` : &#x27;Cortesia&#x27;,
++              date.format(new Date(license.grantedAt)),
++              &lt;Status value={license.status === &#x27;active&#x27; ? &#x27;Ativa&#x27; : &#x27;Revogada&#x27;} /&gt;,
++              ...(mayGrant ? [
++                license.origin === &#x27;courtesy&#x27; &amp;&amp; license.status === &#x27;active&#x27; ? (
++                  &lt;Button type=&quot;button&quot; variant=&quot;destructive&quot; size=&quot;sm&quot; disabled={busy || creating} onClick={() =&gt; {
++                    if (window.confirm(&#x27;Revogar esta cortesia? O leitor perderá o acesso ao livro.&#x27;))
++                      void change(`/licenses/${license.id}/revoke`, &#x27;Cortesia revogada.&#x27;)
++                  }}&gt;Revogar&lt;/Button&gt;
++                ) : null,
++              ] : []),
++            ],
++          }))} empty=&quot;Nenhuma licença encontrada.&quot; /&gt;
++        &lt;/div&gt;
++      )}
++      &lt;AdminPagination {...list} label=&quot;Paginação de licenças&quot; /&gt;
++    &lt;/div&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-picker.tsx
+@@ -0,0 +1,84 @@
++import { useRef, useState } from &#x27;react&#x27;
++import { Check, ChevronDown, Search } from &#x27;lucide-react&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { Input } from &#x27;@/components/ui/input&#x27;
++import { AdminListFeedback, AdminPagination, useAdminList } from &#x27;./admin-list&#x27;
++
++export type SelectedRecord = { id: number; label: string }
++
++export function AdminPicker&lt;T extends { id: number }&gt;({ label, endpoint, fixedFilters = &#x27;&#x27;, value, onChange, displayName, excludeId, disabled }: {
++  label: string
++  endpoint: string
++  fixedFilters?: string
++  value: SelectedRecord | null
++  onChange: (value: SelectedRecord | null) =&gt; void
++  displayName: (record: T) =&gt; string
++  excludeId?: number
++  disabled?: boolean
++}) {
++  const [open, setOpen] = useState(false)
++  const trigger = useRef&lt;HTMLButtonElement&gt;(null)
++  function close() {
++    setOpen(false)
++    trigger.current?.focus()
++  }
++  return (
++    &lt;div className=&quot;grid min-w-0 content-start gap-1&quot; onKeyDown={(event) =&gt; {
++      if (open &amp;&amp; event.key === &#x27;Escape&#x27;) {
++        event.preventDefault()
++        close()
++      }
++    }}&gt;
++      &lt;Button type=&quot;button&quot; ref={trigger} variant=&quot;outline&quot; className=&quot;w-full justify-between text-left&quot;
++        aria-label={value ? `${label}, ${value.label}` : label}
++        aria-expanded={open} disabled={disabled} onClick={() =&gt; setOpen(!open)}&gt;
++        &lt;span className=&quot;min-w-0 truncate&quot;&gt;{value?.label ?? label}&lt;/span&gt;
++        &lt;ChevronDown size={16} aria-hidden /&gt;
++      &lt;/Button&gt;
++      {open &amp;&amp; (
++        &lt;PickerOptions label={label} endpoint={endpoint} fixedFilters={fixedFilters} value={value}
++          onChange={(choice: SelectedRecord | null) =&gt; { onChange(choice); close() }}
++          displayName={displayName} excludeId={excludeId} disabled={disabled} /&gt;
++      )}
++    &lt;/div&gt;
++  )
++}
++
++function PickerOptions&lt;T extends { id: number }&gt;({ label, endpoint, fixedFilters, value, onChange, displayName, excludeId, disabled }: {
++  label: string
++  endpoint: string
++  fixedFilters: string
++  value: SelectedRecord | null
++  onChange: (value: SelectedRecord | null) =&gt; void
++  displayName: (record: T) =&gt; string
++  excludeId?: number
++  disabled?: boolean
++}) {
++  const [query, setQuery] = useState(&#x27;&#x27;)
++  const filters = new URLSearchParams(fixedFilters)
++  if (query.trim()) filters.set(&#x27;search&#x27;, query.trim())
++  const list = useAdminList&lt;T&gt;(endpoint, filters.toString(), 8)
++  const results = list.rows.filter(({ id }) =&gt; id !== excludeId)
++  return (
++    &lt;div className=&quot;grid gap-2 rounded-lg border border-border bg-background p-2&quot;&gt;
++      &lt;label className=&quot;relative block&quot;&gt;
++        &lt;Search size={16} className=&quot;pointer-events-none absolute top-3.5 left-3 text-muted-foreground&quot; aria-hidden /&gt;
++        &lt;Input type=&quot;search&quot; autoFocus className=&quot;pl-9 text-sm&quot; aria-label={`Buscar opção para ${label}`}
++          value={query} maxLength={255} disabled={disabled}
++          onKeyDown={(event) =&gt; { if (event.key === &#x27;Enter&#x27; &amp;&amp; !event.nativeEvent.isComposing) event.preventDefault() }}
++          onChange={(event) =&gt; { list.setPage(1); setQuery(event.target.value) }} /&gt;
++      &lt;/label&gt;
++      &lt;AdminListFeedback {...list} /&gt;
++      {!list.loading &amp;&amp; !list.error &amp;&amp; !results.length &amp;&amp; &lt;p className=&quot;text-sm text-muted-foreground&quot;&gt;Nenhum registro encontrado.&lt;/p&gt;}
++      {results.map((record) =&gt; (
++        &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; key={record.id} className=&quot;justify-start text-left&quot;
++          disabled={disabled} onClick={() =&gt; onChange({ id: record.id, label: displayName(record) })}&gt;
++          {value?.id === record.id &amp;&amp; &lt;Check size={15} aria-hidden /&gt;}
++          &lt;span className=&quot;min-w-0 truncate&quot;&gt;{displayName(record)}&lt;/span&gt;
++        &lt;/Button&gt;
++      ))}
++      &lt;AdminPagination {...list} label={`Paginação de ${label}`} disabled={disabled} /&gt;
++      {value &amp;&amp; &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; disabled={disabled} onClick={() =&gt; onChange(null)}&gt;Limpar seleção&lt;/Button&gt;}
++    &lt;/div&gt;
++  )
++}
+--- /dev/null
++++ b/apps/web/src/components/admin/admin-reports.tsx
+@@ -0,0 +1,205 @@
++import { useState } from &#x27;react&#x27;
++import { Download } from &#x27;lucide-react&#x27;
++import { money } from &#x27;@/lib/utils&#x27;
++import { Button } from &#x27;@/components/ui/button&#x27;
++import { Input } from &#x27;@/components/ui/input&#x27;
++import { AdminListFeedback, AdminPagination, useAdminData, useAdminList } from &#x27;./admin-list&#x27;
++import { AdminPicker, type SelectedRecord } from &#x27;./admin-picker&#x27;
++import { RecordsTable } from &#x27;./admin-records&#x27;
++import styles from &#x27;./admin.module.css&#x27;
++
++type SaleDay = {
++  day: string
++  orderCount: number
++  paidCount: number
++  refundedCount: number
++  grossCents: number
++  refundCents: number
++  averageTicketCents: number
++}
++
++export type Sales = Omit&lt;SaleDay, &#x27;day&#x27;&gt; &amp; { from: string; to: string; days: SaleDay[] }
++
++type Bestseller = { bookId: number; title: string; quantity: number; revenueCents: number }
++type Reading = {
++  activeReaders: number
++  books: { bookId: number; title: string; readers: number; averagePercentage: number }[]
++}
++type Rating = { id: number; title: string; averageRating: number }
++type Category = { id: number; name: string }
++
++const brazilDay = new Intl.DateTimeFormat(&#x27;sv-SE&#x27;, { timeZone: &#x27;America/Sao_Paulo&#x27;, dateStyle: &#x27;short&#x27; })
++const percentage = new Intl.NumberFormat(&#x27;pt-BR&#x27;, { style: &#x27;percent&#x27;, maximumFractionDigits: 2 })
++const decimal = new Intl.NumberFormat(&#x27;pt-BR&#x27;, { maximumFractionDigits: 2 })
++
++export function salesRange(days: number) {
++  const to = brazilDay.format(new Date())
++  const start = new Date(`${to}T00:00:00Z`)
++  start.setUTCDate(start.getUTCDate() - days + 1)
++  return { from: start.toISOString().slice(0, 10), to }
++}
++
++const reports = {
++  vendas: &#x27;Vendas&#x27;,
++  ranking: &#x27;Mais vendidos&#x27;,
++  leitura: &#x27;Engajamento&#x27;,
++  avaliacoes: &#x27;Avaliações&#x27;,
++}
++
++export function AdminReports({ openHidden }: { openHidden: () =&gt; void }) {
++  const [report, setReport] = useState&lt;keyof typeof reports&gt;(&#x27;vendas&#x27;)
++  const [range, setRange] = useState(() =&gt; salesRange(30))
++  const [appliedRange, setAppliedRange] = useState(range)
++  const [category, setCategory] = useState&lt;SelectedRecord | null&gt;(null)
++  const filters = new URLSearchParams(appliedRange)
++  if (category) filters.set(&#x27;categoryId&#x27;, String(category.id))
++
++  return (
++    &lt;div className=&quot;grid min-w-0 gap-4&quot;&gt;
++      &lt;nav aria-label=&quot;Tipos de relatório&quot; className=&quot;flex flex-wrap gap-2&quot;&gt;
++        {Object.entries(reports).map(([value, label]) =&gt; (
++          &lt;Button key={value} type=&quot;button&quot; size=&quot;sm&quot; variant={report === value ? &#x27;default&#x27; : &#x27;outline&#x27;}
++            aria-pressed={report === value} onClick={() =&gt; setReport(value as keyof typeof reports)}&gt;{label}&lt;/Button&gt;
++        ))}
++      &lt;/nav&gt;
++      {(report === &#x27;vendas&#x27; || report === &#x27;ranking&#x27;) &amp;&amp; (
++        &lt;div className={`${styles.panel} flex flex-wrap items-start gap-4 p-4`}&gt;
++          &lt;form className=&quot;flex flex-wrap items-end gap-3&quot; onSubmit={(event) =&gt; {
++            event.preventDefault()
++            setAppliedRange(range)
++          }}&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++              De&lt;Input type=&quot;date&quot; value={range.from} min=&quot;0001-01-01&quot; max={range.to || &#x27;9999-12-31&#x27;} required
++                onChange={(event) =&gt; setRange({ ...range, from: event.target.value })} /&gt;
++            &lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++              Até&lt;Input type=&quot;date&quot; value={range.to} min={range.from || &#x27;0001-01-01&#x27;} max=&quot;9999-12-31&quot; required
++                onChange={(event) =&gt; setRange({ ...range, to: event.target.value })} /&gt;
++            &lt;/label&gt;
++            &lt;Button type=&quot;submit&quot; variant=&quot;outline&quot;&gt;Aplicar período&lt;/Button&gt;
++          &lt;/form&gt;
++          &lt;div className=&quot;grid w-full max-w-xs gap-1 sm:w-60&quot;&gt;
++            &lt;span aria-hidden className=&quot;text-sm&quot;&gt;Categoria&lt;/span&gt;
++            &lt;AdminPicker&lt;Category&gt; label=&quot;Todas as categorias&quot; endpoint=&quot;/categories&quot;
++              displayName={(item) =&gt; item.name} value={category} onChange={setCategory} /&gt;
++          &lt;/div&gt;
++        &lt;/div&gt;
++      )}
++      {report === &#x27;vendas&#x27; &amp;&amp; &lt;SalesReport filters={filters.toString()} /&gt;}
++      {report === &#x27;ranking&#x27; &amp;&amp; &lt;BestsellerReport filters={filters.toString()} /&gt;}
++      {report === &#x27;leitura&#x27; &amp;&amp; &lt;ReadingReport /&gt;}
++      {report === &#x27;avaliacoes&#x27; &amp;&amp; &lt;RatingReport openHidden={openHidden} /&gt;}
++    &lt;/div&gt;
++  )
++}
++
++function SalesReport({ filters }: { filters: string }) {
++  const result = useAdminData&lt;Sales&gt;(`/reports/sales?${filters}`)
++  const { data } = result
++  return (
++    &lt;&gt;
++      &lt;AdminListFeedback {...result} /&gt;
++      {data &amp;&amp; (
++        &lt;&gt;
++          &lt;dl className={styles.metrics}&gt;
++            &lt;div className={styles.panel}&gt;&lt;dt&gt;Receita bruta&lt;/dt&gt;&lt;dd&gt;{money(data.grossCents)}&lt;/dd&gt;&lt;/div&gt;
++            &lt;div className={styles.panel}&gt;&lt;dt&gt;Reembolsos&lt;/dt&gt;&lt;dd&gt;{money(data.refundCents)}&lt;/dd&gt;&lt;/div&gt;
++            &lt;div className={styles.panel}&gt;&lt;dt&gt;Ticket médio bruto&lt;/dt&gt;&lt;dd&gt;{money(data.averageTicketCents)}&lt;/dd&gt;&lt;/div&gt;
++          &lt;/dl&gt;
++          &lt;section className={styles.panel} aria-label=&quot;Vendas por dia&quot;&gt;
++            &lt;div className={styles.tableHeading}&gt;
++              &lt;h2 className={styles.sectionTitle}&gt;Vendas pela data do pedido&lt;/h2&gt;
++              &lt;Button asChild variant=&quot;outline&quot; size=&quot;sm&quot;&gt;
++                &lt;a href={`/api/backend/reports/sales.csv?${filters}`} download=&quot;vendas.csv&quot;&gt;&lt;Download size={16} aria-hidden /&gt; Exportar CSV&lt;/a&gt;
++              &lt;/Button&gt;
++            &lt;/div&gt;
++            &lt;RecordsTable label=&quot;Vendas por dia&quot; columns={[
++              { label: &#x27;Data&#x27; }, { label: &#x27;Pedidos&#x27;, optional: true }, { label: &#x27;Pagos&#x27;, optional: true },
++              { label: &#x27;Reembolsados&#x27;, optional: true }, { label: &#x27;Receita bruta&#x27;, numeric: true },
++              { label: &#x27;Reembolsos&#x27;, numeric: true },
++            ]} rows={data.days.map((day) =&gt; ({
++              id: day.day,
++              cells: [
++                day.day.split(&#x27;-&#x27;).reverse().join(&#x27;/&#x27;), day.orderCount, day.paidCount,
++                day.refundedCount, money(day.grossCents), money(day.refundCents),
++              ],
++            }))} empty=&quot;Nenhum pedido no período selecionado.&quot; /&gt;
++          &lt;/section&gt;
++        &lt;/&gt;
++      )}
++    &lt;/&gt;
++  )
++}
++
++function BestsellerReport({ filters }: { filters: string }) {
++  const [sort, setSort] = useState(&#x27;quantity&#x27;)
++  const params = new URLSearchParams(filters)
++  params.set(&#x27;sort&#x27;, sort)
++  const result = useAdminData&lt;Bestseller[]&gt;(`/reports/best-sellers?${params}`)
++  return (
++    &lt;&gt;
++      &lt;label className={`${styles.select} justify-self-start`}&gt;
++        &lt;select aria-label=&quot;Ordenar livros mais vendidos&quot; value={sort} onChange={(event) =&gt; setSort(event.target.value)}&gt;
++          &lt;option value=&quot;quantity&quot;&gt;Por quantidade vendida&lt;/option&gt;
++          &lt;option value=&quot;revenue&quot;&gt;Por receita&lt;/option&gt;
++        &lt;/select&gt;
++      &lt;/label&gt;
++      &lt;AdminListFeedback {...result} /&gt;
++      {result.data &amp;&amp; (
++        &lt;div className={styles.panel}&gt;
++          &lt;RecordsTable label=&quot;Livros mais vendidos&quot; columns={[
++            { label: &#x27;Livro&#x27; }, { label: &#x27;Unidades&#x27;, numeric: true }, { label: &#x27;Receita&#x27;, numeric: true },
++          ]} rows={result.data.map((book, index) =&gt; ({
++            id: book.bookId, cells: [`${index + 1}. ${book.title}`, book.quantity, money(book.revenueCents)],
++          }))} empty=&quot;Nenhuma venda no período selecionado.&quot; /&gt;
++        &lt;/div&gt;
++      )}
++    &lt;/&gt;
++  )
++}
++
++function ReadingReport() {
++  const result = useAdminData&lt;Reading&gt;(&#x27;/reports/reading&#x27;)
++  return (
++    &lt;&gt;
++      &lt;AdminListFeedback {...result} /&gt;
++      {result.data &amp;&amp; (
++        &lt;&gt;
++          &lt;dl className={styles.metrics}&gt;
++            &lt;div className={styles.panel}&gt;&lt;dt&gt;Leitores ativos em 30 dias&lt;/dt&gt;&lt;dd&gt;{result.data.activeReaders}&lt;/dd&gt;&lt;/div&gt;
++          &lt;/dl&gt;
++          &lt;section className={styles.panel}&gt;
++            &lt;div className={styles.tableHeading}&gt;&lt;h2 className={styles.sectionTitle}&gt;Mais lidos em 30 dias&lt;/h2&gt;&lt;/div&gt;
++            &lt;RecordsTable label=&quot;Livros mais lidos&quot; columns={[
++              { label: &#x27;Livro&#x27; }, { label: &#x27;Leitores&#x27;, numeric: true }, { label: &#x27;Conclusão média&#x27;, numeric: true },
++            ]} rows={result.data.books.map((book) =&gt; ({
++              id: book.bookId, cells: [book.title, book.readers, percentage.format(book.averagePercentage / 100)],
++            }))} empty=&quot;Nenhum progresso de leitura nos últimos 30 dias.&quot; /&gt;
++          &lt;/section&gt;
++        &lt;/&gt;
++      )}
++    &lt;/&gt;
++  )
++}
++
++function RatingReport({ openHidden }: { openHidden: () =&gt; void }) {
++  const list = useAdminList&lt;Rating&gt;(&#x27;/reports/ratings&#x27;, &#x27;&#x27;)
++  return (
++    &lt;&gt;
++      &lt;AdminListFeedback {...list} /&gt;
++      {!list.loading &amp;&amp; !list.error &amp;&amp; (
++        &lt;section className={styles.panel}&gt;
++          &lt;div className={styles.tableHeading}&gt;
++            &lt;h2 className={styles.sectionTitle}&gt;Notas por livro&lt;/h2&gt;
++            &lt;button type=&quot;button&quot; className={styles.textAction} onClick={openHidden}&gt;Ver avaliações ocultas&lt;/button&gt;
++          &lt;/div&gt;
++          &lt;RecordsTable label=&quot;Médias de avaliações&quot; columns={[{ label: &#x27;Livro&#x27; }, { label: &#x27;Nota média&#x27;, numeric: true }]}
++            rows={list.rows.map((book) =&gt; ({
++              id: book.id, cells: [book.title, `${decimal.format(book.averageRating)} / 5`],
++            }))} empty=&quot;Nenhum livro tem avaliações visíveis.&quot; /&gt;
++        &lt;/section&gt;
++      )}
++      &lt;AdminPagination {...list} label=&quot;Paginação de notas por livro&quot; /&gt;
++    &lt;/&gt;
++  )
++}
+--- /dev/null
++++ b/docs/16-fechamento-painel.md
+@@ -0,0 +1,33 @@
++# Painel administrativo
++
++O login em `/entrar` direciona a equipe para `/admin`. As contas de desenvolvimento estão descritas em [docs/04-crud-autores.md](04-crud-autores.md). A interface faz as chamadas pelo proxy do Next.js, e o AdonisJS aplica as permissões em cada requisição.
++
++| Perfil | Ações |
++| --- | --- |
++| Administração | Gerencia catálogo e contas, consulta e altera pedidos, concede e revoga cortesias, modera avaliações e consulta indicadores e relatórios. |
++| Edição | Gerencia livros, capas, arquivos, autores, fotos e categorias. |
++| Atendimento | Consulta pedidos e licenças, cancela pedidos pendentes, reembolsa pedidos pagos e modera avaliações. |
++
++As ações de cancelamento e reembolso ficam no detalhe do pedido. A confirmação do reembolso exige motivo. A API revoga os acessos originados pela compra reembolsada e mantém o histórico. A situação de uma conta é editada em **Usuários**. Para criar uma subcategoria, selecione uma categoria pai ao editar ou cadastrar. A foto do autor pode ser enviada depois do cadastro.
++
++## Relatórios da API
++
++Requisições `GET` sob `/api/v1/reports` exigem o token de uma conta de administração ativa.
++
++| Rota | Parâmetros | Resultado |
++| --- | --- | --- |
++| `/sales` | `from`, `to`, `categoryId` | Pedidos, pagamentos, reembolsos, receita bruta e ticket médio, com totais e detalhamento diário. Valores monetários em centavos. |
++| `/sales.csv` | `from`, `to`, `categoryId` | Detalhamento diário com os mesmos filtros. CSV UTF-8 com BOM, ponto e vírgula como separador e vírgula decimal. |
++| `/best-sellers` | `from`, `to`, `categoryId`, `sort` | Até 50 livros em pedidos pagos, com quantidade e receita. Ordenação por `quantity` (padrão) ou `revenue`. |
++| `/reading` |  | Contas distintas com progresso atualizado nos últimos 30 dias e até 50 livros, ordenados pelo número de leitores e depois pelo percentual lido médio. |
++| `/ratings` | `page`, `perPage` | Nota média por livro, calculada a partir das avaliações visíveis. O painel abre a lista de ocultas no módulo de moderação. |
++
++As datas são inclusivas, no formato `AAAA-MM-DD`, e os dias seguem o horário de Brasília. Sem datas, o período inclui hoje e os 29 dias anteriores. O relatório agrupa pelo dia de criação do pedido e considera o status atual. Um reembolso posterior é atribuído ao dia do pedido original. O filtro por categoria considera os itens vinculados diretamente à categoria atual e conta cada pedido uma vez.
++
++A receita bruta soma os preços congelados dos itens de pedidos pagos e reembolsados. O ticket médio bruto divide essa receita pela quantidade de pedidos pagos e reembolsados. A visão geral desconta os reembolsos para mostrar a receita líquida.
++
++## Próxima etapa do backend
++
++- Configurar S3 ou MinIO por ambiente, preservar acesso privado a e-books e validar a leitura assinada e por intervalos de bytes. O Drive atualmente usa disco local, e o limite de 20 MB para e-books está fixo no validador. O descritivo pede limite configurável.
++- Acrescentar obras de domínio público em PDF e EPUB, com fonte registrada, e pedidos de demonstração em diferentes estados. Os livros originais de demonstração já têm arquivos e podem continuar no catálogo junto às novas obras.
++- Consolidar os contratos da API e as instruções de instalação e execução. O descritivo aceita README ou documentação OpenAPI. A aplicação Expo é uma entrega própria e a pasta `apps/mobile` ainda é um marcador.
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

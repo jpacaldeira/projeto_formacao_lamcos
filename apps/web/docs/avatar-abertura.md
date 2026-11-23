@@ -4,7 +4,7 @@
 
 A avaliação própria usava somente iniciais. Agora `ReviewAvatar` apresenta a foto já carregada no perfil pela API, usando a mesma URL protegida do restante da conta. Sem foto ou se o arquivo falhar, apresenta as iniciais. O nome ao lado continua sendo o texto acessível; a imagem é decorativa.
 
-O cache da avaliação preserva seu ID na carga e na gravação. A página de detalhes usa esse ID para não repetir a avaliação própria na lista pública. A resposta pública da API continua anônima; nenhum dado pessoal foi acrescentado ao contrato.
+O cache da avaliação preserva seu ID na carga e na gravação. A página de detalhes usa esse ID para evitar duplicatas. Esta etapa adicionou a foto à avaliação própria. A identificação na lista pública foi acrescentada depois e segue a [visibilidade do perfil](../../../docs/11-avaliacoes.md).
 
 Na abertura, até cinco livros do catálogo público são escolhidos a partir de uma semente aleatória guardada em `sessionStorage` (`orelha.home.selection.v1`). A escolha fica estável ao navegar e recarregar na mesma aba; uma nova sessão pode trazer outra seleção. Catálogos pequenos não repetem livros e ficam centralizados. A escolha não representa popularidade ou número de leitores.
 

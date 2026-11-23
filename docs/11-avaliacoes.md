@@ -81,12 +81,16 @@ Fluxo pessoal: dono `FOR NO KEY UPDATE` → livro `FOR UPDATE` → licença `FOR
 Uma falha de auditoria reverte moderação e média juntas. A ordem é compatível com
 os locks de pedidos/licenças e não bloqueia o KEY SHARE das FKs da auditoria.
 
-A listagem pública retorna apenas `id`, `rating`, `comment`, `createdAt` e
-`updatedAt`. Não retorna ID/email/nome do leitor, motivo de ocultação ou avaliações
-ocultas. Livro fora do catálogo público retorna404. O autor e o staff veem a
-representação completa, com usuário/livro/status/motivo. Respostas autenticadas
-usam `Cache-Control: private, no-store`. O frontend futuro deve renderizar os
-comentários como texto seguro.
+A listagem pública retorna `id`, `rating`, `comment`, `createdAt`, `updatedAt`
+e `reader`. Para uma conta ativa com perfil público, `reader` contém
+`id`, `fullName` e `avatarUrl`. A rota do avatar verifica a visibilidade do
+perfil em cada acesso. Para os demais perfis, `reader` é `null` e a avaliação
+continua anônima. O comentário público é renderizado como texto. A avaliação
+própria usa os dados da conta autenticada.
+
+Livro fora do catálogo público retorna 404. O autor e a equipe autorizada veem
+a representação com usuário, livro, status e motivo de moderação. As respostas
+das avaliações usam `Cache-Control: private, no-store`.
 
 Listagens são paginadas (`page`, `perPage`, padrão20/máximo100), ordenadas por ID
 decrescente. Staff pode filtrar por `bookId` e `moderationStatus`. Links de

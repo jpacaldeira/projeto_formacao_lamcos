@@ -32,6 +32,7 @@ export const listCategoriesValidator = vine.create({
   page: vine.number().min(1).max(2_147_483_647).withoutDecimals().optional(),
   perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
   search: vine.string().trim().maxLength(255).optional(),
+  rootOnly: vine.boolean().optional(),
 })
 
 export const categoryIdValidator = vine.create({

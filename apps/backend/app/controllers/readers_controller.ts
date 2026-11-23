@@ -6,6 +6,7 @@ import Book from '#models/book'
 import Review from '#models/review'
 import BookService from '#services/book_service'
 import { toBookResource } from '#transformers/book_transformer'
+import { publicReaderIdentity } from '#transformers/user_transformer'
 import { userIdValidator } from '#validators/user_management'
 
 export default class ReadersController {
@@ -54,9 +55,7 @@ export default class ReadersController {
       .orderBy('reviews.id', 'desc')
     return {
       data: {
-        id: user.id,
-        fullName: user.fullName,
-        avatarUrl: user.avatarPath ? `/api/v1/readers/${id}/avatar` : null,
+        ...publicReaderIdentity(user),
         createdAt: user.createdAt.toISO(),
         favoriteBook,
         favoriteAuthor,

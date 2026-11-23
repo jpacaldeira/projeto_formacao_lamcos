@@ -1,4 +1,4 @@
-import { readFile } from 'node:fs/promises'
+import { readFile, stat } from 'node:fs/promises'
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
 import db from '@adonisjs/lucid/services/db'
 import drive from '@adonisjs/drive/services/main'
@@ -7,8 +7,10 @@ import Book from '#models/book'
 import Category from '#models/category'
 import { slugifyCategoryName } from '#services/category_slug'
 
-const publisher = 'Orelha · Demonstração'
-const fixture = new URL('../fixtures/demo-catalog/', import.meta.url)
+const collections = [
+  { folder: 'demo-catalog', publisher: 'Orelha · Demonstração' },
+  { folder: 'public-domain', publisher: 'Orelha · Domínio Público' },
+]
 type DemoBook = {
   key: string
   title: string
@@ -17,37 +19,52 @@ type DemoBook = {
   price: number
   format: 'epub' | 'pdf'
   year: number
+  pageCount?: number
   synopsis: string
+}
+
+async function ensureAsset(disk: 'bookCovers' | 'ebooks', key: string, folder: URL) {
+  const storage = drive.use(disk)
+  const source = new URL(key, folder)
+  const { size } = await stat(source)
+  if (await storage.exists(key)) {
+    const stored = await storage.getMetaData(key)
+    if (stored.contentLength === size) return
+  }
+  await storage.put(key, await readFile(source))
 }
 
 export default class DevelopmentCatalogSeeder extends BaseSeeder {
   static environment = ['development']
 
   async run() {
-    const books = JSON.parse(await readFile(new URL('books.json', fixture), 'utf8')) as DemoBook[]
+    const groups = await Promise.all(
+      collections.map(async ({ folder, publisher }) => {
+        const fixture = new URL(`../fixtures/${folder}/`, import.meta.url)
+        const books = JSON.parse(
+          await readFile(new URL('books.json', fixture), 'utf8')
+        ) as DemoBook[]
+        return books.map((sample) => ({ sample, publisher, fixture }))
+      })
+    )
 
     await db.transaction(async (trx) => {
       await trx.rawQuery('SELECT pg_advisory_xact_lock(hashtext(?))', [
         'orelha-development-catalog',
       ])
-      for (const sample of books) {
+      for (const { sample, publisher, fixture } of groups.flat()) {
         const coverPath = sample.key + '.png'
         const ebookPath = sample.key + '.' + sample.format
         const existing = await Book.query({ client: trx })
-          .where('publisher', publisher)
-          .where((query) => query.where('title', sample.title).orWhere('coverPath', coverPath))
+          .where('coverPath', coverPath)
+          .orWhere('ebookPath', ebookPath)
+          .orWhere((query) => query.where({ publisher, title: sample.title }))
           .first()
 
-        if (!existing || existing.coverPath === coverPath) {
-          const covers = drive.use('bookCovers')
-          if (!(await covers.exists(coverPath)))
-            await covers.put(coverPath, await readFile(new URL(coverPath, fixture)))
-        }
-        if (!existing || existing.ebookPath === ebookPath) {
-          const ebooks = drive.use('ebooks')
-          if (!(await ebooks.exists(ebookPath)))
-            await ebooks.put(ebookPath, await readFile(new URL(ebookPath, fixture)))
-        }
+        if (!existing || existing.coverPath === coverPath)
+          await ensureAsset('bookCovers', coverPath, fixture)
+        if (!existing || existing.ebookPath === ebookPath)
+          await ensureAsset('ebooks', ebookPath, fixture)
         if (existing) continue
 
         const author = await Author.firstOrCreate({ name: sample.author }, {}, { client: trx })
@@ -74,7 +91,7 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
             title: sample.title,
             synopsis: sample.synopsis,
             language: 'pt-BR',
-            pageCount: 1,
+            pageCount: sample.pageCount ?? 1,
             publicationYear: sample.year,
             publisher,
             price: (sample.price / 100).toFixed(2),

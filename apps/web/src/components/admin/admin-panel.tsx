@@ -1,14 +1,15 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { ArrowUpRight, BarChart3, BookOpen, LayoutDashboard, LogOut, MessageSquare, PenLine, ShoppingBag, Tags, Users } from 'lucide-react'
+import { ArrowUpRight, BarChart3, BookOpen, KeyRound, LayoutDashboard, LogOut, MessageSquare, PenLine, ShoppingBag, Tags, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { adminAccess, type AdminSection } from '@/lib/admin-access'
 import { api, ApiError } from '@/lib/api-client'
 import type { StaffUser } from '@/lib/staff-session'
 import { AdminDirectory } from './admin-directory'
 import { AdminOverview } from './admin-overview'
-import { AdminReports, AdminUsers } from './admin-records'
+import { AdminLicenses, AdminUsers } from './admin-people'
+import { AdminReports } from './admin-reports'
 import { AdminBooks } from './admin-books'
 import { AdminOrders, AdminReviews } from './admin-activity'
 import styles from './admin.module.css'
@@ -19,6 +20,7 @@ const navigation = {
   autores: { name: 'Autores', icon: PenLine },
   categorias: { name: 'Categorias', icon: Tags },
   pedidos: { name: 'Pedidos', icon: ShoppingBag },
+  licencas: { name: 'Licenças', icon: KeyRound },
   usuarios: { name: 'Usuários', icon: Users },
   avaliacoes: { name: 'Avaliações', icon: MessageSquare },
   relatorios: { name: 'Relatórios', icon: BarChart3 },
@@ -33,7 +35,6 @@ export function AdminPanel({ user }: { user: StaffUser }) {
   const [working, setWorking] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
-  const demo = section === 'usuarios' || section === 'relatorios'
   const busy = working || signingOut
   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
 
@@ -76,20 +77,22 @@ export function AdminPanel({ user }: { user: StaffUser }) {
     switch (section) {
       case 'visao-geral':
         return <AdminOverview openDrafts={() => open('livros', true)} openPending={() => open('pedidos', true)}
-          openReviews={() => open('avaliacoes')} recentOrders={<AdminOrders recent={() => open('pedidos')} />} />
+          openReviews={() => open('avaliacoes')} openOrders={() => open('pedidos')} busy={busy} setBusy={setWorking} />
       case 'livros':
         return <AdminBooks key={String(shortcut)} showDrafts={shortcut} busy={busy} setBusy={setWorking} />
       case 'autores':
       case 'categorias':
         return <AdminDirectory key={section} kind={section} busy={busy} setBusy={setWorking} />
       case 'pedidos':
-        return <AdminOrders key={String(shortcut)} showPending={shortcut} />
+        return <AdminOrders key={String(shortcut)} showPending={shortcut} busy={busy} setBusy={setWorking} />
+      case 'licencas':
+        return <AdminLicenses mayGrant={user.role === 'admin'} busy={busy} setBusy={setWorking} />
       case 'usuarios':
-        return <AdminUsers />
+        return <AdminUsers currentUserId={user.id} busy={busy} setBusy={setWorking} />
       case 'avaliacoes':
-        return <AdminReviews busy={busy} setBusy={setWorking} />
+        return <AdminReviews key={String(shortcut)} showHidden={shortcut} busy={busy} setBusy={setWorking} />
       case 'relatorios':
-        return <AdminReports />
+        return <AdminReports openHidden={() => open('avaliacoes', true)} />
     }
   }
 
@@ -121,12 +124,11 @@ export function AdminPanel({ user }: { user: StaffUser }) {
       </aside>
       <main id="main" className={styles.main}>
         <div className={styles.toolbar}>
-          <span className="text-sm text-muted-foreground">{demo ? 'Modo demonstração' : 'Administração da loja'}</span>
+          <span className="text-sm text-muted-foreground">Administração da loja</span>
           <a className={styles.textAction} href="/">Ver loja <ArrowUpRight size={15} aria-hidden /></a>
         </div>
         {section !== 'visao-geral' && <div className={styles.pageHeading}><h1>{navigation[section].name}</h1></div>}
         {content()}
-        {demo && <p className={styles.note}>Dados fictícios para demonstração.</p>}
       </main>
     </div>
   )

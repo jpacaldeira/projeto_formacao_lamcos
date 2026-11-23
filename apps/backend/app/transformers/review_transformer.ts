@@ -1,20 +1,30 @@
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import type Review from '#models/review'
+import { publicReaderIdentity } from '#transformers/user_transformer'
+
+function reviewContent(review: Review) {
+  return {
+    id: review.id,
+    rating: review.rating,
+    comment: review.comment,
+    createdAt: review.createdAt.toUTC().toISO(),
+    updatedAt: review.updatedAt.toUTC().toISO(),
+  }
+}
+
 export class PublicReviewTransformer extends BaseTransformer<Review> {
   toObject() {
+    const { reader } = this.resource
     return {
-      id: this.resource.id,
-      rating: this.resource.rating,
-      comment: this.resource.comment,
-      createdAt: this.resource.createdAt.toUTC().toISO(),
-      updatedAt: this.resource.updatedAt.toUTC().toISO(),
+      ...reviewContent(this.resource),
+      reader: reader ? publicReaderIdentity(reader) : null,
     }
   }
 }
-export default class ReviewTransformer extends PublicReviewTransformer {
+export default class ReviewTransformer extends BaseTransformer<Review> {
   toObject() {
     return {
-      ...super.toObject(),
+      ...reviewContent(this.resource),
       bookId: this.resource.bookId,
       userId: this.resource.userId,
       moderationStatus: this.resource.moderationStatus,

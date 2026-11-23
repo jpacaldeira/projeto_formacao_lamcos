@@ -1,0 +1,688 @@
+diff --git a/apps/backend/app/controllers/readers_controller.ts b/apps/backend/app/controllers/readers_controller.ts
+index 737bb49..fd7c3d1 100644
+--- a/apps/backend/app/controllers/readers_controller.ts
++++ b/apps/backend/app/controllers/readers_controller.ts
+@@ -6,6 +6,7 @@ import Book from '#models/book'
+ import Review from '#models/review'
+ import BookService from '#services/book_service'
+ import { toBookResource } from '#transformers/book_transformer'
++import { publicReaderIdentity } from '#transformers/user_transformer'
+ import { userIdValidator } from '#validators/user_management'
+ 
+ export default class ReadersController {
+@@ -54,9 +55,7 @@ export default class ReadersController {
+       .orderBy('reviews.id', 'desc')
+     return {
+       data: {
+-        id: user.id,
+-        fullName: user.fullName,
+-        avatarUrl: user.avatarPath ? `/api/v1/readers/${id}/avatar` : null,
++        ...publicReaderIdentity(user),
+         createdAt: user.createdAt.toISO(),
+         favoriteBook,
+         favoriteAuthor,
+diff --git a/apps/backend/app/controllers/reviews_controller.ts b/apps/backend/app/controllers/reviews_controller.ts
+index e28ef4c..16c404b 100644
+--- a/apps/backend/app/controllers/reviews_controller.ts
++++ b/apps/backend/app/controllers/reviews_controller.ts
+@@ -16,6 +16,7 @@ import {
+ 
+ export default class ReviewsController {
+   async publicIndex({ params, request, response, serialize }: HttpContext) {
++    response.header('Cache-Control', 'private, no-store')
+     const { id } = await reviewIdValidator.validate(params)
+     const filters = await request.validateUsing(reviewPageValidator)
+     const book = await Book.query()
+@@ -26,6 +27,9 @@ export default class ReviewsController {
+       return response.notFound({ code: 'BOOK_NOT_FOUND', message: 'Livro não encontrado.' })
+     const reviews = await Review.query()
+       .where({ bookId: id, moderationStatus: 'visible' })
++      .preload('reader', (query) =>
++        query.select('id', 'full_name', 'avatar_path').where({ isPublic: true, isActive: true })
++      )
+       .orderBy('id', 'desc')
+       .paginate(filters.page ?? 1, filters.perPage ?? 20)
+     reviews.baseUrl(`/api/v1/catalog/books/${id}/reviews`)
+diff --git a/apps/backend/app/models/review.ts b/apps/backend/app/models/review.ts
+index 90f9c6c..cc364ed 100644
+--- a/apps/backend/app/models/review.ts
++++ b/apps/backend/app/models/review.ts
+@@ -1,2 +1,9 @@
+ import { ReviewSchema } from '#database/schema'
+-export default class Review extends ReviewSchema {}
++import { belongsTo } from '@adonisjs/lucid/orm'
++import type { BelongsTo } from '@adonisjs/lucid/types/relations'
++import User from '#models/user'
++
++export default class Review extends ReviewSchema {
++  @belongsTo(() => User, { foreignKey: 'userId' })
++  declare reader: BelongsTo<typeof User>
++}
+diff --git a/apps/backend/app/transformers/review_transformer.ts b/apps/backend/app/transformers/review_transformer.ts
+index c7b8156..cc5d510 100644
+--- a/apps/backend/app/transformers/review_transformer.ts
++++ b/apps/backend/app/transformers/review_transformer.ts
+@@ -1,20 +1,30 @@
+ import { BaseTransformer } from '@adonisjs/core/transformers'
+ import type Review from '#models/review'
++import { publicReaderIdentity } from '#transformers/user_transformer'
++
++function reviewContent(review: Review) {
++  return {
++    id: review.id,
++    rating: review.rating,
++    comment: review.comment,
++    createdAt: review.createdAt.toUTC().toISO(),
++    updatedAt: review.updatedAt.toUTC().toISO(),
++  }
++}
++
+ export class PublicReviewTransformer extends BaseTransformer<Review> {
+   toObject() {
++    const { reader } = this.resource
+     return {
+-      id: this.resource.id,
+-      rating: this.resource.rating,
+-      comment: this.resource.comment,
+-      createdAt: this.resource.createdAt.toUTC().toISO(),
+-      updatedAt: this.resource.updatedAt.toUTC().toISO(),
++      ...reviewContent(this.resource),
++      reader: reader ? publicReaderIdentity(reader) : null,
+     }
+   }
+ }
+-export default class ReviewTransformer extends PublicReviewTransformer {
++export default class ReviewTransformer extends BaseTransformer<Review> {
+   toObject() {
+     return {
+-      ...super.toObject(),
++      ...reviewContent(this.resource),
+       bookId: this.resource.bookId,
+       userId: this.resource.userId,
+       moderationStatus: this.resource.moderationStatus,
+diff --git a/apps/backend/app/transformers/user_transformer.ts b/apps/backend/app/transformers/user_transformer.ts
+index 110dfca..6c3db07 100644
+--- a/apps/backend/app/transformers/user_transformer.ts
++++ b/apps/backend/app/transformers/user_transformer.ts
+@@ -1,6 +1,14 @@
+ import type User from '#models/user'
+ import { BaseTransformer } from '@adonisjs/core/transformers'
+ 
++export function publicReaderIdentity(user: User) {
++  return {
++    id: user.id,
++    fullName: user.fullName,
++    avatarUrl: user.avatarPath ? `/api/v1/readers/${user.id}/avatar` : null,
++  }
++}
++
+ export default class UserTransformer extends BaseTransformer<User> {
+   toObject() {
+     return {
+diff --git a/apps/backend/tests/functional/reviews.spec.ts b/apps/backend/tests/functional/reviews.spec.ts
+index ae67e9b..5261e47 100644
+--- a/apps/backend/tests/functional/reviews.spec.ts
++++ b/apps/backend/tests/functional/reviews.spec.ts
+@@ -103,6 +103,54 @@ test.group('Avaliações | API', (group) => {
+     assert.isEmpty(await db.from('reviews'))
+   })
+ 
++  test('a lista identifica somente autores com perfil público e ativo', async ({
++    client,
++    assert,
++  }) => {
++    const title = await book()
++    const visibleReader = await user()
++    const privateReader = await user()
++    await visibleReader.merge({ isPublic: true, avatarPath: 'public.png' }).save()
++    await privateReader.merge({ avatarPath: 'private.png' }).save()
++
++    const reviewIds = []
++    for (const reader of [visibleReader, privateReader]) {
++      await grant(reader, title)
++      const review = await client.post(own(title.id)).loginAs(reader).json({ rating: 5 })
++      review.assertStatus(201)
++      reviewIds.push(data(review).id)
++    }
++
++    async function reviewsById() {
++      const response = await client.get(publicUrl(title.id))
++      response.assertStatus(200)
++      response.assertHeader('cache-control', 'private, no-store')
++      const { data: reviews } = response.body() as { data: { id: number; reader: unknown }[] }
++      return new Map(reviews.map((review) => [review.id, review]))
++    }
++
++    const reviews = await reviewsById()
++    assert.deepEqual(reviews.get(reviewIds[0])?.reader, {
++      id: visibleReader.id,
++      fullName: visibleReader.fullName,
++      avatarUrl: `/api/v1/readers/${visibleReader.id}/avatar`,
++    })
++    assert.isNull(reviews.get(reviewIds[1])?.reader)
++    await visibleReader.merge({ avatarPath: null }).save()
++    const withoutPhoto = await reviewsById()
++    assert.deepEqual(withoutPhoto.get(reviewIds[0])?.reader, {
++      id: visibleReader.id,
++      fullName: visibleReader.fullName,
++      avatarUrl: null,
++    })
++    await visibleReader.merge({ isPublic: false }).save()
++    const privateReviews = await reviewsById()
++    assert.isNull(privateReviews.get(reviewIds[0])?.reader)
++    await visibleReader.merge({ isPublic: true, isActive: false }).save()
++    const inactiveReviews = await reviewsById()
++    assert.isNull(inactiveReviews.get(reviewIds[0])?.reader)
++  })
++
+   test('moderação com motivo auditada, oculta não reaparece ao editar e média exclui ocultas', async ({
+     client,
+     assert,
+diff --git a/apps/web/docs/avatar-abertura.md b/apps/web/docs/avatar-abertura.md
+index 6253892..ccc0c2f 100644
+--- a/apps/web/docs/avatar-abertura.md
++++ b/apps/web/docs/avatar-abertura.md
+@@ -4,7 +4,7 @@
+ 
+ A avaliação própria usava somente iniciais. Agora `ReviewAvatar` apresenta a foto já carregada no perfil pela API, usando a mesma URL protegida do restante da conta. Sem foto ou se o arquivo falhar, apresenta as iniciais. O nome ao lado continua sendo o texto acessível; a imagem é decorativa.
+ 
+-O cache da avaliação preserva seu ID na carga e na gravação. A página de detalhes usa esse ID para não repetir a avaliação própria na lista pública. A resposta pública da API continua anônima; nenhum dado pessoal foi acrescentado ao contrato.
++O cache da avaliação preserva seu ID na carga e na gravação. A página de detalhes usa esse ID para evitar duplicatas. Esta etapa adicionou a foto à avaliação própria. A identificação na lista pública foi acrescentada depois e segue a [visibilidade do perfil](../../../docs/11-avaliacoes.md).
+ 
+ Na abertura, até cinco livros do catálogo público são escolhidos a partir de uma semente aleatória guardada em `sessionStorage` (`orelha.home.selection.v1`). A escolha fica estável ao navegar e recarregar na mesma aba; uma nova sessão pode trazer outra seleção. Catálogos pequenos não repetem livros e ficam centralizados. A escolha não representa popularidade ou número de leitores.
+ 
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 22b530e..44f8365 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -314,41 +314,110 @@
+ .restored-detail .edition-facts {
+   gap: 20px 28px;
+ }
++.restored-detail .book-reviews {
++  min-width: 0;
++  display: grid;
++  align-content: start;
++  gap: 12px;
++}
++.restored-detail .reviews-heading,
++.restored-detail .review-entry-header {
++  display: flex;
++  flex-wrap: wrap;
++  justify-content: space-between;
++  align-items: center;
++  gap: 10px 16px;
++}
++.restored-detail .reviews-heading {
++  min-height: 32px;
++  margin-bottom: 4px;
++}
++.restored-detail .reviews-heading h2 {
++  margin: 0;
++}
++.restored-detail .review-action {
++  display: inline-flex;
++  align-items: center;
++  min-height: 44px;
++  font-size: 14px;
++}
++.restored-detail .review-action,
++.restored-detail .review-identity a:hover {
++  color: var(--primary);
++  text-decoration: underline;
++  text-underline-offset: 4px;
++}
+ .restored-detail .review-entry {
++  min-width: 0;
++  display: grid;
++  gap: 12px;
+   background: var(--surface);
+-  padding: 22px 24px;
++  padding: clamp(14px, 2vw, 20px);
+   border-radius: 14px;
+ }
+ .restored-detail .review-rating {
+   display: flex;
+-  gap: 5px;
++  flex: none;
++  gap: 4px;
+   align-items: center;
+   color: var(--primary);
+ }
++.restored-detail .review-star-empty {
++  color: var(--muted-foreground);
++}
+ .restored-detail .review-author {
+   display: flex;
++  flex: 1 1 150px;
++  min-width: 0;
+   align-items: center;
+   gap: 10px;
+-  margin-bottom: 15px;
+ }
+-.restored-detail .review-author .suggestion-person {
+-  width: 36px;
+-  height: 36px;
++.restored-detail .review-avatar {
++  width: 40px;
++  height: 40px;
++  font-size: 14px;
++  overflow: hidden;
++}
++.restored-detail .review-avatar img {
++  display: block;
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++.restored-detail .review-identity {
++  display: grid;
++  gap: 3px;
++  min-width: 0;
++  font-size: 14px;
++  line-height: 1.35;
++  overflow-wrap: anywhere;
++}
++.restored-detail .review-identity a {
++  width: fit-content;
++  font-weight: 600;
++}
++.restored-detail .review-identity time,
++.restored-detail .review-identity small {
++  color: var(--muted-foreground);
++  font-size: 12px;
++}
++.restored-detail .review-entry .review-comment {
++  margin: 0;
+   font-size: 15px;
++  line-height: 1.6;
++  overflow-wrap: anywhere;
++  white-space: pre-wrap;
+ }
+-.restored-detail .review-empty {
++.restored-detail .reviews-caption,
++.restored-detail .review-list-error {
++  font-size: 14px;
++  line-height: 1.6;
++}
++.restored-detail .reviews-caption {
+   color: var(--muted-foreground);
+-  line-height: 1.8;
+-  padding: 24px;
+-  border-radius: 14px;
+-  background: var(--surface);
+ }
+-.restored-detail .review-empty a {
+-  display: inline-flex;
+-  margin-top: 12px;
+-  text-decoration: underline;
+-  text-underline-offset: 4px;
+-  color: var(--primary);
++.restored-detail .review-list-error {
++  color: var(--destructive);
+ }
+ @media (max-width: 760px) {
+   .storefront-restored .search-grid {
+@@ -479,13 +548,3 @@
+     transition: none;
+   }
+ }
+-.restored-detail .review-author .suggestion-person {
+-  overflow: hidden;
+-  flex-shrink: 0;
+-}
+-.review-author .suggestion-person img {
+-  display: block;
+-  width: 100%;
+-  height: 100%;
+-  object-fit: cover;
+-}
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 3a78bf4..f90b5f9 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -1,15 +1,13 @@
+ 'use client'
+ import Link from 'next/link'
+ import { useEffect, useRef, useState } from 'react'
+-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
++import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react'
+ import type { Book } from '@/lib/books'
+-import { api, payload } from '@/lib/api-client'
+-import type { RemoteReview } from '@/lib/api-data'
+ import { searchBooks } from '@/lib/search'
+ import { money } from '@/lib/utils'
+ 
+ import { BookCover } from './book-cover'
+-import { ReviewAvatar } from './review-avatar'
++import { BookReviews } from './book-reviews'
+ import { BookCard } from './book-card'
+ import { HomeIntro } from './home-intro'
+ import { Button } from './ui/button'
+@@ -234,54 +232,8 @@ export function Catalog({ query }: { query: string }) {
+ 
+ export function BookDetail({ book }: { book: Book }) {
+   const { state, setState, notify, ready, libraryReady } = useStore()
+-  const [publicReviews, setPublicReviews] = useState<
+-    { id: number; rating: number; comment: string | null }[]
+-  >([])
+-  const [reviewError, setReviewError] = useState('')
+-  useEffect(() => {
+-    let active = true
+-    api(`/catalog/books/${book.id}/reviews`)
+-      .then((raw) => {
+-        if (active)
+-          setPublicReviews(
+-            payload<{ id: number; rating: number; comment: string | null }[]>(raw) ?? [],
+-          )
+-      })
+-      .catch((e) => {
+-        if (active) setReviewError(e.message)
+-      })
+-    return () => {
+-      active = false
+-    }
+-  }, [book.id])
+   const owned = state.owned.includes(book.id)
+-  const { userId, role } = state
+-  useEffect(() => {
+-    if (!owned || userId === null || role !== 'reader') return
+-    const controller = new AbortController()
+-    void api(`/library/${book.id}/review`, { signal: controller.signal })
+-      .then((body) => {
+-        const review = payload<RemoteReview | null>(body)
+-        setState((current) => {
+-          if (controller.signal.aborted || current.userId !== userId) return current
+-          const reviews = { ...current.reviews }
+-          if (review)
+-            reviews[book.id] = {
+-              id: review.id,
+-              rating: review.rating,
+-              comment: review.comment ?? '',
+-            }
+-          else delete reviews[book.id]
+-          return { ...current, reviews }
+-        })
+-      })
+-      .catch((error) => {
+-        if (!controller.signal.aborted) setReviewError(error.message)
+-      })
+-    return () => controller.abort()
+-  }, [book.id, owned, role, userId, setState])
+   const inCart = state.cart.includes(book.id)
+-  const review = owned ? state.reviews[String(book.id)] : undefined
+   const libraryLink = state.signedIn
+     ? '/biblioteca/' + book.id
+     : '/entrar?voltar=' + encodeURIComponent('/biblioteca/' + book.id)
+@@ -395,75 +347,7 @@ export function BookDetail({ book }: { book: Book }) {
+             </div>
+           </dl>
+         </section>
+-        <section aria-labelledby="reviews-title">
+-          <h2 id="reviews-title">Avaliações dos leitores</h2>
+-          {reviewError && <p role="alert">{reviewError}</p>}
+-          {publicReviews
+-            .filter((item) => item.id !== review?.id)
+-            .map((item) => (
+-              <article key={item.id} className="review-entry">
+-                <div aria-label={`${item.rating} de 5 estrelas`}>
+-                  {[1, 2, 3, 4, 5].map((value) => (
+-                    <Star
+-                      key={value}
+-                      size={15}
+-                      fill={value <= item.rating ? 'currentColor' : 'none'}
+-                      aria-hidden="true"
+-                    />
+-                  ))}
+-                </div>
+-                <p>{item.comment || 'Avaliação sem comentário.'}</p>
+-              </article>
+-            ))}
+-          {review ? (
+-            <article className="review-entry">
+-              <div className="review-author">
+-                <ReviewAvatar
+-                  key={state.profile.avatar}
+-                  src={state.profile.avatar}
+-                  name={state.profile.name}
+-                />
+-                <strong>{state.profile.name}</strong>
+-              </div>
+-              <div className="review-rating" aria-label={`${review.rating} de 5 estrelas`}>
+-                {[1, 2, 3, 4, 5].map((value) => (
+-                  <Star
+-                    key={value}
+-                    size={15}
+-                    fill={value <= review.rating ? 'currentColor' : 'none'}
+-                    aria-hidden="true"
+-                  />
+-                ))}
+-              </div>
+-              <p>{review.comment || 'Avaliação sem comentário.'}</p>
+-              <small>Sua avaliação</small>
+-            </article>
+-          ) : (
+-            <div className="review-empty">
+-              <p>
+-                {publicReviews.length
+-                  ? 'Compartilhe também sua leitura.'
+-                  : 'Esta história ainda não tem avaliações. A sua pode ser a primeira.'}
+-              </p>
+-              {owned ? (
+-                <Link
+-                  href={
+-                    state.signedIn
+-                      ? libraryLink + '#avaliacao'
+-                      : '/entrar?voltar=' +
+-                        encodeURIComponent('/biblioteca/' + book.id + '#avaliacao')
+-                  }
+-                >
+-                  Avaliar na minha biblioteca
+-                </Link>
+-              ) : (
+-                <p className="mt-3 text-sm">
+-                  Quem tem o livro na biblioteca pode compartilhar sua leitura.
+-                </p>
+-              )}
+-            </div>
+-          )}
+-        </section>
++        <BookReviews key={book.id} bookId={book.id} owned={owned} />
+       </div>
+     </main>
+   )
+diff --git a/apps/web/src/components/review-avatar.tsx b/apps/web/src/components/review-avatar.tsx
+index 99a0ab2..fd25dcc 100644
+--- a/apps/web/src/components/review-avatar.tsx
++++ b/apps/web/src/components/review-avatar.tsx
+@@ -1,19 +1,24 @@
+ 'use client'
++
+ import { useState } from 'react'
+-export function ReviewAvatar({ src, name }: { src: string; name: string }) {
+-  const [failed, setFailed] = useState(false)
++import { UserRound } from 'lucide-react'
++
++export function ReviewAvatar({ src, name }: { src?: string; name?: string | null }) {
++  const [failedSrc, setFailedSrc] = useState<string>()
+   const initials =
+-    name
++    (name ?? '')
+       .trim()
+       .split(/\s+/)
+       .filter(Boolean)
+       .slice(0, 2)
+       .map((part) => part[0])
+       .join('')
+-      .toLocaleUpperCase('pt-BR') || '?'
++      .toLocaleUpperCase('pt-BR')
+   return (
+-    <span className="suggestion-person" aria-hidden="true">
+-      {src && !failed ? <img src={src} alt="" onError={() => setFailed(true)} /> : initials}
++    <span className="suggestion-person review-avatar" aria-hidden="true">
++      {src && failedSrc !== src ? (
++        <img src={src} alt="" width={40} height={40} loading="lazy" onError={() => setFailedSrc(src)} />
++      ) : initials || <UserRound size={19} />}
+     </span>
+   )
+ }
+diff --git a/docs/11-avaliacoes.md b/docs/11-avaliacoes.md
+index 3f07ff8..7b67187 100644
+--- a/docs/11-avaliacoes.md
++++ b/docs/11-avaliacoes.md
+@@ -81,12 +81,16 @@ Fluxo pessoal: dono `FOR NO KEY UPDATE` → livro `FOR UPDATE` → licença `FOR
+ Uma falha de auditoria reverte moderação e média juntas. A ordem é compatível com
+ os locks de pedidos/licenças e não bloqueia o KEY SHARE das FKs da auditoria.
+ 
+-A listagem pública retorna apenas `id`, `rating`, `comment`, `createdAt` e
+-`updatedAt`. Não retorna ID/email/nome do leitor, motivo de ocultação ou avaliações
+-ocultas. Livro fora do catálogo público retorna404. O autor e o staff veem a
+-representação completa, com usuário/livro/status/motivo. Respostas autenticadas
+-usam `Cache-Control: private, no-store`. O frontend futuro deve renderizar os
+-comentários como texto seguro.
++A listagem pública retorna `id`, `rating`, `comment`, `createdAt`, `updatedAt`
++e `reader`. Para uma conta ativa com perfil público, `reader` contém
++`id`, `fullName` e `avatarUrl`. A rota do avatar verifica a visibilidade do
++perfil em cada acesso. Para os demais perfis, `reader` é `null` e a avaliação
++continua anônima. O comentário público é renderizado como texto. A avaliação
++própria usa os dados da conta autenticada.
++
++Livro fora do catálogo público retorna 404. O autor e a equipe autorizada veem
++a representação com usuário, livro, status e motivo de moderação. As respostas
++das avaliações usam `Cache-Control: private, no-store`.
+ 
+ Listagens são paginadas (`page`, `perPage`, padrão20/máximo100), ordenadas por ID
+ decrescente. Staff pode filtrar por `bookId` e `moderationStatus`. Links de
+--- /dev/null
++++ b/apps/web/src/components/book-reviews.tsx
+@@ -0,0 +1,130 @@
++'use client'
++
++import Link from 'next/link'
++import { useEffect, useState } from 'react'
++import { Star } from 'lucide-react'
++import { api, assetUrl, payload } from '@/lib/api-client'
++import type { RemoteReview } from '@/lib/api-data'
++import { ReviewAvatar } from './review-avatar'
++import { useStore } from './store-provider'
++
++type PublicReview = RemoteReview & {
++  createdAt?: string | null
++  reader?: { id: number; fullName: string | null; avatarUrl: string | null } | null
++}
++
++const reviewDate = new Intl.DateTimeFormat('pt-BR', {
++  dateStyle: 'medium',
++  timeZone: 'America/Sao_Paulo',
++})
++
++function ReviewCard({
++  name, avatar, profileHref, createdAt, rating, comment, own,
++}: {
++  name?: string | null
++  avatar?: string
++  profileHref?: string
++  createdAt?: string | null
++  rating: number
++  comment: string | null
++  own?: boolean
++}) {
++  const displayName = name?.trim() || 'Leitor da Orelha'
++  const date = createdAt && Date.parse(createdAt)
++  return (
++    <article className="review-entry">
++      <div className="review-entry-header">
++        <div className="review-author">
++          <ReviewAvatar src={avatar} name={name} />
++          <div className="review-identity">
++            {profileHref ? <Link href={profileHref}>{displayName}</Link> : <strong>{displayName}</strong>}
++            {own ? <small>Sua avaliação</small> : typeof date === 'number' && Number.isFinite(date) && (
++              <time dateTime={createdAt ?? undefined}>{reviewDate.format(date)}</time>
++            )}
++          </div>
++        </div>
++        <div className="review-rating" role="img" aria-label={`${rating} de 5 estrelas`}>
++          {[1, 2, 3, 4, 5].map((value) => (
++            <Star key={value} size={15} fill={value <= rating ? 'currentColor' : 'none'}
++              className={value > rating ? 'review-star-empty' : undefined} aria-hidden="true" />
++          ))}
++        </div>
++      </div>
++      {comment && <p className="review-comment">{comment}</p>}
++    </article>
++  )
++}
++
++export function BookReviews({ bookId, owned }: { bookId: number; owned: boolean }) {
++  const { state, setState, ready, libraryReady } = useStore()
++  const [publicReviews, setPublicReviews] = useState<PublicReview[]>()
++  const [publicError, setPublicError] = useState('')
++  const [ownError, setOwnError] = useState<{ userId: number; message: string }>()
++  const { userId } = state
++  const canReview = state.role === 'reader' && owned && userId !== null
++  const own = canReview ? state.reviews[bookId] : undefined
++  const sessionPending = !ready || (state.signedIn && !libraryReady)
++
++  useEffect(() => {
++    const controller = new AbortController()
++    api(`/catalog/books/${bookId}/reviews`, { signal: controller.signal })
++      .then((raw) => {
++        if (!controller.signal.aborted) setPublicReviews(payload<PublicReview[]>(raw) ?? [])
++      })
++      .catch((error: Error) => {
++        if (!controller.signal.aborted) setPublicError(error.message)
++      })
++    return () => controller.abort()
++  }, [bookId])
++
++  useEffect(() => {
++    if (!canReview || userId === null) return
++    const controller = new AbortController()
++    api(`/library/${bookId}/review`, { signal: controller.signal })
++      .then((body) => {
++        const review = payload<RemoteReview | null>(body)
++        setState((current) => {
++          if (controller.signal.aborted || current.userId !== userId) return current
++          const reviews = { ...current.reviews }
++          if (review) reviews[bookId] = { id: review.id, rating: review.rating, comment: review.comment ?? '' }
++          else delete reviews[bookId]
++          return { ...current, reviews }
++        })
++        if (!controller.signal.aborted) setOwnError(undefined)
++      })
++      .catch((error: Error) => {
++        if (!controller.signal.aborted) setOwnError({ userId, message: error.message })
++      })
++    return () => controller.abort()
++  }, [bookId, canReview, setState, userId])
++
++  return (
++    <section className="book-reviews" aria-labelledby="reviews-title">
++      <div className="reviews-heading">
++        <h2 id="reviews-title">Avaliações dos leitores</h2>
++        {canReview && (
++          <Link className="review-action" href={`/biblioteca/${bookId}#avaliacao`}>
++            {own ? 'Editar avaliação' : 'Avaliar livro'}
++          </Link>
++        )}
++      </div>
++      {publicError && <p className="review-list-error" role="alert">{publicError}</p>}
++      {canReview && ownError?.userId === userId && <p className="review-list-error" role="alert">{ownError.message}</p>}
++      {own && (
++        <ReviewCard own name={state.profile.name} avatar={state.profile.avatar} rating={own.rating} comment={own.comment} />
++      )}
++      {publicReviews
++        ?.filter((item) => item.id !== own?.id)
++        .map(({ id, rating, comment, createdAt, reader }) => (
++          <ReviewCard key={id} name={reader?.fullName} avatar={assetUrl(reader?.avatarUrl)}
++            profileHref={reader ? `/leitores/${reader.id}` : undefined}
++            createdAt={createdAt} rating={rating} comment={comment} />
++        ))}
++      {!publicReviews && !publicError && <p className="reviews-caption" role="status">Carregando avaliações…</p>}
++      {publicReviews?.length === 0 && !own && <p className="reviews-caption">Este livro ainda não tem avaliações.</p>}
++      {!sessionPending && !canReview && publicReviews && (
++        <p className="reviews-caption">Quem tem este livro na biblioteca pode avaliá-lo.</p>
++      )}
++    </section>
++  )
++}

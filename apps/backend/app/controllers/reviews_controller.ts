@@ -16,6 +16,7 @@ import {
 
 export default class ReviewsController {
   async publicIndex({ params, request, response, serialize }: HttpContext) {
+    response.header('Cache-Control', 'private, no-store')
     const { id } = await reviewIdValidator.validate(params)
     const filters = await request.validateUsing(reviewPageValidator)
     const book = await Book.query()
@@ -26,6 +27,9 @@ export default class ReviewsController {
       return response.notFound({ code: 'BOOK_NOT_FOUND', message: 'Livro não encontrado.' })
     const reviews = await Review.query()
       .where({ bookId: id, moderationStatus: 'visible' })
+      .preload('reader', (query) =>
+        query.select('id', 'full_name', 'avatar_path').where({ isPublic: true, isActive: true })
+      )
       .orderBy('id', 'desc')
       .paginate(filters.page ?? 1, filters.perPage ?? 20)
     reviews.baseUrl(`/api/v1/catalog/books/${id}/reviews`)

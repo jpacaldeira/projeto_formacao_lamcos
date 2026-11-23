@@ -29,4 +29,4 @@ O navegador conversa com `/api/backend/*`; o servidor Next guarda a sessão em c
 
 Veja contratos, arquivos envolvidos e limites da verificação em [docs/integracao-api.md](docs/integracao-api.md). `docs/verificacao.md` e `docs/correcao-inicio.md` são históricos da demonstração visual; suas contagens de testes não validam esta integração.
 
-Visual aprovado preservado. Admin, Expo, relatórios, recuperação de senha e pagamentos reais ficam fora do escopo.
+Acesse `/admin` com uma conta de administração, edição ou atendimento. Cada perfil recebe o menu correspondente às permissões da API. O administrador também pode consultar os indicadores, os relatórios e exportar as vendas em CSV. Veja [o guia do painel](../../docs/16-fechamento-painel.md).

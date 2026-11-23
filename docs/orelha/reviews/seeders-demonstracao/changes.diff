@@ -1,0 +1,637 @@
+diff --git a/README.md b/README.md
+index 730f7d4..c3d62bf 100644
+--- a/README.md
++++ b/README.md
+@@ -68,7 +68,9 @@ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o ca
+ 
+ Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
+ 
+-O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. Categorias têm hierarquia de até dois níveis. Livros incluem cadastro, vínculos, auditoria, exclusão lógica e upload de capa/e-book; a publicação exige os requisitos descritos em `docs/05-crud-livros.md`. O painel em `/painel` permite testar os três CRUDs e gerenciar arquivos. Capas são públicas; e-books ficam em disco privado, sem rota pública de download. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos de teste. O Compose contém PostgreSQL e os uploads usam o Drive local. Os módulos seguintes e as interfaces completas de web/mobile serão implementados nas próximas etapas.
++O catálogo inclui autores, categorias e livros. Consulte `docs/05-crud-livros.md` para as regras de publicação. Capas são públicas e os e-books ficam em um disco privado. Em desenvolvimento, os seeders preenchem contas, catálogo, obras de domínio público, pedidos e avaliações. Veja os acessos e as fontes no [guia dos dados de demonstração](docs/17-seeders-demonstracao.md). O Compose oferece PostgreSQL e os uploads usam o Drive local.
++
++A loja, a biblioteca, o leitor e o painel `/admin` rodam no Next.js. O painel usa as permissões da API e inclui gestão de contas, pedidos, licenças, moderação, indicadores e relatórios com CSV. O passo a passo para iniciar a web está em [apps/web/README.md](apps/web/README.md). O painel de teste do backend continua disponível em `/painel`.
+ 
+ Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
+ 
+@@ -110,4 +112,6 @@ esta versão. Consulte `docs/15-gestao-usuarios-avatares.md` e `apps/backend/use
+ - `docs/13-moderacao-leitura.md`: moderação no painel, formato do download e prévia PDF/EPUB
+ - `docs/14-leitura-retomada.md`: URL assinada, renderização PDF/EPUB e retomada automática de página/CFI
+ - `docs/15-gestao-usuarios-avatares.md`: gestão administrativa, perfil/senha próprios, avatares privados e explicação dos seeders/storage pendentes
++- [docs/16-fechamento-painel.md](docs/16-fechamento-painel.md) descreve os relatórios, as permissões do painel e as pendências de entrega da API.
++- [docs/17-seeders-demonstracao.md](docs/17-seeders-demonstracao.md) lista as obras de domínio público, as contas e os cenários de compra.
+ - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+diff --git a/apps/backend/app/services/commerce_service.ts b/apps/backend/app/services/commerce_service.ts
+index b200227..7452fa7 100644
+--- a/apps/backend/app/services/commerce_service.ts
++++ b/apps/backend/app/services/commerce_service.ts
+@@ -62,12 +62,12 @@ async function purchasable(trx: Trx, bookIds: number[]) {
+   }
+   return books
+ }
+-async function assertNotOwned(trx: Trx, userId: number, bookIds: number[]) {
+-  const owned = await License.query({ client: trx })
++async function assertNotOwned(trx: Trx, userId: number, bookIds: number[], includeRevoked = false) {
++  const licenses = License.query({ client: trx })
+     .where('user_id', userId)
+     .whereIn('book_id', bookIds)
+-    .where('status', 'active')
+-    .first()
++  if (!includeRevoked) licenses.where('status', 'active')
++  const owned = await licenses.first()
+   if (owned)
+     throw new CommerceError(
+       'BOOK_ALREADY_OWNED',
+@@ -150,7 +150,8 @@ export default class CommerceService {
+       bookIds: number[]
+       paymentMethod: Order['paymentMethod']
+       paymentInstallments?: number
+-    }
++    },
++    fixture?: Pick<Order, 'orderNumber' | 'createdAt'>
+   ) {
+     requireRole(actor, ['reader', 'admin'])
+     const paymentInstallments = input.paymentInstallments ?? 1
+@@ -167,8 +168,22 @@ export default class CommerceService {
+       )
+     return db.transaction(async (trx) => {
+       await lockUser(trx, actor.id)
++      // O seeder retoma o mesmo pedido pelo número reservado, inclusive após uma interrupção.
++      if (fixture) {
++        const existing = await Order.query({ client: trx })
++          .where('orderNumber', fixture.orderNumber)
++          .first()
++        if (existing) {
++          if (existing.userId !== actor.id)
++            throw new CommerceError(
++              'DEMO_ORDER_ALREADY_ASSIGNED',
++              'Este número de pedido de demonstração já pertence a outra conta.'
++            )
++          return existing
++        }
++      }
+       const books = await purchasable(trx, input.bookIds)
+-      await assertNotOwned(trx, actor.id, input.bookIds)
++      await assertNotOwned(trx, actor.id, input.bookIds, Boolean(fixture))
+       const items = books.map((book) => ({
+         bookId: book.id,
+         unitPrice: decimal(cents(book.promoPrice ?? book.price)),
+@@ -182,7 +197,9 @@ export default class CommerceService {
+         )
+       const order = await Order.create(
+         {
+-          orderNumber: `ORD-${randomUUID().replaceAll('-', '').slice(0, 24)}`,
++          orderNumber:
++            fixture?.orderNumber ?? `ORD-${randomUUID().replaceAll('-', '').slice(0, 24)}`,
++          ...(fixture && { createdAt: fixture.createdAt }),
+           userId: actor.id,
+           status: 'pending',
+           paymentMethod: input.paymentMethod,
+@@ -221,7 +238,12 @@ export default class CommerceService {
+     })
+   }
+ 
+-  static async simulate(actor: CommerceActor, id: number, outcome: 'approved' | 'refused') {
++  static async simulate(
++    actor: CommerceActor,
++    id: number,
++    outcome: 'approved' | 'refused',
++    options?: { preserveRevokedLicenses: true }
++  ) {
+     requireRole(actor, ['reader', 'admin'])
+     return this.mutateOrder(actor, id, true, async (trx, order) => {
+       const target = outcome === 'approved' ? 'paid' : 'refused'
+@@ -245,7 +267,8 @@ export default class CommerceService {
+         await assertNotOwned(
+           trx,
+           order.userId,
+-          items.map((item) => item.bookId)
++          items.map((item) => item.bookId),
++          options?.preserveRevokedLicenses
+         )
+         for (const item of items)
+           await grant(trx, order.userId, item.bookId, 'purchase', id, actor.id)
+diff --git a/apps/backend/database/seeders/development_catalog_seeder.ts b/apps/backend/database/seeders/development_catalog_seeder.ts
+index 6070fee..cc0e3bb 100644
+--- a/apps/backend/database/seeders/development_catalog_seeder.ts
++++ b/apps/backend/database/seeders/development_catalog_seeder.ts
+@@ -1,4 +1,4 @@
+-import { readFile } from 'node:fs/promises'
++import { readFile, stat } from 'node:fs/promises'
+ import { BaseSeeder } from '@adonisjs/lucid/seeders'
+ import db from '@adonisjs/lucid/services/db'
+ import drive from '@adonisjs/drive/services/main'
+@@ -7,8 +7,10 @@ import Book from '#models/book'
+ import Category from '#models/category'
+ import { slugifyCategoryName } from '#services/category_slug'
+ 
+-const publisher = 'Orelha · Demonstração'
+-const fixture = new URL('../fixtures/demo-catalog/', import.meta.url)
++const collections = [
++  { folder: 'demo-catalog', publisher: 'Orelha · Demonstração' },
++  { folder: 'public-domain', publisher: 'Orelha · Domínio Público' },
++]
+ type DemoBook = {
+   key: string
+   title: string
+@@ -17,37 +19,52 @@ type DemoBook = {
+   price: number
+   format: 'epub' | 'pdf'
+   year: number
++  pageCount?: number
+   synopsis: string
+ }
+ 
++async function ensureAsset(disk: 'bookCovers' | 'ebooks', key: string, folder: URL) {
++  const storage = drive.use(disk)
++  const source = new URL(key, folder)
++  const { size } = await stat(source)
++  if (await storage.exists(key)) {
++    const stored = await storage.getMetaData(key)
++    if (stored.contentLength === size) return
++  }
++  await storage.put(key, await readFile(source))
++}
++
+ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+   static environment = ['development']
+ 
+   async run() {
+-    const books = JSON.parse(await readFile(new URL('books.json', fixture), 'utf8')) as DemoBook[]
++    const groups = await Promise.all(
++      collections.map(async ({ folder, publisher }) => {
++        const fixture = new URL(`../fixtures/${folder}/`, import.meta.url)
++        const books = JSON.parse(
++          await readFile(new URL('books.json', fixture), 'utf8')
++        ) as DemoBook[]
++        return books.map((sample) => ({ sample, publisher, fixture }))
++      })
++    )
+ 
+     await db.transaction(async (trx) => {
+       await trx.rawQuery('SELECT pg_advisory_xact_lock(hashtext(?))', [
+         'orelha-development-catalog',
+       ])
+-      for (const sample of books) {
++      for (const { sample, publisher, fixture } of groups.flat()) {
+         const coverPath = sample.key + '.png'
+         const ebookPath = sample.key + '.' + sample.format
+         const existing = await Book.query({ client: trx })
+-          .where('publisher', publisher)
+-          .where((query) => query.where('title', sample.title).orWhere('coverPath', coverPath))
++          .where('coverPath', coverPath)
++          .orWhere('ebookPath', ebookPath)
++          .orWhere((query) => query.where({ publisher, title: sample.title }))
+           .first()
+ 
+-        if (!existing || existing.coverPath === coverPath) {
+-          const covers = drive.use('bookCovers')
+-          if (!(await covers.exists(coverPath)))
+-            await covers.put(coverPath, await readFile(new URL(coverPath, fixture)))
+-        }
+-        if (!existing || existing.ebookPath === ebookPath) {
+-          const ebooks = drive.use('ebooks')
+-          if (!(await ebooks.exists(ebookPath)))
+-            await ebooks.put(ebookPath, await readFile(new URL(ebookPath, fixture)))
+-        }
++        if (!existing || existing.coverPath === coverPath)
++          await ensureAsset('bookCovers', coverPath, fixture)
++        if (!existing || existing.ebookPath === ebookPath)
++          await ensureAsset('ebooks', ebookPath, fixture)
+         if (existing) continue
+ 
+         const author = await Author.firstOrCreate({ name: sample.author }, {}, { client: trx })
+@@ -74,7 +91,7 @@ export default class DevelopmentCatalogSeeder extends BaseSeeder {
+             title: sample.title,
+             synopsis: sample.synopsis,
+             language: 'pt-BR',
+-            pageCount: 1,
++            pageCount: sample.pageCount ?? 1,
+             publicationYear: sample.year,
+             publisher,
+             price: (sample.price / 100).toFixed(2),
+diff --git a/apps/backend/database/seeders/development_users_seeder.ts b/apps/backend/database/seeders/development_users_seeder.ts
+index 53d2f55..47f9c8e 100644
+--- a/apps/backend/database/seeders/development_users_seeder.ts
++++ b/apps/backend/database/seeders/development_users_seeder.ts
+@@ -1,23 +1,43 @@
+ import User from '#models/user'
+ import { BaseSeeder } from '@adonisjs/lucid/seeders'
++import { DateTime } from 'luxon'
++
++export const demoReaders = {
++  clara: { email: 'clara.demo@livraria.test', fullName: 'Clara Nogueira', isPublic: true },
++  rafael: { email: 'rafael.demo@livraria.test', fullName: 'Rafael Menezes', isPublic: true },
++  beatriz: { email: 'beatriz.demo@livraria.test', fullName: 'Beatriz Alves', isPublic: false },
++}
+ 
+ export default class DevelopmentUsersSeeder extends BaseSeeder {
+   static environment = ['development']
+ 
+   async run() {
+-    const profiles: { email: string; fullName: string; role: User['role'] }[] = [
+-      { email: 'admin@livraria.test', fullName: 'Administrador de teste', role: 'admin' },
+-      { email: 'editor@livraria.test', fullName: 'Editor de teste', role: 'editor' },
+-      { email: 'support@livraria.test', fullName: 'Atendimento de teste', role: 'support' },
+-      { email: 'reader@livraria.test', fullName: 'Leitor de teste', role: 'reader' },
+-    ]
++    const profiles: { email: string; fullName: string; role: User['role']; isPublic?: boolean }[] =
++      [
++        { email: 'admin@livraria.test', fullName: 'Administrador de teste', role: 'admin' },
++        { email: 'editor@livraria.test', fullName: 'Editor de teste', role: 'editor' },
++        { email: 'support@livraria.test', fullName: 'Atendimento de teste', role: 'support' },
++        { email: 'reader@livraria.test', fullName: 'Leitor de teste', role: 'reader' },
++        ...Object.values(demoReaders).map((reader) => ({ ...reader, role: 'reader' as const })),
++      ]
+ 
+-    for (const profile of profiles) {
+-      // firstOrCreate preserva contas e senhas que já existam.
+-      await User.firstOrCreate(
+-        { email: profile.email },
+-        { ...profile, password: 'DevAutores123!', isActive: true }
+-      )
+-    }
++    await this.client.transaction(async (trx) => {
++      await trx.rawQuery('SELECT pg_advisory_xact_lock(hashtext(?))', ['orelha-development-users'])
++      for (const profile of profiles) {
++        // firstOrCreate preserva contas e senhas que já existam.
++        await User.firstOrCreate(
++          { email: profile.email },
++          {
++            ...profile,
++            password: 'DevAutores123!',
++            isActive: true,
++            ...(profile.isPublic !== undefined && {
++              createdAt: DateTime.utc().minus({ days: 30 }),
++            }),
++          },
++          { client: trx }
++        )
++      }
++    })
+   }
+ }
+--- /dev/null
++++ b/apps/backend/database/fixtures/public-domain/books.json
+@@ -0,0 +1,46 @@
++[
++  {
++    "key": "orelha-dp-alienista",
++    "title": "O Alienista",
++    "author": "Machado de Assis",
++    "category": "Contos",
++    "price": 0,
++    "format": "pdf",
++    "year": 1882,
++    "pageCount": 72,
++    "synopsis": "O médico Simão Bacamarte abre a Casa Verde em Itaguaí. Suas teorias sobre a loucura logo viram a cidade do avesso."
++  },
++  {
++    "key": "orelha-dp-ursula",
++    "title": "Úrsula",
++    "author": "Maria Firmina dos Reis",
++    "category": "Romance",
++    "price": 0,
++    "format": "pdf",
++    "year": 1859,
++    "pageCount": 206,
++    "synopsis": "O amor de Úrsula e Tancredo se cruza com as histórias de Túlio e Susana em um romance que denuncia a escravidão no Brasil do século XIX."
++  },
++  {
++    "key": "orelha-dp-policarpo",
++    "title": "Triste Fim de Policarpo Quaresma",
++    "author": "Lima Barreto",
++    "category": "Romance",
++    "price": 0,
++    "format": "epub",
++    "year": 1915,
++    "pageCount": 291,
++    "synopsis": "O major Quaresma leva seu patriotismo a sério, da defesa do tupi ao trabalho no campo. Seus planos esbarram no Brasil real da Primeira República."
++  },
++  {
++    "key": "orelha-dp-falencia",
++    "title": "A Falência",
++    "author": "Júlia Lopes de Almeida",
++    "category": "Romance",
++    "price": 0,
++    "format": "epub",
++    "year": 1901,
++    "pageCount": 355,
++    "synopsis": "A fortuna de um comerciante de café ameaça ruir. No Rio de Janeiro do fim do século XIX, as mulheres da família lidam com as consequências."
++  }
++]
+
+Binary file added: apps/backend/database/fixtures/public-domain/orelha-dp-alienista.pdf
+
+Binary file added: apps/backend/database/fixtures/public-domain/orelha-dp-alienista.png
+
+Binary file added: apps/backend/database/fixtures/public-domain/orelha-dp-falencia.epub
+
+Binary file added: apps/backend/database/fixtures/public-domain/orelha-dp-falencia.png
+
+Binary file added: apps/backend/database/fixtures/public-domain/orelha-dp-policarpo.epub
+
+Binary file added: apps/backend/database/fixtures/public-domain/orelha-dp-policarpo.png
+
+Binary file added: apps/backend/database/fixtures/public-domain/orelha-dp-ursula.pdf
+
+Binary file added: apps/backend/database/fixtures/public-domain/orelha-dp-ursula.png
+--- /dev/null
++++ b/apps/backend/database/seeders/development_sample_activity_seeder.ts
+@@ -0,0 +1,231 @@
++import { BaseSeeder } from '@adonisjs/lucid/seeders'
++import { DateTime } from 'luxon'
++import Book from '#models/book'
++import License from '#models/license'
++import User from '#models/user'
++import type Order from '#models/order'
++import CommerceService from '#services/commerce_service'
++import ReviewService from '#services/review_service'
++import { CommerceError } from '#exceptions/commerce_error'
++import DevelopmentCatalogSeeder from './development_catalog_seeder.js'
++import DevelopmentUsersSeeder, { demoReaders } from './development_users_seeder.js'
++
++type DemoReader = keyof typeof demoReaders
++type DemoOrder = {
++  number: string
++  reader: DemoReader
++  books: string[]
++  daysAgo: number
++  status: Order['status']
++  paymentMethod: Order['paymentMethod']
++  paymentInstallments?: number
++}
++
++const orders: DemoOrder[] = [
++  {
++    number: 'ORD-DEMO-01',
++    reader: 'clara',
++    books: ['orelha-demo-01', 'orelha-dp-alienista', 'orelha-dp-ursula'],
++    daysAgo: 1,
++    status: 'paid',
++    paymentMethod: 'card',
++    paymentInstallments: 3,
++  },
++  {
++    number: 'ORD-DEMO-02',
++    reader: 'rafael',
++    books: ['orelha-demo-02', 'orelha-dp-policarpo', 'orelha-dp-falencia'],
++    daysAgo: 4,
++    status: 'paid',
++    paymentMethod: 'pix',
++  },
++  {
++    number: 'ORD-DEMO-03',
++    reader: 'beatriz',
++    books: ['orelha-demo-07', 'orelha-dp-alienista', 'orelha-dp-ursula'],
++    daysAgo: 10,
++    status: 'paid',
++    paymentMethod: 'card',
++  },
++  {
++    number: 'ORD-DEMO-04',
++    reader: 'clara',
++    books: ['orelha-demo-03'],
++    daysAgo: 0,
++    status: 'pending',
++    paymentMethod: 'pix',
++  },
++  {
++    number: 'ORD-DEMO-05',
++    reader: 'rafael',
++    books: ['orelha-demo-06'],
++    daysAgo: 0,
++    status: 'refused',
++    paymentMethod: 'card',
++  },
++  {
++    number: 'ORD-DEMO-06',
++    reader: 'clara',
++    books: ['orelha-demo-04'],
++    daysAgo: 2,
++    status: 'cancelled',
++    paymentMethod: 'pix',
++  },
++  {
++    number: 'ORD-DEMO-07',
++    reader: 'rafael',
++    books: ['orelha-demo-05'],
++    daysAgo: 5,
++    status: 'refunded',
++    paymentMethod: 'pix',
++  },
++]
++
++const reviews = [
++  {
++    reader: 'clara',
++    book: 'orelha-dp-alienista',
++    rating: 5,
++    comment: 'A ironia vai crescendo até a gente desconfiar das certezas de todo mundo em Itaguaí.',
++  },
++  {
++    reader: 'beatriz',
++    book: 'orelha-dp-alienista',
++    rating: 4,
++    comment: 'Li de uma vez. A cidade funciona quase como uma personagem.',
++  },
++  {
++    reader: 'clara',
++    book: 'orelha-dp-ursula',
++    rating: 5,
++    comment: 'Os capítulos em que Túlio e Susana tomam a palavra foram os que mais ficaram comigo.',
++  },
++  {
++    reader: 'beatriz',
++    book: 'orelha-dp-ursula',
++    rating: 4,
++    comment: 'O romance ganha outra dimensão quando as personagens contam suas próprias histórias.',
++  },
++  {
++    reader: 'rafael',
++    book: 'orelha-dp-policarpo',
++    rating: 5,
++    comment:
++      'Comecei rindo das ideias do Policarpo e terminei pensando no preço que ele paga por levá-las a sério.',
++  },
++  {
++    reader: 'rafael',
++    book: 'orelha-dp-falencia',
++    rating: 4,
++    comment: 'Gostei de acompanhar como cada pessoa da casa encara a mudança de fortuna.',
++  },
++] satisfies { reader: DemoReader; book: string; rating: number; comment: string }[]
++
++export default class DevelopmentSampleActivitySeeder extends BaseSeeder {
++  static environment = ['development']
++
++  async run() {
++    await new DevelopmentCatalogSeeder(this.client).run()
++    await new DevelopmentUsersSeeder(this.client).run()
++
++    const paths = [...new Set(orders.flatMap((entry) => entry.books))].map((key) => `${key}.png`)
++    const books = await Book.query()
++      .whereIn('cover_path', paths)
++      .whereIn('publisher', ['Orelha · Demonstração', 'Orelha · Domínio Público'])
++      .where('status', 'published')
++      .whereNull('deleted_at')
++    const bookIds = new Map(books.map((book) => [book.coverPath, book.id]))
++    const readers = await User.query()
++      .whereIn(
++        'email',
++        Object.values(demoReaders).map(({ email }) => email)
++      )
++      .where({ isActive: true, role: 'reader' })
++    const accounts = new Map(readers.map((reader) => [reader.email, reader]))
++    const support = await User.query()
++      .where({ email: 'support@livraria.test', isActive: true })
++      .whereIn('role', ['admin', 'support'])
++      .first()
++
++    for (const sample of orders) {
++      const reader = accounts.get(demoReaders[sample.reader].email)
++      const ids = sample.books.map((key) => bookIds.get(`${key}.png`))
++      if (!reader || !ids.every((id) => id !== undefined)) continue
++      if (sample.status === 'refunded' && !support) continue
++      await this.seedOrder(reader, ids, sample, support)
++    }
++
++    const seededLicenses = await License.query()
++      .join('orders', 'orders.id', 'licenses.order_id')
++      .select('licenses.user_id', 'licenses.book_id')
++      .where('licenses.origin', 'purchase')
++      .where('licenses.status', 'active')
++      .whereIn(
++        'orders.order_number',
++        orders.map(({ number }) => number)
++      )
++    const eligibleForReview = new Set(
++      seededLicenses.map(({ userId, bookId }) => `${userId}:${bookId}`)
++    )
++    for (const sample of reviews) {
++      const reader = accounts.get(demoReaders[sample.reader].email)
++      const id = bookIds.get(`${sample.book}.png`)
++      if (!reader || id === undefined || !eligibleForReview.has(`${reader.id}:${id}`)) continue
++      try {
++        await ReviewService.write(reader, id, 'create', {
++          rating: sample.rating,
++          comment: sample.comment,
++        })
++      } catch (error) {
++        if (!(error instanceof CommerceError)) throw error
++        if (error.code !== 'REVIEW_ALREADY_EXISTS' && error.code !== 'LIBRARY_BOOK_NOT_FOUND')
++          throw error
++      }
++    }
++  }
++
++  private async seedOrder(
++    reader: User,
++    bookIds: number[],
++    sample: DemoOrder,
++    support: User | null
++  ) {
++    try {
++      let order = await CommerceService.create(
++        reader,
++        {
++          bookIds,
++          paymentMethod: sample.paymentMethod,
++          paymentInstallments: sample.paymentInstallments,
++        },
++        {
++          orderNumber: sample.number,
++          createdAt: DateTime.utc().minus({ days: sample.daysAgo }),
++        }
++      )
++      if (order.status === 'pending') {
++        if (sample.status === 'cancelled') await CommerceService.cancel(reader, order.id)
++        if (sample.status === 'refused') await CommerceService.simulate(reader, order.id, 'refused')
++        if (sample.status === 'paid' || sample.status === 'refunded')
++          order = await CommerceService.simulate(reader, order.id, 'approved', {
++            preserveRevokedLicenses: true,
++          })
++      }
++      if (sample.status === 'refunded' && order.status === 'paid' && support)
++        await CommerceService.refund(support, order.id, 'Reembolso de demonstração.')
++    } catch (error) {
++      if (!(error instanceof CommerceError)) throw error
++      // A loja pode ter modificado os títulos ou os pedidos de demonstração desde a primeira carga.
++      if (
++        [
++          'BOOK_ALREADY_OWNED',
++          'BOOK_UNAVAILABLE',
++          'DEMO_ORDER_ALREADY_ASSIGNED',
++          'INVALID_ORDER_TRANSITION',
++        ].includes(error.code)
++      )
++        return
++      throw error
++    }
++  }
++}
+--- /dev/null
++++ b/docs/16-fechamento-painel.md
+@@ -0,0 +1,32 @@
++# Painel administrativo
++
++O login em `/entrar` direciona a equipe para `/admin`. As contas de desenvolvimento estão descritas em [docs/04-crud-autores.md](04-crud-autores.md). A interface faz as chamadas pelo proxy do Next.js, e o AdonisJS aplica as permissões em cada requisição.
++
++| Perfil | Ações |
++| --- | --- |
++| Administração | Gerencia catálogo e contas, consulta e altera pedidos, concede e revoga cortesias, modera avaliações e consulta indicadores e relatórios. |
++| Edição | Gerencia livros, capas, arquivos, autores, fotos e categorias. |
++| Atendimento | Consulta pedidos e licenças, cancela pedidos pendentes, reembolsa pedidos pagos e modera avaliações. |
++
++As ações de cancelamento e reembolso ficam no detalhe do pedido. A confirmação do reembolso exige motivo. A API revoga os acessos originados pela compra reembolsada e mantém o histórico. A situação de uma conta é editada em **Usuários**. Para criar uma subcategoria, selecione uma categoria pai ao editar ou cadastrar. A foto do autor pode ser enviada depois do cadastro.
++
++## Relatórios da API
++
++Requisições `GET` sob `/api/v1/reports` exigem o token de uma conta de administração ativa.
++
++| Rota | Parâmetros | Resultado |
++| --- | --- | --- |
++| `/sales` | `from`, `to`, `categoryId` | Pedidos, pagamentos, reembolsos, receita bruta e ticket médio, com totais e detalhamento diário. Valores monetários em centavos. |
++| `/sales.csv` | `from`, `to`, `categoryId` | Detalhamento diário com os mesmos filtros. CSV UTF-8 com BOM, ponto e vírgula como separador e vírgula decimal. |
++| `/best-sellers` | `from`, `to`, `categoryId`, `sort` | Até 50 livros em pedidos pagos, com quantidade e receita. Ordenação por `quantity` (padrão) ou `revenue`. |
++| `/reading` |  | Contas distintas com progresso atualizado nos últimos 30 dias e até 50 livros, ordenados pelo número de leitores e depois pelo percentual lido médio. |
++| `/ratings` | `page`, `perPage` | Nota média por livro, calculada a partir das avaliações visíveis. O painel abre a lista de ocultas no módulo de moderação. |
++
++As datas são inclusivas, no formato `AAAA-MM-DD`, e os dias seguem o horário de Brasília. Sem datas, o período inclui hoje e os 29 dias anteriores. O relatório agrupa pelo dia de criação do pedido e considera o status atual. Um reembolso posterior é atribuído ao dia do pedido original. O filtro por categoria considera os itens vinculados diretamente à categoria atual e conta cada pedido uma vez.
++
++A receita bruta soma os preços congelados dos itens de pedidos pagos e reembolsados. O ticket médio bruto divide essa receita pela quantidade de pedidos pagos e reembolsados. A visão geral desconta os reembolsos para mostrar a receita líquida.
++
++## Próxima etapa do backend
++
++- Configurar S3 ou MinIO por ambiente, preservar acesso privado a e-books e validar a leitura assinada e por intervalos de bytes. O Drive atualmente usa disco local, e o limite de 20 MB para e-books está fixo no validador. O descritivo pede limite configurável.
++- Consolidar os contratos da API e as instruções de instalação e execução. O descritivo aceita README ou documentação OpenAPI. A aplicação Expo é uma entrega própria e a pasta `apps/mobile` ainda é um marcador.
+--- /dev/null
++++ b/docs/17-seeders-demonstracao.md
+@@ -0,0 +1,28 @@
++# Dados de demonstração da Orelha
++
++Com o banco local preparado, execute `node ace db:seed` em `apps/backend`. Os seeders desta etapa rodam em desenvolvimento e usam os arquivos do repositório. O catálogo reúne os 12 títulos fictícios e quatro obras brasileiras em domínio público, com capa e arquivo completo. As obras de domínio público custam R$ 0,00 e usam o fluxo de compra simulada para entrar na biblioteca.
++
++## Edições
++
++| Obra | Autoria | Ano da publicação em livro | Formato | Fonte do texto |
++| --- | --- | --- | --- | --- |
++| O Alienista | Machado de Assis | 1882 | PDF | Conto em [Papéis Avulsos, registro 57001](https://www.gutenberg.org/ebooks/57001), transcrição de Laura Natal Rodrigues e Marc D'Hooghe. |
++| Úrsula | Maria Firmina dos Reis | 1859 | PDF | [Transcrição da edição original por odanoburu](https://github.com/odanoburu/ursula), publicada sob Unlicense. [Ficha bibliográfica da UFSC](https://literaturamaranhense.ufsc.br/documentos?id=195838&locale=pt_BR). |
++| Triste Fim de Policarpo Quaresma | Lima Barreto | 1915 | EPUB | [Edição de 1915, registro 67535](https://www.gutenberg.org/ebooks/67535), transcrição de Laura Natal Rodrigues. |
++| A Falência | Júlia Lopes de Almeida | 1901 | EPUB | [Primeira edição, registro 69229](https://www.gutenberg.org/ebooks/69229), transcrição de Laura Natal Rodrigues. |
++
++Os arquivos em `apps/backend/database/fixtures/public-domain` preservam a grafia das transcrições e usam novas capas. Os dois EPUBs têm sumário por capítulo. A contagem de páginas de cada EPUB corresponde a uma edição de referência paginada a partir do mesmo texto. A paginação no leitor varia com o tamanho da fonte e da tela.
++
++Os autores faleceram em 1908, 1917, 1922 e 1934, respectivamente. O prazo de proteção patrimonial dos textos originais já expirou no Brasil conforme o [art. 41 da Lei 9.610/1998](https://www.planalto.gov.br/ccivil_03/leis/l9610.htm).
++
++## Pedidos e avaliações
++
++| Conta de demonstração | O que ver após entrar |
++| --- | --- |
++| `clara.demo@livraria.test` | Um pedido pago em três parcelas, um pendente e um cancelado. Biblioteca com *O Alienista*, *Úrsula* e *O jardim das horas*. |
++| `rafael.demo@livraria.test` | Um pedido pago por Pix, um recusado e um reembolsado. Biblioteca com *Triste Fim de Policarpo Quaresma*, *A Falência* e *Depois da última estação*. |
++| `beatriz.demo@livraria.test` | Um pedido pago e avaliações em um perfil privado. |
++
++As contas usam a senha local dos demais [usuários de teste](04-crud-autores.md). Os seis comentários são fictícios. Os pedidos passam pelos mesmos serviços de pagamento, licença e reembolso usados no site. As datas dos pedidos são relativas à primeira carga e servem como referência para escolher o período nos relatórios.
++
++A segunda execução identifica pedidos pelo número `ORD-DEMO-*` e avaliações pelo par leitor e livro. Ela preserva as contas, os preços já registrados, as avaliações editadas e as transições já concluídas. O seeder de atividade prepara as contas e o catálogo também quando executado sozinho.

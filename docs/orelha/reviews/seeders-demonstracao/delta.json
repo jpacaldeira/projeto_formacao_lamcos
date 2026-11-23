@@ -1,0 +1,317 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_database_seeders_development_catalog_seeder_collections",
+      "label": "collections"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_catalog_seeder_ensureasset",
+      "label": "ensureAsset()"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "label": "development_sample_activity_seeder.ts"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_sample_activity_seeder_demoorder",
+      "label": "DemoOrder"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_sample_activity_seeder_demoreader",
+      "label": "DemoReader"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder",
+      "label": "DevelopmentSampleActivitySeeder"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_run",
+      "label": ".run()"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_seedorder",
+      "label": ".seedOrder()"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_sample_activity_seeder_orders",
+      "label": "orders"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_sample_activity_seeder_reviews",
+      "label": "reviews"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_users_seeder_demoreaders",
+      "label": "demoReaders"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_backend_database_seeders_development_catalog_seeder_fixture",
+      "label": "fixture"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder_run",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_ensureasset",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_run",
+      "target": "apps_backend_app_services_review_service_reviewservice_write",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_run",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_run",
+      "target": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_seedorder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_run",
+      "target": "apps_backend_database_seeders_development_users_seeder_developmentusersseeder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_seedorder",
+      "target": "apps_backend_app_services_commerce_service_commerceservice_cancel",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_seedorder",
+      "target": "apps_backend_app_services_commerce_service_commerceservice_create",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_seedorder",
+      "target": "apps_backend_app_services_commerce_service_commerceservice_refund",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_seedorder",
+      "target": "apps_backend_app_services_commerce_service_commerceservice_simulate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_collections",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_ensureasset",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_sample_activity_seeder_demoorder",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_sample_activity_seeder_demoreader",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_sample_activity_seeder_orders",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_sample_activity_seeder_reviews",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_users_seeder",
+      "target": "apps_backend_database_seeders_development_users_seeder_demoreaders",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_models_license_license",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_models_order_order",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_services_commerce_service_commerceservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_services_review_service_reviewservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_users_seeder_demoreaders",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_users_seeder_developmentusersseeder",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_exceptions_commerce_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_models_license",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_models_order",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_services_commerce_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_app_services_review_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "apps_backend_database_seeders_development_users_seeder",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder",
+      "target": "ref_luxon",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_users_seeder",
+      "target": "ref_luxon",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder",
+      "target": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_run",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder",
+      "target": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_seedorder",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_sample_activity_seeder_developmentsampleactivityseeder_seedorder",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_fixture",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "11 new nodes, 42 new edges, 1 node removed, 1 edge removed"
+}

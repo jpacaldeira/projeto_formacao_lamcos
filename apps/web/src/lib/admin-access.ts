@@ -1,7 +1,7 @@
 export const adminAccess = {
-  admin: ['visao-geral', 'livros', 'autores', 'categorias', 'pedidos', 'usuarios', 'avaliacoes', 'relatorios'],
+  admin: ['visao-geral', 'livros', 'autores', 'categorias', 'pedidos', 'licencas', 'usuarios', 'avaliacoes', 'relatorios'],
   editor: ['livros', 'autores', 'categorias'],
-  support: ['pedidos', 'avaliacoes'],
+  support: ['pedidos', 'licencas', 'avaliacoes'],
 } as const
 
 export type StaffRole = keyof typeof adminAccess

@@ -1,15 +1,13 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
+import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react'
 import type { Book } from '@/lib/books'
-import { api, payload } from '@/lib/api-client'
-import type { RemoteReview } from '@/lib/api-data'
 import { searchBooks } from '@/lib/search'
 import { money } from '@/lib/utils'
 
 import { BookCover } from './book-cover'
-import { ReviewAvatar } from './review-avatar'
+import { BookReviews } from './book-reviews'
 import { BookCard } from './book-card'
 import { HomeIntro } from './home-intro'
 import { Button } from './ui/button'
@@ -234,54 +232,8 @@ export function Catalog({ query }: { query: string }) {
 
 export function BookDetail({ book }: { book: Book }) {
   const { state, setState, notify, ready, libraryReady } = useStore()
-  const [publicReviews, setPublicReviews] = useState<
-    { id: number; rating: number; comment: string | null }[]
-  >([])
-  const [reviewError, setReviewError] = useState('')
-  useEffect(() => {
-    let active = true
-    api(`/catalog/books/${book.id}/reviews`)
-      .then((raw) => {
-        if (active)
-          setPublicReviews(
-            payload<{ id: number; rating: number; comment: string | null }[]>(raw) ?? [],
-          )
-      })
-      .catch((e) => {
-        if (active) setReviewError(e.message)
-      })
-    return () => {
-      active = false
-    }
-  }, [book.id])
   const owned = state.owned.includes(book.id)
-  const { userId, role } = state
-  useEffect(() => {
-    if (!owned || userId === null || role !== 'reader') return
-    const controller = new AbortController()
-    void api(`/library/${book.id}/review`, { signal: controller.signal })
-      .then((body) => {
-        const review = payload<RemoteReview | null>(body)
-        setState((current) => {
-          if (controller.signal.aborted || current.userId !== userId) return current
-          const reviews = { ...current.reviews }
-          if (review)
-            reviews[book.id] = {
-              id: review.id,
-              rating: review.rating,
-              comment: review.comment ?? '',
-            }
-          else delete reviews[book.id]
-          return { ...current, reviews }
-        })
-      })
-      .catch((error) => {
-        if (!controller.signal.aborted) setReviewError(error.message)
-      })
-    return () => controller.abort()
-  }, [book.id, owned, role, userId, setState])
   const inCart = state.cart.includes(book.id)
-  const review = owned ? state.reviews[String(book.id)] : undefined
   const libraryLink = state.signedIn
     ? '/biblioteca/' + book.id
     : '/entrar?voltar=' + encodeURIComponent('/biblioteca/' + book.id)
@@ -395,75 +347,7 @@ export function BookDetail({ book }: { book: Book }) {
             </div>
           </dl>
         </section>
-        <section aria-labelledby="reviews-title">
-          <h2 id="reviews-title">Avaliações dos leitores</h2>
-          {reviewError && <p role="alert">{reviewError}</p>}
-          {publicReviews
-            .filter((item) => item.id !== review?.id)
-            .map((item) => (
-              <article key={item.id} className="review-entry">
-                <div aria-label={`${item.rating} de 5 estrelas`}>
-                  {[1, 2, 3, 4, 5].map((value) => (
-                    <Star
-                      key={value}
-                      size={15}
-                      fill={value <= item.rating ? 'currentColor' : 'none'}
-                      aria-hidden="true"
-                    />
-                  ))}
-                </div>
-                <p>{item.comment || 'Avaliação sem comentário.'}</p>
-              </article>
-            ))}
-          {review ? (
-            <article className="review-entry">
-              <div className="review-author">
-                <ReviewAvatar
-                  key={state.profile.avatar}
-                  src={state.profile.avatar}
-                  name={state.profile.name}
-                />
-                <strong>{state.profile.name}</strong>
-              </div>
-              <div className="review-rating" aria-label={`${review.rating} de 5 estrelas`}>
-                {[1, 2, 3, 4, 5].map((value) => (
-                  <Star
-                    key={value}
-                    size={15}
-                    fill={value <= review.rating ? 'currentColor' : 'none'}
-                    aria-hidden="true"
-                  />
-                ))}
-              </div>
-              <p>{review.comment || 'Avaliação sem comentário.'}</p>
-              <small>Sua avaliação</small>
-            </article>
-          ) : (
-            <div className="review-empty">
-              <p>
-                {publicReviews.length
-                  ? 'Compartilhe também sua leitura.'
-                  : 'Esta história ainda não tem avaliações. A sua pode ser a primeira.'}
-              </p>
-              {owned ? (
-                <Link
-                  href={
-                    state.signedIn
-                      ? libraryLink + '#avaliacao'
-                      : '/entrar?voltar=' +
-                        encodeURIComponent('/biblioteca/' + book.id + '#avaliacao')
-                  }
-                >
-                  Avaliar na minha biblioteca
-                </Link>
-              ) : (
-                <p className="mt-3 text-sm">
-                  Quem tem o livro na biblioteca pode compartilhar sua leitura.
-                </p>
-              )}
-            </div>
-          )}
-        </section>
+        <BookReviews key={book.id} bookId={book.id} owned={owned} />
       </div>
     </main>
   )

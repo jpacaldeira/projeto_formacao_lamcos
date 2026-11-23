@@ -2,7 +2,7 @@ import { cookies } from 'next/headers'
 import { isStaffRole, type StaffRole } from './admin-access'
 import { accessCookie, backendUrl } from './backend'
 
-export type StaffUser = { name: string; role: StaffRole }
+export type StaffUser = { id: number; name: string; role: StaffRole }
 type Session =
   | { status: 'staff'; user: StaffUser }
   | { status: 'signed-out' | 'forbidden' | 'unavailable' }
@@ -24,12 +24,12 @@ export async function staffSession(): Promise<Session> {
 
     const raw = await response.json()
     const profile = raw?.data ?? raw
-    if (typeof profile?.role !== 'string') return { status: 'unavailable' }
+    if (typeof profile?.role !== 'string' || !Number.isSafeInteger(profile.id)) return { status: 'unavailable' }
     if (!isStaffRole(profile.role) || profile.isActive === false) return { status: 'forbidden' }
 
     return {
       status: 'staff',
-      user: { name: profile.fullName?.trim() || profile.email, role: profile.role },
+      user: { id: profile.id, name: profile.fullName?.trim() || profile.email, role: profile.role },
     }
   } catch {
     return { status: 'unavailable' }

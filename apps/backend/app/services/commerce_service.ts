@@ -62,12 +62,12 @@ async function purchasable(trx: Trx, bookIds: number[]) {
   }
   return books
 }
-async function assertNotOwned(trx: Trx, userId: number, bookIds: number[]) {
-  const owned = await License.query({ client: trx })
+async function assertNotOwned(trx: Trx, userId: number, bookIds: number[], includeRevoked = false) {
+  const licenses = License.query({ client: trx })
     .where('user_id', userId)
     .whereIn('book_id', bookIds)
-    .where('status', 'active')
-    .first()
+  if (!includeRevoked) licenses.where('status', 'active')
+  const owned = await licenses.first()
   if (owned)
     throw new CommerceError(
       'BOOK_ALREADY_OWNED',
@@ -150,7 +150,8 @@ export default class CommerceService {
       bookIds: number[]
       paymentMethod: Order['paymentMethod']
       paymentInstallments?: number
-    }
+    },
+    fixture?: Pick<Order, 'orderNumber' | 'createdAt'>
   ) {
     requireRole(actor, ['reader', 'admin'])
     const paymentInstallments = input.paymentInstallments ?? 1
@@ -167,8 +168,22 @@ export default class CommerceService {
       )
     return db.transaction(async (trx) => {
       await lockUser(trx, actor.id)
+      // O seeder retoma o mesmo pedido pelo número reservado, inclusive após uma interrupção.
+      if (fixture) {
+        const existing = await Order.query({ client: trx })
+          .where('orderNumber', fixture.orderNumber)
+          .first()
+        if (existing) {
+          if (existing.userId !== actor.id)
+            throw new CommerceError(
+              'DEMO_ORDER_ALREADY_ASSIGNED',
+              'Este número de pedido de demonstração já pertence a outra conta.'
+            )
+          return existing
+        }
+      }
       const books = await purchasable(trx, input.bookIds)
-      await assertNotOwned(trx, actor.id, input.bookIds)
+      await assertNotOwned(trx, actor.id, input.bookIds, Boolean(fixture))
       const items = books.map((book) => ({
         bookId: book.id,
         unitPrice: decimal(cents(book.promoPrice ?? book.price)),
@@ -182,7 +197,9 @@ export default class CommerceService {
         )
       const order = await Order.create(
         {
-          orderNumber: `ORD-${randomUUID().replaceAll('-', '').slice(0, 24)}`,
+          orderNumber:
+            fixture?.orderNumber ?? `ORD-${randomUUID().replaceAll('-', '').slice(0, 24)}`,
+          ...(fixture && { createdAt: fixture.createdAt }),
           userId: actor.id,
           status: 'pending',
           paymentMethod: input.paymentMethod,
@@ -221,7 +238,12 @@ export default class CommerceService {
     })
   }
 
-  static async simulate(actor: CommerceActor, id: number, outcome: 'approved' | 'refused') {
+  static async simulate(
+    actor: CommerceActor,
+    id: number,
+    outcome: 'approved' | 'refused',
+    options?: { preserveRevokedLicenses: true }
+  ) {
     requireRole(actor, ['reader', 'admin'])
     return this.mutateOrder(actor, id, true, async (trx, order) => {
       const target = outcome === 'approved' ? 'paid' : 'refused'
@@ -245,7 +267,8 @@ export default class CommerceService {
         await assertNotOwned(
           trx,
           order.userId,
-          items.map((item) => item.bookId)
+          items.map((item) => item.bookId),
+          options?.preserveRevokedLicenses
         )
         for (const item of items)
           await grant(trx, order.userId, item.bookId, 'purchase', id, actor.id)

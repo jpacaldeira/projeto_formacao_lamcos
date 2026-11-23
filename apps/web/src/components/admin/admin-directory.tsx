@@ -2,9 +2,10 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Pencil, Plus, Search } from 'lucide-react'
-import { api, ApiError } from '@/lib/api-client'
+import { api, ApiError, assetUrl, payload } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { AdminPicker, type SelectedRecord } from './admin-picker'
 import styles from './admin.module.css'
 
 type DirectoryKind = 'autores' | 'categorias'
@@ -14,9 +15,11 @@ type Entry = {
   bio?: string | null
   nationality?: string | null
   birthDate?: string | null
+  photoUrl?: string | null
   description?: string | null
   slug?: string
   displayOrder?: number
+  parentId?: number | null
 }
 type Page = { data: Entry[]; metadata: { lastPage: number } }
 
@@ -40,12 +43,14 @@ export function AdminDirectory({ kind, busy, setBusy }: {
   const [listError, setListError] = useState('')
   const [revision, setRevision] = useState(0)
   const [editing, setEditing] = useState<Entry | null>(null)
+  const [parent, setParent] = useState<SelectedRecord | null>(null)
   const [confirmingRemoval, setConfirmingRemoval] = useState(false)
   const [feedback, setFeedback] = useState('')
   const [error, setError] = useState('')
   const createButton = useRef<HTMLButtonElement>(null)
   const removeButton = useRef<HTMLButtonElement>(null)
   const focusReturn = useRef<HTMLButtonElement>(null)
+  const photoInput = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (editing || busy || !focusReturn.current) return
@@ -88,11 +93,29 @@ export function AdminDirectory({ kind, busy, setBusy }: {
     }
   }, [labels.endpoint, page, query, revision])
 
+  const currentParentId = editing?.parentId
+  useEffect(() => {
+    if (!currentParentId) return
+    const controller = new AbortController()
+    api(`/categories/${currentParentId}`, { signal: controller.signal })
+      .then((result) => {
+        if (controller.signal.aborted) return
+        const category = payload<Entry>(result)
+        setParent((choice) => choice?.id === currentParentId ? { id: category.id, label: category.name } : choice)
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [currentParentId])
+
   function open(entry: Entry, trigger: HTMLButtonElement) {
     setError('')
     setFeedback('')
     setConfirmingRemoval(false)
     focusReturn.current = trigger
+    setParent(entry.parentId ? {
+      id: entry.parentId,
+      label: entries.find(({ id }) => id === entry.parentId)?.name ?? `Categoria #${entry.parentId}`,
+    } : null)
     setEditing(entry)
   }
 
@@ -123,7 +146,7 @@ export function AdminDirectory({ kind, busy, setBusy }: {
     const slug = field('slug')
     const values = isAuthors
       ? { name, bio: notes, nationality: field('nationality') || null, birthDate: field('birthDate') || null }
-      : { name, description: notes, displayOrder: Number(field('displayOrder')), ...(slug && { slug }) }
+      : { name, description: notes, displayOrder: Number(field('displayOrder')), parentId: parent?.id ?? null, ...(slug && { slug }) }
     const editingExisting = editing.id > 0
     const json = editingExisting
       ? Object.fromEntries(
@@ -148,6 +171,37 @@ export function AdminDirectory({ kind, busy, setBusy }: {
       refresh()
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Não foi possível salvar.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function savePhoto(remove: boolean) {
+    if (!editing?.id || busy) return
+    const file = photoInput.current?.files?.[0]
+    setError('')
+    setFeedback('')
+    if (!remove && (!file || file.size > 2 * 1024 * 1024)) {
+      setError('Selecione uma foto de até 2 MB.')
+      return
+    }
+    setBusy(true)
+    try {
+      const endpoint = `/authors/${editing.id}/photo`
+      if (remove) {
+        await api(endpoint, { method: 'DELETE' })
+        setEditing({ ...editing, photoUrl: null })
+      } else if (file) {
+        const body = new FormData()
+        body.set('photo', file)
+        const author = payload<Entry>(await api(endpoint, { method: 'POST', body }))
+        setEditing({ ...editing, photoUrl: author.photoUrl })
+        if (photoInput.current) photoInput.current.value = ''
+      }
+      setFeedback(remove ? 'Foto removida.' : 'Foto atualizada.')
+      refresh()
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : 'Não foi possível atualizar a foto.')
     } finally {
       setBusy(false)
     }
@@ -240,6 +294,33 @@ export function AdminDirectory({ kind, busy, setBusy }: {
                 </>
               )}
             </div>
+            {!isAuthors && (
+              <div className="grid max-w-sm gap-1">
+                <span className="text-sm">Categoria pai</span>
+                <AdminPicker<Entry> label="Selecionar categoria pai" endpoint="/categories" fixedFilters="rootOnly=true"
+                  value={parent} onChange={setParent} displayName={(entry) => entry.name}
+                  excludeId={editing.id} disabled={busy || confirmingRemoval} />
+              </div>
+            )}
+            {isAuthors && editing.id > 0 && (
+              <div className="grid min-w-0 gap-2 border-t border-border pt-4">
+                {assetUrl(editing.photoUrl) && (
+                  <img src={assetUrl(editing.photoUrl)} width="64" height="64" className="size-16 rounded-full object-cover" alt={`Foto de ${editing.name}`} />
+                )}
+                <label className="grid gap-1 text-sm">
+                  Foto do autor
+                  <Input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" />
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="outline" size="sm" onClick={() => void savePhoto(false)}>Enviar foto</Button>
+                  {editing.photoUrl && (
+                    <Button type="button" variant="ghost" size="sm" onClick={() => {
+                      if (window.confirm(`Remover a foto de ${editing.name}?`)) void savePhoto(true)
+                    }}>Remover foto</Button>
+                  )}
+                </div>
+              </div>
+            )}
           </fieldset>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           {confirmingRemoval ? (

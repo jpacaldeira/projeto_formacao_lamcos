@@ -103,6 +103,54 @@ test.group('Avaliações | API', (group) => {
     assert.isEmpty(await db.from('reviews'))
   })
 
+  test('a lista identifica somente autores com perfil público e ativo', async ({
+    client,
+    assert,
+  }) => {
+    const title = await book()
+    const visibleReader = await user()
+    const privateReader = await user()
+    await visibleReader.merge({ isPublic: true, avatarPath: 'public.png' }).save()
+    await privateReader.merge({ avatarPath: 'private.png' }).save()
+
+    const reviewIds = []
+    for (const reader of [visibleReader, privateReader]) {
+      await grant(reader, title)
+      const review = await client.post(own(title.id)).loginAs(reader).json({ rating: 5 })
+      review.assertStatus(201)
+      reviewIds.push(data(review).id)
+    }
+
+    async function reviewsById() {
+      const response = await client.get(publicUrl(title.id))
+      response.assertStatus(200)
+      response.assertHeader('cache-control', 'private, no-store')
+      const { data: reviews } = response.body() as { data: { id: number; reader: unknown }[] }
+      return new Map(reviews.map((review) => [review.id, review]))
+    }
+
+    const reviews = await reviewsById()
+    assert.deepEqual(reviews.get(reviewIds[0])?.reader, {
+      id: visibleReader.id,
+      fullName: visibleReader.fullName,
+      avatarUrl: `/api/v1/readers/${visibleReader.id}/avatar`,
+    })
+    assert.isNull(reviews.get(reviewIds[1])?.reader)
+    await visibleReader.merge({ avatarPath: null }).save()
+    const withoutPhoto = await reviewsById()
+    assert.deepEqual(withoutPhoto.get(reviewIds[0])?.reader, {
+      id: visibleReader.id,
+      fullName: visibleReader.fullName,
+      avatarUrl: null,
+    })
+    await visibleReader.merge({ isPublic: false }).save()
+    const privateReviews = await reviewsById()
+    assert.isNull(privateReviews.get(reviewIds[0])?.reader)
+    await visibleReader.merge({ isPublic: true, isActive: false }).save()
+    const inactiveReviews = await reviewsById()
+    assert.isNull(inactiveReviews.get(reviewIds[0])?.reader)
+  })
+
   test('moderação com motivo auditada, oculta não reaparece ao editar e média exclui ocultas', async ({
     client,
     assert,

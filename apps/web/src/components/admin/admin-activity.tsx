@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { api } from '@/lib/api-client'
+import { api, payload } from '@/lib/api-client'
 import type { RemoteOrder, RemoteReview } from '@/lib/api-data'
 import { money } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -16,22 +16,70 @@ type AdminReview = RemoteReview & {
 }
 
 const orderStatuses: Record<string, string> = {
-  pending: 'Pendente', paid: 'Pago', refused: 'Recusado', cancelled: 'Cancelado', refunded: 'Estornado',
+  pending: 'Pendente', paid: 'Pago', refused: 'Recusado', cancelled: 'Cancelado', refunded: 'Reembolsado',
 }
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const orderDate = (order: AdminOrder) => dateFormat.format(new Date(order.createdAt))
 const orderTotal = (order: AdminOrder) => money(Math.round(order.totalAmount * 100))
 
-export function AdminOrders({ recent, showPending }: { recent?: () => void; showPending?: boolean }) {
+type MutationProps = { busy: boolean; setBusy: (value: boolean) => void }
+
+export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: MutationProps & {
+  recent?: () => void
+  showPending?: boolean
+  onChange?: () => void
+}) {
   const [filter, setFilter] = useState(showPending ? 'pending' : '')
   const filters = filter ? new URLSearchParams({ status: filter }).toString() : ''
   const list = useAdminList<AdminOrder>('/orders', filters, recent ? 3 : 20)
   const [detail, setDetail] = useState<AdminOrder>()
+  const [refunding, setRefunding] = useState(false)
+  const [error, setError] = useState('')
+  const [feedback, setFeedback] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
 
   useLayoutEffect(() => {
-    if (detail) dialog.current?.showModal()
+    if (detail && !dialog.current?.open) dialog.current?.showModal()
   }, [detail])
+
+  function openOrder(order: AdminOrder) {
+    setRefunding(false)
+    setError('')
+    setFeedback('')
+    setDetail(order)
+  }
+
+  async function change(action: 'cancel' | 'refund', reason?: string) {
+    if (!detail || busy) return
+    setError('')
+    setFeedback('')
+    setBusy(true)
+    try {
+      const result = await api(`/orders/${detail.id}/${action}`, {
+        method: 'POST',
+        ...(action === 'refund' ? { json: { reason } } : {}),
+      })
+      setDetail(payload<AdminOrder>(result))
+      setRefunding(false)
+      setFeedback(action === 'refund' ? 'Pedido reembolsado.' : 'Pedido cancelado.')
+      list.reload()
+      onChange?.()
+    } catch (cause) {
+      setError(adminError(cause, 'Não foi possível atualizar o pedido.'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function refund(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    const reason = String(new FormData(event.currentTarget).get('reason') ?? '').trim()
+    if (!reason) {
+      setError('Informe o motivo do reembolso.')
+      return
+    }
+    void change('refund', reason)
+  }
 
   return (
     <div className="grid gap-4">
@@ -58,17 +106,18 @@ export function AdminOrders({ recent, showPending }: { recent?: () => void; show
           ]} rows={list.rows.map((order) => ({
             id: order.id,
             cells: [
-              <button className={styles.textAction} type="button" onClick={() => setDetail(order)}>{order.orderNumber}</button>,
+              <button className={styles.textAction} type="button" onClick={() => openOrder(order)}>{order.orderNumber}</button>,
               `#${order.userId}`, orderDate(order), orderTotal(order), <Status value={orderStatuses[order.status] ?? order.status} />,
             ],
           }))} empty="Nenhum pedido encontrado." />
         )}
       </section>
       {!recent && <AdminPagination {...list} label="Paginação de pedidos" />}
-      <dialog ref={dialog} className={styles.dialog} aria-labelledby="admin-order-detail" onClose={() => setDetail(undefined)}>
+      <dialog ref={dialog} className={styles.dialog} aria-labelledby="admin-order-detail"
+        onCancel={(event) => { if (busy) event.preventDefault() }} onClose={() => setDetail(undefined)}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="admin-order-detail" className={styles.sectionTitle}>{detail?.orderNumber}</h2>
-          <Button type="button" variant="ghost" onClick={() => dialog.current?.close()}>Fechar</Button>
+          <Button type="button" variant="ghost" onClick={() => dialog.current?.close()} disabled={busy}>Fechar</Button>
         </div>
         {detail && (
           <>
@@ -78,13 +127,38 @@ export function AdminOrders({ recent, showPending }: { recent?: () => void; show
               <div><dt>Status</dt><dd>{orderStatuses[detail.status] ?? detail.status}</dd></div>
               <div><dt>Total</dt><dd>{orderTotal(detail)}</dd></div>
               <div><dt>Pagamento</dt><dd>{detail.paymentMethod === 'pix' ? 'Pix' : 'Cartão'}</dd></div>
-              {detail.refundReason && <div><dt>Motivo do estorno</dt><dd className="break-all">{detail.refundReason}</dd></div>}
+              {detail.refundReason && <div><dt>Motivo do reembolso</dt><dd className="break-words">{detail.refundReason}</dd></div>}
             </dl>
             {detail.payments.length > 1 && <p className="my-2 text-sm">Parcelas: {detail.payments.map(money).join(' + ')}</p>}
             <h3 className={`${styles.sectionTitle} mt-3`}>Livros do pedido</h3>
             <ul className="mt-2 grid gap-1 text-sm">
               {detail.items.map(({ bookId, unitPrice }) => <li key={bookId}>Livro #{bookId} · {money(Math.round(unitPrice * 100))}</li>)}
             </ul>
+            {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+            {feedback && <p role="status" className="mt-3 text-sm text-muted-foreground">{feedback}</p>}
+            {detail.status === 'pending' && (
+              <Button type="button" variant="destructive" className="mt-4" disabled={busy} onClick={() => {
+                if (window.confirm(`Cancelar o pedido ${detail.orderNumber}?`)) void change('cancel')
+              }}>Cancelar pedido</Button>
+            )}
+            {detail.status === 'paid' && !refunding && (
+              <Button type="button" variant="outline" className="mt-4" disabled={busy} onClick={() => setRefunding(true)}>
+                Reembolsar pedido
+              </Button>
+            )}
+            {detail.status === 'paid' && refunding && (
+              <form className="mt-4 grid gap-3 border-t border-border pt-4" onSubmit={refund}>
+                <p className="text-sm text-muted-foreground">O reembolso revoga as licenças concedidas por este pedido.</p>
+                <label className="grid gap-1 text-sm">
+                  Motivo do reembolso
+                  <textarea name="reason" autoFocus required rows={3} maxLength={2000} disabled={busy} />
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="submit" variant="destructive" disabled={busy}>{busy ? 'Reembolsando…' : 'Confirmar reembolso'}</Button>
+                  <Button type="button" variant="ghost" disabled={busy} onClick={() => { setRefunding(false); setError('') }}>Voltar</Button>
+                </div>
+              </form>
+            )}
           </>
         )}
       </dialog>
@@ -92,8 +166,8 @@ export function AdminOrders({ recent, showPending }: { recent?: () => void; show
   )
 }
 
-export function AdminReviews({ busy, setBusy }: { busy: boolean; setBusy: (value: boolean) => void }) {
-  const [filter, setFilter] = useState('')
+export function AdminReviews({ busy, setBusy, showHidden }: MutationProps & { showHidden?: boolean }) {
+  const [filter, setFilter] = useState(showHidden ? 'hidden' : '')
   const filters = filter ? new URLSearchParams({ moderationStatus: filter }).toString() : ''
   const list = useAdminList<AdminReview>('/reviews', filters)
   const [editing, setEditing] = useState<AdminReview>()

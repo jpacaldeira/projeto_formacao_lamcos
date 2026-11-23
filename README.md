@@ -68,7 +68,9 @@ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o ca
 
 Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
 
-O CRUD de autores inclui permissões de Administrador/Editor, auditoria, foto opcional, busca e paginação. Categorias têm hierarquia de até dois níveis. Livros incluem cadastro, vínculos, auditoria, exclusão lógica e upload de capa/e-book; a publicação exige os requisitos descritos em `docs/05-crud-livros.md`. O painel em `/painel` permite testar os três CRUDs e gerenciar arquivos. Capas são públicas; e-books ficam em disco privado, sem rota pública de download. O seeder cria contas demonstrativas somente em desenvolvimento. Consulte `docs/04-crud-autores.md` para os acessos de teste. O Compose contém PostgreSQL e os uploads usam o Drive local. Os módulos seguintes e as interfaces completas de web/mobile serão implementados nas próximas etapas.
+O catálogo inclui autores, categorias e livros. Consulte `docs/05-crud-livros.md` para as regras de publicação. Capas são públicas e os e-books ficam em um disco privado. Em desenvolvimento, os seeders preenchem contas, catálogo, obras de domínio público, pedidos e avaliações. Veja os acessos e as fontes no [guia dos dados de demonstração](docs/17-seeders-demonstracao.md). O Compose oferece PostgreSQL e os uploads usam o Drive local.
+
+A loja, a biblioteca, o leitor e o painel `/admin` rodam no Next.js. O painel usa as permissões da API e inclui gestão de contas, pedidos, licenças, moderação, indicadores e relatórios com CSV. O passo a passo para iniciar a web está em [apps/web/README.md](apps/web/README.md). O painel de teste do backend continua disponível em `/painel`.
 
 Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
 
@@ -110,4 +112,6 @@ esta versão. Consulte `docs/15-gestao-usuarios-avatares.md` e `apps/backend/use
 - `docs/13-moderacao-leitura.md`: moderação no painel, formato do download e prévia PDF/EPUB
 - `docs/14-leitura-retomada.md`: URL assinada, renderização PDF/EPUB e retomada automática de página/CFI
 - `docs/15-gestao-usuarios-avatares.md`: gestão administrativa, perfil/senha próprios, avatares privados e explicação dos seeders/storage pendentes
+- [docs/16-fechamento-painel.md](docs/16-fechamento-painel.md) descreve os relatórios, as permissões do painel e as pendências de entrega da API.
+- [docs/17-seeders-demonstracao.md](docs/17-seeders-demonstracao.md) lista as obras de domínio público, as contas e os cenários de compra.
 - `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa

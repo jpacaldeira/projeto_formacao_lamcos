@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { api, ApiError } from '@/lib/api-client'
+import { api, ApiError, payload } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 
 type ListResult<T> = {
@@ -58,6 +58,31 @@ export function useAdminList<T>(endpoint: string, filters: string, perPage = 20)
 
 export function adminError(cause: unknown, fallback: string) {
   return cause instanceof Error ? cause.message : fallback
+}
+
+export function useAdminData<T>(url: string) {
+  const [revision, setRevision] = useState(0)
+  const [result, setResult] = useState<{ key: string; data?: T; error: string }>()
+  const key = `${url}:${revision}`
+  useEffect(() => {
+    const controller = new AbortController()
+    api(url, { signal: controller.signal })
+      .then((body) => {
+        if (!controller.signal.aborted) setResult({ key, data: payload<T>(body), error: '' })
+      })
+      .catch((cause) => {
+        if (!controller.signal.aborted)
+          setResult({ key, error: adminError(cause, 'Não foi possível carregar os dados.') })
+      })
+    return () => controller.abort()
+  }, [key, url])
+  const current = result?.key === key ? result : undefined
+  return {
+    data: current?.data,
+    loading: !current,
+    error: current?.error ?? '',
+    reload: () => setRevision((previous) => previous + 1),
+  }
 }
 
 export function AdminListFeedback({ loading, error, reload }: {

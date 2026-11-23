@@ -8,8 +8,10 @@ const privatePaths =
   /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
 const catalogCollection = /^(authors|categories|books)$/
 const catalogRecord = /^(authors|categories|books)\/[1-9]\d*$/
-const bookMedia = /^books\/[1-9]\d*\/(cover|ebook)$/
+const catalogMedia = /^(books\/[1-9]\d*\/(cover|ebook)|authors\/[1-9]\d*\/photo)$/
 const reviewAction = /^reviews\/[1-9]\d*\/(hide|restore)$/
+const staffRead = /^(users|licenses|reviews|reports\/(sales(?:\.csv)?|best-sellers|reading|ratings))$/
+const staffAction = /^(orders\/[1-9]\d*\/refund|licenses\/(courtesy|[1-9]\d*\/revoke))$/
 
 async function forward(request: NextRequest, context: { params: Promise<{ path: string[] }> }) {
   const segments = (await context.params).path
@@ -17,13 +19,15 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     return NextResponse.json({ message: 'Rota inválida.' }, { status: 404 })
   const path = segments.join('/')
   const method = request.method
-  const isBookMedia = bookMedia.test(path)
+  const isCatalogMedia = catalogMedia.test(path)
   const adminRequest =
     (catalogCollection.test(path) && ['GET', 'POST'].includes(method)) ||
     (catalogRecord.test(path) && ['PATCH', 'DELETE'].includes(method)) ||
-    (isBookMedia && ['POST', 'DELETE'].includes(method)) ||
-    (path === 'reviews' && method === 'GET') ||
-    (reviewAction.test(path) && method === 'POST')
+    (/^categories\/[1-9]\d*$/.test(path) && method === 'GET') ||
+    (isCatalogMedia && ['POST', 'DELETE'].includes(method)) ||
+    (staffRead.test(path) && method === 'GET') ||
+    ((reviewAction.test(path) || staffAction.test(path) || path === 'users') && method === 'POST') ||
+    (/^users\/[1-9]\d*$/.test(path) && method === 'PATCH')
   if (!publicPaths.test(path) && !privatePaths.test(path) && !adminRequest)
     return NextResponse.json({ message: 'Rota não encontrada.' }, { status: 404 })
   const mutation = !['GET', 'HEAD'].includes(request.method)
@@ -75,7 +79,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     return response
   }
   try {
-    const upload = isBookMedia && method === 'POST'
+    const upload = isCatalogMedia && method === 'POST'
     const upstream = await fetch(target, {
       method,
       headers,
