@@ -1,0 +1,197 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_lib_books_bookcategory",
+      "label": "BookCategory"
+    },
+    {
+      "id": "apps_web_src_lib_catalog_shelves",
+      "label": "catalog-shelves.ts"
+    },
+    {
+      "id": "apps_web_src_lib_catalog_shelves_catalogshelves",
+      "label": "catalogShelves()"
+    },
+    {
+      "id": "apps_web_src_lib_featured_books_visitseed",
+      "label": "visitSeed()"
+    },
+    {
+      "id": "apps_web_tests_api_integration_spec_catalogcategories",
+      "label": "catalogCategories"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_home_intro_visitseed",
+      "label": "visitSeed()"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_catalog_catalog",
+      "target": "apps_web_src_lib_catalog_shelves_catalogshelves",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog_catalog",
+      "target": "apps_web_src_lib_featured_books_visitseed",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_catalog_shelves_catalogshelves",
+      "target": "apps_web_src_lib_featured_books_featuredbooks",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_books",
+      "target": "apps_web_src_lib_books_bookcategory",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_catalog_shelves",
+      "target": "apps_web_src_lib_catalog_shelves_catalogshelves",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_featured_books",
+      "target": "apps_web_src_lib_featured_books_visitseed",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_api_integration_spec",
+      "target": "apps_web_tests_api_integration_spec_catalogcategories",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_catalog_shelves_catalogshelves",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_featured_books_visitseed",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_lib_books_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_api_data",
+      "target": "apps_web_src_lib_books_bookcategory",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_catalog_shelves",
+      "target": "apps_web_src_lib_books_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_catalog_shelves",
+      "target": "apps_web_src_lib_books_bookcategory",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_catalog_shelves",
+      "target": "apps_web_src_lib_featured_books_featuredbooks",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_catalog_shelves",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_featured_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_lib_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_catalog_shelves",
+      "target": "apps_web_src_lib_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_catalog_shelves",
+      "target": "apps_web_src_lib_featured_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_visitseed",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_store_provider_usestore",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_lib_featured_books_featuredbooks",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_home_intro_visitseed",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_store_provider_usestore",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_lib_featured_books_featuredbooks",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_store_provider",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_lib_featured_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "5 new nodes, 19 new edges, 1 node removed, 8 edges removed"
+}

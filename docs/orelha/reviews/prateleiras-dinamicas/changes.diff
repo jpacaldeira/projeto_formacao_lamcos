@@ -1,0 +1,519 @@
+diff --git a/apps/web/src/app/(loja)/[[...route]]/page.tsx b/apps/web/src/app/(loja)/[[...route]]/page.tsx
+index 898f776..afaa30d 100644
+--- a/apps/web/src/app/(loja)/[[...route]]/page.tsx
++++ b/apps/web/src/app/(loja)/[[...route]]/page.tsx
+@@ -5,6 +5,7 @@ import Storefront from '@/components/storefront'
+ export default async function Page({ params }: { params: Promise<{ route?: string[] }> }) {
+   const { route = [] } = await params
+   const single = [
++    'catalogo',
+     'entrar',
+     'criar-conta',
+     'carrinho',
+diff --git a/apps/web/src/app/globals.css b/apps/web/src/app/globals.css
+index 864117a..d90a92f 100644
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -627,6 +627,7 @@ img {
+   margin-bottom: 32px;
+ }
+ .category-nav a {
++  overflow-wrap: anywhere;
+   padding: 10px 0;
+   min-height: 44px;
+ }
+@@ -641,6 +642,7 @@ img {
+ }
+ .shelf-controls {
+   display: flex;
++  flex-shrink: 0;
+   gap: 2px;
+ }
+ .shelf-window {
+@@ -2611,6 +2613,8 @@ img {
+   margin-top: 22px;
+ }
+ .shelf-title {
++  min-width: 0;
++  overflow-wrap: anywhere;
+   font-size: 21px;
+   font-weight: 500;
+   line-height: 1.35;
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 3251ff3..0460487 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -1,9 +1,11 @@
+ 'use client'
+ import Link from 'next/link'
+-import { useEffect, useRef, useState } from 'react'
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react'
+ import type { Book } from '@/lib/books'
+ import { searchBooks } from '@/lib/search'
++import { catalogShelves } from '@/lib/catalog-shelves'
++import { visitSeed } from '@/lib/featured-books'
+ import { money } from '@/lib/utils'
+ 
+ import { BookCover } from './book-cover'
+@@ -136,9 +138,18 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
+     </section>
+   )
+ }
+-export function Catalog({ query }: { query: string }) {
++export function Catalog({ query, showAll = false }: { query: string; showAll?: boolean }) {
+   const { books, categories } = useStore()
+   const root = useRef<HTMLElement>(null)
++  const [seed, setSeed] = useState<number | null>(null)
++  const isHome = !query && !showAll
++  const shelves = useMemo(
++    () => (isHome && seed !== null ? catalogShelves(books, seed) : null),
++    [isHome, books, seed],
++  )
++  useLayoutEffect(() => {
++    if (isHome) setSeed(visitSeed())
++  }, [isHome])
+   useEffect(() => {
+     const element = root.current
+     if (!element) return
+@@ -172,16 +183,21 @@ export function Catalog({ query }: { query: string }) {
+       window.removeEventListener('scrollend', ended, true)
+     }
+   }, [])
++  if (isHome && !shelves)
++    return <main className="page catalog-page" id="main" ref={root} aria-busy="true" />
++
+   const results = searchBooks(query, books)
+   return (
+     <main className="page catalog-page" id="main" ref={root}>
+-      {query ? (
++      {!shelves ? (
+         <>
+           <div className="catalog-intro">
+-            <h1>Resultados da pesquisa</h1>
+-            <p>
+-              {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para “{query}”
+-            </p>
++            <h1>{query ? 'Resultados da pesquisa' : 'Catálogo completo'}</h1>
++            {query && (
++              <p>
++                {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para “{query}”
++              </p>
++            )}
+           </div>
+           <Button asChild variant="ghost">
+             <Link href="/">
+@@ -197,17 +213,22 @@ export function Catalog({ query }: { query: string }) {
+             </div>
+           ) : (
+             <div className="empty-state">
+-              <h2>Nenhum livro encontrado</h2>
+-              <p>Experimente buscar pelo nome do autor ou por uma categoria.</p>
++              <h2>{query ? 'Nenhum livro encontrado' : 'Ainda não há livros publicados no catálogo.'}</h2>
++              {query && <p>Experimente buscar pelo nome do autor ou por uma categoria.</p>}
+             </div>
+           )}
+         </>
+       ) : (
+         <>
+-          <HomeIntro />
++          <HomeIntro selected={shelves.featured} />
+           <section className="catalog-section" id="catalogo" aria-labelledby="catalog-title">
+-            <div className="catalog-intro">
++            <div className="catalog-intro flex flex-wrap items-center justify-between gap-2">
+               <h2 id="catalog-title">Explore o catálogo</h2>
++              {books.length > 0 && (
++                <Button asChild variant="ghost">
++                  <Link href="/catalogo">Ver catálogo completo</Link>
++                </Button>
++              )}
+             </div>
+             <nav className="category-nav" aria-label="Categorias">
+               {categories.map((category) => (
+@@ -216,17 +237,10 @@ export function Catalog({ query }: { query: string }) {
+                 </Link>
+               ))}
+             </nav>
+-            <Shelf title="Para descobrir" list={books} />
++            {shelves.recent.length > 0 && <Shelf title="Adicionados recentemente" list={shelves.recent} />}
++            {shelves.discovery.length > 0 && <Shelf title="Para descobrir" list={shelves.discovery} />}
++            {shelves.genre && <Shelf title={`Explore ${shelves.genre.name}`} list={shelves.genre.books} />}
+             {!books.length && <p role="status">Ainda não há livros publicados no catálogo.</p>}
+-            <Shelf title="Entre uma leitura e outra" list={[...books].reverse()} />
+-            <Shelf
+-              title="Mundos para explorar"
+-              list={books.filter((book) =>
+-                book.category
+-                  .split(', ')
+-                  .some((category) => ['Fantasia', 'Mistério', 'Suspense'].includes(category)),
+-              )}
+-            />
+           </section>
+         </>
+       )}
+diff --git a/apps/web/src/components/home-intro.tsx b/apps/web/src/components/home-intro.tsx
+index 38daba5..077d979 100644
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -1,36 +1,10 @@
+ 'use client'
+ import Link from 'next/link'
+-import { useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
++import type { CSSProperties } from 'react'
+ import { ArrowDown } from 'lucide-react'
+-import { useStore } from './store-provider'
++import type { Book } from '@/lib/books'
+ import { BookCover } from './book-cover'
+-import { featuredBooks } from '@/lib/featured-books'
+ 
+-let memorySeed: number | undefined
+-function visitSeed() {
+-  // The intro can remount during client navigation within the same document.
+-  if (memorySeed !== undefined) return memorySeed
+-  try {
+-    const navigation = performance.getEntriesByType('navigation')[0] as
+-      | PerformanceNavigationTiming
+-      | undefined
+-    const stored =
+-      navigation?.type === 'reload' ? null : sessionStorage.getItem('orelha.home.selection.v1')
+-    const savedSeed = Number(stored)
+-    if (
+-      stored !== null &&
+-      Number.isInteger(savedSeed) &&
+-      savedSeed >= 0 &&
+-      savedSeed <= 0xffffffff
+-    )
+-      return (memorySeed = savedSeed)
+-    memorySeed = crypto.getRandomValues(new Uint32Array(1))[0]
+-    sessionStorage.setItem('orelha.home.selection.v1', String(memorySeed))
+-  } catch {
+-    memorySeed ??= Math.floor(Math.random() * 0x100000000)
+-  }
+-  return memorySeed
+-}
+ const slots: Record<number, number[]> = {
+   0: [],
+   1: [2],
+@@ -39,13 +13,7 @@ const slots: Record<number, number[]> = {
+   4: [0, 1, 3, 4],
+   5: [0, 1, 2, 3, 4],
+ }
+-export function HomeIntro() {
+-  const { books } = useStore()
+-  const [seed, setSeed] = useState(0)
+-  useLayoutEffect(() => {
+-    setSeed(visitSeed())
+-  }, [])
+-  const selected = useMemo(() => featuredBooks(books, seed), [books, seed])
++export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+   return (
+     <section className="home-intro" aria-labelledby="home-title">
+       <h1 id="home-title">
+diff --git a/apps/web/src/components/storefront.tsx b/apps/web/src/components/storefront.tsx
+index 5289b2a..697bc4a 100644
+--- a/apps/web/src/components/storefront.tsx
++++ b/apps/web/src/components/storefront.tsx
+@@ -21,7 +21,7 @@ export default function Storefront() {
+   const isAuth = path === '/entrar' || path === '/criar-conta'
+   const showShell = !isReader && !isAuth
+   const needsCatalog =
+-    path === '/' || ['livros', 'carrinho', 'checkout', 'pedidos'].includes(parts[0])
++    path === '/' || ['catalogo', 'livros', 'carrinho', 'checkout', 'pedidos'].includes(parts[0])
+   const needsAccount =
+     ['carrinho', 'checkout', 'biblioteca', 'pedidos', 'perfil', 'configuracoes'].includes(
+       parts[0],
+@@ -59,7 +59,8 @@ export default function Storefront() {
+         <Reader key={path} book={book} restart={params.get('reiniciar') === '1'} />
+       </Protected>
+     )
+-  else if (path === '/') content = <Catalog query={(params.get('q') ?? '').slice(0, 120)} />
++  else if (path === '/' || path === '/catalogo')
++    content = <Catalog query={(params.get('q') ?? '').slice(0, 120)} showAll={path === '/catalogo'} />
+   else if (path === '/entrar' || path === '/criar-conta')
+     content = (
+       <Auth
+diff --git a/apps/web/src/lib/api-data.ts b/apps/web/src/lib/api-data.ts
+index a67d06f..7f3850f 100644
+--- a/apps/web/src/lib/api-data.ts
++++ b/apps/web/src/lib/api-data.ts
+@@ -1,4 +1,4 @@
+-import type { Book } from './books'
++import type { Book, BookCategory } from './books'
+ import type { Profile, Order } from './demo-state'
+ import { assetUrl } from './api-client'
+ export type Author = { id: number; name: string; photoUrl?: string | null }
+@@ -14,7 +14,8 @@ export type RemoteBook = {
+   coverUrl: string | null
+   hasEbook: boolean
+   authors?: Author[]
+-  categories?: { id: number; name: string }[]
++  categories?: BookCategory[]
++  createdAt?: string
+   language?: string
+   publisher?: string
+   averageRating?: number | null
+@@ -63,6 +64,8 @@ export function mapBook(b: RemoteBook): Book {
+     author: b.authors?.map((a) => a.name).join(', ') || 'Autor não informado',
+     authorId: b.authors?.[0]?.id,
+     category: b.categories?.map((c) => c.name).join(', ') || 'Sem categoria',
++    categories: b.categories,
++    createdAt: b.createdAt,
+     price: Math.round(Number(b.promoPrice ?? b.price) * 100),
+     format: b.format === 'pdf' ? 'PDF' : 'EPUB',
+     pages: b.pageCount,
+diff --git a/apps/web/src/lib/books.ts b/apps/web/src/lib/books.ts
+index a29842d..ae9b80d 100644
+--- a/apps/web/src/lib/books.ts
++++ b/apps/web/src/lib/books.ts
+@@ -1,3 +1,5 @@
++export type BookCategory = { id: number; name: string }
++
+ export type Book = {
+   id: number
+   coverUrl?: string | null
+@@ -9,6 +11,8 @@ export type Book = {
+   title: string
+   author: string
+   category: string
++  categories?: BookCategory[]
++  createdAt?: string
+   price: number
+   format: 'EPUB' | 'PDF'
+   pages: number
+diff --git a/apps/web/src/lib/featured-books.ts b/apps/web/src/lib/featured-books.ts
+index 416c02e..3849e49 100644
+--- a/apps/web/src/lib/featured-books.ts
++++ b/apps/web/src/lib/featured-books.ts
+@@ -1,3 +1,28 @@
++let memorySeed: number | undefined
++export function visitSeed() {
++  // The catalog can remount during client navigation within the same document.
++  if (memorySeed !== undefined) return memorySeed
++  try {
++    const navigation = performance.getEntriesByType('navigation')[0] as
++      | PerformanceNavigationTiming
++      | undefined
++    const stored =
++      navigation?.type === 'reload' ? null : sessionStorage.getItem('orelha.home.selection.v1')
++    const savedSeed = Number(stored)
++    if (
++      stored !== null &&
++      Number.isInteger(savedSeed) &&
++      savedSeed >= 0 &&
++      savedSeed <= 0xffffffff
++    )
++      return (memorySeed = savedSeed)
++    memorySeed = crypto.getRandomValues(new Uint32Array(1))[0]
++    sessionStorage.setItem('orelha.home.selection.v1', String(memorySeed))
++  } catch {
++    memorySeed ??= Math.floor(Math.random() * 0x100000000)
++  }
++  return memorySeed
++}
+ // A visit seed keeps discovery varied without reshuffling during navigation.
+ export function featuredBooks<T extends { id: number }>(
+   books: readonly T[],
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index f320f3b..e989b1e 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -30,7 +30,13 @@ const book = {
+   hasEbook: true,
+   authors: [{ id: 7, name: 'Autora real', photoUrl: null }],
+   categories: [{ id: 8, name: 'Romance' }],
++  createdAt: '2026-10-01T00:00:00Z',
+ }
++const catalogCategories = [
++  { id: 8, name: 'Romance' },
++  { id: 9, name: 'Fantasia' },
++  { id: 10, name: 'Mistério' },
++]
+ const user = {
+   id: 9,
+   fullName: 'Leitora API',
+@@ -56,17 +62,19 @@ test.beforeAll(async () => {
+     if (path === '/api/v1/catalog/books')
+       return list(
+         variedCatalog
+-          ? Array.from({ length: 12 }, (_, index) => ({
++          ? Array.from({ length: 30 }, (_, index) => ({
+               ...book,
+               id: 41 + index,
+               title: index ? 'História ' + index : book.title,
++              createdAt: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
++              categories: [catalogCategories[index % catalogCategories.length]],
+             }))
+           : [book],
+       )
+     if (path === '/api/v1/catalog/books/41/reviews')
+       return list(ownReview ? [{ id: 301, rating: 5, comment: 'Minha avaliação' }] : [])
+     if (path === '/api/v1/catalog/authors') return list([{ id: 7, name: 'Autora real' }])
+-    if (path === '/api/v1/catalog/categories') return list([{ id: 8, name: 'Romance' }])
++    if (path === '/api/v1/catalog/categories') return list(variedCatalog ? catalogCategories : book.categories)
+     if (path === '/api/v1/auth/login') {
+       if (JSON.parse(text).password !== 'valid-password')
+         return send(400, { message: 'Credenciais inválidas' })
+@@ -544,6 +552,62 @@ test('login mostra as três capas completas em telas baixas e no celular', async
+   }
+ })
+ 
++test('prateleiras variam por visita, evitam repetição e deixam todo o catálogo acessível', async ({ page }) => {
++  variedCatalog = true
++  await page.addInitScript(() => {
++    sessionStorage.setItem('orelha.home.selection.v1', '42')
++    const random = crypto.getRandomValues.bind(crypto)
++    crypto.getRandomValues = <T extends ArrayBufferView>(values: T): T => {
++      if (values instanceof Uint32Array && values.length === 1) {
++        values[0] = 99
++        return values
++      }
++      return random(values)
++    }
++  })
++
++  await page.goto('/')
++  const recentlyAdded = page.getByRole('region', { name: 'Adicionados recentemente' })
++  const discovery = page.getByRole('region', { name: 'Para descobrir' })
++  const genre = page.locator('.shelf').filter({ has: page.getByRole('heading', { name: /^Explore / }) })
++  const ids = (section: ReturnType<Page['locator']>) =>
++    section.locator('.book-card').evaluateAll((cards) =>
++      cards.map((card) => Number((card as HTMLElement).dataset.bookId)),
++    )
++  await expect(recentlyAdded.locator('.book-card')).toHaveCount(8)
++  expect(await ids(recentlyAdded)).toEqual([70, 69, 68, 67, 66, 65, 64, 63])
++  const discoveryBefore = await ids(discovery)
++  const genreName = (await genre.getAttribute('aria-label'))!.replace(/^Explore /, '')
++  const genreBooks = await ids(genre)
++  expect(genreBooks.length).toBeGreaterThanOrEqual(4)
++  expect(genreBooks.every((id) => catalogCategories[(id - 41) % catalogCategories.length].name === genreName)).toBe(true)
++  const selected = [...(await ids(recentlyAdded)), ...discoveryBefore, ...genreBooks]
++  expect(new Set(selected).size).toBe(selected.length)
++  expect(selected.length).toBeLessThan(30)
++
++  await page.getByRole('link', { name: 'Ver catálogo completo' }).click()
++  await expect(page).toHaveURL(/\/catalogo$/)
++  await expect(page.getByRole('heading', { name: 'Catálogo completo' })).toBeInViewport()
++  await expect(page.locator('.search-grid .book-card')).toHaveCount(30)
++  await page.getByRole('link', { name: 'Voltar ao catálogo', exact: true }).click()
++  await expect.poll(() => ids(discovery)).toEqual(discoveryBefore)
++  await expect.poll(() => ids(genre)).toEqual(genreBooks)
++
++  await page.reload()
++  await expect(discovery.locator('.book-card')).toHaveCount(discoveryBefore.length)
++  await expect.poll(async () => (await ids(discovery)).sort()).not.toEqual([...discoveryBefore].sort())
++  expect(await ids(recentlyAdded)).toEqual([70, 69, 68, 67, 66, 65, 64, 63])
++})
++
++test('catálogo pequeno mostra as prateleiras que consegue preencher', async ({ page }) => {
++  await page.goto('/')
++  await expect(page.getByRole('region', { name: 'Adicionados recentemente' })).toBeVisible()
++  await expect(page.locator('.shelf').filter({ has: page.getByRole('heading', { name: /^Explore / }) })).toHaveCount(0)
++  await expect(page.getByRole('region', { name: 'Para descobrir' })).toHaveCount(0)
++  await page.goto('/catalogo')
++  await expect(page.locator('.search-grid .book-card')).toHaveCount(1)
++})
++
+ test('abertura mantém capas grandes e termina antes do catálogo', async ({ page }, info) => {
+   variedCatalog = true
+   await page.emulateMedia({ reducedMotion: 'reduce' })
+@@ -567,7 +631,7 @@ test('degradê das capas diminui em etapas nos dois extremos e o título alinha
+   variedCatalog = true
+   await page.setViewportSize({ width: 1273, height: 620 })
+   await page.goto('/')
+-  const shelf = page.getByRole('region', { name: 'Entre uma leitura e outra' })
++  const shelf = page.getByRole('region', { name: 'Para descobrir' })
+   const track = shelf.locator('.shelf-track')
+   const title = shelf.locator('.shelf-title')
+   const first = shelf.locator('.book-cover').first()
+@@ -602,11 +666,11 @@ test('degradê das capas diminui em etapas nos dois extremos e o título alinha
+   expect(states[3].right).toBeGreaterThan(states[4].right)
+   expect(states[4].right).toBeGreaterThan(0)
+   expect(states[5].right).toBe(0)
+-  await expect(shelf.getByRole('button', { name: 'Avançar em Entre uma leitura e outra' })).toBeDisabled()
+-  await expect(shelf.getByRole('button', { name: 'Voltar em Entre uma leitura e outra' })).toBeEnabled()
++  await expect(shelf.getByRole('button', { name: 'Avançar em Para descobrir' })).toBeDisabled()
++  await expect(shelf.getByRole('button', { name: 'Voltar em Para descobrir' })).toBeEnabled()
+   await page.screenshot({ path: info.outputPath('carrossel-fim.png') })
+-  await shelf.getByRole('button', { name: 'Voltar em Entre uma leitura e outra' }).click()
+-  await expect(shelf.getByRole('button', { name: 'Avançar em Entre uma leitura e outra' })).toBeEnabled()
++  await shelf.getByRole('button', { name: 'Voltar em Para descobrir' }).click()
++  await expect(shelf.getByRole('button', { name: 'Avançar em Para descobrir' })).toBeEnabled()
+   await page.screenshot({ path: info.outputPath('carrossel-em-movimento.png'), animations: 'disabled' })
+ })
+ 
+@@ -632,8 +696,8 @@ test('leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
+   await page.mouse.move(0, 0)
+   await expect(movingCover).toHaveCSS('transform', 'none')
+ 
+-  const first = page.getByRole('region', { name: 'Para descobrir', exact: true })
+-  const second = page.getByRole('region', { name: 'Entre uma leitura e outra', exact: true })
++  const first = page.getByRole('region', { name: 'Adicionados recentemente', exact: true })
++  const second = page.getByRole('region', { name: 'Para descobrir', exact: true })
+   const arrow = second.getByRole('button', { name: /Avançar/ })
+   const card = first.locator('.book-card[data-partial="false"]').last()
+   const gap = await first.evaluate((shelf) => {
+@@ -648,7 +712,7 @@ test('leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
+   await expect(panel).toBeVisible()
+   const arrowBounds = await arrow.boundingBox()
+   const panelBounds = await panel.boundingBox()
+-  const nextTitle = await second.getByRole('heading', { name: 'Entre uma leitura e outra', exact: true }).boundingBox()
++  const nextTitle = await second.getByRole('heading', { name: 'Para descobrir', exact: true }).boundingBox()
+   const nextCover = await second.locator('.book-cover').first().boundingBox()
+   expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(arrowBounds!.x)
+   expect(panelBounds!.y + panelBounds!.height).toBeGreaterThan(nextTitle!.y)
+diff --git a/apps/web/tests/unified-card.spec.ts b/apps/web/tests/unified-card.spec.ts
+index 20db5ea..be26725 100644
+--- a/apps/web/tests/unified-card.spec.ts
++++ b/apps/web/tests/unified-card.spec.ts
+@@ -19,7 +19,7 @@ test('uma superfície contínua contém capa, título, autor, preço e ação',
+   await page.goto('/')
+   await expect(page.getByRole('banner')).toHaveAttribute('data-ready', 'true')
+   await page.getByRole('link', { name: 'Encontre sua próxima leitura', exact: true }).click()
+-  const shelf = page.getByRole('region', { name: 'Entre uma leitura e outra', exact: true })
++  const shelf = page.getByRole('region', { name: 'Para descobrir', exact: true })
+   await shelf.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+   await page.evaluate(() => window.scrollBy(0, -150))
+   await expect(page.locator('.catalog-page')).not.toHaveAttribute('data-scrolling', 'true')
+--- /dev/null
++++ b/apps/web/src/lib/catalog-shelves.ts
+@@ -0,0 +1,40 @@
++import type { Book, BookCategory } from './books'
++import { featuredBooks } from './featured-books'
++
++const MIN_GENRE_BOOKS = 4
++const MIN_DISCOVERY_BOOKS = 4
++
++export function catalogShelves(books: readonly Book[], seed: number) {
++  const ranked = featuredBooks(books, seed, books.length)
++  const recent = ranked
++    .map((book) => ({ book, added: Date.parse(book.createdAt ?? '') }))
++    .filter(({ added }) => Number.isFinite(added))
++    .sort((a, b) => b.added - a.added || b.book.id - a.book.id)
++    .slice(0, Math.min(8, Math.max(1, Math.ceil(ranked.length / 4))))
++    .map(({ book }) => book)
++  const recentIds = new Set(recent.map(({ id }) => id))
++  const available = ranked.filter(({ id }) => !recentIds.has(id))
++
++  const groups = new Map<number, BookCategory & { books: Book[] }>()
++  for (const book of available) {
++    for (const category of book.categories ?? []) {
++      const group = groups.get(category.id)
++      if (group) group.books.push(book)
++      else groups.set(category.id, { ...category, books: [book] })
++    }
++  }
++
++  const genreLimit = Math.min(8, available.length - MIN_DISCOVERY_BOOKS)
++  const eligible = [...groups.values()].filter(({ books }) => books.length >= MIN_GENRE_BOOKS)
++  const category =
++    genreLimit >= MIN_GENRE_BOOKS ? featuredBooks(eligible, seed, 1)[0] : undefined
++  const genre = category && { ...category, books: category.books.slice(0, genreLimit) }
++  const genreIds = new Set(genre?.books.map(({ id }) => id))
++  const discoverable = available.filter(({ id }) => !genreIds.has(id)).reverse()
++  // With room for variety, leave at least one eligible title for a later visit.
++  const discoveryLimit =
++    discoverable.length > MIN_DISCOVERY_BOOKS ? discoverable.length - 1 : discoverable.length
++  const discovery = discoverable.slice(0, Math.min(12, discoveryLimit))
++
++  return { featured: ranked.slice(0, 5), recent, genre, discovery }
++}

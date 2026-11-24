@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — prateleiras-dinamicas</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: prateleiras-dinamicas</h1>
+<p>Base <code>cd71cc52a8e2</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-24T18:10:04Z">2026-11-24T18:10:04Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>11</div><div class="card"><b>Grafo base</b><br>1470 nós · 3656 relações</div><div class="card"><b>Grafo atual</b><br>1474 nós · 3667 relações</div><div class="card"><b>Delta estrutural</b><br>5 new nodes, 19 new edges, 1 node removed, 8 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/(loja)/[[...route]]/page.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/globals.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/catalog.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/home-intro.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/storefront.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/api-data.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/books.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/lib/catalog-shelves.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/featured-books.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/unified-card.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/(loja)/[[...route]]/page.tsx b/apps/web/src/app/(loja)/[[...route]]/page.tsx
+index 898f776..afaa30d 100644
+--- a/apps/web/src/app/(loja)/[[...route]]/page.tsx
++++ b/apps/web/src/app/(loja)/[[...route]]/page.tsx
+@@ -5,6 +5,7 @@ import Storefront from &#x27;@/components/storefront&#x27;
+ export default async function Page({ params }: { params: Promise&lt;{ route?: string[] }&gt; }) {
+   const { route = [] } = await params
+   const single = [
++    &#x27;catalogo&#x27;,
+     &#x27;entrar&#x27;,
+     &#x27;criar-conta&#x27;,
+     &#x27;carrinho&#x27;,
+diff --git a/apps/web/src/app/globals.css b/apps/web/src/app/globals.css
+index 864117a..d90a92f 100644
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -627,6 +627,7 @@ img {
+   margin-bottom: 32px;
+ }
+ .category-nav a {
++  overflow-wrap: anywhere;
+   padding: 10px 0;
+   min-height: 44px;
+ }
+@@ -641,6 +642,7 @@ img {
+ }
+ .shelf-controls {
+   display: flex;
++  flex-shrink: 0;
+   gap: 2px;
+ }
+ .shelf-window {
+@@ -2611,6 +2613,8 @@ img {
+   margin-top: 22px;
+ }
+ .shelf-title {
++  min-width: 0;
++  overflow-wrap: anywhere;
+   font-size: 21px;
+   font-weight: 500;
+   line-height: 1.35;
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 3251ff3..0460487 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -1,9 +1,11 @@
+ &#x27;use client&#x27;
+ import Link from &#x27;next/link&#x27;
+-import { useEffect, useRef, useState } from &#x27;react&#x27;
++import { useEffect, useLayoutEffect, useMemo, useRef, useState } from &#x27;react&#x27;
+ import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag } from &#x27;lucide-react&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
+ import { searchBooks } from &#x27;@/lib/search&#x27;
++import { catalogShelves } from &#x27;@/lib/catalog-shelves&#x27;
++import { visitSeed } from &#x27;@/lib/featured-books&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+ 
+ import { BookCover } from &#x27;./book-cover&#x27;
+@@ -136,9 +138,18 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
+     &lt;/section&gt;
+   )
+ }
+-export function Catalog({ query }: { query: string }) {
++export function Catalog({ query, showAll = false }: { query: string; showAll?: boolean }) {
+   const { books, categories } = useStore()
+   const root = useRef&lt;HTMLElement&gt;(null)
++  const [seed, setSeed] = useState&lt;number | null&gt;(null)
++  const isHome = !query &amp;&amp; !showAll
++  const shelves = useMemo(
++    () =&gt; (isHome &amp;&amp; seed !== null ? catalogShelves(books, seed) : null),
++    [isHome, books, seed],
++  )
++  useLayoutEffect(() =&gt; {
++    if (isHome) setSeed(visitSeed())
++  }, [isHome])
+   useEffect(() =&gt; {
+     const element = root.current
+     if (!element) return
+@@ -172,16 +183,21 @@ export function Catalog({ query }: { query: string }) {
+       window.removeEventListener(&#x27;scrollend&#x27;, ended, true)
+     }
+   }, [])
++  if (isHome &amp;&amp; !shelves)
++    return &lt;main className=&quot;page catalog-page&quot; id=&quot;main&quot; ref={root} aria-busy=&quot;true&quot; /&gt;
++
+   const results = searchBooks(query, books)
+   return (
+     &lt;main className=&quot;page catalog-page&quot; id=&quot;main&quot; ref={root}&gt;
+-      {query ? (
++      {!shelves ? (
+         &lt;&gt;
+           &lt;div className=&quot;catalog-intro&quot;&gt;
+-            &lt;h1&gt;Resultados da pesquisa&lt;/h1&gt;
+-            &lt;p&gt;
+-              {results.length} {results.length === 1 ? &#x27;resultado&#x27; : &#x27;resultados&#x27;} para “{query}”
+-            &lt;/p&gt;
++            &lt;h1&gt;{query ? &#x27;Resultados da pesquisa&#x27; : &#x27;Catálogo completo&#x27;}&lt;/h1&gt;
++            {query &amp;&amp; (
++              &lt;p&gt;
++                {results.length} {results.length === 1 ? &#x27;resultado&#x27; : &#x27;resultados&#x27;} para “{query}”
++              &lt;/p&gt;
++            )}
+           &lt;/div&gt;
+           &lt;Button asChild variant=&quot;ghost&quot;&gt;
+             &lt;Link href=&quot;/&quot;&gt;
+@@ -197,17 +213,22 @@ export function Catalog({ query }: { query: string }) {
+             &lt;/div&gt;
+           ) : (
+             &lt;div className=&quot;empty-state&quot;&gt;
+-              &lt;h2&gt;Nenhum livro encontrado&lt;/h2&gt;
+-              &lt;p&gt;Experimente buscar pelo nome do autor ou por uma categoria.&lt;/p&gt;
++              &lt;h2&gt;{query ? &#x27;Nenhum livro encontrado&#x27; : &#x27;Ainda não há livros publicados no catálogo.&#x27;}&lt;/h2&gt;
++              {query &amp;&amp; &lt;p&gt;Experimente buscar pelo nome do autor ou por uma categoria.&lt;/p&gt;}
+             &lt;/div&gt;
+           )}
+         &lt;/&gt;
+       ) : (
+         &lt;&gt;
+-          &lt;HomeIntro /&gt;
++          &lt;HomeIntro selected={shelves.featured} /&gt;
+           &lt;section className=&quot;catalog-section&quot; id=&quot;catalogo&quot; aria-labelledby=&quot;catalog-title&quot;&gt;
+-            &lt;div className=&quot;catalog-intro&quot;&gt;
++            &lt;div className=&quot;catalog-intro flex flex-wrap items-center justify-between gap-2&quot;&gt;
+               &lt;h2 id=&quot;catalog-title&quot;&gt;Explore o catálogo&lt;/h2&gt;
++              {books.length &gt; 0 &amp;&amp; (
++                &lt;Button asChild variant=&quot;ghost&quot;&gt;
++                  &lt;Link href=&quot;/catalogo&quot;&gt;Ver catálogo completo&lt;/Link&gt;
++                &lt;/Button&gt;
++              )}
+             &lt;/div&gt;
+             &lt;nav className=&quot;category-nav&quot; aria-label=&quot;Categorias&quot;&gt;
+               {categories.map((category) =&gt; (
+@@ -216,17 +237,10 @@ export function Catalog({ query }: { query: string }) {
+                 &lt;/Link&gt;
+               ))}
+             &lt;/nav&gt;
+-            &lt;Shelf title=&quot;Para descobrir&quot; list={books} /&gt;
++            {shelves.recent.length &gt; 0 &amp;&amp; &lt;Shelf title=&quot;Adicionados recentemente&quot; list={shelves.recent} /&gt;}
++            {shelves.discovery.length &gt; 0 &amp;&amp; &lt;Shelf title=&quot;Para descobrir&quot; list={shelves.discovery} /&gt;}
++            {shelves.genre &amp;&amp; &lt;Shelf title={`Explore ${shelves.genre.name}`} list={shelves.genre.books} /&gt;}
+             {!books.length &amp;&amp; &lt;p role=&quot;status&quot;&gt;Ainda não há livros publicados no catálogo.&lt;/p&gt;}
+-            &lt;Shelf title=&quot;Entre uma leitura e outra&quot; list={[...books].reverse()} /&gt;
+-            &lt;Shelf
+-              title=&quot;Mundos para explorar&quot;
+-              list={books.filter((book) =&gt;
+-                book.category
+-                  .split(&#x27;, &#x27;)
+-                  .some((category) =&gt; [&#x27;Fantasia&#x27;, &#x27;Mistério&#x27;, &#x27;Suspense&#x27;].includes(category)),
+-              )}
+-            /&gt;
+           &lt;/section&gt;
+         &lt;/&gt;
+       )}
+diff --git a/apps/web/src/components/home-intro.tsx b/apps/web/src/components/home-intro.tsx
+index 38daba5..077d979 100644
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -1,36 +1,10 @@
+ &#x27;use client&#x27;
+ import Link from &#x27;next/link&#x27;
+-import { useLayoutEffect, useMemo, useState, type CSSProperties } from &#x27;react&#x27;
++import type { CSSProperties } from &#x27;react&#x27;
+ import { ArrowDown } from &#x27;lucide-react&#x27;
+-import { useStore } from &#x27;./store-provider&#x27;
++import type { Book } from &#x27;@/lib/books&#x27;
+ import { BookCover } from &#x27;./book-cover&#x27;
+-import { featuredBooks } from &#x27;@/lib/featured-books&#x27;
+ 
+-let memorySeed: number | undefined
+-function visitSeed() {
+-  // The intro can remount during client navigation within the same document.
+-  if (memorySeed !== undefined) return memorySeed
+-  try {
+-    const navigation = performance.getEntriesByType(&#x27;navigation&#x27;)[0] as
+-      | PerformanceNavigationTiming
+-      | undefined
+-    const stored =
+-      navigation?.type === &#x27;reload&#x27; ? null : sessionStorage.getItem(&#x27;orelha.home.selection.v1&#x27;)
+-    const savedSeed = Number(stored)
+-    if (
+-      stored !== null &amp;&amp;
+-      Number.isInteger(savedSeed) &amp;&amp;
+-      savedSeed &gt;= 0 &amp;&amp;
+-      savedSeed &lt;= 0xffffffff
+-    )
+-      return (memorySeed = savedSeed)
+-    memorySeed = crypto.getRandomValues(new Uint32Array(1))[0]
+-    sessionStorage.setItem(&#x27;orelha.home.selection.v1&#x27;, String(memorySeed))
+-  } catch {
+-    memorySeed ??= Math.floor(Math.random() * 0x100000000)
+-  }
+-  return memorySeed
+-}
+ const slots: Record&lt;number, number[]&gt; = {
+   0: [],
+   1: [2],
+@@ -39,13 +13,7 @@ const slots: Record&lt;number, number[]&gt; = {
+   4: [0, 1, 3, 4],
+   5: [0, 1, 2, 3, 4],
+ }
+-export function HomeIntro() {
+-  const { books } = useStore()
+-  const [seed, setSeed] = useState(0)
+-  useLayoutEffect(() =&gt; {
+-    setSeed(visitSeed())
+-  }, [])
+-  const selected = useMemo(() =&gt; featuredBooks(books, seed), [books, seed])
++export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+   return (
+     &lt;section className=&quot;home-intro&quot; aria-labelledby=&quot;home-title&quot;&gt;
+       &lt;h1 id=&quot;home-title&quot;&gt;
+diff --git a/apps/web/src/components/storefront.tsx b/apps/web/src/components/storefront.tsx
+index 5289b2a..697bc4a 100644
+--- a/apps/web/src/components/storefront.tsx
++++ b/apps/web/src/components/storefront.tsx
+@@ -21,7 +21,7 @@ export default function Storefront() {
+   const isAuth = path === &#x27;/entrar&#x27; || path === &#x27;/criar-conta&#x27;
+   const showShell = !isReader &amp;&amp; !isAuth
+   const needsCatalog =
+-    path === &#x27;/&#x27; || [&#x27;livros&#x27;, &#x27;carrinho&#x27;, &#x27;checkout&#x27;, &#x27;pedidos&#x27;].includes(parts[0])
++    path === &#x27;/&#x27; || [&#x27;catalogo&#x27;, &#x27;livros&#x27;, &#x27;carrinho&#x27;, &#x27;checkout&#x27;, &#x27;pedidos&#x27;].includes(parts[0])
+   const needsAccount =
+     [&#x27;carrinho&#x27;, &#x27;checkout&#x27;, &#x27;biblioteca&#x27;, &#x27;pedidos&#x27;, &#x27;perfil&#x27;, &#x27;configuracoes&#x27;].includes(
+       parts[0],
+@@ -59,7 +59,8 @@ export default function Storefront() {
+         &lt;Reader key={path} book={book} restart={params.get(&#x27;reiniciar&#x27;) === &#x27;1&#x27;} /&gt;
+       &lt;/Protected&gt;
+     )
+-  else if (path === &#x27;/&#x27;) content = &lt;Catalog query={(params.get(&#x27;q&#x27;) ?? &#x27;&#x27;).slice(0, 120)} /&gt;
++  else if (path === &#x27;/&#x27; || path === &#x27;/catalogo&#x27;)
++    content = &lt;Catalog query={(params.get(&#x27;q&#x27;) ?? &#x27;&#x27;).slice(0, 120)} showAll={path === &#x27;/catalogo&#x27;} /&gt;
+   else if (path === &#x27;/entrar&#x27; || path === &#x27;/criar-conta&#x27;)
+     content = (
+       &lt;Auth
+diff --git a/apps/web/src/lib/api-data.ts b/apps/web/src/lib/api-data.ts
+index a67d06f..7f3850f 100644
+--- a/apps/web/src/lib/api-data.ts
++++ b/apps/web/src/lib/api-data.ts
+@@ -1,4 +1,4 @@
+-import type { Book } from &#x27;./books&#x27;
++import type { Book, BookCategory } from &#x27;./books&#x27;
+ import type { Profile, Order } from &#x27;./demo-state&#x27;
+ import { assetUrl } from &#x27;./api-client&#x27;
+ export type Author = { id: number; name: string; photoUrl?: string | null }
+@@ -14,7 +14,8 @@ export type RemoteBook = {
+   coverUrl: string | null
+   hasEbook: boolean
+   authors?: Author[]
+-  categories?: { id: number; name: string }[]
++  categories?: BookCategory[]
++  createdAt?: string
+   language?: string
+   publisher?: string
+   averageRating?: number | null
+@@ -63,6 +64,8 @@ export function mapBook(b: RemoteBook): Book {
+     author: b.authors?.map((a) =&gt; a.name).join(&#x27;, &#x27;) || &#x27;Autor não informado&#x27;,
+     authorId: b.authors?.[0]?.id,
+     category: b.categories?.map((c) =&gt; c.name).join(&#x27;, &#x27;) || &#x27;Sem categoria&#x27;,
++    categories: b.categories,
++    createdAt: b.createdAt,
+     price: Math.round(Number(b.promoPrice ?? b.price) * 100),
+     format: b.format === &#x27;pdf&#x27; ? &#x27;PDF&#x27; : &#x27;EPUB&#x27;,
+     pages: b.pageCount,
+diff --git a/apps/web/src/lib/books.ts b/apps/web/src/lib/books.ts
+index a29842d..ae9b80d 100644
+--- a/apps/web/src/lib/books.ts
++++ b/apps/web/src/lib/books.ts
+@@ -1,3 +1,5 @@
++export type BookCategory = { id: number; name: string }
++
+ export type Book = {
+   id: number
+   coverUrl?: string | null
+@@ -9,6 +11,8 @@ export type Book = {
+   title: string
+   author: string
+   category: string
++  categories?: BookCategory[]
++  createdAt?: string
+   price: number
+   format: &#x27;EPUB&#x27; | &#x27;PDF&#x27;
+   pages: number
+diff --git a/apps/web/src/lib/featured-books.ts b/apps/web/src/lib/featured-books.ts
+index 416c02e..3849e49 100644
+--- a/apps/web/src/lib/featured-books.ts
++++ b/apps/web/src/lib/featured-books.ts
+@@ -1,3 +1,28 @@
++let memorySeed: number | undefined
++export function visitSeed() {
++  // The catalog can remount during client navigation within the same document.
++  if (memorySeed !== undefined) return memorySeed
++  try {
++    const navigation = performance.getEntriesByType(&#x27;navigation&#x27;)[0] as
++      | PerformanceNavigationTiming
++      | undefined
++    const stored =
++      navigation?.type === &#x27;reload&#x27; ? null : sessionStorage.getItem(&#x27;orelha.home.selection.v1&#x27;)
++    const savedSeed = Number(stored)
++    if (
++      stored !== null &amp;&amp;
++      Number.isInteger(savedSeed) &amp;&amp;
++      savedSeed &gt;= 0 &amp;&amp;
++      savedSeed &lt;= 0xffffffff
++    )
++      return (memorySeed = savedSeed)
++    memorySeed = crypto.getRandomValues(new Uint32Array(1))[0]
++    sessionStorage.setItem(&#x27;orelha.home.selection.v1&#x27;, String(memorySeed))
++  } catch {
++    memorySeed ??= Math.floor(Math.random() * 0x100000000)
++  }
++  return memorySeed
++}
+ // A visit seed keeps discovery varied without reshuffling during navigation.
+ export function featuredBooks&lt;T extends { id: number }&gt;(
+   books: readonly T[],
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index f320f3b..e989b1e 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -30,7 +30,13 @@ const book = {
+   hasEbook: true,
+   authors: [{ id: 7, name: &#x27;Autora real&#x27;, photoUrl: null }],
+   categories: [{ id: 8, name: &#x27;Romance&#x27; }],
++  createdAt: &#x27;2026-10-01T00:00:00Z&#x27;,
+ }
++const catalogCategories = [
++  { id: 8, name: &#x27;Romance&#x27; },
++  { id: 9, name: &#x27;Fantasia&#x27; },
++  { id: 10, name: &#x27;Mistério&#x27; },
++]
+ const user = {
+   id: 9,
+   fullName: &#x27;Leitora API&#x27;,
+@@ -56,17 +62,19 @@ test.beforeAll(async () =&gt; {
+     if (path === &#x27;/api/v1/catalog/books&#x27;)
+       return list(
+         variedCatalog
+-          ? Array.from({ length: 12 }, (_, index) =&gt; ({
++          ? Array.from({ length: 30 }, (_, index) =&gt; ({
+               ...book,
+               id: 41 + index,
+               title: index ? &#x27;História &#x27; + index : book.title,
++              createdAt: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
++              categories: [catalogCategories[index % catalogCategories.length]],
+             }))
+           : [book],
+       )
+     if (path === &#x27;/api/v1/catalog/books/41/reviews&#x27;)
+       return list(ownReview ? [{ id: 301, rating: 5, comment: &#x27;Minha avaliação&#x27; }] : [])
+     if (path === &#x27;/api/v1/catalog/authors&#x27;) return list([{ id: 7, name: &#x27;Autora real&#x27; }])
+-    if (path === &#x27;/api/v1/catalog/categories&#x27;) return list([{ id: 8, name: &#x27;Romance&#x27; }])
++    if (path === &#x27;/api/v1/catalog/categories&#x27;) return list(variedCatalog ? catalogCategories : book.categories)
+     if (path === &#x27;/api/v1/auth/login&#x27;) {
+       if (JSON.parse(text).password !== &#x27;valid-password&#x27;)
+         return send(400, { message: &#x27;Credenciais inválidas&#x27; })
+@@ -544,6 +552,62 @@ test(&#x27;login mostra as três capas completas em telas baixas e no celular&#x27;, async
+   }
+ })
+ 
++test(&#x27;prateleiras variam por visita, evitam repetição e deixam todo o catálogo acessível&#x27;, async ({ page }) =&gt; {
++  variedCatalog = true
++  await page.addInitScript(() =&gt; {
++    sessionStorage.setItem(&#x27;orelha.home.selection.v1&#x27;, &#x27;42&#x27;)
++    const random = crypto.getRandomValues.bind(crypto)
++    crypto.getRandomValues = &lt;T extends ArrayBufferView&gt;(values: T): T =&gt; {
++      if (values instanceof Uint32Array &amp;&amp; values.length === 1) {
++        values[0] = 99
++        return values
++      }
++      return random(values)
++    }
++  })
++
++  await page.goto(&#x27;/&#x27;)
++  const recentlyAdded = page.getByRole(&#x27;region&#x27;, { name: &#x27;Adicionados recentemente&#x27; })
++  const discovery = page.getByRole(&#x27;region&#x27;, { name: &#x27;Para descobrir&#x27; })
++  const genre = page.locator(&#x27;.shelf&#x27;).filter({ has: page.getByRole(&#x27;heading&#x27;, { name: /^Explore / }) })
++  const ids = (section: ReturnType&lt;Page[&#x27;locator&#x27;]&gt;) =&gt;
++    section.locator(&#x27;.book-card&#x27;).evaluateAll((cards) =&gt;
++      cards.map((card) =&gt; Number((card as HTMLElement).dataset.bookId)),
++    )
++  await expect(recentlyAdded.locator(&#x27;.book-card&#x27;)).toHaveCount(8)
++  expect(await ids(recentlyAdded)).toEqual([70, 69, 68, 67, 66, 65, 64, 63])
++  const discoveryBefore = await ids(discovery)
++  const genreName = (await genre.getAttribute(&#x27;aria-label&#x27;))!.replace(/^Explore /, &#x27;&#x27;)
++  const genreBooks = await ids(genre)
++  expect(genreBooks.length).toBeGreaterThanOrEqual(4)
++  expect(genreBooks.every((id) =&gt; catalogCategories[(id - 41) % catalogCategories.length].name === genreName)).toBe(true)
++  const selected = [...(await ids(recentlyAdded)), ...discoveryBefore, ...genreBooks]
++  expect(new Set(selected).size).toBe(selected.length)
++  expect(selected.length).toBeLessThan(30)
++
++  await page.getByRole(&#x27;link&#x27;, { name: &#x27;Ver catálogo completo&#x27; }).click()
++  await expect(page).toHaveURL(/\/catalogo$/)
++  await expect(page.getByRole(&#x27;heading&#x27;, { name: &#x27;Catálogo completo&#x27; })).toBeInViewport()
++  await expect(page.locator(&#x27;.search-grid .book-card&#x27;)).toHaveCount(30)
++  await page.getByRole(&#x27;link&#x27;, { name: &#x27;Voltar ao catálogo&#x27;, exact: true }).click()
++  await expect.poll(() =&gt; ids(discovery)).toEqual(discoveryBefore)
++  await expect.poll(() =&gt; ids(genre)).toEqual(genreBooks)
++
++  await page.reload()
++  await expect(discovery.locator(&#x27;.book-card&#x27;)).toHaveCount(discoveryBefore.length)
++  await expect.poll(async () =&gt; (await ids(discovery)).sort()).not.toEqual([...discoveryBefore].sort())
++  expect(await ids(recentlyAdded)).toEqual([70, 69, 68, 67, 66, 65, 64, 63])
++})
++
++test(&#x27;catálogo pequeno mostra as prateleiras que consegue preencher&#x27;, async ({ page }) =&gt; {
++  await page.goto(&#x27;/&#x27;)
++  await expect(page.getByRole(&#x27;region&#x27;, { name: &#x27;Adicionados recentemente&#x27; })).toBeVisible()
++  await expect(page.locator(&#x27;.shelf&#x27;).filter({ has: page.getByRole(&#x27;heading&#x27;, { name: /^Explore / }) })).toHaveCount(0)
++  await expect(page.getByRole(&#x27;region&#x27;, { name: &#x27;Para descobrir&#x27; })).toHaveCount(0)
++  await page.goto(&#x27;/catalogo&#x27;)
++  await expect(page.locator(&#x27;.search-grid .book-card&#x27;)).toHaveCount(1)
++})
++
+ test(&#x27;abertura mantém capas grandes e termina antes do catálogo&#x27;, async ({ page }, info) =&gt; {
+   variedCatalog = true
+   await page.emulateMedia({ reducedMotion: &#x27;reduce&#x27; })
+@@ -567,7 +631,7 @@ test(&#x27;degradê das capas diminui em etapas nos dois extremos e o título alinha
+   variedCatalog = true
+   await page.setViewportSize({ width: 1273, height: 620 })
+   await page.goto(&#x27;/&#x27;)
+-  const shelf = page.getByRole(&#x27;region&#x27;, { name: &#x27;Entre uma leitura e outra&#x27; })
++  const shelf = page.getByRole(&#x27;region&#x27;, { name: &#x27;Para descobrir&#x27; })
+   const track = shelf.locator(&#x27;.shelf-track&#x27;)
+   const title = shelf.locator(&#x27;.shelf-title&#x27;)
+   const first = shelf.locator(&#x27;.book-cover&#x27;).first()
+@@ -602,11 +666,11 @@ test(&#x27;degradê das capas diminui em etapas nos dois extremos e o título alinha
+   expect(states[3].right).toBeGreaterThan(states[4].right)
+   expect(states[4].right).toBeGreaterThan(0)
+   expect(states[5].right).toBe(0)
+-  await expect(shelf.getByRole(&#x27;button&#x27;, { name: &#x27;Avançar em Entre uma leitura e outra&#x27; })).toBeDisabled()
+-  await expect(shelf.getByRole(&#x27;button&#x27;, { name: &#x27;Voltar em Entre uma leitura e outra&#x27; })).toBeEnabled()
++  await expect(shelf.getByRole(&#x27;button&#x27;, { name: &#x27;Avançar em Para descobrir&#x27; })).toBeDisabled()
++  await expect(shelf.getByRole(&#x27;button&#x27;, { name: &#x27;Voltar em Para descobrir&#x27; })).toBeEnabled()
+   await page.screenshot({ path: info.outputPath(&#x27;carrossel-fim.png&#x27;) })
+-  await shelf.getByRole(&#x27;button&#x27;, { name: &#x27;Voltar em Entre uma leitura e outra&#x27; }).click()
+-  await expect(shelf.getByRole(&#x27;button&#x27;, { name: &#x27;Avançar em Entre uma leitura e outra&#x27; })).toBeEnabled()
++  await shelf.getByRole(&#x27;button&#x27;, { name: &#x27;Voltar em Para descobrir&#x27; }).click()
++  await expect(shelf.getByRole(&#x27;button&#x27;, { name: &#x27;Avançar em Para descobrir&#x27; })).toBeEnabled()
+   await page.screenshot({ path: info.outputPath(&#x27;carrossel-em-movimento.png&#x27;), animations: &#x27;disabled&#x27; })
+ })
+ 
+@@ -632,8 +696,8 @@ test(&#x27;leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
+   await page.mouse.move(0, 0)
+   await expect(movingCover).toHaveCSS(&#x27;transform&#x27;, &#x27;none&#x27;)
+ 
+-  const first = page.getByRole(&#x27;region&#x27;, { name: &#x27;Para descobrir&#x27;, exact: true })
+-  const second = page.getByRole(&#x27;region&#x27;, { name: &#x27;Entre uma leitura e outra&#x27;, exact: true })
++  const first = page.getByRole(&#x27;region&#x27;, { name: &#x27;Adicionados recentemente&#x27;, exact: true })
++  const second = page.getByRole(&#x27;region&#x27;, { name: &#x27;Para descobrir&#x27;, exact: true })
+   const arrow = second.getByRole(&#x27;button&#x27;, { name: /Avançar/ })
+   const card = first.locator(&#x27;.book-card[data-partial=&quot;false&quot;]&#x27;).last()
+   const gap = await first.evaluate((shelf) =&gt; {
+@@ -648,7 +712,7 @@ test(&#x27;leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
+   await expect(panel).toBeVisible()
+   const arrowBounds = await arrow.boundingBox()
+   const panelBounds = await panel.boundingBox()
+-  const nextTitle = await second.getByRole(&#x27;heading&#x27;, { name: &#x27;Entre uma leitura e outra&#x27;, exact: true }).boundingBox()
++  const nextTitle = await second.getByRole(&#x27;heading&#x27;, { name: &#x27;Para descobrir&#x27;, exact: true }).boundingBox()
+   const nextCover = await second.locator(&#x27;.book-cover&#x27;).first().boundingBox()
+   expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(arrowBounds!.x)
+   expect(panelBounds!.y + panelBounds!.height).toBeGreaterThan(nextTitle!.y)
+diff --git a/apps/web/tests/unified-card.spec.ts b/apps/web/tests/unified-card.spec.ts
+index 20db5ea..be26725 100644
+--- a/apps/web/tests/unified-card.spec.ts
++++ b/apps/web/tests/unified-card.spec.ts
+@@ -19,7 +19,7 @@ test(&#x27;uma superfície contínua contém capa, título, autor, preço e ação&#x27;,
+   await page.goto(&#x27;/&#x27;)
+   await expect(page.getByRole(&#x27;banner&#x27;)).toHaveAttribute(&#x27;data-ready&#x27;, &#x27;true&#x27;)
+   await page.getByRole(&#x27;link&#x27;, { name: &#x27;Encontre sua próxima leitura&#x27;, exact: true }).click()
+-  const shelf = page.getByRole(&#x27;region&#x27;, { name: &#x27;Entre uma leitura e outra&#x27;, exact: true })
++  const shelf = page.getByRole(&#x27;region&#x27;, { name: &#x27;Para descobrir&#x27;, exact: true })
+   await shelf.evaluate((element) =&gt; element.scrollIntoView({ block: &#x27;start&#x27; }))
+   await page.evaluate(() =&gt; window.scrollBy(0, -150))
+   await expect(page.locator(&#x27;.catalog-page&#x27;)).not.toHaveAttribute(&#x27;data-scrolling&#x27;, &#x27;true&#x27;)
+--- /dev/null
++++ b/apps/web/src/lib/catalog-shelves.ts
+@@ -0,0 +1,40 @@
++import type { Book, BookCategory } from &#x27;./books&#x27;
++import { featuredBooks } from &#x27;./featured-books&#x27;
++
++const MIN_GENRE_BOOKS = 4
++const MIN_DISCOVERY_BOOKS = 4
++
++export function catalogShelves(books: readonly Book[], seed: number) {
++  const ranked = featuredBooks(books, seed, books.length)
++  const recent = ranked
++    .map((book) =&gt; ({ book, added: Date.parse(book.createdAt ?? &#x27;&#x27;) }))
++    .filter(({ added }) =&gt; Number.isFinite(added))
++    .sort((a, b) =&gt; b.added - a.added || b.book.id - a.book.id)
++    .slice(0, Math.min(8, Math.max(1, Math.ceil(ranked.length / 4))))
++    .map(({ book }) =&gt; book)
++  const recentIds = new Set(recent.map(({ id }) =&gt; id))
++  const available = ranked.filter(({ id }) =&gt; !recentIds.has(id))
++
++  const groups = new Map&lt;number, BookCategory &amp; { books: Book[] }&gt;()
++  for (const book of available) {
++    for (const category of book.categories ?? []) {
++      const group = groups.get(category.id)
++      if (group) group.books.push(book)
++      else groups.set(category.id, { ...category, books: [book] })
++    }
++  }
++
++  const genreLimit = Math.min(8, available.length - MIN_DISCOVERY_BOOKS)
++  const eligible = [...groups.values()].filter(({ books }) =&gt; books.length &gt;= MIN_GENRE_BOOKS)
++  const category =
++    genreLimit &gt;= MIN_GENRE_BOOKS ? featuredBooks(eligible, seed, 1)[0] : undefined
++  const genre = category &amp;&amp; { ...category, books: category.books.slice(0, genreLimit) }
++  const genreIds = new Set(genre?.books.map(({ id }) =&gt; id))
++  const discoverable = available.filter(({ id }) =&gt; !genreIds.has(id)).reverse()
++  // With room for variety, leave at least one eligible title for a later visit.
++  const discoveryLimit =
++    discoverable.length &gt; MIN_DISCOVERY_BOOKS ? discoverable.length - 1 : discoverable.length
++  const discovery = discoverable.slice(0, Math.min(12, discoveryLimit))
++
++  return { featured: ranked.slice(0, 5), recent, genre, discovery }
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

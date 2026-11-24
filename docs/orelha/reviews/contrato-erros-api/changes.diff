@@ -1,0 +1,564 @@
+diff --git a/README.md b/README.md
+index 568c77b..b538ba1 100644
+--- a/README.md
++++ b/README.md
+@@ -97,6 +97,7 @@ esta versão. Consulte `docs/15-gestao-usuarios-avatares.md` e `apps/backend/use
+ 
+ ## Documentação
+ 
++- [Referência das rotas da API](docs/19-rotas-api.md) reúne endpoints, permissões, entradas e códigos de erro.
+ - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
+ - `docs/02-entidades-para-o-diagrama.md`: entidades, campos, relacionamentos e regras extraídas do descritivo, para apoiar o diagrama SQL
+ - `docs/03-roadmap.md`: ordem sugerida de implementação
+diff --git a/apps/backend/app/controllers/library_controller.ts b/apps/backend/app/controllers/library_controller.ts
+index 6baf4db..905e0ac 100644
+--- a/apps/backend/app/controllers/library_controller.ts
++++ b/apps/backend/app/controllers/library_controller.ts
+@@ -12,6 +12,12 @@ import { toBookResource } from '#transformers/book_transformer'
+ import { bookAccessValidator, listLibraryValidator } from '#validators/commerce'
+ import { CommerceError, commerceError } from '#exceptions/commerce_error'
+ import ReadingProgressService from '#services/reading_progress_service'
++import { streamApiFile } from '#exceptions/api_error'
++
++const ebookUnavailable = {
++  code: 'EBOOK_UNAVAILABLE',
++  message: 'O arquivo do livro está indisponível.',
++}
+ 
+ async function resources(licenses: License[], userId: number, includeReviews = false) {
+   if (!licenses.length) return []
+@@ -160,7 +166,10 @@ export default class LibraryController {
+       const range = header ? byteRange(header, total) : undefined
+       response.header('Accept-Ranges', 'bytes')
+       if (range === null)
+-        return response.status(416).header('Content-Range', `bytes */${total}`).send('')
++        return response.status(416).header('Content-Range', `bytes */${total}`).send({
++          code: 'RANGE_NOT_SATISFIABLE',
++          message: 'O intervalo solicitado está fora dos limites do arquivo.',
++        })
+       const stream =
+         request.method() === 'HEAD'
+           ? null
+@@ -176,12 +185,9 @@ export default class LibraryController {
+       response.header('Content-Length', String(range ? range.end - range.start + 1 : total))
+       if (range)
+         response.status(206).header('Content-Range', `bytes ${range.start}-${range.end}/${total}`)
+-      return stream ? response.stream(stream) : response.send(null)
++      return stream ? streamApiFile(response, stream, ebookUnavailable) : response.send(null)
+     } catch {
+-      return response.notFound({
+-        code: 'EBOOK_UNAVAILABLE',
+-        message: 'O arquivo do livro está indisponível.',
+-      })
++      return response.notFound(ebookUnavailable)
+     }
+   }
+   private denied(response: HttpContext['response']) {
+diff --git a/apps/backend/app/controllers/user_avatars_controller.ts b/apps/backend/app/controllers/user_avatars_controller.ts
+index e267331..ef2ca24 100644
+--- a/apps/backend/app/controllers/user_avatars_controller.ts
++++ b/apps/backend/app/controllers/user_avatars_controller.ts
+@@ -8,8 +8,15 @@ import UserService from '#services/user_service'
+ import User from '#models/user'
+ import UserTransformer from '#transformers/user_transformer'
+ import { UserError } from '#exceptions/user_error'
++import { streamApiFile } from '#exceptions/api_error'
+ import { userIdValidator, userAvatarValidator } from '#validators/user_management'
+ 
++const avatarNotFound = {
++  code: 'USER_AVATAR_NOT_FOUND',
++  message: 'Avatar não encontrado.',
++  fields: [],
++}
++
+ async function extension(file: MultipartFile) {
+   if (!file.tmpPath) return null
+   const handle = await open(file.tmpPath, 'r')
+@@ -71,7 +78,7 @@ export default class UserAvatarsController {
+     response.header('Content-Type', type).header('Content-Length', String(metadata.contentLength))
+     return request.method() === 'HEAD'
+       ? response.send(null)
+-      : response.stream(await disk.getStream(user.avatarPath))
++      : streamApiFile(response, await disk.getStream(user.avatarPath), avatarNotFound)
+   }
+   async store({ params, request, response, auth, serialize, logger }: HttpContext) {
+     response.header('Cache-Control', 'private, no-store')
+@@ -105,11 +112,7 @@ export default class UserAvatarsController {
+     return response.noContent()
+   }
+   private missing(response: HttpContext['response']) {
+-    return response.notFound({
+-      code: 'USER_AVATAR_NOT_FOUND',
+-      message: 'Avatar não encontrado.',
+-      fields: [],
+-    })
++    return response.notFound(avatarNotFound)
+   }
+   private async cleanup(key: string | null, logger: HttpContext['logger']) {
+     if (!key) return
+diff --git a/apps/backend/app/exceptions/handler.ts b/apps/backend/app/exceptions/handler.ts
+index 3de07c8..a01158c 100644
+--- a/apps/backend/app/exceptions/handler.ts
++++ b/apps/backend/app/exceptions/handler.ts
+@@ -1,7 +1,23 @@
+ import app from '@adonisjs/core/services/app'
+ import { type HttpContext, ExceptionHandler } from '@adonisjs/core/http'
++import type { HttpError } from '@adonisjs/core/types/http'
+ import { errors } from '@vinejs/vine'
+ import { UserError } from '#exceptions/user_error'
++import { CommerceError, commerceError } from '#exceptions/commerce_error'
++import { type ApiError, internalApiError } from '#exceptions/api_error'
++
++const clientErrors: Partial<Record<number, ApiError>> = {
++  400: { code: 'BAD_REQUEST', message: 'A solicitação é inválida.' },
++  401: { code: 'UNAUTHENTICATED', message: 'Faça login para continuar.' },
++  403: { code: 'FORBIDDEN', message: 'Você não tem permissão para esta ação.' },
++  404: { code: 'NOT_FOUND', message: 'Recurso não encontrado.' },
++  405: { code: 'METHOD_NOT_ALLOWED', message: 'Método HTTP não permitido para esta rota.' },
++  409: { code: 'CONFLICT', message: 'A solicitação conflita com o estado atual do recurso.' },
++  413: { code: 'PAYLOAD_TOO_LARGE', message: 'O conteúdo enviado excede o limite permitido.' },
++  415: { code: 'UNSUPPORTED_MEDIA_TYPE', message: 'O tipo de conteúdo enviado não é aceito.' },
++  422: { code: 'UNPROCESSABLE_ENTITY', message: 'Não foi possível processar os dados enviados.' },
++  429: { code: 'RATE_LIMITED', message: 'Muitas solicitações. Tente novamente em instantes.' },
++}
+ 
+ export default class HttpExceptionHandler extends ExceptionHandler {
+   /**
+@@ -46,7 +62,46 @@ export default class HttpExceptionHandler extends ExceptionHandler {
+         ],
+       })
+     }
+-    return super.handle(error, ctx)
++    const path = ctx.request.url()
++    if (path !== '/api/v1' && !path.startsWith('/api/v1/')) {
++      return super.handle(error, ctx)
++    }
++
++    if (error instanceof CommerceError) return commerceError(ctx.response, error)
++
++    const httpError = this.toHttpError(error)
++    const { response } = ctx
++    let status = httpError.status
++    if (typeof httpError.handle === 'function') {
++      // O Adonis inicializa cabeçalhos como Retry-After antes de escrever o corpo.
++      await httpError.handle(httpError, ctx)
++      status = response.getStatus()
++      if (status < 400) return
++    }
++    if (!response.isPending) return
++    if (!Number.isInteger(status) || status < 400 || status > 599) status = 500
++
++    response.removeHeader('Content-Length').removeHeader('Content-Disposition')
++    return response.status(status).type('json').send(this.apiError(status, httpError))
++  }
++
++  private apiError(status: number, error: HttpError): ApiError {
++    if (status >= 500) return internalApiError
++    if (error.code === 'E_ROUTE_NOT_FOUND') {
++      return { code: 'ROUTE_NOT_FOUND', message: 'Rota não encontrada.' }
++    }
++    if (error.code === 'E_INVALID_CREDENTIALS') {
++      return { code: 'INVALID_CREDENTIALS', message: 'E-mail ou senha inválidos.' }
++    }
++    if (status === 400 && error instanceof SyntaxError && 'body' in error) {
++      return { code: 'INVALID_JSON', message: 'Envie um JSON válido.' }
++    }
++    return (
++      clientErrors[status] ?? {
++        code: 'HTTP_ERROR',
++        message: 'Não foi possível atender à solicitação.',
++      }
++    )
+   }
+ 
+   /**
+diff --git a/apps/backend/tests/functional/commerce.spec.ts b/apps/backend/tests/functional/commerce.spec.ts
+index d47584d..c2abad9 100644
+--- a/apps/backend/tests/functional/commerce.spec.ts
++++ b/apps/backend/tests/functional/commerce.spec.ts
+@@ -1,4 +1,6 @@
+ import { randomUUID } from 'node:crypto'
++import { Readable } from 'node:stream'
++import { mock } from 'node:test'
+ import { DateTime } from 'luxon'
+ import { test } from '@japa/runner'
+ import { truncateDatabase } from '../helpers/database.js'
+@@ -684,6 +686,26 @@ test.group('Compra e biblioteca | API', (group) => {
+     file.assertHeader('content-length', '5')
+     const invalidRange = await client.get(url).loginAs(reader).header('Range', 'bytes=99999-')
+     invalidRange.assertStatus(416)
++    assert.match(invalidRange.header('content-range') ?? '', /^bytes \*\/[1-9]\d*$/)
++    invalidRange.assertBodyContains({ code: 'RANGE_NOT_SATISFIABLE' })
++
++    const missingStream = mock.method(drive.use('ebooks'), 'getStream', async () => {
++      return new Readable({
++        read() {
++          this.destroy(Object.assign(new Error('arquivo removido'), { code: 'ENOENT' }))
++        },
++      })
++    })
++    try {
++      const failedStream = await client.get(url).loginAs(reader).header('Range', 'bytes=0-4')
++      failedStream.assertStatus(404)
++      failedStream.assertHeaderMissing('content-range')
++      failedStream.assertHeaderMissing('content-disposition')
++      failedStream.assertBodyContains({ code: 'EBOOK_UNAVAILABLE' })
++    } finally {
++      missingStream.mock.restore()
++    }
++
+     await title.merge({ status: 'unavailable' }).save()
+     const kept = await client.get(url).loginAs(reader)
+     kept.assertStatus(200)
+diff --git a/apps/backend/tests/functional/users.spec.ts b/apps/backend/tests/functional/users.spec.ts
+index 76a63db..4ed3020 100644
+--- a/apps/backend/tests/functional/users.spec.ts
++++ b/apps/backend/tests/functional/users.spec.ts
+@@ -1,4 +1,5 @@
+ import { randomUUID } from 'node:crypto'
++import { Readable } from 'node:stream'
+ import { mock } from 'node:test'
+ import { test } from '@japa/runner'
+ import User from '#models/user'
+@@ -408,6 +409,32 @@ test.group('Usuários | gestão e conta própria', (group) => {
+     )
+   })
+ 
++  test('erro de leitura do avatar retorna JSON com status 500', async ({ client }) => {
++    using disk = drive.fake('avatars')
++    const owner = await user()
++    const url = `${base}/${owner.id}/avatar`
++    await disk.put('foto.png', png)
++    await owner.merge({ avatarPath: 'foto.png' }).save()
++
++    const failingStream = mock.method(disk, 'getStream', async () => {
++      return new Readable({
++        read() {
++          this.destroy(new Error('falha interna do armazenamento'))
++        },
++      })
++    })
++    try {
++      const response = await client.get(url).loginAs(owner)
++      response.assertStatus(500)
++      response.assertBodyContains({
++        code: 'INTERNAL_ERROR',
++        message: 'Não foi possível concluir a solicitação.',
++      })
++    } finally {
++      failingStream.mock.restore()
++    }
++  })
++
+   test('falha na auditoria do avatar preserva o anterior e limpa o novo', async ({
+     client,
+     assert,
+diff --git a/apps/backend/tests/unit/backend_integrity.spec.ts b/apps/backend/tests/unit/backend_integrity.spec.ts
+index 4a5052e..b4f894b 100644
+--- a/apps/backend/tests/unit/backend_integrity.spec.ts
++++ b/apps/backend/tests/unit/backend_integrity.spec.ts
+@@ -1,6 +1,6 @@
+ import { mock } from 'node:test'
+ import { test } from '@japa/runner'
+-import { HttpContextFactory } from '@adonisjs/core/factories/http'
++import { HttpContextFactory, RequestFactory } from '@adonisjs/core/factories/http'
+ import { ExceptionHandler } from '@adonisjs/core/http'
+ import HttpExceptionHandler from '#exceptions/handler'
+ import AuthorsController from '#controllers/authors_controller'
+@@ -70,4 +70,15 @@ test.group('Integridade | classificação dos erros de banco', () => {
+       }
+     }
+   })
++
++  test('erro interno na API omite os detalhes da exceção', async ({ assert }) => {
++    const request = new RequestFactory().merge({ url: '/api/v1/catalog/books' }).create()
++    const ctx = new HttpContextFactory().merge({ request }).create()
++    await new HttpExceptionHandler().handle(new Error('consulta SQL com dados internos'), ctx)
++    assert.equal(ctx.response.getStatus(), 500)
++    assert.deepEqual(ctx.response.getBody(), {
++      code: 'INTERNAL_ERROR',
++      message: 'Não foi possível concluir a solicitação.',
++    })
++  })
+ })
+diff --git a/docs/16-fechamento-painel.md b/docs/16-fechamento-painel.md
+index df0ac0b..c63142c 100644
+--- a/docs/16-fechamento-painel.md
++++ b/docs/16-fechamento-painel.md
+@@ -28,5 +28,8 @@ A receita bruta soma os preços congelados dos itens de pedidos pagos e reembols
+ 
+ Os uploads aceitam disco local, AWS S3 ou MinIO conforme o [guia de armazenamento](18-armazenamento.md). O limite de e-books é configurado por `EBOOK_MAX_SIZE_MB`, com padrão de 20 MB.
+ 
+-## Próxima etapa do backend
+-- Consolidar os contratos da API e as instruções de instalação e execução. O descritivo aceita README ou documentação OpenAPI. A aplicação Expo é uma entrega própria e a pasta `apps/mobile` ainda é um marcador.
++## Contrato da API
++
++A [referência de rotas](19-rotas-api.md) reúne o contrato HTTP do painel e dos demais módulos. As instruções para preparar e executar a API estão no [README](../README.md#como-rodar-a-api-localmente).
++
++A aplicação Expo é uma entrega própria. A pasta `apps/mobile` ainda é um marcador.
+--- /dev/null
++++ b/apps/backend/app/exceptions/api_error.ts
+@@ -0,0 +1,29 @@
++import type { HttpContext } from '@adonisjs/core/http'
++import type { ResponseStream } from '@adonisjs/core/types/http'
++
++export type ApiError = { code: string; message: string }
++
++export const internalApiError: ApiError = {
++  code: 'INTERNAL_ERROR',
++  message: 'Não foi possível concluir a solicitação.',
++}
++
++export function streamApiFile(
++  response: HttpContext['response'],
++  stream: ResponseStream,
++  missing: ApiError
++) {
++  // O Adonis só chama este callback se ainda puder enviar os cabeçalhos.
++  return response.stream(stream, (error) => {
++    response
++      .removeHeader('Content-Length')
++      .removeHeader('Content-Disposition')
++      .removeHeader('Content-Range')
++      .removeHeader('Accept-Ranges')
++      .type('json')
++
++    return error.code === 'ENOENT'
++      ? [JSON.stringify(missing), 404]
++      : [JSON.stringify(internalApiError), 500]
++  })
++}
+--- /dev/null
++++ b/apps/backend/tests/functional/api_errors.spec.ts
+@@ -0,0 +1,69 @@
++import { test } from '@japa/runner'
++import limiter from '@adonisjs/limiter/services/main'
++
++test.group('Contrato de erros | API', (group) => {
++  group.each.setup(async () => {
++    await limiter.clear()
++    return () => limiter.clear()
++  })
++
++  test('rota inexistente e falta de autenticação mantêm seus status', async ({
++    client,
++    assert,
++  }) => {
++    const missing = await client.get('/api/v1/nao-existe')
++    missing.assertStatus(404)
++    assert.deepEqual(missing.body(), { code: 'ROUTE_NOT_FOUND', message: 'Rota não encontrada.' })
++
++    const unauthorized = await client.get('/api/v1/account/profile')
++    unauthorized.assertStatus(401)
++    assert.deepEqual(unauthorized.body(), {
++      code: 'UNAUTHENTICATED',
++      message: 'Faça login para continuar.',
++    })
++  })
++
++  test('JSON inválido e falhas de validação têm corpos distintos', async ({ client, assert }) => {
++    const malformed = await client
++      .post('/api/v1/auth/signup')
++      .unsafeJson('{"password":"valor-privado",}')
++    malformed.assertStatus(400)
++    assert.deepEqual(malformed.body(), {
++      code: 'INVALID_JSON',
++      message: 'Envie um JSON válido.',
++    })
++
++    const validation = await client.post('/api/v1/auth/signup').unsafeJson({})
++    validation.assertStatus(422)
++    validation.assertBodyContains({ code: 'VALIDATION_ERROR', fields: [{ field: 'email' }] })
++  })
++
++  test('credenciais inválidas e o limite de login preservam status e cabeçalhos', async ({
++    client,
++    assert,
++  }) => {
++    const invalid = await client
++      .post('/api/v1/auth/login')
++      .json({ email: 'ausente@livraria.test', password: 'SenhaTeste123!' })
++    invalid.assertStatus(400)
++    assert.deepEqual(invalid.body(), {
++      code: 'INVALID_CREDENTIALS',
++      message: 'E-mail ou senha inválidos.',
++    })
++
++    for (let i = 0; i < 4; i++) {
++      const attempt = await client.post('/api/v1/auth/login').unsafeJson({})
++      attempt.assertStatus(422)
++    }
++    const limited = await client.post('/api/v1/auth/login').unsafeJson({})
++    limited.assertStatus(429)
++    limited.assertHeader('retry-after')
++    limited.assertHeader('x-ratelimit-limit', '5')
++    limited.assertHeader('x-ratelimit-remaining', '0')
++    limited.assertHeader('x-ratelimit-reset')
++    assert.deepEqual(limited.body(), {
++      code: 'RATE_LIMITED',
++      message: 'Muitas solicitações. Tente novamente em instantes.',
++    })
++  })
++})
+--- /dev/null
++++ b/docs/19-rotas-api.md
+@@ -0,0 +1,159 @@
++# Referência da API Orelha
++
++Todas as rotas das tabelas usam o prefixo `/api/v1`. No ambiente local, a URL base costuma ser `http://localhost:3333/api/v1`. O [README](../README.md#como-rodar-a-api-localmente) explica como preparar o PostgreSQL, executar as migrações e iniciar o AdonisJS.
++
++- Nas rotas protegidas, envie `Authorization: Bearer <token>`. Os papéis do token são `reader` (leitor), `editor` (edição), `support` (atendimento) e `admin` (administração). A API também exige que a conta esteja ativa.
++- Envie `Content-Type: application/json` para corpos JSON e `multipart/form-data` para uploads. Deixe o cliente HTTP gerar o `boundary` do upload.
++- Uma resposta JSON normalmente contém `data`. Listagens paginadas também retornam `metadata` e aceitam `page` e `perPage`. A primeira página é `1` e o máximo por página é `100`. Respostas `204` têm corpo vazio. Nas tabelas, os resultados usam `200` salvo indicação de outro status. Rotas GET também aceitam HEAD, com corpo omitido.
++
++## Erros
++
++Um erro usa `code` para decisões no cliente e `message` para exibição. Quando disponíveis, os detalhes por campo ficam em `fields`.
++
++```json
++{
++  "code": "VALIDATION_ERROR",
++  "message": "Confira os dados enviados.",
++  "fields": [{ "field": "email", "rule": "required", "message": "O campo email é obrigatório." }]
++}
++```
++
++| HTTP | Exemplos de `code` | Quando ocorre |
++| --- | --- | --- |
++| `400` | `INVALID_JSON`, `INVALID_CREDENTIALS`, `BAD_REQUEST` | JSON malformado, e-mail ou senha incorretos no login ou requisição inválida. |
++| `401` | `UNAUTHENTICATED` | Token ausente, inválido, expirado ou revogado em uma rota protegida. |
++| `403` | `FORBIDDEN`, `ACCOUNT_INACTIVE`, `EBOOK_ACCESS_DENIED` | A conta não pode executar a ação ou o link de leitura perdeu a validade. |
++| `404` | `ROUTE_NOT_FOUND`, `BOOK_NOT_FOUND`, `LIBRARY_BOOK_NOT_FOUND` | Rota ou recurso inexistente ou indisponível para a conta. |
++| `409` | `CONFLICT`, `BOOK_ISBN_CONFLICT` | A ação conflita com o estado do recurso. O `code` permite distinguir a regra aplicada. |
++| `413` | `PAYLOAD_TOO_LARGE` | O corpo excedeu o limite do servidor HTTP. |
++| `416` | `RANGE_NOT_SATISFIABLE` | O intervalo de bytes é inválido. O cabeçalho `Content-Range` informa o tamanho do arquivo. |
++| `422` | `VALIDATION_ERROR`, `INVALID_BOOK_FILE`, `UNPROCESSABLE_ENTITY` | Um campo ou arquivo não passou na validação ou o corpo não pode ser processado. |
++| `429` | `RATE_LIMITED` | O login excedeu cinco tentativas por IP em um minuto. Respeite `Retry-After` em segundos. |
++| `5xx` | `INTERNAL_ERROR` | A API envia uma mensagem genérica. Inclua o `x-request-id` ao relatar a falha. |
++
++Os códigos de domínio que os módulos já retornam continuam disponíveis. Use o `code` para tratar um erro específico e o status HTTP como alternativa para códigos que o cliente desconhece.
++
++## Autenticação e perfil
++
++| Método | Rota | Acesso | Entrada e resposta |
++| --- | --- | --- | --- |
++| POST | `/auth/signup` | Público | `fullName` (aceita `null`), `email`, `password`, `passwordConfirmation`. Cria uma conta `reader` e retorna `data.user` e `data.token`. |
++| POST | `/auth/login` | Público | `email`, `password`. Retorna `data.user` e `data.token`. |
++| GET | `/account/profile` | Conta autenticada | Retorna o perfil da própria conta. |
++| PATCH | `/account/profile` | Conta autenticada | Campos opcionais `fullName`, `email`, `favoriteBookId`, `favoriteAuthorId`, `isPublic`, `showReadCount`. Envie `currentPassword` ao mudar o e-mail. Use `null` para remover um favorito. |
++| POST | `/account/password` | Conta autenticada | `currentPassword`, `password`, `passwordConfirmation`. Revoga os tokens da conta e retorna `204`. |
++| POST | `/account/logout` | Conta autenticada | Revoga o token usado na requisição. Retorna `message`. |
++| GET | `/readers/:id` | Público | Perfil de uma conta ativa e pública com favoritos e avaliações visíveis. Exibe a contagem de leituras quando a conta permite. |
++| GET | `/readers/:id/avatar` | Público | Imagem da conta ativa e pública, se existir. |
++
++## Catálogo público
++
++| Método | Rota | Filtros e resposta |
++| --- | --- | --- |
++| GET | `/catalog/books` | Paginação e filtros `search`, `authorId`, `categoryId`, `minPrice`, `maxPrice`. Retorna livros publicados. |
++| GET | `/catalog/books/:id` | Detalhes de um livro publicado. |
++| GET | `/catalog/books/:id/reviews` | Avaliações visíveis de um livro publicado, com paginação. |
++| GET | `/catalog/authors` | Autores, com `search` e paginação. |
++| GET | `/catalog/categories` | Categorias, com `search` e paginação. |
++
++## Administração do catálogo e de contas
++
++As operações abaixo valem para cada coleção do quadro seguinte. `PUT` e `PATCH` usam o mesmo contrato de atualização parcial.
++
++| Método | Rota | Operação |
++| --- | --- | --- |
++| GET | `/<coleção>` | Lista paginada. |
++| POST | `/<coleção>` | Cria um recurso e retorna `201`. |
++| GET | `/<coleção>/:id` | Detalha um recurso. |
++| PUT, PATCH | `/<coleção>/:id` | Atualiza e retorna o recurso. |
++| DELETE | `/<coleção>/:id` | Remove ou desativa conforme a regra do módulo. Retorna `204`. |
++
++| Coleção | Acesso | Filtros além da paginação | Campos do cadastro e regras |
++| --- | --- | --- | --- |
++| `/authors` | `admin`, `editor` | `search` | `name` obrigatório. Opcionais `bio`, `nationality`, `birthDate` (`AAAA-MM-DD`). [Autores](04-crud-autores.md) |
++| `/categories` | `admin`, `editor` | `search`, `rootOnly` | `name` obrigatório. Opcionais `slug`, `description`, `parentId`, `displayOrder`. Use `parentId` para criar subcategorias. |
++| `/books` | `admin`, `editor` | `search`, `status`, `format`, `authorId`, `categoryId` | Obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price`, `status`. Opcionais `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds`, `categoryIds`. O status pode ser `draft`, `published` ou `unavailable`. [Regras de publicação](05-crud-livros.md#publicação-e-arquivos) |
++| `/users` | `admin` | `search`, `role`, `isActive` | Cadastro com `fullName`, `email`, `password`, `passwordConfirmation` e, opcionalmente, `role`, `isActive`. A edição aceita `fullName`, `email`, `role`, `isActive`. A exclusão desativa a conta. [Usuários](15-gestao-usuarios-avatares.md) |
++
++| Método | Rota | Acesso | Entrada e resposta |
++| --- | --- | --- | --- |
++| POST | `/authors/:id/photo` | `admin`, `editor` | Campo `photo` no multipart. Retorna o autor. |
++| DELETE | `/authors/:id/photo` | `admin`, `editor` | Remove a foto e retorna `204`. |
++| GET | `/books/upload-limits` | `admin`, `editor` | Retorna `data.ebookMaxSizeMb`. |
++| POST | `/books/:id/cover` | `admin`, `editor` | Campo `cover` no multipart. Retorna o livro. |
++| DELETE | `/books/:id/cover` | `admin`, `editor` | Remove a capa e retorna o livro. |
++| POST | `/books/:id/ebook` | `admin`, `editor` | Campo `ebook` no multipart (`pdf` ou `epub`). Retorna o livro. |
++| DELETE | `/books/:id/ebook` | `admin`, `editor` | Remove o e-book e retorna o livro. |
++| GET | `/users/:id/avatar` | Titular ou `admin` | Imagem da conta, se existir. |
++| POST | `/users/:id/avatar` | Titular ou `admin` | Campo `avatar` no multipart. Retorna o usuário. |
++| DELETE | `/users/:id/avatar` | Titular ou `admin` | Remove o avatar e retorna `204`. |
++
++Fotos, avatares e capas aceitam JPEG, PNG ou WebP de até 2 MB. Para e-books, consulte o limite vigente em `/books/upload-limits`. As regras de substituição e armazenamento estão nos guias de [uploads](07-upload-livros.md) e [armazenamento](18-armazenamento.md).
++
++## Pedidos e licenças
++
++| Método | Rota | Acesso | Entrada e resposta |
++| --- | --- | --- | --- |
++| GET | `/orders` | `reader`, `admin`, `support` | Paginação, `status` e `userId` para a equipe. O leitor vê os próprios pedidos. |
++| GET | `/orders/:id` | `reader`, `admin`, `support` | Pedido e itens. O leitor pode consultar os próprios pedidos. |
++| POST | `/orders` | `reader`, `admin` | `bookIds`, `paymentMethod` (`card` ou `pix`), `paymentInstallments` (opcional, até 3 no cartão). Cria pedido pendente e retorna `201`. |
++| POST | `/orders/:id/simulate-payment` | `reader`, `admin` | `outcome` (`approved` ou `refused`). O pedido precisa pertencer à conta do token. Uma aprovação libera as licenças. |
++| POST | `/orders/:id/cancel` | `reader`, `admin`, `support` | Cancela pedido pendente. O leitor pode cancelar os próprios pedidos. |
++| POST | `/orders/:id/refund` | `admin`, `support` | `reason`. Reembolsa pedido pago e revoga os acessos da compra. |
++| GET | `/licenses` | `admin`, `support` | Paginação e filtros `userId`, `bookId`, `status` (`active` ou `revoked`). |
++| POST | `/licenses/courtesy` | `admin` | `userId`, `bookId`. Concede cortesia e retorna `201`. |
++| POST | `/licenses/:id/revoke` | `admin` | Revoga uma cortesia e retorna a licença. |
++
++O [guia de comércio](08-pedidos-licencas-biblioteca.md) inclui um exemplo completo de compra simulada.
++
++## Biblioteca e leitura
++
++Estas rotas exigem autenticação. O livro tem de estar na biblioteca da conta com uma licença ativa.
++
++| Método | Rota | Entrada e resposta |
++| --- | --- | --- |
++| GET | `/library` | Livros da conta, com paginação. Use `includeReviews=true` para incluir as avaliações próprias. |
++| GET | `/library/:bookId` | Detalhes do livro na biblioteca. |
++| POST | `/library/:bookId/access` | Retorna `url` assinada, `expiresIn` (300 segundos), `format`, `serverTime` e `progress`. |
++| GET, HEAD | `/library/:bookId/file` | Use a URL assinada completa e o token da conta que pediu o link. GET retorna o arquivo completo (`200`) ou parte dele com `Range` (`206`). HEAD retorna `204` sem `Range` ou `206` com um intervalo válido. |
++| GET | `/library/:bookId/progress` | Retorna o progresso ou `data: null`. |
++| PUT | `/library/:bookId/progress` | `position`, `percentage` entre 0 e 100, `lastDevice` e `capturedAt` opcional em UTC ISO 8601 com milissegundos. |
++| GET | `/library/:bookId/annotations` | Paginação e filtro `type`. |
++| POST | `/library/:bookId/annotations` | `type` (`bookmark` ou `highlight`), `startPosition`, `color` (`#RRGGBB`). Opcionais `endPosition`, `highlightedText`, `note`. Retorna `201`. |
++| GET | `/library/:bookId/annotations/:id` | Consulta uma anotação da conta. |
++| PUT, PATCH | `/library/:bookId/annotations/:id` | Atualiza os campos da anotação própria. |
++| DELETE | `/library/:bookId/annotations/:id` | Remove uma anotação própria e retorna `204`. |
++
++Consulte os exemplos de [progresso](09-progresso-leitura.md), [anotações](10-anotacoes.md) e [acesso ao arquivo](08-pedidos-licencas-biblioteca.md#acesso-ao-arquivo).
++
++## Avaliações
++
++| Método | Rota | Acesso | Entrada e resposta |
++| --- | --- | --- | --- |
++| GET | `/library/:bookId/review` | `reader` | Avaliação própria ou `data: null`. |
++| POST | `/library/:bookId/review` | `reader` com licença | `rating` inteiro de 1 a 5, `comment` opcional. Cria uma avaliação por livro e retorna `201`. |
++| PATCH | `/library/:bookId/review` | `reader` com licença | Atualiza `rating` e/ou `comment`. |
++| DELETE | `/library/:bookId/review` | `reader` | Remove a avaliação própria e retorna `204`. |
++| GET | `/reviews` | `admin`, `support` | Paginação e filtros `bookId`, `moderationStatus` (`visible` ou `hidden`). |
++| POST | `/reviews/:id/hide` | `admin`, `support` | `reason`. Oculta a avaliação e retorna seu estado atualizado. |
++| POST | `/reviews/:id/restore` | `admin`, `support` | Restaura a visibilidade e retorna seu estado atualizado. |
++
++## Relatórios
++
++Todas estas rotas exigem `admin`. Os filtros `from` e `to` aceitam `AAAA-MM-DD` e incluem as duas datas, no horário de Brasília.
++
++| Método | Rota | Entrada e resposta |
++| --- | --- | --- |
++| GET | `/reports/sales` | `from`, `to`, `categoryId`. Totais e detalhamento diário. |
++| GET | `/reports/sales.csv` | Mesmos filtros de vendas. Download de CSV UTF-8. |
++| GET | `/reports/best-sellers` | `from`, `to`, `categoryId`, `sort` (`quantity` ou `revenue`). Até 50 livros de pedidos pagos. |
++| GET | `/reports/reading` | Leituras iniciadas ou atualizadas nos últimos 30 dias, agrupadas por livro, e total de leitores distintos. |
++| GET | `/reports/ratings` | Média de avaliações visíveis por livro, com paginação. |
++
++O [guia do painel](16-fechamento-painel.md#relatórios-da-api) explica como os relatórios calculam receita, reembolsos e períodos.
++
++## Exemplos para testar
++
++Os arquivos `.http` em [`apps/backend`](../apps/backend/) cobrem [conta e avatar](../apps/backend/users.http), [autores](../apps/backend/authors.http), [livros](../apps/backend/books.http), [pedidos e licenças](../apps/backend/commerce.http), [progresso](../apps/backend/reading_progress.http), [anotações](../apps/backend/annotations.http) e [avaliações](../apps/backend/reviews.http). Substitua o token e os IDs pelos valores do ambiente.
++
++O Adonis também serve `GET /` como resposta de verificação e as interfaces de demonstração em `/painel` e `/leitor`.
