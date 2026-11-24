@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import { ebookMaxSizeMb } from '#config/uploads'
 
 export const BOOK_FORMATS = ['epub', 'pdf'] as const
 export const BOOK_STATUSES = ['draft', 'published', 'unavailable'] as const
@@ -8,7 +9,7 @@ export const bookCoverValidator = vine.create({
 })
 
 export const bookEbookValidator = vine.create({
-  ebook: vine.file({ size: '20mb', extnames: ['pdf', 'epub'] }),
+  ebook: vine.file({ size: `${ebookMaxSizeMb}mb`, extnames: ['pdf', 'epub'] }),
 })
 
 const title = () => vine.string().trim().minLength(1).maxLength(255)

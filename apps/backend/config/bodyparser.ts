@@ -1,4 +1,5 @@
 import { defineConfig } from '@adonisjs/core/bodyparser'
+import { multipartMaxSize } from '#config/uploads'
 
 const bodyParserConfig = defineConfig({
   /**
@@ -66,7 +67,7 @@ const bodyParserConfig = defineConfig({
     /**
      * Maximum accepted payload size for multipart requests.
      */
-    limit: '25mb',
+    limit: multipartMaxSize,
 
     /**
      * Content types handled by the multipart parser.

@@ -25,7 +25,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
     (catalogRecord.test(path) && ['PATCH', 'DELETE'].includes(method)) ||
     (/^categories\/[1-9]\d*$/.test(path) && method === 'GET') ||
     (isCatalogMedia && ['POST', 'DELETE'].includes(method)) ||
-    (staffRead.test(path) && method === 'GET') ||
+    ((staffRead.test(path) || path === 'books/upload-limits') && method === 'GET') ||
     ((reviewAction.test(path) || staffAction.test(path) || path === 'users') && method === 'POST') ||
     (/^users\/[1-9]\d*$/.test(path) && method === 'PATCH')
   if (!publicPaths.test(path) && !privatePaths.test(path) && !adminRequest)

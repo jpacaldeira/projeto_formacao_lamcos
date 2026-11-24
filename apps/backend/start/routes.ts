@@ -102,6 +102,7 @@ router
         router.resource('authors', controllers.Authors).apiOnly()
         router.resource('categories', () => import('#controllers/categories_controller')).apiOnly()
         const BookMedia = () => import('#controllers/book_media_controller')
+        router.get('books/upload-limits', [BookMedia, 'limits'])
         router.post('books/:id/cover', [BookMedia, 'cover'])
         router.delete('books/:id/cover', [BookMedia, 'removeCover'])
         router.post('books/:id/ebook', [BookMedia, 'ebook'])

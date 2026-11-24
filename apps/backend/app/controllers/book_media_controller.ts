@@ -4,6 +4,7 @@ import { extname } from 'node:path'
 import type { MultipartFile } from '@adonisjs/core/bodyparser'
 import type { HttpContext } from '@adonisjs/core/http'
 import drive from '@adonisjs/drive/services/main'
+import { ebookMaxSizeMb } from '#config/uploads'
 import Book from '#models/book'
 import BookService, { BookPublicationError } from '#services/book_service'
 import BookTransformer, { toBookResource } from '#transformers/book_transformer'
@@ -57,6 +58,10 @@ async function fileExtension(file: MultipartFile, kind: MediaKind) {
 }
 
 export default class BookMediaController {
+  limits() {
+    return { data: { ebookMaxSizeMb } }
+  }
+
   cover(ctx: HttpContext) {
     return this.upload(ctx, 'cover')
   }
@@ -91,7 +96,7 @@ export default class BookMediaController {
     const key = `${randomUUID()}.${extension}`
     let result
     try {
-      await file.moveToDisk(key, disks[kind])
+      await file.moveToDisk(key, disks[kind], { contentLength: file.size })
       result = await BookService.replaceMedia(
         id,
         kind,

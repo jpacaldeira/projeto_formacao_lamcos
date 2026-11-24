@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { api, assetUrl, payload } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -59,11 +59,6 @@ function Relations({ label, endpoint, linked, ids, onChange }: {
   )
 }
 
-const files = {
-  cover: { label: 'Capa', accept: '.jpg,.jpeg,.png,.webp', limit: 2, hint: 'JPG, PNG ou WebP até 2 MB.' },
-  ebook: { label: 'E-book', accept: '.pdf,.epub', limit: 20, hint: 'EPUB ou PDF até 20 MB.' },
-} as const
-
 export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, onDelete }: {
   book: AdminBook
   busy: boolean
@@ -78,11 +73,33 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
   const [error, setError] = useState('')
   const [mediaError, setMediaError] = useState('')
   const [mediaNotice, setMediaNotice] = useState('')
+  const [ebookLimit, setEbookLimit] = useState<number>()
   const [action, setAction] = useState<'save' | 'delete' | Media>()
   const title = useRef<HTMLHeadingElement>(null)
   const canPublish = !!book.coverUrl && book.hasEbook && !!book.format
 
+  const files = {
+    cover: { label: 'Capa', accept: '.jpg,.jpeg,.png,.webp', limit: 2, hint: 'JPG, PNG ou WebP até 2 MB.' },
+    ebook: {
+      label: 'E-book', accept: '.pdf,.epub', limit: ebookLimit,
+      hint: ebookLimit === undefined ? 'EPUB ou PDF.' : `EPUB ou PDF até ${ebookLimit} MB.`,
+    },
+  }
+
   useLayoutEffect(() => title.current?.focus(), [])
+
+  useEffect(() => {
+    if (!book.id) return
+    const controller = new AbortController()
+    api<{ data: { ebookMaxSizeMb: number } }>('/books/upload-limits', { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted) setEbookLimit(data.ebookMaxSizeMb)
+      })
+      .catch(() => {
+        // A API ainda valida o upload se a consulta ao limite falhar.
+      })
+    return () => controller.abort()
+  }, [book.id])
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -146,14 +163,18 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
 
   async function updateMedia(kind: Media, form?: HTMLFormElement) {
     if (busy) return
-    const { label, limit } = files[kind]
+    const { limit } = files[kind]
     setMediaNotice('')
     setMediaError('')
     const body = form ? new FormData(form) : undefined
     if (body) {
       const file = body.get(kind)
-      if (!(file instanceof File) || file.size === 0 || file.size > limit * 1024 * 1024) {
-        setMediaError(`Selecione um arquivo válido de até ${limit} MB.`)
+      if (!(file instanceof File) || file.size === 0) {
+        setMediaError('Selecione um arquivo válido.')
+        return
+      }
+      if (limit !== undefined && file.size > limit * 1024 * 1024) {
+        setMediaError(`O arquivo excede o limite de ${limit} MB.`)
         return
       }
     } else {

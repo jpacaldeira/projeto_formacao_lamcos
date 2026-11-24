@@ -3,6 +3,7 @@ import { test } from '@japa/runner'
 import { truncateDatabase } from '../helpers/database.js'
 import drive from '@adonisjs/drive/services/main'
 import db from '@adonisjs/lucid/services/db'
+import { ebookMaxSizeMb } from '#config/uploads'
 import User from '#models/user'
 import Book from '#models/book'
 import Author from '#models/author'
@@ -72,6 +73,26 @@ test.group('Arquivos de livros | API', (group) => {
       .file('ebook', epub, { filename: 'livro.epub', contentType: 'application/epub+zip' })
     uploaded.assertStatus(200)
     uploaded.assertBodyContains({ data: { hasEbook: true, format: 'epub' } })
+    await book.refresh()
+    disk.assertExists(book.ebookPath!)
+  })
+
+  test('expõe o limite para editores e aceita um PDF exatamente no tamanho configurado', async ({
+    client,
+  }) => {
+    using disk = drive.fake('ebooks')
+    const { user, book, url } = await fixtures()
+    await expectStatus(client.get('/api/v1/books/upload-limits'), 401)
+    const limits = await client.get('/api/v1/books/upload-limits').loginAs(user)
+    limits.assertStatus(200)
+    limits.assertBodyContains({ data: { ebookMaxSizeMb } })
+
+    const file = Buffer.alloc(ebookMaxSizeMb * 1024 * 1024, 0x20)
+    pdf.copy(file)
+    await expectStatus(
+      client.post(`${url}/ebook`).loginAs(user).file('ebook', file, { filename: 'livro.pdf' }),
+      200
+    )
     await book.refresh()
     disk.assertExists(book.ebookPath!)
   })
@@ -185,7 +206,7 @@ test.group('Arquivos de livros | API', (group) => {
       ['cover', Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)]), 'grande.png'],
       ['ebook', Buffer.from('nao e pdf'), 'falso.pdf'],
       ['ebook', Buffer.from('PK arquivo invalido'), 'falso.epub'],
-      ['ebook', Buffer.concat([pdf, Buffer.alloc(20 * 1024 * 1024)]), 'grande.pdf'],
+      ['ebook', Buffer.concat([pdf, Buffer.alloc(ebookMaxSizeMb * 1024 * 1024)]), 'grande.pdf'],
     ] as const) {
       const response = await client
         .post(`${url}/${kind}`)

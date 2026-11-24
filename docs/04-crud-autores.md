@@ -94,7 +94,7 @@ Nomes iguais são permitidos. Cadastro e edição retornam uma lista `warnings`;
 
 São aceitos JPG, JPEG, PNG e WebP de até 2 MB, com validação do conteúdo do arquivo. O servidor gera um nome aleatório e guarda somente a chave em `photo_path`. A resposta expõe `photoUrl`.
 
-O Drive usa `storage/authors`, ignorado pelo Git, e serve somente essas imagens em `/uploads/authors`. E-books não devem ser guardados nesse disco público. Na futura implantação em produção, o disco de fotos pode ser trocado por armazenamento em nuvem.
+No modo local, o Drive grava as fotos em `storage/authors` e as serve em `/uploads/authors`. No modo S3/MinIO, ele grava no bucket público de mídia. Veja o [guia de armazenamento](18-armazenamento.md).
 
 Exemplo no terminal do Codespaces, ajustando token, ID e caminho da foto:
 

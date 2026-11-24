@@ -89,7 +89,7 @@ export default class UserAvatarsController {
     const key = `${randomUUID()}.${ext}`
     let result
     try {
-      await avatar.moveToDisk(key, 'avatars')
+      await avatar.moveToDisk(key, 'avatars', { contentLength: avatar.size })
       result = await UserService.setAvatar(actorId, id, key)
     } catch (error) {
       await this.cleanup(key, logger)

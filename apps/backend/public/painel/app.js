@@ -37,6 +37,7 @@ const definitions = {
 }
 const statuses = { draft: 'Rascunho', published: 'Publicado', unavailable: 'Indisponível' }
 const state = {
+  ebookLimit: undefined,
   token: null,
   role: null,
   section: 'books',
@@ -581,8 +582,13 @@ async function openMedia(id) {
   state.busy = true
   message('#list-error')
   try {
-    const { data } = await api(`books/${id}`)
+    const [{ data }, { data: limits }] = await Promise.all([
+      api(`books/${id}`),
+      api('books/upload-limits'),
+    ])
     if (!state.token) return
+    state.ebookLimit = limits.ebookMaxSizeMb
+    $('#ebook-limit').textContent = `, até ${state.ebookLimit} MB`
     renderMedia(data)
     message('#media-error')
     message('#media-notice')
@@ -598,8 +604,9 @@ async function changeMedia(kind, form = null) {
   if (state.busy) return
   const file = form?.querySelector('input[type="file"]').files[0]
   if (form && !file) return
-  if (file && file.size > (kind === 'cover' ? 2 : 20) * 1024 * 1024) {
-    message('#media-error', `O arquivo excede o limite de ${kind === 'cover' ? 2 : 20} MB.`)
+  const limit = kind === 'cover' ? 2 : state.ebookLimit
+  if (file && file.size > limit * 1024 * 1024) {
+    message('#media-error', `O arquivo excede o limite de ${limit} MB.`)
     return
   }
   state.busy = true

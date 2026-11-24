@@ -26,7 +26,7 @@ As datas são inclusivas, no formato `AAAA-MM-DD`, e os dias seguem o horário d
 
 A receita bruta soma os preços congelados dos itens de pedidos pagos e reembolsados. O ticket médio bruto divide essa receita pela quantidade de pedidos pagos e reembolsados. A visão geral desconta os reembolsos para mostrar a receita líquida.
 
-## Próxima etapa do backend
+Os uploads aceitam disco local, AWS S3 ou MinIO conforme o [guia de armazenamento](18-armazenamento.md). O limite de e-books é configurado por `EBOOK_MAX_SIZE_MB`, com padrão de 20 MB.
 
-- Configurar S3 ou MinIO por ambiente, preservar acesso privado a e-books e validar a leitura assinada e por intervalos de bytes. O Drive atualmente usa disco local, e o limite de 20 MB para e-books está fixo no validador. O descritivo pede limite configurável.
+## Próxima etapa do backend
 - Consolidar os contratos da API e as instruções de instalação e execução. O descritivo aceita README ou documentação OpenAPI. A aplicação Expo é uma entrega própria e a pasta `apps/mobile` ainda é um marcador.

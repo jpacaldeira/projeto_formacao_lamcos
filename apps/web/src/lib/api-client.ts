@@ -82,7 +82,7 @@ export function assetUrl(raw?: string | null): string {
   if (raw.startsWith('/api/v1/')) return '/api/backend/' + raw.slice(8)
   try {
     const url = new URL(raw, 'http://backend')
-    if (/^\/uploads\/(authors|book-covers)\/[\w.-]+$/.test(url.pathname))
+    if (raw.startsWith('/uploads/') && /^\/uploads\/(authors|book-covers)\/[\w.-]+$/.test(url.pathname))
       return '/api/backend/media/' + url.pathname.slice(9) + url.search
   } catch {}
   return /^https?:\/\//.test(raw) ? raw : ''

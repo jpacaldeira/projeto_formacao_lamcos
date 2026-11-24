@@ -105,7 +105,7 @@ export default class AuthorsController {
     let result: Awaited<ReturnType<typeof AuthorService.updatePhoto>>
 
     try {
-      await photo.moveToDisk(key, 'authors')
+      await photo.moveToDisk(key, 'authors', { contentLength: photo.size })
       result = await AuthorService.updatePhoto(id, key, auth.getUserOrFail().id)
     } catch (error) {
       await this.deletePhoto(key, logger)
