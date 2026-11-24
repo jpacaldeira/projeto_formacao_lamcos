@@ -13,6 +13,11 @@ import { HomeIntro } from './home-intro'
 import { Button } from './ui/button'
 import { useStore } from './store-provider'
 
+function edgeFade(distance: number, fadeDistance: number) {
+  const ratio = Math.min(1, distance / fadeDistance)
+  return ratio * ratio * (3 - 2 * ratio)
+}
+
 function Shelf({ title, list }: { title: string; list: Book[] }) {
   const track = useRef<HTMLDivElement>(null)
   const [edges, setEdges] = useState({ left: false, right: false })
@@ -22,15 +27,16 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
     let frame = 0
     function measure() {
       const bounds = element!.getBoundingClientRect()
-      const left = element!.scrollLeft > parseFloat(getComputedStyle(element!).paddingLeft) + 2
-      const right =
-        element!.scrollLeft + element!.clientWidth <
-        element!.scrollWidth - parseFloat(getComputedStyle(element!).paddingRight) - 2
+      const maxScroll = Math.max(0, element!.scrollWidth - element!.clientWidth)
+      const scrollLeft = Math.max(0, Math.min(element!.scrollLeft, maxScroll))
+      const remaining = maxScroll - scrollLeft
+      const left = scrollLeft > 2
+      const right = remaining > 2
       const bookWidth = element!.firstElementChild?.getBoundingClientRect().width ?? 170
-      const fadeWidth = Math.min(bookWidth * 1.35, bounds.width * 0.34)
-      element!.style.setProperty('--shelf-fade-width', `${fadeWidth}px`)
-      element!.style.setProperty('--shelf-left-fade', left ? '1' : '0')
-      element!.style.setProperty('--shelf-right-fade', right ? '1' : '0')
+      const fadeWidth = Math.max(1, Math.min(bookWidth * 1.55, bounds.width * 0.38))
+      const fadeDistance = Math.max(1, fadeWidth * 0.7)
+      const leftFade = edgeFade(scrollLeft, fadeDistance)
+      const rightFade = edgeFade(remaining, fadeDistance)
       const measurements = Array.from(element!.children).map((child) => {
         const rect = child.getBoundingClientRect()
         const visible = Math.max(
@@ -38,14 +44,9 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
           Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left),
         )
         const center = rect.left + rect.width / 2
-        const focus = Math.max(
-          0,
-          Math.min(
-            1,
-            left ? (center - bounds.left) / fadeWidth : 1,
-            right ? (bounds.right - center) / fadeWidth : 1,
-          ),
-        )
+        const leftShade = leftFade * Math.max(0, 1 - (center - bounds.left) / fadeWidth)
+        const rightShade = rightFade * Math.max(0, 1 - (bounds.right - center) / fadeWidth)
+        const focus = 1 - Math.min(1, Math.max(leftShade, rightShade))
         return {
           child: child as HTMLElement,
           presence: Math.min(1, visible / rect.width),
@@ -54,6 +55,9 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
           maskRight: bounds.right - rect.left,
         }
       })
+      element!.style.setProperty('--shelf-fade-width', `${fadeWidth}px`)
+      element!.style.setProperty('--shelf-left-fade', leftFade.toFixed(4))
+      element!.style.setProperty('--shelf-right-fade', rightFade.toFixed(4))
       for (const { child, presence, focus, maskLeft, maskRight } of measurements) {
         child.style.setProperty('--book-presence', presence.toFixed(3))
         child.style.setProperty('--book-focus', focus.toFixed(3))

@@ -16,10 +16,16 @@
   margin-top: 10px;
 }
 /* The reserve lets the preview overlap the next title while leaving its covers clear. */
+.storefront-restored .shelf {
+  --shelf-card-inset: 12px;
+}
+.storefront-restored .shelf .section-heading {
+  padding-inline-start: var(--shelf-card-inset);
+}
 .storefront-restored .shelf-track {
-  padding: 12px 12px 144px;
+  padding: 12px var(--shelf-card-inset) 144px;
   margin-bottom: -94px;
-  scroll-padding-inline: 12px;
+  scroll-padding-inline: var(--shelf-card-inset);
 }
 @media (hover: hover) and (pointer: fine) {
   .storefront-restored .shelf {

@@ -544,6 +544,72 @@ test('login mostra as três capas completas em telas baixas e no celular', async
   }
 })
 
+test('abertura mantém capas grandes e termina antes do catálogo', async ({ page }, info) => {
+  variedCatalog = true
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const [width, height, coverWidth] of [[1273, 620, 165], [900, 520, 140], [390, 650, 125], [320, 568, 115]]) {
+    await page.setViewportSize({ width, height })
+    await page.goto('/')
+    const cover = page.locator('.home-book-2 .book-cover')
+    await expect(cover).toBeVisible()
+    const link = page.getByRole('link', { name: 'Encontre sua próxima leitura' })
+    const heading = page.getByRole('heading', { name: 'Explore o catálogo' })
+    expect((await cover.boundingBox())!.width).toBeGreaterThanOrEqual(coverWidth)
+    expect((await link.boundingBox())!.y + (await link.boundingBox())!.height).toBeLessThanOrEqual(height)
+    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(height)
+    expect(await page.evaluate(() => scrollY === 0 && document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+    if (width === 1273 || width === 390)
+      await page.screenshot({ path: info.outputPath(`abertura-${width}.png`) })
+  }
+})
+
+test('degradê das capas diminui em etapas nos dois extremos e o título alinha com a primeira capa', async ({ page }, info) => {
+  variedCatalog = true
+  await page.setViewportSize({ width: 1273, height: 620 })
+  await page.goto('/')
+  const shelf = page.getByRole('region', { name: 'Entre uma leitura e outra' })
+  const track = shelf.locator('.shelf-track')
+  const title = shelf.locator('.shelf-title')
+  const first = shelf.locator('.book-cover').first()
+  await expect(first).toBeVisible()
+  expect((await title.boundingBox())!.x).toBeCloseTo((await first.boundingBox())!.x, 0)
+  await expect(title).toHaveCSS('mask-image', 'none')
+  await shelf.evaluate(el => window.scrollBy({
+    top: el.getBoundingClientRect().top - 153, behavior: 'instant',
+  }))
+
+  const states = await track.evaluate(async (el) => {
+    const rail = el as HTMLElement
+    const originalSnapType = rail.style.scrollSnapType
+    rail.style.scrollSnapType = 'none'
+    const limit = rail.scrollWidth - rail.clientWidth
+    const values = []
+    for (const left of [0, 35, 80, limit - 80, limit - 35, limit]) {
+      rail.scrollTo({ left, behavior: 'instant' })
+      await new Promise(requestAnimationFrame)
+      await new Promise(requestAnimationFrame)
+      values.push({
+        left: Number(rail.style.getPropertyValue('--shelf-left-fade')),
+        right: Number(rail.style.getPropertyValue('--shelf-right-fade')),
+      })
+    }
+    rail.style.scrollSnapType = originalSnapType
+    return values
+  })
+  expect(states[0].left).toBe(0)
+  expect(states[1].left).toBeGreaterThan(0)
+  expect(states[2].left).toBeGreaterThan(states[1].left)
+  expect(states[3].right).toBeGreaterThan(states[4].right)
+  expect(states[4].right).toBeGreaterThan(0)
+  expect(states[5].right).toBe(0)
+  await expect(shelf.getByRole('button', { name: 'Avançar em Entre uma leitura e outra' })).toBeDisabled()
+  await expect(shelf.getByRole('button', { name: 'Voltar em Entre uma leitura e outra' })).toBeEnabled()
+  await page.screenshot({ path: info.outputPath('carrossel-fim.png') })
+  await shelf.getByRole('button', { name: 'Voltar em Entre uma leitura e outra' }).click()
+  await expect(shelf.getByRole('button', { name: 'Avançar em Entre uma leitura e outra' })).toBeEnabled()
+  await page.screenshot({ path: info.outputPath('carrossel-em-movimento.png'), animations: 'disabled' })
+})
+
 test('leque mantém a ordem e as setas ficam fora da expansão do cartão anterior', async ({
   page,
 }) => {
