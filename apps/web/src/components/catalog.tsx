@@ -1,9 +1,11 @@
 'use client'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react'
 import type { Book } from '@/lib/books'
 import { searchBooks } from '@/lib/search'
+import { catalogShelves } from '@/lib/catalog-shelves'
+import { visitSeed } from '@/lib/featured-books'
 import { money } from '@/lib/utils'
 
 import { BookCover } from './book-cover'
@@ -136,9 +138,18 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
     </section>
   )
 }
-export function Catalog({ query }: { query: string }) {
+export function Catalog({ query, showAll = false }: { query: string; showAll?: boolean }) {
   const { books, categories } = useStore()
   const root = useRef<HTMLElement>(null)
+  const [seed, setSeed] = useState<number | null>(null)
+  const isHome = !query && !showAll
+  const shelves = useMemo(
+    () => (isHome && seed !== null ? catalogShelves(books, seed) : null),
+    [isHome, books, seed],
+  )
+  useLayoutEffect(() => {
+    if (isHome) setSeed(visitSeed())
+  }, [isHome])
   useEffect(() => {
     const element = root.current
     if (!element) return
@@ -172,16 +183,21 @@ export function Catalog({ query }: { query: string }) {
       window.removeEventListener('scrollend', ended, true)
     }
   }, [])
+  if (isHome && !shelves)
+    return <main className="page catalog-page" id="main" ref={root} aria-busy="true" />
+
   const results = searchBooks(query, books)
   return (
     <main className="page catalog-page" id="main" ref={root}>
-      {query ? (
+      {!shelves ? (
         <>
           <div className="catalog-intro">
-            <h1>Resultados da pesquisa</h1>
-            <p>
-              {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para “{query}”
-            </p>
+            <h1>{query ? 'Resultados da pesquisa' : 'Catálogo completo'}</h1>
+            {query && (
+              <p>
+                {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para “{query}”
+              </p>
+            )}
           </div>
           <Button asChild variant="ghost">
             <Link href="/">
@@ -197,17 +213,22 @@ export function Catalog({ query }: { query: string }) {
             </div>
           ) : (
             <div className="empty-state">
-              <h2>Nenhum livro encontrado</h2>
-              <p>Experimente buscar pelo nome do autor ou por uma categoria.</p>
+              <h2>{query ? 'Nenhum livro encontrado' : 'Ainda não há livros publicados no catálogo.'}</h2>
+              {query && <p>Experimente buscar pelo nome do autor ou por uma categoria.</p>}
             </div>
           )}
         </>
       ) : (
         <>
-          <HomeIntro />
+          <HomeIntro selected={shelves.featured} />
           <section className="catalog-section" id="catalogo" aria-labelledby="catalog-title">
-            <div className="catalog-intro">
+            <div className="catalog-intro flex flex-wrap items-center justify-between gap-2">
               <h2 id="catalog-title">Explore o catálogo</h2>
+              {books.length > 0 && (
+                <Button asChild variant="ghost">
+                  <Link href="/catalogo">Ver catálogo completo</Link>
+                </Button>
+              )}
             </div>
             <nav className="category-nav" aria-label="Categorias">
               {categories.map((category) => (
@@ -216,17 +237,10 @@ export function Catalog({ query }: { query: string }) {
                 </Link>
               ))}
             </nav>
-            <Shelf title="Para descobrir" list={books} />
+            {shelves.recent.length > 0 && <Shelf title="Adicionados recentemente" list={shelves.recent} />}
+            {shelves.discovery.length > 0 && <Shelf title="Para descobrir" list={shelves.discovery} />}
+            {shelves.genre && <Shelf title={`Explore ${shelves.genre.name}`} list={shelves.genre.books} />}
             {!books.length && <p role="status">Ainda não há livros publicados no catálogo.</p>}
-            <Shelf title="Entre uma leitura e outra" list={[...books].reverse()} />
-            <Shelf
-              title="Mundos para explorar"
-              list={books.filter((book) =>
-                book.category
-                  .split(', ')
-                  .some((category) => ['Fantasia', 'Mistério', 'Suspense'].includes(category)),
-              )}
-            />
           </section>
         </>
       )}

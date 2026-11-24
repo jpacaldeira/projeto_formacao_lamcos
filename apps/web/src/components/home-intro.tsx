@@ -1,36 +1,10 @@
 'use client'
 import Link from 'next/link'
-import { useLayoutEffect, useMemo, useState, type CSSProperties } from 'react'
+import type { CSSProperties } from 'react'
 import { ArrowDown } from 'lucide-react'
-import { useStore } from './store-provider'
+import type { Book } from '@/lib/books'
 import { BookCover } from './book-cover'
-import { featuredBooks } from '@/lib/featured-books'
 
-let memorySeed: number | undefined
-function visitSeed() {
-  // The intro can remount during client navigation within the same document.
-  if (memorySeed !== undefined) return memorySeed
-  try {
-    const navigation = performance.getEntriesByType('navigation')[0] as
-      | PerformanceNavigationTiming
-      | undefined
-    const stored =
-      navigation?.type === 'reload' ? null : sessionStorage.getItem('orelha.home.selection.v1')
-    const savedSeed = Number(stored)
-    if (
-      stored !== null &&
-      Number.isInteger(savedSeed) &&
-      savedSeed >= 0 &&
-      savedSeed <= 0xffffffff
-    )
-      return (memorySeed = savedSeed)
-    memorySeed = crypto.getRandomValues(new Uint32Array(1))[0]
-    sessionStorage.setItem('orelha.home.selection.v1', String(memorySeed))
-  } catch {
-    memorySeed ??= Math.floor(Math.random() * 0x100000000)
-  }
-  return memorySeed
-}
 const slots: Record<number, number[]> = {
   0: [],
   1: [2],
@@ -39,13 +13,7 @@ const slots: Record<number, number[]> = {
   4: [0, 1, 3, 4],
   5: [0, 1, 2, 3, 4],
 }
-export function HomeIntro() {
-  const { books } = useStore()
-  const [seed, setSeed] = useState(0)
-  useLayoutEffect(() => {
-    setSeed(visitSeed())
-  }, [])
-  const selected = useMemo(() => featuredBooks(books, seed), [books, seed])
+export function HomeIntro({ selected }: { selected: readonly Book[] }) {
   return (
     <section className="home-intro" aria-labelledby="home-title">
       <h1 id="home-title">

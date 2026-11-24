@@ -1,4 +1,4 @@
-import type { Book } from './books'
+import type { Book, BookCategory } from './books'
 import type { Profile, Order } from './demo-state'
 import { assetUrl } from './api-client'
 export type Author = { id: number; name: string; photoUrl?: string | null }
@@ -14,7 +14,8 @@ export type RemoteBook = {
   coverUrl: string | null
   hasEbook: boolean
   authors?: Author[]
-  categories?: { id: number; name: string }[]
+  categories?: BookCategory[]
+  createdAt?: string
   language?: string
   publisher?: string
   averageRating?: number | null
@@ -63,6 +64,8 @@ export function mapBook(b: RemoteBook): Book {
     author: b.authors?.map((a) => a.name).join(', ') || 'Autor não informado',
     authorId: b.authors?.[0]?.id,
     category: b.categories?.map((c) => c.name).join(', ') || 'Sem categoria',
+    categories: b.categories,
+    createdAt: b.createdAt,
     price: Math.round(Number(b.promoPrice ?? b.price) * 100),
     format: b.format === 'pdf' ? 'PDF' : 'EPUB',
     pages: b.pageCount,

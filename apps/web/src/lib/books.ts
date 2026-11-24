@@ -1,3 +1,5 @@
+export type BookCategory = { id: number; name: string }
+
 export type Book = {
   id: number
   coverUrl?: string | null
@@ -9,6 +11,8 @@ export type Book = {
   title: string
   author: string
   category: string
+  categories?: BookCategory[]
+  createdAt?: string
   price: number
   format: 'EPUB' | 'PDF'
   pages: number

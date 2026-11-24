@@ -19,7 +19,7 @@ test('uma superfície contínua contém capa, título, autor, preço e ação', 
   await page.goto('/')
   await expect(page.getByRole('banner')).toHaveAttribute('data-ready', 'true')
   await page.getByRole('link', { name: 'Encontre sua próxima leitura', exact: true }).click()
-  const shelf = page.getByRole('region', { name: 'Entre uma leitura e outra', exact: true })
+  const shelf = page.getByRole('region', { name: 'Para descobrir', exact: true })
   await shelf.evaluate((element) => element.scrollIntoView({ block: 'start' }))
   await page.evaluate(() => window.scrollBy(0, -150))
   await expect(page.locator('.catalog-page')).not.toHaveAttribute('data-scrolling', 'true')

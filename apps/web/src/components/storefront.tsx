@@ -21,7 +21,7 @@ export default function Storefront() {
   const isAuth = path === '/entrar' || path === '/criar-conta'
   const showShell = !isReader && !isAuth
   const needsCatalog =
-    path === '/' || ['livros', 'carrinho', 'checkout', 'pedidos'].includes(parts[0])
+    path === '/' || ['catalogo', 'livros', 'carrinho', 'checkout', 'pedidos'].includes(parts[0])
   const needsAccount =
     ['carrinho', 'checkout', 'biblioteca', 'pedidos', 'perfil', 'configuracoes'].includes(
       parts[0],
@@ -59,7 +59,8 @@ export default function Storefront() {
         <Reader key={path} book={book} restart={params.get('reiniciar') === '1'} />
       </Protected>
     )
-  else if (path === '/') content = <Catalog query={(params.get('q') ?? '').slice(0, 120)} />
+  else if (path === '/' || path === '/catalogo')
+    content = <Catalog query={(params.get('q') ?? '').slice(0, 120)} showAll={path === '/catalogo'} />
   else if (path === '/entrar' || path === '/criar-conta')
     content = (
       <Auth

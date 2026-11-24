@@ -30,7 +30,13 @@ const book = {
   hasEbook: true,
   authors: [{ id: 7, name: 'Autora real', photoUrl: null }],
   categories: [{ id: 8, name: 'Romance' }],
+  createdAt: '2026-10-01T00:00:00Z',
 }
+const catalogCategories = [
+  { id: 8, name: 'Romance' },
+  { id: 9, name: 'Fantasia' },
+  { id: 10, name: 'Mistério' },
+]
 const user = {
   id: 9,
   fullName: 'Leitora API',
@@ -56,17 +62,19 @@ test.beforeAll(async () => {
     if (path === '/api/v1/catalog/books')
       return list(
         variedCatalog
-          ? Array.from({ length: 12 }, (_, index) => ({
+          ? Array.from({ length: 30 }, (_, index) => ({
               ...book,
               id: 41 + index,
               title: index ? 'História ' + index : book.title,
+              createdAt: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
+              categories: [catalogCategories[index % catalogCategories.length]],
             }))
           : [book],
       )
     if (path === '/api/v1/catalog/books/41/reviews')
       return list(ownReview ? [{ id: 301, rating: 5, comment: 'Minha avaliação' }] : [])
     if (path === '/api/v1/catalog/authors') return list([{ id: 7, name: 'Autora real' }])
-    if (path === '/api/v1/catalog/categories') return list([{ id: 8, name: 'Romance' }])
+    if (path === '/api/v1/catalog/categories') return list(variedCatalog ? catalogCategories : book.categories)
     if (path === '/api/v1/auth/login') {
       if (JSON.parse(text).password !== 'valid-password')
         return send(400, { message: 'Credenciais inválidas' })
@@ -544,6 +552,62 @@ test('login mostra as três capas completas em telas baixas e no celular', async
   }
 })
 
+test('prateleiras variam por visita, evitam repetição e deixam todo o catálogo acessível', async ({ page }) => {
+  variedCatalog = true
+  await page.addInitScript(() => {
+    sessionStorage.setItem('orelha.home.selection.v1', '42')
+    const random = crypto.getRandomValues.bind(crypto)
+    crypto.getRandomValues = <T extends ArrayBufferView>(values: T): T => {
+      if (values instanceof Uint32Array && values.length === 1) {
+        values[0] = 99
+        return values
+      }
+      return random(values)
+    }
+  })
+
+  await page.goto('/')
+  const recentlyAdded = page.getByRole('region', { name: 'Adicionados recentemente' })
+  const discovery = page.getByRole('region', { name: 'Para descobrir' })
+  const genre = page.locator('.shelf').filter({ has: page.getByRole('heading', { name: /^Explore / }) })
+  const ids = (section: ReturnType<Page['locator']>) =>
+    section.locator('.book-card').evaluateAll((cards) =>
+      cards.map((card) => Number((card as HTMLElement).dataset.bookId)),
+    )
+  await expect(recentlyAdded.locator('.book-card')).toHaveCount(8)
+  expect(await ids(recentlyAdded)).toEqual([70, 69, 68, 67, 66, 65, 64, 63])
+  const discoveryBefore = await ids(discovery)
+  const genreName = (await genre.getAttribute('aria-label'))!.replace(/^Explore /, '')
+  const genreBooks = await ids(genre)
+  expect(genreBooks.length).toBeGreaterThanOrEqual(4)
+  expect(genreBooks.every((id) => catalogCategories[(id - 41) % catalogCategories.length].name === genreName)).toBe(true)
+  const selected = [...(await ids(recentlyAdded)), ...discoveryBefore, ...genreBooks]
+  expect(new Set(selected).size).toBe(selected.length)
+  expect(selected.length).toBeLessThan(30)
+
+  await page.getByRole('link', { name: 'Ver catálogo completo' }).click()
+  await expect(page).toHaveURL(/\/catalogo$/)
+  await expect(page.getByRole('heading', { name: 'Catálogo completo' })).toBeInViewport()
+  await expect(page.locator('.search-grid .book-card')).toHaveCount(30)
+  await page.getByRole('link', { name: 'Voltar ao catálogo', exact: true }).click()
+  await expect.poll(() => ids(discovery)).toEqual(discoveryBefore)
+  await expect.poll(() => ids(genre)).toEqual(genreBooks)
+
+  await page.reload()
+  await expect(discovery.locator('.book-card')).toHaveCount(discoveryBefore.length)
+  await expect.poll(async () => (await ids(discovery)).sort()).not.toEqual([...discoveryBefore].sort())
+  expect(await ids(recentlyAdded)).toEqual([70, 69, 68, 67, 66, 65, 64, 63])
+})
+
+test('catálogo pequeno mostra as prateleiras que consegue preencher', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('region', { name: 'Adicionados recentemente' })).toBeVisible()
+  await expect(page.locator('.shelf').filter({ has: page.getByRole('heading', { name: /^Explore / }) })).toHaveCount(0)
+  await expect(page.getByRole('region', { name: 'Para descobrir' })).toHaveCount(0)
+  await page.goto('/catalogo')
+  await expect(page.locator('.search-grid .book-card')).toHaveCount(1)
+})
+
 test('abertura mantém capas grandes e termina antes do catálogo', async ({ page }, info) => {
   variedCatalog = true
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -567,7 +631,7 @@ test('degradê das capas diminui em etapas nos dois extremos e o título alinha 
   variedCatalog = true
   await page.setViewportSize({ width: 1273, height: 620 })
   await page.goto('/')
-  const shelf = page.getByRole('region', { name: 'Entre uma leitura e outra' })
+  const shelf = page.getByRole('region', { name: 'Para descobrir' })
   const track = shelf.locator('.shelf-track')
   const title = shelf.locator('.shelf-title')
   const first = shelf.locator('.book-cover').first()
@@ -602,11 +666,11 @@ test('degradê das capas diminui em etapas nos dois extremos e o título alinha 
   expect(states[3].right).toBeGreaterThan(states[4].right)
   expect(states[4].right).toBeGreaterThan(0)
   expect(states[5].right).toBe(0)
-  await expect(shelf.getByRole('button', { name: 'Avançar em Entre uma leitura e outra' })).toBeDisabled()
-  await expect(shelf.getByRole('button', { name: 'Voltar em Entre uma leitura e outra' })).toBeEnabled()
+  await expect(shelf.getByRole('button', { name: 'Avançar em Para descobrir' })).toBeDisabled()
+  await expect(shelf.getByRole('button', { name: 'Voltar em Para descobrir' })).toBeEnabled()
   await page.screenshot({ path: info.outputPath('carrossel-fim.png') })
-  await shelf.getByRole('button', { name: 'Voltar em Entre uma leitura e outra' }).click()
-  await expect(shelf.getByRole('button', { name: 'Avançar em Entre uma leitura e outra' })).toBeEnabled()
+  await shelf.getByRole('button', { name: 'Voltar em Para descobrir' }).click()
+  await expect(shelf.getByRole('button', { name: 'Avançar em Para descobrir' })).toBeEnabled()
   await page.screenshot({ path: info.outputPath('carrossel-em-movimento.png'), animations: 'disabled' })
 })
 
@@ -632,8 +696,8 @@ test('leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
   await page.mouse.move(0, 0)
   await expect(movingCover).toHaveCSS('transform', 'none')
 
-  const first = page.getByRole('region', { name: 'Para descobrir', exact: true })
-  const second = page.getByRole('region', { name: 'Entre uma leitura e outra', exact: true })
+  const first = page.getByRole('region', { name: 'Adicionados recentemente', exact: true })
+  const second = page.getByRole('region', { name: 'Para descobrir', exact: true })
   const arrow = second.getByRole('button', { name: /Avançar/ })
   const card = first.locator('.book-card[data-partial="false"]').last()
   const gap = await first.evaluate((shelf) => {
@@ -648,7 +712,7 @@ test('leque mantém a ordem e as setas ficam fora da expansão do cartão anteri
   await expect(panel).toBeVisible()
   const arrowBounds = await arrow.boundingBox()
   const panelBounds = await panel.boundingBox()
-  const nextTitle = await second.getByRole('heading', { name: 'Entre uma leitura e outra', exact: true }).boundingBox()
+  const nextTitle = await second.getByRole('heading', { name: 'Para descobrir', exact: true }).boundingBox()
   const nextCover = await second.locator('.book-cover').first().boundingBox()
   expect(panelBounds!.x + panelBounds!.width).toBeLessThanOrEqual(arrowBounds!.x)
   expect(panelBounds!.y + panelBounds!.height).toBeGreaterThan(nextTitle!.y)

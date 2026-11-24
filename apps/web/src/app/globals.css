@@ -627,6 +627,7 @@ img {
   margin-bottom: 32px;
 }
 .category-nav a {
+  overflow-wrap: anywhere;
   padding: 10px 0;
   min-height: 44px;
 }
@@ -641,6 +642,7 @@ img {
 }
 .shelf-controls {
   display: flex;
+  flex-shrink: 0;
   gap: 2px;
 }
 .shelf-window {
@@ -2611,6 +2613,8 @@ img {
   margin-top: 22px;
 }
 .shelf-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 21px;
   font-weight: 500;
   line-height: 1.35;
