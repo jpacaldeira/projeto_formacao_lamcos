@@ -97,6 +97,7 @@ esta versão. Consulte `docs/15-gestao-usuarios-avatares.md` e `apps/backend/use
 
 ## Documentação
 
+- [Referência das rotas da API](docs/19-rotas-api.md) reúne endpoints, permissões, entradas e códigos de erro.
 - `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
 - `docs/02-entidades-para-o-diagrama.md`: entidades, campos, relacionamentos e regras extraídas do descritivo, para apoiar o diagrama SQL
 - `docs/03-roadmap.md`: ordem sugerida de implementação

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
 import { mock } from 'node:test'
 import { test } from '@japa/runner'
 import User from '#models/user'
@@ -406,6 +407,32 @@ test.group('Usuários | gestão e conta própria', (group) => {
       client.get('/api/v1/account/profile').header('Authorization', `Bearer ${access}`),
       401
     )
+  })
+
+  test('erro de leitura do avatar retorna JSON com status 500', async ({ client }) => {
+    using disk = drive.fake('avatars')
+    const owner = await user()
+    const url = `${base}/${owner.id}/avatar`
+    await disk.put('foto.png', png)
+    await owner.merge({ avatarPath: 'foto.png' }).save()
+
+    const failingStream = mock.method(disk, 'getStream', async () => {
+      return new Readable({
+        read() {
+          this.destroy(new Error('falha interna do armazenamento'))
+        },
+      })
+    })
+    try {
+      const response = await client.get(url).loginAs(owner)
+      response.assertStatus(500)
+      response.assertBodyContains({
+        code: 'INTERNAL_ERROR',
+        message: 'Não foi possível concluir a solicitação.',
+      })
+    } finally {
+      failingStream.mock.restore()
+    }
   })
 
   test('falha na auditoria do avatar preserva o anterior e limpa o novo', async ({

@@ -28,5 +28,8 @@ A receita bruta soma os preços congelados dos itens de pedidos pagos e reembols
 
 Os uploads aceitam disco local, AWS S3 ou MinIO conforme o [guia de armazenamento](18-armazenamento.md). O limite de e-books é configurado por `EBOOK_MAX_SIZE_MB`, com padrão de 20 MB.
 
-## Próxima etapa do backend
-- Consolidar os contratos da API e as instruções de instalação e execução. O descritivo aceita README ou documentação OpenAPI. A aplicação Expo é uma entrega própria e a pasta `apps/mobile` ainda é um marcador.
+## Contrato da API
+
+A [referência de rotas](19-rotas-api.md) reúne o contrato HTTP do painel e dos demais módulos. As instruções para preparar e executar a API estão no [README](../README.md#como-rodar-a-api-localmente).
+
+A aplicação Expo é uma entrega própria. A pasta `apps/mobile` ainda é um marcador.

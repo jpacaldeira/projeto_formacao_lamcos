@@ -8,7 +8,14 @@ import UserService from '#services/user_service'
 import User from '#models/user'
 import UserTransformer from '#transformers/user_transformer'
 import { UserError } from '#exceptions/user_error'
+import { streamApiFile } from '#exceptions/api_error'
 import { userIdValidator, userAvatarValidator } from '#validators/user_management'
+
+const avatarNotFound = {
+  code: 'USER_AVATAR_NOT_FOUND',
+  message: 'Avatar não encontrado.',
+  fields: [],
+}
 
 async function extension(file: MultipartFile) {
   if (!file.tmpPath) return null
@@ -71,7 +78,7 @@ export default class UserAvatarsController {
     response.header('Content-Type', type).header('Content-Length', String(metadata.contentLength))
     return request.method() === 'HEAD'
       ? response.send(null)
-      : response.stream(await disk.getStream(user.avatarPath))
+      : streamApiFile(response, await disk.getStream(user.avatarPath), avatarNotFound)
   }
   async store({ params, request, response, auth, serialize, logger }: HttpContext) {
     response.header('Cache-Control', 'private, no-store')
@@ -105,11 +112,7 @@ export default class UserAvatarsController {
     return response.noContent()
   }
   private missing(response: HttpContext['response']) {
-    return response.notFound({
-      code: 'USER_AVATAR_NOT_FOUND',
-      message: 'Avatar não encontrado.',
-      fields: [],
-    })
+    return response.notFound(avatarNotFound)
   }
   private async cleanup(key: string | null, logger: HttpContext['logger']) {
     if (!key) return

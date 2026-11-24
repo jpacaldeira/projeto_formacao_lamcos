@@ -1,4 +1,6 @@
 import { randomUUID } from 'node:crypto'
+import { Readable } from 'node:stream'
+import { mock } from 'node:test'
 import { DateTime } from 'luxon'
 import { test } from '@japa/runner'
 import { truncateDatabase } from '../helpers/database.js'
@@ -684,6 +686,26 @@ test.group('Compra e biblioteca | API', (group) => {
     file.assertHeader('content-length', '5')
     const invalidRange = await client.get(url).loginAs(reader).header('Range', 'bytes=99999-')
     invalidRange.assertStatus(416)
+    assert.match(invalidRange.header('content-range') ?? '', /^bytes \*\/[1-9]\d*$/)
+    invalidRange.assertBodyContains({ code: 'RANGE_NOT_SATISFIABLE' })
+
+    const missingStream = mock.method(drive.use('ebooks'), 'getStream', async () => {
+      return new Readable({
+        read() {
+          this.destroy(Object.assign(new Error('arquivo removido'), { code: 'ENOENT' }))
+        },
+      })
+    })
+    try {
+      const failedStream = await client.get(url).loginAs(reader).header('Range', 'bytes=0-4')
+      failedStream.assertStatus(404)
+      failedStream.assertHeaderMissing('content-range')
+      failedStream.assertHeaderMissing('content-disposition')
+      failedStream.assertBodyContains({ code: 'EBOOK_UNAVAILABLE' })
+    } finally {
+      missingStream.mock.restore()
+    }
+
     await title.merge({ status: 'unavailable' }).save()
     const kept = await client.get(url).loginAs(reader)
     kept.assertStatus(200)

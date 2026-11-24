@@ -12,6 +12,12 @@ import { toBookResource } from '#transformers/book_transformer'
 import { bookAccessValidator, listLibraryValidator } from '#validators/commerce'
 import { CommerceError, commerceError } from '#exceptions/commerce_error'
 import ReadingProgressService from '#services/reading_progress_service'
+import { streamApiFile } from '#exceptions/api_error'
+
+const ebookUnavailable = {
+  code: 'EBOOK_UNAVAILABLE',
+  message: 'O arquivo do livro está indisponível.',
+}
 
 async function resources(licenses: License[], userId: number, includeReviews = false) {
   if (!licenses.length) return []
@@ -160,7 +166,10 @@ export default class LibraryController {
       const range = header ? byteRange(header, total) : undefined
       response.header('Accept-Ranges', 'bytes')
       if (range === null)
-        return response.status(416).header('Content-Range', `bytes */${total}`).send('')
+        return response.status(416).header('Content-Range', `bytes */${total}`).send({
+          code: 'RANGE_NOT_SATISFIABLE',
+          message: 'O intervalo solicitado está fora dos limites do arquivo.',
+        })
       const stream =
         request.method() === 'HEAD'
           ? null
@@ -176,12 +185,9 @@ export default class LibraryController {
       response.header('Content-Length', String(range ? range.end - range.start + 1 : total))
       if (range)
         response.status(206).header('Content-Range', `bytes ${range.start}-${range.end}/${total}`)
-      return stream ? response.stream(stream) : response.send(null)
+      return stream ? streamApiFile(response, stream, ebookUnavailable) : response.send(null)
     } catch {
-      return response.notFound({
-        code: 'EBOOK_UNAVAILABLE',
-        message: 'O arquivo do livro está indisponível.',
-      })
+      return response.notFound(ebookUnavailable)
     }
   }
   private denied(response: HttpContext['response']) {

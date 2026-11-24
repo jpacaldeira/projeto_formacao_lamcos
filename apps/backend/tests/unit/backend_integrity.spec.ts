@@ -1,6 +1,6 @@
 import { mock } from 'node:test'
 import { test } from '@japa/runner'
-import { HttpContextFactory } from '@adonisjs/core/factories/http'
+import { HttpContextFactory, RequestFactory } from '@adonisjs/core/factories/http'
 import { ExceptionHandler } from '@adonisjs/core/http'
 import HttpExceptionHandler from '#exceptions/handler'
 import AuthorsController from '#controllers/authors_controller'
@@ -69,5 +69,16 @@ test.group('Integridade | classificação dos erros de banco', () => {
         mutation.mock.restore()
       }
     }
+  })
+
+  test('erro interno na API omite os detalhes da exceção', async ({ assert }) => {
+    const request = new RequestFactory().merge({ url: '/api/v1/catalog/books' }).create()
+    const ctx = new HttpContextFactory().merge({ request }).create()
+    await new HttpExceptionHandler().handle(new Error('consulta SQL com dados internos'), ctx)
+    assert.equal(ctx.response.getStatus(), 500)
+    assert.deepEqual(ctx.response.getBody(), {
+      code: 'INTERNAL_ERROR',
+      message: 'Não foi possível concluir a solicitação.',
+    })
   })
 })
