@@ -100,6 +100,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   >('idle')
   const [serverPosition, setServerPosition] = useState<string | null>(null)
   const shell = useRef<HTMLElement>(null)
+  const readingContent = useRef<HTMLElement>(null)
   const opener = useRef<HTMLElement | null>(null)
   const panelRef = useRef<HTMLElement>(null)
   const controls = useRef<DocumentControls | null>(null)
@@ -427,9 +428,24 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     close()
   }
   async function toggleFullscreen() {
+    const element = shell.current
+    if (!element) return
     try {
-      if (document.fullscreenElement === shell.current) await document.exitFullscreen()
-      else await shell.current?.requestFullscreen()
+      if (document.fullscreenElement === element) {
+        await document.exitFullscreen()
+      } else {
+        // A mudança de área faria o EPUB recalcular as páginas ao entrar e sair.
+        const bounds = readingContent.current?.getBoundingClientRect()
+        element.style.setProperty(
+          '--reader-fullscreen-width',
+          bounds?.width ? `${bounds.width}px` : '',
+        )
+        element.style.setProperty(
+          '--reader-fullscreen-height',
+          bounds?.height ? `${bounds.height}px` : '',
+        )
+        await element.requestFullscreen()
+      }
     } catch {
       notify('Não foi possível abrir a tela cheia. Você pode usar o modo foco.')
     }
@@ -964,7 +980,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
             )}
           </aside>
         )}
-        <section className="reader-document" aria-label="Conteúdo da leitura">
+        <section
+          className="reader-document"
+          aria-label="Conteúdo da leitura"
+          ref={readingContent}
+          tabIndex={-1}
+        >
           {book ? (
             <>
               {loading && (
@@ -1047,6 +1068,10 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                 step="0.1"
                 value={position?.percentage ?? 0}
                 disabled={!position || !!engineError}
+                onPointerUp={(event) => {
+                  if (event.currentTarget === document.activeElement)
+                    readingContent.current?.focus({ preventScroll: true })
+                }}
                 onChange={(event) =>
                   void run(() => controls.current?.goToPercentage(Number(event.target.value)))
                 }

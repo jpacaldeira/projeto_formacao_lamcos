@@ -1,6 +1,7 @@
 import { readFile, mkdir } from 'node:fs/promises'
 import filePath from 'node:path'
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
+import JSZip from 'jszip'
 import { createServer, type Server } from 'node:http'
 
 let upstream: Server
@@ -8,6 +9,7 @@ let ownReview = false
 let variedCatalog = false
 let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
 let progressWrites = 0
+let readerEpub: Buffer | undefined
 let owned = false
 let expireLibrary = false
 let privateLibrary = false
@@ -142,7 +144,7 @@ test.beforeAll(async () => {
       if (query.get('userId') !== '9' || query.get('signature') !== 'test-signature')
         return send(403, { message: 'Assinatura inválida' })
       res.writeHead(200, { 'Content-Type': 'application/epub+zip' })
-      res.end(await readFile(filePath.join(__dirname, 'fixtures/amostra.epub')))
+      res.end(readerEpub ?? (await readFile(filePath.join(__dirname, 'fixtures/amostra.epub'))))
       return
     }
     if (path === '/api/v1/library/41/progress' && req.method === 'PUT') {
@@ -167,6 +169,7 @@ test.beforeEach(() => {
   variedCatalog = false
   savedProgress = null
   progressWrites = 0
+  readerEpub = undefined
   expireLibrary = false
   privateLibrary = false
   order = null
@@ -214,7 +217,7 @@ test('catálogo e login reais no navegador sem sessão falsa no storage', async 
   expect(await page.evaluate(() => document.cookie)).not.toContain(token)
 })
 
-async function signIn(page: import('@playwright/test').Page) {
+async function signIn(page: Page) {
   await page.goto('/entrar')
   await page.getByLabel('E-mail', { exact: true }).fill(user.email)
   await page.getByLabel('Senha', { exact: true }).fill('valid-password')
@@ -277,6 +280,77 @@ test('leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar',
     'background-color',
     'rgb(27, 27, 40)',
   )
+})
+
+async function openPagedReader(page: Page) {
+  const archive = await JSZip.loadAsync(
+    await readFile(filePath.join(__dirname, 'fixtures/amostra.epub')),
+  )
+  const chapter = await archive.file('OEBPS/chapter.xhtml')!.async('string')
+  const paragraphs = Array.from(
+    { length: 100 },
+    (_, index) => `<p>Parágrafo ${index + 1}. ${'Clara leu uma página do seu caderno na varanda. '.repeat(8)}</p>`,
+  ).join('')
+  archive.file('OEBPS/chapter.xhtml', chapter.replace('</body>', paragraphs + '</body>'))
+  readerEpub = await archive.generateAsync({ type: 'nodebuffer' })
+  owned = true
+  await signIn(page)
+  await page.goto('/ler/41')
+  await expect(page.getByRole('slider', { name: 'Posição no livro' })).toBeEnabled()
+}
+
+test('setas do teclado voltam a virar páginas depois de usar o controle com o mouse', async ({ page }) => {
+  await openPagedReader(page)
+  const progress = page.getByRole('slider', { name: 'Posição no livro' })
+  const box = (await progress.boundingBox())!
+  const centerY = box.y + box.height / 2
+  await page.mouse.move(box.x + 8, centerY)
+  await page.mouse.down()
+  await page.mouse.move(box.x + box.width * 0.35, centerY, { steps: 5 })
+  await page.mouse.up()
+  await expect.poll(() => savedProgress?.percentage ?? 0).toBeGreaterThan(20)
+  const target = savedProgress!.position
+  const percentage = savedProgress!.percentage
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(() => savedProgress?.percentage ?? 0).toBeGreaterThan(percentage)
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(() => savedProgress?.position).toBe(target)
+
+  await progress.press('ArrowRight')
+  await expect(progress).toBeFocused()
+})
+
+test('tela cheia mantém a paginação e o trecho atual ao entrar e sair', async ({ page }) => {
+  await page.setViewportSize({ width: 1080, height: 780 })
+  await openPagedReader(page)
+  const next = page.getByRole('button', { name: 'Próxima página', exact: true })
+  const area = page.locator('.local-render-area')
+  const label = page.locator('.reader-position > span')
+  const size = () => area.evaluate(({ clientWidth, clientHeight }) => [clientWidth, clientHeight])
+
+  await next.click()
+  await expect.poll(() => savedProgress?.position).toMatch(/^epubcfi\(/)
+  const pageSize = await size()
+  const before = await label.textContent()
+  const writes = progressWrites
+
+  await page.getByRole('button', { name: 'Entrar em tela cheia' }).click()
+  await expect(page.getByRole('button', { name: 'Sair da tela cheia' })).toBeVisible()
+  await page.setViewportSize({ width: 1440, height: 1000 })
+  await expect.poll(size).toEqual(pageSize)
+  await expect(label).toHaveText(before!)
+  expect(progressWrites).toBe(writes)
+
+  await next.click()
+  await expect.poll(() => progressWrites).toBeGreaterThan(writes)
+  const inFullscreen = await label.textContent()
+  const anchor = savedProgress!.position
+  await page.setViewportSize({ width: 1080, height: 780 })
+  await page.evaluate(() => document.exitFullscreen())
+  await expect(page.getByRole('button', { name: 'Entrar em tela cheia' })).toBeVisible()
+  await expect.poll(size).toEqual(pageSize)
+  await expect(label).toHaveText(inFullscreen!)
+  expect(savedProgress?.position).toBe(anchor)
 })
 
 test('foto da conta aparece na avaliação própria sem duplicar a entrada pública', async ({
