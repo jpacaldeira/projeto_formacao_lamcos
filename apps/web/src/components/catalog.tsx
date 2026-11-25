@@ -1,15 +1,17 @@
 'use client'
 import Link from 'next/link'
+import { useSearchParams } from 'next/navigation'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
+import { api, payload } from '@/lib/api-client'
 import type { Book } from '@/lib/books'
-import { searchBooks } from '@/lib/search'
 import { catalogShelves } from '@/lib/catalog-shelves'
 import { visitSeed } from '@/lib/featured-books'
 import { money } from '@/lib/utils'
 
 import { BookCover } from './book-cover'
 import { BookReviews } from './book-reviews'
+import { CatalogResults } from './catalog-results'
 import { BookCard } from './book-card'
 import { HomeIntro } from './home-intro'
 import { Button } from './ui/button'
@@ -142,7 +144,8 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
   const { books, categories } = useStore()
   const root = useRef<HTMLElement>(null)
   const [seed, setSeed] = useState<number | null>(null)
-  const isHome = !query && !showAll
+  const search = useSearchParams()
+  const isHome = !query && !showAll && !search.has('minPrice') && !search.has('maxPrice')
   const shelves = useMemo(
     () => (isHome && seed !== null ? catalogShelves(books, seed) : null),
     [isHome, books, seed],
@@ -186,38 +189,10 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
   if (isHome && !shelves)
     return <main className="page catalog-page" id="main" ref={root} aria-busy="true" />
 
-  const results = searchBooks(query, books)
   return (
     <main className="page catalog-page" id="main" ref={root}>
       {!shelves ? (
-        <>
-          <div className="catalog-intro">
-            <h1>{query ? 'Resultados da pesquisa' : 'Catálogo completo'}</h1>
-            {query && (
-              <p>
-                {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para “{query}”
-              </p>
-            )}
-          </div>
-          <Button asChild variant="ghost">
-            <Link href="/">
-              <ArrowLeft size={17} />
-              Voltar ao catálogo
-            </Link>
-          </Button>
-          {results.length ? (
-            <div className="books-grid search-grid">
-              {results.map((book) => (
-                <BookCard key={book.id} book={book} />
-              ))}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <h2>{query ? 'Nenhum livro encontrado' : 'Ainda não há livros publicados no catálogo.'}</h2>
-              {query && <p>Experimente buscar pelo nome do autor ou por uma categoria.</p>}
-            </div>
-          )}
-        </>
+        <CatalogResults query={query} books={books} />
       ) : (
         <>
           <HomeIntro selected={shelves.featured} />
@@ -248,8 +223,26 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
   )
 }
 
+const ratingFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
+
 export function BookDetail({ book }: { book: Book }) {
   const { state, setState, notify, ready, libraryReady } = useStore()
+  const [latestRating, setLatestRating] = useState<Book['averageRating']>()
+  useEffect(() => {
+    const controller = new AbortController()
+    // O catálogo e a biblioteca guardam cópias do livro durante a sessão.
+    void api(`/catalog/books/${book.id}`, { signal: controller.signal })
+      .then((body) => {
+        if (!controller.signal.aborted) {
+          setLatestRating(payload<Pick<Book, 'averageRating'>>(body).averageRating)
+        }
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [book.id])
+
+  const averageRating = latestRating === undefined ? book.averageRating : latestRating
+  const score = averageRating == null ? null : ratingFormat.format(averageRating)
   const owned = state.owned.includes(book.id)
   const inCart = state.cart.includes(book.id)
   const libraryLink = state.signedIn
@@ -273,9 +266,23 @@ export function BookDetail({ book }: { book: Book }) {
         </div>
         <div className="detail-copy">
           <h1>{book.title}</h1>
-          <Link className="detail-author" href={'/?q=' + encodeURIComponent(book.author)}>
-            por <span>{book.author}</span>
-          </Link>
+          <div className="detail-byline">
+            <Link className="detail-author" href={'/?q=' + encodeURIComponent(book.author)}>
+              por <span>{book.author}</span>
+            </Link>
+            {score === null ? (
+              <span className="detail-rating-empty">Sem avaliações</span>
+            ) : (
+              <a
+                className="detail-rating"
+                href="#reviews-title"
+                aria-label={`Nota média ${score} de 5. Ver avaliações dos leitores`}
+              >
+                <Star size={14} fill="currentColor" aria-hidden="true" />
+                <span>{score} / 5</span>
+              </a>
+            )}
+          </div>
           <p className="synopsis">{book.synopsis}</p>
           <dl className="detail-quick-facts">
             <div>

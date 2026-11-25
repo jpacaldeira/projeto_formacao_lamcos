@@ -12,6 +12,71 @@ export class ApiError extends Error {
     super(message)
   }
 }
+type ErrorBody = {
+  message?: unknown
+  fields?: { message?: unknown }[]
+  errors?: { message?: unknown }[]
+}
+
+const networkError = () =>
+  new ApiError('Não foi possível conectar. Verifique sua conexão e tente novamente.', 0)
+
+function responseError(raw: ErrorBody | null, status: number, generation: number) {
+  const field = raw?.fields?.[0]?.message ?? raw?.errors?.[0]?.message
+  const message =
+    typeof field === 'string'
+      ? field
+      : typeof raw?.message === 'string'
+        ? raw.message
+        : 'Não foi possível concluir a solicitação.'
+  if (status === 401 && generation === sessionGeneration && typeof window !== 'undefined')
+    window.dispatchEvent(new Event('orelha:session-expired'))
+
+  return new ApiError(status === 401 ? 'Sua sessão terminou. Entre novamente.' : message, status)
+}
+
+export type UploadProgress =
+  | { phase: 'sending'; percent: number | null }
+  | { phase: 'processing' }
+
+export function uploadForm<T = unknown>(
+  path: string,
+  body: FormData,
+  { signal, onProgress }: { signal: AbortSignal; onProgress: (progress: UploadProgress) => void },
+): Promise<T> {
+  const generation = sessionGeneration
+  return new Promise((resolve, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason)
+      return
+    }
+
+    const request = new XMLHttpRequest()
+    const abort = () => request.abort()
+    request.upload.addEventListener('progress', (event) => {
+      onProgress({
+        phase: 'sending',
+        percent: event.lengthComputable && event.total
+          ? Math.floor((event.loaded / event.total) * 100)
+          : null,
+      })
+    })
+    request.upload.addEventListener('load', () => onProgress({ phase: 'processing' }))
+    request.addEventListener('load', () => {
+      if (request.status >= 200 && request.status < 300) resolve(request.response as T)
+      else reject(responseError(request.response, request.status, generation))
+    })
+    request.addEventListener('error', () => reject(networkError()))
+    request.addEventListener('abort', () => reject(signal.reason))
+    request.addEventListener('loadend', () => signal.removeEventListener('abort', abort), { once: true })
+    request.open('POST', '/api/backend' + path)
+    request.responseType = 'json'
+    request.setRequestHeader('X-Orelha-Request', '1')
+    signal.addEventListener('abort', abort, { once: true })
+    request.send(body)
+  })
+}
+
 export function payload<T>(body: unknown): T {
   return (
     body && typeof body === 'object' && 'data' in body ? (body as { data: unknown }).data : body
@@ -38,28 +103,10 @@ export async function api<T = unknown>(
     })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new ApiError('Não foi possível conectar. Verifique sua conexão e tente novamente.', 0)
+    throw networkError()
   }
   const raw = response.status === 204 ? null : await response.json().catch(() => null)
-  if (!response.ok) {
-    const field = raw?.fields?.[0]?.message ?? raw?.errors?.[0]?.message
-    const message =
-      typeof field === 'string'
-        ? field
-        : typeof raw?.message === 'string'
-          ? raw.message
-          : 'Não foi possível concluir a solicitação.'
-    if (
-      response.status === 401 &&
-      generation === sessionGeneration &&
-      typeof window !== 'undefined'
-    )
-      window.dispatchEvent(new Event('orelha:session-expired'))
-    throw new ApiError(
-      response.status === 401 ? 'Sua sessão terminou. Entre novamente.' : message,
-      response.status,
-    )
-  }
+  if (!response.ok) throw responseError(raw, response.status, generation)
   return raw as T
 }
 export async function listAll<T>(path: string, signal?: AbortSignal): Promise<T[]> {

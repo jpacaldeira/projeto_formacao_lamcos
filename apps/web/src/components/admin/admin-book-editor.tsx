@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
-import { api, assetUrl, payload } from '@/lib/api-client'
+import { api, assetUrl, payload, uploadForm, type UploadProgress } from '@/lib/api-client'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AdminListFeedback, AdminPagination, adminError, useAdminList } from './admin-list'
@@ -75,6 +75,8 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
   const [mediaNotice, setMediaNotice] = useState('')
   const [ebookLimit, setEbookLimit] = useState<number>()
   const [action, setAction] = useState<'save' | 'delete' | Media>()
+  const [uploadProgress, setUploadProgress] = useState<UploadProgress>()
+  const uploadController = useRef<AbortController>(null)
   const title = useRef<HTMLHeadingElement>(null)
   const canPublish = !!book.coverUrl && book.hasEbook && !!book.format
 
@@ -87,6 +89,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
   }
 
   useLayoutEffect(() => title.current?.focus(), [])
+  useEffect(() => () => uploadController.current?.abort(), [])
 
   useEffect(() => {
     if (!book.id) return
@@ -183,16 +186,26 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
         : 'Remover a capa deste livro?'
       if (!window.confirm(message)) return
     }
+    const controller = body ? new AbortController() : null
+    uploadController.current = controller
+    if (controller) setUploadProgress({ phase: 'sending', percent: null })
     setBusy(true)
     setAction(kind)
     try {
-      const result = await api(`/books/${book.id}/${kind}`, { method: form ? 'POST' : 'DELETE', body })
+      const path = `/books/${book.id}/${kind}`
+      const result = body && controller
+        ? await uploadForm(path, body, { signal: controller.signal, onProgress: setUploadProgress })
+        : await api(path, { method: 'DELETE' })
+      if (controller?.signal.aborted) return
       onMedia(payload<AdminBook>(result))
       form?.reset()
       setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : 'E-book atualizado.') : 'Arquivo removido.')
     } catch (cause) {
-      setMediaError(adminError(cause, 'Não foi possível atualizar o arquivo.'))
+      if (!controller?.signal.aborted)
+        setMediaError(adminError(cause, 'Não foi possível atualizar o arquivo.'))
     } finally {
+      uploadController.current = null
+      setUploadProgress(undefined)
       setAction(undefined)
       setBusy(false)
     }
@@ -208,6 +221,9 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
             {(['cover', 'ebook'] as const).map((kind) => {
               const file = files[kind]
               const uploaded = kind === 'cover' ? !!book.coverUrl : book.hasEbook
+              const progress = action === kind ? uploadProgress : undefined
+              const processing = progress?.phase === 'processing'
+              const percent = progress?.phase === 'sending' ? progress.percent : null
               return (
                 <form key={kind} className="grid min-w-0 content-start gap-2" onSubmit={(event) => { event.preventDefault(); void updateMedia(kind, event.currentTarget) }}>
                   <label className="grid min-w-0 gap-1 text-sm">
@@ -223,11 +239,29 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
                     <img className="h-16 w-12 rounded object-contain object-left" src={assetUrl(book.coverUrl)} alt="Capa atual" />
                   )}
                   <div className="flex flex-wrap gap-2">
-                    <Button type="submit" variant="outline" disabled={busy}>{action === kind ? 'Aguarde…' : `Enviar ${file.label.toLowerCase()}`}</Button>
+                    <Button type="submit" variant="outline" disabled={busy}>Enviar {file.label.toLowerCase()}</Button>
                     {uploaded && book.status !== 'published' && (
-                      <Button type="button" variant="destructive" disabled={busy} onClick={() => updateMedia(kind)}>Remover {file.label.toLowerCase()}</Button>
+                      <Button type="button" variant="destructive" disabled={busy} onClick={() => updateMedia(kind)}>
+                        {action === kind && !progress ? 'Removendo…' : `Remover ${file.label.toLowerCase()}`}
+                      </Button>
                     )}
                   </div>
+                  {progress && (
+                    <div className="grid gap-1.5 py-1">
+                      <div className="flex justify-between gap-2 text-sm text-muted-foreground">
+                        <span role="status">
+                          {processing ? 'Arquivo enviado. Processando…' : 'Enviando arquivo…'}
+                        </span>
+                        {!processing && percent !== null && <span aria-hidden="true">{percent}%</span>}
+                      </div>
+                      <progress
+                        className={styles.uploadProgress}
+                        aria-label={`Progresso do envio de ${file.label.toLowerCase()}`}
+                        max={100}
+                        value={processing ? 100 : percent ?? undefined}
+                      />
+                    </div>
+                  )}
                 </form>
               )
             })}

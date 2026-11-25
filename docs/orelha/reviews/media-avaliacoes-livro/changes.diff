@@ -1,0 +1,178 @@
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 5c60d4b..f7929b4 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -266,10 +266,35 @@
+   letter-spacing: -0.03em;
+   text-wrap: balance;
+ }
+-.restored-detail .detail-author {
++.restored-detail .detail-byline {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 4px 16px;
+   margin-top: 14px;
+   font-size: 15px;
+ }
++.restored-detail .detail-author {
++  margin: 0;
++  font-size: inherit;
++  overflow-wrap: anywhere;
++}
++.restored-detail .detail-rating {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  min-height: 24px;
++  white-space: nowrap;
++  color: var(--primary);
++  font-variant-numeric: tabular-nums;
++}
++.restored-detail .detail-rating:hover {
++  text-decoration: underline;
++  text-underline-offset: 4px;
++}
++.restored-detail .detail-rating-empty {
++  color: var(--muted-foreground);
++}
+ .restored-detail .detail-author span {
+   text-decoration: underline;
+   text-underline-offset: 4px;
+@@ -340,6 +365,7 @@
+ }
+ .restored-detail .reviews-heading h2 {
+   margin: 0;
++  scroll-margin-block-start: 10rem;
+ }
+ .restored-detail .review-action {
+   display: inline-flex;
+@@ -466,7 +492,7 @@
+   .restored-detail .detail-copy h1 {
+     font-size: 32px;
+   }
+-  .restored-detail .detail-author {
++  .restored-detail .detail-byline {
+     font-size: 14px;
+   }
+   .restored-detail .purchase-buttons {
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 0460487..3ed80ac 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -1,7 +1,8 @@
+ 'use client'
+ import Link from 'next/link'
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react'
++import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
++import { api, payload } from '@/lib/api-client'
+ import type { Book } from '@/lib/books'
+ import { searchBooks } from '@/lib/search'
+ import { catalogShelves } from '@/lib/catalog-shelves'
+@@ -248,8 +249,26 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+   )
+ }
+ 
++const ratingFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
++
+ export function BookDetail({ book }: { book: Book }) {
+   const { state, setState, notify, ready, libraryReady } = useStore()
++  const [latestRating, setLatestRating] = useState<Book['averageRating']>()
++  useEffect(() => {
++    const controller = new AbortController()
++    // O catálogo e a biblioteca guardam cópias do livro durante a sessão.
++    void api(`/catalog/books/${book.id}`, { signal: controller.signal })
++      .then((body) => {
++        if (!controller.signal.aborted) {
++          setLatestRating(payload<Pick<Book, 'averageRating'>>(body).averageRating)
++        }
++      })
++      .catch(() => {})
++    return () => controller.abort()
++  }, [book.id])
++
++  const averageRating = latestRating === undefined ? book.averageRating : latestRating
++  const score = averageRating == null ? null : ratingFormat.format(averageRating)
+   const owned = state.owned.includes(book.id)
+   const inCart = state.cart.includes(book.id)
+   const libraryLink = state.signedIn
+@@ -273,9 +292,23 @@ export function BookDetail({ book }: { book: Book }) {
+         </div>
+         <div className="detail-copy">
+           <h1>{book.title}</h1>
+-          <Link className="detail-author" href={'/?q=' + encodeURIComponent(book.author)}>
+-            por <span>{book.author}</span>
+-          </Link>
++          <div className="detail-byline">
++            <Link className="detail-author" href={'/?q=' + encodeURIComponent(book.author)}>
++              por <span>{book.author}</span>
++            </Link>
++            {score === null ? (
++              <span className="detail-rating-empty">Sem avaliações</span>
++            ) : (
++              <a
++                className="detail-rating"
++                href="#reviews-title"
++                aria-label={`Nota média ${score} de 5. Ver avaliações dos leitores`}
++              >
++                <Star size={14} fill="currentColor" aria-hidden="true" />
++                <span>{score} / 5</span>
++              </a>
++            )}
++          </div>
+           <p className="synopsis">{book.synopsis}</p>
+           <dl className="detail-quick-facts">
+             <div>
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index e989b1e..151e65c 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -18,6 +18,7 @@ const token = 'test-only-secret-token'
+ const book = {
+   id: 41,
+   title: 'Livro do banco',
++  averageRating: 4.5,
+   synopsis: 'Sinopse do catálogo real',
+   price: 19.9,
+   promoPrice: null,
+@@ -66,11 +67,16 @@ test.beforeAll(async () => {
+               ...book,
+               id: 41 + index,
+               title: index ? 'História ' + index : book.title,
++              averageRating: index ? null : book.averageRating,
+               createdAt: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
+               categories: [catalogCategories[index % catalogCategories.length]],
+             }))
+           : [book],
+       )
++    if (path === '/api/v1/catalog/books/41')
++      return send(200, { data: { ...book, averageRating: 4.67 } })
++    if (path === '/api/v1/catalog/books/42' && variedCatalog)
++      return send(200, { data: { ...book, id: 42, averageRating: null } })
+     if (path === '/api/v1/catalog/books/41/reviews')
+       return list(ownReview ? [{ id: 301, rating: 5, comment: 'Minha avaliação' }] : [])
+     if (path === '/api/v1/catalog/authors') return list([{ id: 7, name: 'Autora real' }])
+@@ -225,6 +231,22 @@ test('catálogo e login reais no navegador sem sessão falsa no storage', async
+   expect(await page.evaluate(() => document.cookie)).not.toContain(token)
+ })
+ 
++test('detalhe exibe a média do catálogo junto ao autor e leva às avaliações', async ({ page }) => {
++  variedCatalog = true
++  await page.goto('/livros/41')
++
++  const rating = page.getByRole('link', { name: /Nota média 4,67 de 5/ })
++  await expect(rating).toHaveText('4,67 / 5')
++  await expect(rating).toBeInViewport()
++  await rating.click()
++  await expect(page).toHaveURL(/#reviews-title$/)
++  await expect(page.getByRole('heading', { name: 'Avaliações dos leitores' })).toBeInViewport()
++
++  await page.goto('/livros/42')
++  await expect(page.getByText('Sem avaliações', { exact: true })).toBeVisible()
++  await expect(page.getByRole('link', { name: /Nota média/ })).toHaveCount(0)
++})
++
+ async function signIn(page: Page) {
+   await page.goto('/entrar')
+   await page.getByLabel('E-mail', { exact: true }).fill(user.email)

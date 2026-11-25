@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import {
   ShoppingBag,
@@ -18,13 +18,15 @@ import {
 import { useStore } from './store-provider'
 import { BookCover } from './book-cover'
 import { Button } from './ui/button'
-import { searchBooks } from '@/lib/search'
+import { parsePriceRange, searchBooks } from '@/lib/search'
 import { normalize } from '@/lib/utils'
 import { isStaffRole } from '@/lib/admin-access'
 export function SiteHeader() {
   const { state, ready, notify, books, logout } = useStore()
   const router = useRouter()
-  const currentQuery = (useSearchParams().get('q') ?? '').slice(0, 120)
+  const pathname = usePathname()
+  const searchParams = useSearchParams()
+  const currentQuery = (searchParams.get('q') ?? '').slice(0, 120)
   const [query, setQuery] = useState(currentQuery)
   const [debounced, setDebounced] = useState(currentQuery)
   useEffect(() => {
@@ -45,7 +47,22 @@ export function SiteHeader() {
     document.addEventListener('pointerdown', close)
     return () => document.removeEventListener('pointerdown', close)
   }, [])
-  const results = searchBooks(debounced, books)
+  const range = pathname === '/' || pathname === '/catalogo'
+    ? parsePriceRange(searchParams.get('minPrice') ?? '', searchParams.get('maxPrice') ?? '').filters
+    : ''
+  const priceParams = new URLSearchParams(range)
+  const min = Math.round(Number(priceParams.get('minPrice') ?? -Infinity) * 100)
+  const max = Math.round(Number(priceParams.get('maxPrice') ?? Infinity) * 100)
+  const results = searchBooks(debounced, range
+    ? books.filter(({ price }) => price >= min && price <= max)
+    : books)
+
+  function searchHref(term: string) {
+    const params = new URLSearchParams()
+    if (term.trim()) params.set('q', term.trim())
+    for (const [name, value] of priceParams) params.set(name, value)
+    return params.size ? '/?' + params.toString() : '/'
+  }
   const authors = [...new Set(results.map((b) => b.author))].filter((a) =>
     normalize(a).includes(normalize(debounced)),
   )
@@ -78,7 +95,7 @@ export function SiteHeader() {
               onSubmit={(e) => {
                 e.preventDefault()
                 setOpen(false)
-                router.push('/?q=' + encodeURIComponent(query.trim()))
+                router.push(searchHref(query))
               }}
             >
               <Search size={18} aria-hidden="true" />
@@ -149,7 +166,7 @@ export function SiteHeader() {
                     {authors.slice(0, 3).map((author) => (
                       <Link
                         key={author}
-                        href={'/?q=' + encodeURIComponent(author)}
+                        href={searchHref(author)}
                         onClick={() => setOpen(false)}
                         className="suggestion"
                       >
@@ -171,7 +188,7 @@ export function SiteHeader() {
                     {categories.map((c) => (
                       <Link
                         key={c}
-                        href={'/?q=' + encodeURIComponent(c)}
+                        href={searchHref(c)}
                         onClick={() => setOpen(false)}
                         className="suggestion"
                       >

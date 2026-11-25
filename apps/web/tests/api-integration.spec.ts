@@ -18,6 +18,7 @@ const token = 'test-only-secret-token'
 const book = {
   id: 41,
   title: 'Livro do banco',
+  averageRating: 4.5,
   synopsis: 'Sinopse do catálogo real',
   price: 19.9,
   promoPrice: null,
@@ -31,6 +32,10 @@ const book = {
   authors: [{ id: 7, name: 'Autora real', photoUrl: null }],
   categories: [{ id: 8, name: 'Romance' }],
   createdAt: '2026-10-01T00:00:00Z',
+}
+const newlyPublished = {
+  ...book, id: 78, title: 'História recém-publicada', price: 9.99,
+  authors: [{ id: 20, name: 'Outra pessoa' }],
 }
 const catalogCategories = [
   { id: 8, name: 'Romance' },
@@ -53,24 +58,39 @@ test.beforeAll(async () => {
   upstream = createServer(async (req, res) => {
     let text = ''
     for await (const chunk of req) text += chunk
-    const path = new URL(req.url!, 'http://api').pathname
+    const url = new URL(req.url!, 'http://api')
+    const path = url.pathname
     const send = (status: number, data: unknown) => {
       res.writeHead(status, { 'Content-Type': 'application/json' })
       res.end(JSON.stringify(data))
     }
     const list = (data: unknown[]) => send(200, { data, metadata: { currentPage: 1, lastPage: 1 } })
-    if (path === '/api/v1/catalog/books')
-      return list(
-        variedCatalog
-          ? Array.from({ length: 30 }, (_, index) => ({
-              ...book,
-              id: 41 + index,
-              title: index ? 'História ' + index : book.title,
-              createdAt: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
-              categories: [catalogCategories[index % catalogCategories.length]],
-            }))
-          : [book],
-      )
+    if (path === '/api/v1/catalog/books') {
+      const books = variedCatalog
+        ? Array.from({ length: 30 }, (_, index) => ({
+            ...book,
+            id: 41 + index,
+            title: index ? 'História ' + index : book.title,
+            averageRating: index ? null : book.averageRating,
+            promoPrice: index === 1 ? 9.99 : null,
+            createdAt: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
+            categories: [catalogCategories[index % catalogCategories.length]],
+          }))
+        : [book]
+      const min = url.searchParams.get('minPrice')
+      const max = url.searchParams.get('maxPrice')
+      const snapshot = variedCatalog && (min !== null || max !== null) ? [...books, newlyPublished] : books
+      return list(snapshot.filter(({ price, promoPrice }) =>
+        (min === null || (promoPrice ?? price) >= Number(min)) &&
+        (max === null || (promoPrice ?? price) <= Number(max)),
+      ))
+    }
+    if (path === '/api/v1/catalog/books/41')
+      return send(200, { data: { ...book, averageRating: 4.67 } })
+    if (path === '/api/v1/catalog/books/42' && variedCatalog)
+      return send(200, { data: { ...book, id: 42, averageRating: null } })
+    if (path === '/api/v1/catalog/books/78' && variedCatalog)
+      return send(200, { data: newlyPublished })
     if (path === '/api/v1/catalog/books/41/reviews')
       return list(ownReview ? [{ id: 301, rating: 5, comment: 'Minha avaliação' }] : [])
     if (path === '/api/v1/catalog/authors') return list([{ id: 7, name: 'Autora real' }])
@@ -82,6 +102,18 @@ test.beforeAll(async () => {
     }
     if (req.headers.authorization !== `Bearer ${token}`)
       return send(401, { message: 'Não autenticado' })
+    if (path === '/api/v1/books') return list([{
+      ...book, status: 'draft', authorIds: [7], categoryIds: [8], hasEbook: false,
+    }])
+    if (path === '/api/v1/books/upload-limits') return send(200, { data: { ebookMaxSizeMb: 20 } })
+    if (path === '/api/v1/books/41/ebook' && req.method === 'POST') {
+      if (!text.includes('name="ebook"') || !text.includes('%PDF-1.4'))
+        return send(422, { message: 'O e-book é inválido.' })
+      await new Promise((resolve) => setTimeout(resolve, 1800))
+      return send(200, { data: { ...book, hasEbook: true, format: 'pdf' } })
+    }
+    if (path === '/api/v1/books/41/cover' && req.method === 'POST')
+      return send(422, { message: 'A capa é inválida.' })
     if (path === '/api/v1/users/9/avatar') {
       res.writeHead(200, { 'Content-Type': 'image/png' })
       res.end(
@@ -172,6 +204,7 @@ test.beforeAll(async () => {
   await new Promise<void>((resolve) => upstream.listen(3318, '127.0.0.1', resolve))
 })
 test.beforeEach(() => {
+  user.role = 'reader'
   owned = false
   ownReview = false
   variedCatalog = false
@@ -223,6 +256,109 @@ test('catálogo e login reais no navegador sem sessão falsa no storage', async 
   await expect(page.getByRole('heading', { name: /Meus livros/ })).toBeVisible()
   expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain(token)
   expect(await page.evaluate(() => document.cookie)).not.toContain(token)
+})
+
+test('detalhe exibe a média do catálogo junto ao autor e leva às avaliações', async ({ page }) => {
+  variedCatalog = true
+  await page.goto('/livros/41')
+
+  const rating = page.getByRole('link', { name: /Nota média 4,67 de 5/ })
+  await expect(rating).toHaveText('4,67 / 5')
+  await expect(rating).toBeInViewport()
+  await rating.click()
+  await expect(page).toHaveURL(/#reviews-title$/)
+  await expect(page.getByRole('heading', { name: 'Avaliações dos leitores' })).toBeInViewport()
+
+  await page.goto('/livros/42')
+  await expect(page.getByText('Sem avaliações', { exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: /Nota média/ })).toHaveCount(0)
+})
+
+test('faixa de preço usa a API, preserva a busca e aceita centavos com vírgula', async ({ page }) => {
+  variedCatalog = true
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/?q=historia')
+  const results = page.locator('.search-grid')
+  const minimum = page.getByRole('textbox', { name: 'Mínimo (R$)' })
+  const maximum = page.getByRole('textbox', { name: 'Máximo (R$)' })
+  const apply = page.getByRole('button', { name: 'Aplicar filtro' })
+  await expect(results.getByRole('heading', { name: 'História 2', exact: true })).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+
+  await minimum.fill('15')
+  await maximum.fill('9,99')
+  await apply.click()
+  await expect(page.getByRole('alert').filter({ hasText: 'O preço mínimo' })).toBeVisible()
+  await expect(page).toHaveURL(/\?q=historia$/)
+
+  await minimum.fill('0')
+  const request = page.waitForRequest((req) =>
+    req.url().includes('/api/backend/catalog/books?') &&
+    new URL(req.url()).searchParams.get('maxPrice') === '9.99',
+  )
+  await apply.click()
+  expect(new URL((await request).url()).searchParams.get('minPrice')).toBe('0')
+  await expect(page).toHaveURL(/\?q=historia&minPrice=0&maxPrice=9\.99$/)
+  await expect(results.getByRole('heading')).toHaveCount(2)
+  await expect(results.getByRole('heading', { name: 'História 1', exact: true })).toBeVisible()
+  await results.getByRole('link', { name: 'Ver detalhes de História recém-publicada' }).click()
+  await expect(page).toHaveURL('/livros/78')
+  await expect(page.getByRole('heading', { name: 'História recém-publicada', exact: true, level: 1 })).toBeVisible()
+  await page.goBack()
+  await expect(page).toHaveURL(/\?q=historia&minPrice=0&maxPrice=9\.99$/)
+  await page.reload()
+  await expect(results.getByRole('heading')).toHaveCount(2)
+  await expect(maximum).toHaveValue('9,99')
+
+  const search = page.getByRole('textbox', { name: 'Buscar no catálogo' })
+  await search.fill('autora real')
+  await search.press('Enter')
+  await expect(page).toHaveURL(/\?q=autora\+real&minPrice=0&maxPrice=9\.99$/)
+  await expect(results.getByRole('heading')).toHaveCount(1)
+
+  await page.getByRole('button', { name: 'Limpar filtro' }).click()
+  await expect(page).toHaveURL(/\?q=autora\+real$/)
+  await expect(results.getByRole('heading', { name: 'História 2', exact: true })).toBeVisible()
+})
+
+test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {
+  user.role = 'editor'
+  const login = await page.request.post('/api/backend/auth/login', {
+    headers: { 'X-Orelha-Request': '1' },
+    data: { email: user.email, password: 'valid-password' },
+  })
+  expect(login.ok()).toBeTruthy()
+  await page.goto('/admin')
+  await page.getByRole('button', { name: 'Editar Livro do banco' }).click()
+
+  const session = await page.context().newCDPSession(page)
+  await session.send('Network.emulateNetworkConditions', {
+    offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: 96 * 1024,
+  })
+  await page.getByLabel('E-book', { exact: true }).setInputFiles({
+    name: 'livro.pdf', mimeType: 'application/pdf',
+    buffer: Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(512 * 1024, 32)]),
+  })
+  const send = page.getByRole('button', { name: 'Enviar e-book' })
+  const progress = page.getByRole('progressbar', { name: 'Progresso do envio de e-book' })
+  await send.click()
+  await expect(send).toBeDisabled()
+  await expect(progress).toBeVisible()
+  await expect.poll(async () => Number(await progress.getAttribute('value'))).toBeGreaterThan(0)
+  expect(Number(await progress.getAttribute('value'))).toBeLessThan(100)
+  await expect(page.getByText('Arquivo enviado. Processando…')).toBeVisible()
+  await expect(progress).toHaveAttribute('value', '100')
+  await expect(page.getByText('E-book atualizado.')).toBeVisible()
+  await expect(progress).toHaveCount(0)
+  await expect(send).toBeEnabled()
+
+  await page.getByLabel('Capa', { exact: true }).setInputFiles({
+    name: 'capa.png', mimeType: 'image/png', buffer: Buffer.from('capa inválida'),
+  })
+  await page.getByRole('button', { name: 'Enviar capa' }).click()
+  await expect(page.getByRole('alert').filter({ hasText: 'A capa é inválida.' })).toBeVisible()
+  await expect(page.getByRole('progressbar')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Enviar capa' })).toBeEnabled()
 })
 
 async function signIn(page: Page) {

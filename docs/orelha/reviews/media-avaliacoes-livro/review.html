@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — media-avaliacoes-livro</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: media-avaliacoes-livro</h1>
+<p>Base <code>be6531948230</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-24T19:03:46Z">2026-11-24T19:03:46Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>3</div><div class="card"><b>Grafo base</b><br>1486 nós · 3697 relações</div><div class="card"><b>Grafo atual</b><br>1487 nós · 3703 relações</div><div class="card"><b>Delta estrutural</b><br>1 new node, 6 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/restored-storefront.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/catalog.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 5c60d4b..f7929b4 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -266,10 +266,35 @@
+   letter-spacing: -0.03em;
+   text-wrap: balance;
+ }
+-.restored-detail .detail-author {
++.restored-detail .detail-byline {
++  display: flex;
++  flex-wrap: wrap;
++  align-items: center;
++  gap: 4px 16px;
+   margin-top: 14px;
+   font-size: 15px;
+ }
++.restored-detail .detail-author {
++  margin: 0;
++  font-size: inherit;
++  overflow-wrap: anywhere;
++}
++.restored-detail .detail-rating {
++  display: inline-flex;
++  align-items: center;
++  gap: 6px;
++  min-height: 24px;
++  white-space: nowrap;
++  color: var(--primary);
++  font-variant-numeric: tabular-nums;
++}
++.restored-detail .detail-rating:hover {
++  text-decoration: underline;
++  text-underline-offset: 4px;
++}
++.restored-detail .detail-rating-empty {
++  color: var(--muted-foreground);
++}
+ .restored-detail .detail-author span {
+   text-decoration: underline;
+   text-underline-offset: 4px;
+@@ -340,6 +365,7 @@
+ }
+ .restored-detail .reviews-heading h2 {
+   margin: 0;
++  scroll-margin-block-start: 10rem;
+ }
+ .restored-detail .review-action {
+   display: inline-flex;
+@@ -466,7 +492,7 @@
+   .restored-detail .detail-copy h1 {
+     font-size: 32px;
+   }
+-  .restored-detail .detail-author {
++  .restored-detail .detail-byline {
+     font-size: 14px;
+   }
+   .restored-detail .purchase-buttons {
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 0460487..3ed80ac 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -1,7 +1,8 @@
+ &#x27;use client&#x27;
+ import Link from &#x27;next/link&#x27;
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from &#x27;react&#x27;
+-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag } from &#x27;lucide-react&#x27;
++import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from &#x27;lucide-react&#x27;
++import { api, payload } from &#x27;@/lib/api-client&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
+ import { searchBooks } from &#x27;@/lib/search&#x27;
+ import { catalogShelves } from &#x27;@/lib/catalog-shelves&#x27;
+@@ -248,8 +249,26 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+   )
+ }
+ 
++const ratingFormat = new Intl.NumberFormat(&#x27;pt-BR&#x27;, { maximumFractionDigits: 2 })
++
+ export function BookDetail({ book }: { book: Book }) {
+   const { state, setState, notify, ready, libraryReady } = useStore()
++  const [latestRating, setLatestRating] = useState&lt;Book[&#x27;averageRating&#x27;]&gt;()
++  useEffect(() =&gt; {
++    const controller = new AbortController()
++    // O catálogo e a biblioteca guardam cópias do livro durante a sessão.
++    void api(`/catalog/books/${book.id}`, { signal: controller.signal })
++      .then((body) =&gt; {
++        if (!controller.signal.aborted) {
++          setLatestRating(payload&lt;Pick&lt;Book, &#x27;averageRating&#x27;&gt;&gt;(body).averageRating)
++        }
++      })
++      .catch(() =&gt; {})
++    return () =&gt; controller.abort()
++  }, [book.id])
++
++  const averageRating = latestRating === undefined ? book.averageRating : latestRating
++  const score = averageRating == null ? null : ratingFormat.format(averageRating)
+   const owned = state.owned.includes(book.id)
+   const inCart = state.cart.includes(book.id)
+   const libraryLink = state.signedIn
+@@ -273,9 +292,23 @@ export function BookDetail({ book }: { book: Book }) {
+         &lt;/div&gt;
+         &lt;div className=&quot;detail-copy&quot;&gt;
+           &lt;h1&gt;{book.title}&lt;/h1&gt;
+-          &lt;Link className=&quot;detail-author&quot; href={&#x27;/?q=&#x27; + encodeURIComponent(book.author)}&gt;
+-            por &lt;span&gt;{book.author}&lt;/span&gt;
+-          &lt;/Link&gt;
++          &lt;div className=&quot;detail-byline&quot;&gt;
++            &lt;Link className=&quot;detail-author&quot; href={&#x27;/?q=&#x27; + encodeURIComponent(book.author)}&gt;
++              por &lt;span&gt;{book.author}&lt;/span&gt;
++            &lt;/Link&gt;
++            {score === null ? (
++              &lt;span className=&quot;detail-rating-empty&quot;&gt;Sem avaliações&lt;/span&gt;
++            ) : (
++              &lt;a
++                className=&quot;detail-rating&quot;
++                href=&quot;#reviews-title&quot;
++                aria-label={`Nota média ${score} de 5. Ver avaliações dos leitores`}
++              &gt;
++                &lt;Star size={14} fill=&quot;currentColor&quot; aria-hidden=&quot;true&quot; /&gt;
++                &lt;span&gt;{score} / 5&lt;/span&gt;
++              &lt;/a&gt;
++            )}
++          &lt;/div&gt;
+           &lt;p className=&quot;synopsis&quot;&gt;{book.synopsis}&lt;/p&gt;
+           &lt;dl className=&quot;detail-quick-facts&quot;&gt;
+             &lt;div&gt;
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index e989b1e..151e65c 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -18,6 +18,7 @@ const token = &#x27;test-only-secret-token&#x27;
+ const book = {
+   id: 41,
+   title: &#x27;Livro do banco&#x27;,
++  averageRating: 4.5,
+   synopsis: &#x27;Sinopse do catálogo real&#x27;,
+   price: 19.9,
+   promoPrice: null,
+@@ -66,11 +67,16 @@ test.beforeAll(async () =&gt; {
+               ...book,
+               id: 41 + index,
+               title: index ? &#x27;História &#x27; + index : book.title,
++              averageRating: index ? null : book.averageRating,
+               createdAt: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
+               categories: [catalogCategories[index % catalogCategories.length]],
+             }))
+           : [book],
+       )
++    if (path === &#x27;/api/v1/catalog/books/41&#x27;)
++      return send(200, { data: { ...book, averageRating: 4.67 } })
++    if (path === &#x27;/api/v1/catalog/books/42&#x27; &amp;&amp; variedCatalog)
++      return send(200, { data: { ...book, id: 42, averageRating: null } })
+     if (path === &#x27;/api/v1/catalog/books/41/reviews&#x27;)
+       return list(ownReview ? [{ id: 301, rating: 5, comment: &#x27;Minha avaliação&#x27; }] : [])
+     if (path === &#x27;/api/v1/catalog/authors&#x27;) return list([{ id: 7, name: &#x27;Autora real&#x27; }])
+@@ -225,6 +231,22 @@ test(&#x27;catálogo e login reais no navegador sem sessão falsa no storage&#x27;, async
+   expect(await page.evaluate(() =&gt; document.cookie)).not.toContain(token)
+ })
+ 
++test(&#x27;detalhe exibe a média do catálogo junto ao autor e leva às avaliações&#x27;, async ({ page }) =&gt; {
++  variedCatalog = true
++  await page.goto(&#x27;/livros/41&#x27;)
++
++  const rating = page.getByRole(&#x27;link&#x27;, { name: /Nota média 4,67 de 5/ })
++  await expect(rating).toHaveText(&#x27;4,67 / 5&#x27;)
++  await expect(rating).toBeInViewport()
++  await rating.click()
++  await expect(page).toHaveURL(/#reviews-title$/)
++  await expect(page.getByRole(&#x27;heading&#x27;, { name: &#x27;Avaliações dos leitores&#x27; })).toBeInViewport()
++
++  await page.goto(&#x27;/livros/42&#x27;)
++  await expect(page.getByText(&#x27;Sem avaliações&#x27;, { exact: true })).toBeVisible()
++  await expect(page.getByRole(&#x27;link&#x27;, { name: /Nota média/ })).toHaveCount(0)
++})
++
+ async function signIn(page: Page) {
+   await page.goto(&#x27;/entrar&#x27;)
+   await page.getByLabel(&#x27;E-mail&#x27;, { exact: true }).fill(user.email)
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

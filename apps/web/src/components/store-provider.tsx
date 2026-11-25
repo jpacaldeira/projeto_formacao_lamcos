@@ -67,6 +67,7 @@ type Store = {
   refreshAccount: (waitForDetails?: boolean) => Promise<void>
   logout: () => Promise<void>
   refreshCatalog: () => Promise<void>
+  cacheCatalogBooks: (books: Book[]) => void
 }
 const Context = createContext<Store | null>(null)
 export function StoreProvider({ children }: { children: ReactNode }) {
@@ -98,6 +99,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } finally {
       setCatalogReady(true)
     }
+  }, [])
+  const cacheCatalogBooks = useCallback((fresh: Book[]) => {
+    if (!fresh.length) return
+    const byId = new Map(fresh.map((book) => [book.id, book]))
+    setBooks((current) => [...new Map([...current, ...fresh].map((book) => [book.id, book])).values()])
+    setLibraryBooks((current) => current.map((book) => byId.get(book.id) ?? book))
   }, [])
   const resetPrivate = useCallback(() => {
     setLibraryBooks([])
@@ -291,6 +298,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       bookById,
       refreshAccount,
       refreshCatalog,
+      cacheCatalogBooks,
       logout,
     }),
     [
@@ -306,6 +314,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       bookById,
       refreshAccount,
       refreshCatalog,
+      cacheCatalogBooks,
       logout,
     ],
   )

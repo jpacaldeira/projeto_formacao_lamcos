@@ -1,0 +1,877 @@
+diff --git a/apps/web/src/components/admin/admin-book-editor.tsx b/apps/web/src/components/admin/admin-book-editor.tsx
+index ff6e733..3464fc3 100644
+--- a/apps/web/src/components/admin/admin-book-editor.tsx
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -1,5 +1,5 @@
+ import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+-import { api, assetUrl, payload } from '@/lib/api-client'
++import { api, assetUrl, payload, uploadForm, type UploadProgress } from '@/lib/api-client'
+ import { Button } from '@/components/ui/button'
+ import { Input } from '@/components/ui/input'
+ import { AdminListFeedback, AdminPagination, adminError, useAdminList } from './admin-list'
+@@ -75,6 +75,8 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   const [mediaNotice, setMediaNotice] = useState('')
+   const [ebookLimit, setEbookLimit] = useState<number>()
+   const [action, setAction] = useState<'save' | 'delete' | Media>()
++  const [uploadProgress, setUploadProgress] = useState<UploadProgress>()
++  const uploadController = useRef<AbortController>(null)
+   const title = useRef<HTMLHeadingElement>(null)
+   const canPublish = !!book.coverUrl && book.hasEbook && !!book.format
+ 
+@@ -87,6 +89,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   }
+ 
+   useLayoutEffect(() => title.current?.focus(), [])
++  useEffect(() => () => uploadController.current?.abort(), [])
+ 
+   useEffect(() => {
+     if (!book.id) return
+@@ -183,16 +186,26 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+         : 'Remover a capa deste livro?'
+       if (!window.confirm(message)) return
+     }
++    const controller = body ? new AbortController() : null
++    uploadController.current = controller
++    if (controller) setUploadProgress({ phase: 'sending', percent: null })
+     setBusy(true)
+     setAction(kind)
+     try {
+-      const result = await api(`/books/${book.id}/${kind}`, { method: form ? 'POST' : 'DELETE', body })
++      const path = `/books/${book.id}/${kind}`
++      const result = body && controller
++        ? await uploadForm(path, body, { signal: controller.signal, onProgress: setUploadProgress })
++        : await api(path, { method: 'DELETE' })
++      if (controller?.signal.aborted) return
+       onMedia(payload<AdminBook>(result))
+       form?.reset()
+       setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : 'E-book atualizado.') : 'Arquivo removido.')
+     } catch (cause) {
+-      setMediaError(adminError(cause, 'Não foi possível atualizar o arquivo.'))
++      if (!controller?.signal.aborted)
++        setMediaError(adminError(cause, 'Não foi possível atualizar o arquivo.'))
+     } finally {
++      uploadController.current = null
++      setUploadProgress(undefined)
+       setAction(undefined)
+       setBusy(false)
+     }
+@@ -208,6 +221,9 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+             {(['cover', 'ebook'] as const).map((kind) => {
+               const file = files[kind]
+               const uploaded = kind === 'cover' ? !!book.coverUrl : book.hasEbook
++              const progress = action === kind ? uploadProgress : undefined
++              const processing = progress?.phase === 'processing'
++              const percent = progress?.phase === 'sending' ? progress.percent : null
+               return (
+                 <form key={kind} className="grid min-w-0 content-start gap-2" onSubmit={(event) => { event.preventDefault(); void updateMedia(kind, event.currentTarget) }}>
+                   <label className="grid min-w-0 gap-1 text-sm">
+@@ -223,11 +239,29 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+                     <img className="h-16 w-12 rounded object-contain object-left" src={assetUrl(book.coverUrl)} alt="Capa atual" />
+                   )}
+                   <div className="flex flex-wrap gap-2">
+-                    <Button type="submit" variant="outline" disabled={busy}>{action === kind ? 'Aguarde…' : `Enviar ${file.label.toLowerCase()}`}</Button>
++                    <Button type="submit" variant="outline" disabled={busy}>Enviar {file.label.toLowerCase()}</Button>
+                     {uploaded && book.status !== 'published' && (
+-                      <Button type="button" variant="destructive" disabled={busy} onClick={() => updateMedia(kind)}>Remover {file.label.toLowerCase()}</Button>
++                      <Button type="button" variant="destructive" disabled={busy} onClick={() => updateMedia(kind)}>
++                        {action === kind && !progress ? 'Removendo…' : `Remover ${file.label.toLowerCase()}`}
++                      </Button>
+                     )}
+                   </div>
++                  {progress && (
++                    <div className="grid gap-1.5 py-1">
++                      <div className="flex justify-between gap-2 text-sm text-muted-foreground">
++                        <span role="status">
++                          {processing ? 'Arquivo enviado. Processando…' : 'Enviando arquivo…'}
++                        </span>
++                        {!processing && percent !== null && <span aria-hidden="true">{percent}%</span>}
++                      </div>
++                      <progress
++                        className={styles.uploadProgress}
++                        aria-label={`Progresso do envio de ${file.label.toLowerCase()}`}
++                        max={100}
++                        value={processing ? 100 : percent ?? undefined}
++                      />
++                    </div>
++                  )}
+                 </form>
+               )
+             })}
+diff --git a/apps/web/src/components/admin/admin.module.css b/apps/web/src/components/admin/admin.module.css
+index dfce0d5..dea3f52 100644
+--- a/apps/web/src/components/admin/admin.module.css
++++ b/apps/web/src/components/admin/admin.module.css
+@@ -262,3 +262,29 @@
+ @media (prefers-reduced-motion: reduce) {
+   .navigation button { transition: none; }
+ }
++
++.uploadProgress {
++  display: block;
++  inline-size: 100%;
++  block-size: 0.375rem;
++  accent-color: var(--primary);
++}
++.uploadProgress[value] {
++  appearance: none;
++  overflow: hidden;
++  border: 0;
++  border-radius: 999px;
++  background: var(--border);
++  color: var(--primary);
++}
++.uploadProgress[value]::-webkit-progress-bar {
++  background: transparent;
++}
++.uploadProgress[value]::-webkit-progress-value {
++  border-radius: inherit;
++  background: var(--primary);
++}
++.uploadProgress[value]::-moz-progress-bar {
++  border-radius: inherit;
++  background: var(--primary);
++}
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 0460487..137b5ae 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -1,15 +1,17 @@
+ 'use client'
+ import Link from 'next/link'
++import { useSearchParams } from 'next/navigation'
+ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+-import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag } from 'lucide-react'
++import { BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
++import { api, payload } from '@/lib/api-client'
+ import type { Book } from '@/lib/books'
+-import { searchBooks } from '@/lib/search'
+ import { catalogShelves } from '@/lib/catalog-shelves'
+ import { visitSeed } from '@/lib/featured-books'
+ import { money } from '@/lib/utils'
+ 
+ import { BookCover } from './book-cover'
+ import { BookReviews } from './book-reviews'
++import { CatalogResults } from './catalog-results'
+ import { BookCard } from './book-card'
+ import { HomeIntro } from './home-intro'
+ import { Button } from './ui/button'
+@@ -142,7 +144,8 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+   const { books, categories } = useStore()
+   const root = useRef<HTMLElement>(null)
+   const [seed, setSeed] = useState<number | null>(null)
+-  const isHome = !query && !showAll
++  const search = useSearchParams()
++  const isHome = !query && !showAll && !search.has('minPrice') && !search.has('maxPrice')
+   const shelves = useMemo(
+     () => (isHome && seed !== null ? catalogShelves(books, seed) : null),
+     [isHome, books, seed],
+@@ -186,38 +189,10 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+   if (isHome && !shelves)
+     return <main className="page catalog-page" id="main" ref={root} aria-busy="true" />
+ 
+-  const results = searchBooks(query, books)
+   return (
+     <main className="page catalog-page" id="main" ref={root}>
+       {!shelves ? (
+-        <>
+-          <div className="catalog-intro">
+-            <h1>{query ? 'Resultados da pesquisa' : 'Catálogo completo'}</h1>
+-            {query && (
+-              <p>
+-                {results.length} {results.length === 1 ? 'resultado' : 'resultados'} para “{query}”
+-              </p>
+-            )}
+-          </div>
+-          <Button asChild variant="ghost">
+-            <Link href="/">
+-              <ArrowLeft size={17} />
+-              Voltar ao catálogo
+-            </Link>
+-          </Button>
+-          {results.length ? (
+-            <div className="books-grid search-grid">
+-              {results.map((book) => (
+-                <BookCard key={book.id} book={book} />
+-              ))}
+-            </div>
+-          ) : (
+-            <div className="empty-state">
+-              <h2>{query ? 'Nenhum livro encontrado' : 'Ainda não há livros publicados no catálogo.'}</h2>
+-              {query && <p>Experimente buscar pelo nome do autor ou por uma categoria.</p>}
+-            </div>
+-          )}
+-        </>
++        <CatalogResults query={query} books={books} />
+       ) : (
+         <>
+           <HomeIntro selected={shelves.featured} />
+@@ -248,8 +223,26 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+   )
+ }
+ 
++const ratingFormat = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 })
++
+ export function BookDetail({ book }: { book: Book }) {
+   const { state, setState, notify, ready, libraryReady } = useStore()
++  const [latestRating, setLatestRating] = useState<Book['averageRating']>()
++  useEffect(() => {
++    const controller = new AbortController()
++    // O catálogo e a biblioteca guardam cópias do livro durante a sessão.
++    void api(`/catalog/books/${book.id}`, { signal: controller.signal })
++      .then((body) => {
++        if (!controller.signal.aborted) {
++          setLatestRating(payload<Pick<Book, 'averageRating'>>(body).averageRating)
++        }
++      })
++      .catch(() => {})
++    return () => controller.abort()
++  }, [book.id])
++
++  const averageRating = latestRating === undefined ? book.averageRating : latestRating
++  const score = averageRating == null ? null : ratingFormat.format(averageRating)
+   const owned = state.owned.includes(book.id)
+   const inCart = state.cart.includes(book.id)
+   const libraryLink = state.signedIn
+@@ -273,9 +266,23 @@ export function BookDetail({ book }: { book: Book }) {
+         </div>
+         <div className="detail-copy">
+           <h1>{book.title}</h1>
+-          <Link className="detail-author" href={'/?q=' + encodeURIComponent(book.author)}>
+-            por <span>{book.author}</span>
+-          </Link>
++          <div className="detail-byline">
++            <Link className="detail-author" href={'/?q=' + encodeURIComponent(book.author)}>
++              por <span>{book.author}</span>
++            </Link>
++            {score === null ? (
++              <span className="detail-rating-empty">Sem avaliações</span>
++            ) : (
++              <a
++                className="detail-rating"
++                href="#reviews-title"
++                aria-label={`Nota média ${score} de 5. Ver avaliações dos leitores`}
++              >
++                <Star size={14} fill="currentColor" aria-hidden="true" />
++                <span>{score} / 5</span>
++              </a>
++            )}
++          </div>
+           <p className="synopsis">{book.synopsis}</p>
+           <dl className="detail-quick-facts">
+             <div>
+diff --git a/apps/web/src/components/site-header.tsx b/apps/web/src/components/site-header.tsx
+index 45e7584..7f5ed82 100644
+--- a/apps/web/src/components/site-header.tsx
++++ b/apps/web/src/components/site-header.tsx
+@@ -1,7 +1,7 @@
+ 'use client'
+ import Link from 'next/link'
+ import { useEffect, useRef, useState } from 'react'
+-import { useRouter, useSearchParams } from 'next/navigation'
++import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+ import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
+ import {
+   ShoppingBag,
+@@ -18,13 +18,15 @@ import {
+ import { useStore } from './store-provider'
+ import { BookCover } from './book-cover'
+ import { Button } from './ui/button'
+-import { searchBooks } from '@/lib/search'
++import { parsePriceRange, searchBooks } from '@/lib/search'
+ import { normalize } from '@/lib/utils'
+ import { isStaffRole } from '@/lib/admin-access'
+ export function SiteHeader() {
+   const { state, ready, notify, books, logout } = useStore()
+   const router = useRouter()
+-  const currentQuery = (useSearchParams().get('q') ?? '').slice(0, 120)
++  const pathname = usePathname()
++  const searchParams = useSearchParams()
++  const currentQuery = (searchParams.get('q') ?? '').slice(0, 120)
+   const [query, setQuery] = useState(currentQuery)
+   const [debounced, setDebounced] = useState(currentQuery)
+   useEffect(() => {
+@@ -45,7 +47,22 @@ export function SiteHeader() {
+     document.addEventListener('pointerdown', close)
+     return () => document.removeEventListener('pointerdown', close)
+   }, [])
+-  const results = searchBooks(debounced, books)
++  const range = pathname === '/' || pathname === '/catalogo'
++    ? parsePriceRange(searchParams.get('minPrice') ?? '', searchParams.get('maxPrice') ?? '').filters
++    : ''
++  const priceParams = new URLSearchParams(range)
++  const min = Math.round(Number(priceParams.get('minPrice') ?? -Infinity) * 100)
++  const max = Math.round(Number(priceParams.get('maxPrice') ?? Infinity) * 100)
++  const results = searchBooks(debounced, range
++    ? books.filter(({ price }) => price >= min && price <= max)
++    : books)
++
++  function searchHref(term: string) {
++    const params = new URLSearchParams()
++    if (term.trim()) params.set('q', term.trim())
++    for (const [name, value] of priceParams) params.set(name, value)
++    return params.size ? '/?' + params.toString() : '/'
++  }
+   const authors = [...new Set(results.map((b) => b.author))].filter((a) =>
+     normalize(a).includes(normalize(debounced)),
+   )
+@@ -78,7 +95,7 @@ export function SiteHeader() {
+               onSubmit={(e) => {
+                 e.preventDefault()
+                 setOpen(false)
+-                router.push('/?q=' + encodeURIComponent(query.trim()))
++                router.push(searchHref(query))
+               }}
+             >
+               <Search size={18} aria-hidden="true" />
+@@ -149,7 +166,7 @@ export function SiteHeader() {
+                     {authors.slice(0, 3).map((author) => (
+                       <Link
+                         key={author}
+-                        href={'/?q=' + encodeURIComponent(author)}
++                        href={searchHref(author)}
+                         onClick={() => setOpen(false)}
+                         className="suggestion"
+                       >
+@@ -171,7 +188,7 @@ export function SiteHeader() {
+                     {categories.map((c) => (
+                       <Link
+                         key={c}
+-                        href={'/?q=' + encodeURIComponent(c)}
++                        href={searchHref(c)}
+                         onClick={() => setOpen(false)}
+                         className="suggestion"
+                       >
+diff --git a/apps/web/src/components/store-provider.tsx b/apps/web/src/components/store-provider.tsx
+index 6e47da9..4733315 100644
+--- a/apps/web/src/components/store-provider.tsx
++++ b/apps/web/src/components/store-provider.tsx
+@@ -67,6 +67,7 @@ type Store = {
+   refreshAccount: (waitForDetails?: boolean) => Promise<void>
+   logout: () => Promise<void>
+   refreshCatalog: () => Promise<void>
++  cacheCatalogBooks: (books: Book[]) => void
+ }
+ const Context = createContext<Store | null>(null)
+ export function StoreProvider({ children }: { children: ReactNode }) {
+@@ -99,6 +100,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+       setCatalogReady(true)
+     }
+   }, [])
++  const cacheCatalogBooks = useCallback((fresh: Book[]) => {
++    if (!fresh.length) return
++    const byId = new Map(fresh.map((book) => [book.id, book]))
++    setBooks((current) => [...new Map([...current, ...fresh].map((book) => [book.id, book])).values()])
++    setLibraryBooks((current) => current.map((book) => byId.get(book.id) ?? book))
++  }, [])
+   const resetPrivate = useCallback(() => {
+     setLibraryBooks([])
+     setLibraryReady(true)
+@@ -291,6 +298,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+       bookById,
+       refreshAccount,
+       refreshCatalog,
++      cacheCatalogBooks,
+       logout,
+     }),
+     [
+@@ -306,6 +314,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+       bookById,
+       refreshAccount,
+       refreshCatalog,
++      cacheCatalogBooks,
+       logout,
+     ],
+   )
+diff --git a/apps/web/src/lib/api-client.ts b/apps/web/src/lib/api-client.ts
+index a21cb53..8952f3e 100644
+--- a/apps/web/src/lib/api-client.ts
++++ b/apps/web/src/lib/api-client.ts
+@@ -12,6 +12,71 @@ export class ApiError extends Error {
+     super(message)
+   }
+ }
++type ErrorBody = {
++  message?: unknown
++  fields?: { message?: unknown }[]
++  errors?: { message?: unknown }[]
++}
++
++const networkError = () =>
++  new ApiError('Não foi possível conectar. Verifique sua conexão e tente novamente.', 0)
++
++function responseError(raw: ErrorBody | null, status: number, generation: number) {
++  const field = raw?.fields?.[0]?.message ?? raw?.errors?.[0]?.message
++  const message =
++    typeof field === 'string'
++      ? field
++      : typeof raw?.message === 'string'
++        ? raw.message
++        : 'Não foi possível concluir a solicitação.'
++  if (status === 401 && generation === sessionGeneration && typeof window !== 'undefined')
++    window.dispatchEvent(new Event('orelha:session-expired'))
++
++  return new ApiError(status === 401 ? 'Sua sessão terminou. Entre novamente.' : message, status)
++}
++
++export type UploadProgress =
++  | { phase: 'sending'; percent: number | null }
++  | { phase: 'processing' }
++
++export function uploadForm<T = unknown>(
++  path: string,
++  body: FormData,
++  { signal, onProgress }: { signal: AbortSignal; onProgress: (progress: UploadProgress) => void },
++): Promise<T> {
++  const generation = sessionGeneration
++  return new Promise((resolve, reject) => {
++    if (signal.aborted) {
++      reject(signal.reason)
++      return
++    }
++
++    const request = new XMLHttpRequest()
++    const abort = () => request.abort()
++    request.upload.addEventListener('progress', (event) => {
++      onProgress({
++        phase: 'sending',
++        percent: event.lengthComputable && event.total
++          ? Math.floor((event.loaded / event.total) * 100)
++          : null,
++      })
++    })
++    request.upload.addEventListener('load', () => onProgress({ phase: 'processing' }))
++    request.addEventListener('load', () => {
++      if (request.status >= 200 && request.status < 300) resolve(request.response as T)
++      else reject(responseError(request.response, request.status, generation))
++    })
++    request.addEventListener('error', () => reject(networkError()))
++    request.addEventListener('abort', () => reject(signal.reason))
++    request.addEventListener('loadend', () => signal.removeEventListener('abort', abort), { once: true })
++    request.open('POST', '/api/backend' + path)
++    request.responseType = 'json'
++    request.setRequestHeader('X-Orelha-Request', '1')
++    signal.addEventListener('abort', abort, { once: true })
++    request.send(body)
++  })
++}
++
+ export function payload<T>(body: unknown): T {
+   return (
+     body && typeof body === 'object' && 'data' in body ? (body as { data: unknown }).data : body
+@@ -38,28 +103,10 @@ export async function api<T = unknown>(
+     })
+   } catch (error) {
+     if (error instanceof DOMException && error.name === 'AbortError') throw error
+-    throw new ApiError('Não foi possível conectar. Verifique sua conexão e tente novamente.', 0)
++    throw networkError()
+   }
+   const raw = response.status === 204 ? null : await response.json().catch(() => null)
+-  if (!response.ok) {
+-    const field = raw?.fields?.[0]?.message ?? raw?.errors?.[0]?.message
+-    const message =
+-      typeof field === 'string'
+-        ? field
+-        : typeof raw?.message === 'string'
+-          ? raw.message
+-          : 'Não foi possível concluir a solicitação.'
+-    if (
+-      response.status === 401 &&
+-      generation === sessionGeneration &&
+-      typeof window !== 'undefined'
+-    )
+-      window.dispatchEvent(new Event('orelha:session-expired'))
+-    throw new ApiError(
+-      response.status === 401 ? 'Sua sessão terminou. Entre novamente.' : message,
+-      response.status,
+-    )
+-  }
++  if (!response.ok) throw responseError(raw, response.status, generation)
+   return raw as T
+ }
+ export async function listAll<T>(path: string, signal?: AbortSignal): Promise<T[]> {
+diff --git a/apps/web/src/lib/search.ts b/apps/web/src/lib/search.ts
+index 5934e92..2e6ed9a 100644
+--- a/apps/web/src/lib/search.ts
++++ b/apps/web/src/lib/search.ts
+@@ -39,3 +39,17 @@ export function searchBooks(query: string, catalog: Book[] = books): Book[] {
+     .sort((a, b) => b.score - a.score || a.book.title.localeCompare(b.book.title, 'pt-BR'))
+     .map((x) => x.book)
+ }
++
++export function parsePriceRange(min: string, max: string) {
++  const params = new URLSearchParams()
++  for (const [name, value] of [['minPrice', min], ['maxPrice', max]]) {
++    if (!value.trim()) continue
++    if (!/^\d{1,6}(?:[,.]\d{1,2})?$/.test(value.trim()))
++      return { filters: '', error: 'Informe um preço entre R$ 0 e R$ 999.999,99, com até duas casas decimais.' }
++    params.set(name, String(Number(value.trim().replace(',', '.'))))
++  }
++  if (params.has('minPrice') && params.has('maxPrice') &&
++      Number(params.get('minPrice')) > Number(params.get('maxPrice')))
++    return { filters: '', error: 'O preço mínimo deve ser menor ou igual ao máximo.' }
++  return { filters: params.toString(), error: '' }
++}
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index e989b1e..bd4dcb5 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -18,6 +18,7 @@ const token = 'test-only-secret-token'
+ const book = {
+   id: 41,
+   title: 'Livro do banco',
++  averageRating: 4.5,
+   synopsis: 'Sinopse do catálogo real',
+   price: 19.9,
+   promoPrice: null,
+@@ -32,6 +33,10 @@ const book = {
+   categories: [{ id: 8, name: 'Romance' }],
+   createdAt: '2026-10-01T00:00:00Z',
+ }
++const newlyPublished = {
++  ...book, id: 78, title: 'História recém-publicada', price: 9.99,
++  authors: [{ id: 20, name: 'Outra pessoa' }],
++}
+ const catalogCategories = [
+   { id: 8, name: 'Romance' },
+   { id: 9, name: 'Fantasia' },
+@@ -53,24 +58,39 @@ test.beforeAll(async () => {
+   upstream = createServer(async (req, res) => {
+     let text = ''
+     for await (const chunk of req) text += chunk
+-    const path = new URL(req.url!, 'http://api').pathname
++    const url = new URL(req.url!, 'http://api')
++    const path = url.pathname
+     const send = (status: number, data: unknown) => {
+       res.writeHead(status, { 'Content-Type': 'application/json' })
+       res.end(JSON.stringify(data))
+     }
+     const list = (data: unknown[]) => send(200, { data, metadata: { currentPage: 1, lastPage: 1 } })
+-    if (path === '/api/v1/catalog/books')
+-      return list(
+-        variedCatalog
+-          ? Array.from({ length: 30 }, (_, index) => ({
+-              ...book,
+-              id: 41 + index,
+-              title: index ? 'História ' + index : book.title,
+-              createdAt: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
+-              categories: [catalogCategories[index % catalogCategories.length]],
+-            }))
+-          : [book],
+-      )
++    if (path === '/api/v1/catalog/books') {
++      const books = variedCatalog
++        ? Array.from({ length: 30 }, (_, index) => ({
++            ...book,
++            id: 41 + index,
++            title: index ? 'História ' + index : book.title,
++            averageRating: index ? null : book.averageRating,
++            promoPrice: index === 1 ? 9.99 : null,
++            createdAt: new Date(Date.UTC(2026, 9, index + 1)).toISOString(),
++            categories: [catalogCategories[index % catalogCategories.length]],
++          }))
++        : [book]
++      const min = url.searchParams.get('minPrice')
++      const max = url.searchParams.get('maxPrice')
++      const snapshot = variedCatalog && (min !== null || max !== null) ? [...books, newlyPublished] : books
++      return list(snapshot.filter(({ price, promoPrice }) =>
++        (min === null || (promoPrice ?? price) >= Number(min)) &&
++        (max === null || (promoPrice ?? price) <= Number(max)),
++      ))
++    }
++    if (path === '/api/v1/catalog/books/41')
++      return send(200, { data: { ...book, averageRating: 4.67 } })
++    if (path === '/api/v1/catalog/books/42' && variedCatalog)
++      return send(200, { data: { ...book, id: 42, averageRating: null } })
++    if (path === '/api/v1/catalog/books/78' && variedCatalog)
++      return send(200, { data: newlyPublished })
+     if (path === '/api/v1/catalog/books/41/reviews')
+       return list(ownReview ? [{ id: 301, rating: 5, comment: 'Minha avaliação' }] : [])
+     if (path === '/api/v1/catalog/authors') return list([{ id: 7, name: 'Autora real' }])
+@@ -82,6 +102,18 @@ test.beforeAll(async () => {
+     }
+     if (req.headers.authorization !== `Bearer ${token}`)
+       return send(401, { message: 'Não autenticado' })
++    if (path === '/api/v1/books') return list([{
++      ...book, status: 'draft', authorIds: [7], categoryIds: [8], hasEbook: false,
++    }])
++    if (path === '/api/v1/books/upload-limits') return send(200, { data: { ebookMaxSizeMb: 20 } })
++    if (path === '/api/v1/books/41/ebook' && req.method === 'POST') {
++      if (!text.includes('name="ebook"') || !text.includes('%PDF-1.4'))
++        return send(422, { message: 'O e-book é inválido.' })
++      await new Promise((resolve) => setTimeout(resolve, 1800))
++      return send(200, { data: { ...book, hasEbook: true, format: 'pdf' } })
++    }
++    if (path === '/api/v1/books/41/cover' && req.method === 'POST')
++      return send(422, { message: 'A capa é inválida.' })
+     if (path === '/api/v1/users/9/avatar') {
+       res.writeHead(200, { 'Content-Type': 'image/png' })
+       res.end(
+@@ -172,6 +204,7 @@ test.beforeAll(async () => {
+   await new Promise<void>((resolve) => upstream.listen(3318, '127.0.0.1', resolve))
+ })
+ test.beforeEach(() => {
++  user.role = 'reader'
+   owned = false
+   ownReview = false
+   variedCatalog = false
+@@ -225,6 +258,109 @@ test('catálogo e login reais no navegador sem sessão falsa no storage', async
+   expect(await page.evaluate(() => document.cookie)).not.toContain(token)
+ })
+ 
++test('detalhe exibe a média do catálogo junto ao autor e leva às avaliações', async ({ page }) => {
++  variedCatalog = true
++  await page.goto('/livros/41')
++
++  const rating = page.getByRole('link', { name: /Nota média 4,67 de 5/ })
++  await expect(rating).toHaveText('4,67 / 5')
++  await expect(rating).toBeInViewport()
++  await rating.click()
++  await expect(page).toHaveURL(/#reviews-title$/)
++  await expect(page.getByRole('heading', { name: 'Avaliações dos leitores' })).toBeInViewport()
++
++  await page.goto('/livros/42')
++  await expect(page.getByText('Sem avaliações', { exact: true })).toBeVisible()
++  await expect(page.getByRole('link', { name: /Nota média/ })).toHaveCount(0)
++})
++
++test('faixa de preço usa a API, preserva a busca e aceita centavos com vírgula', async ({ page }) => {
++  variedCatalog = true
++  await page.setViewportSize({ width: 390, height: 844 })
++  await page.goto('/?q=historia')
++  const results = page.locator('.search-grid')
++  const minimum = page.getByRole('textbox', { name: 'Mínimo (R$)' })
++  const maximum = page.getByRole('textbox', { name: 'Máximo (R$)' })
++  const apply = page.getByRole('button', { name: 'Aplicar filtro' })
++  await expect(results.getByRole('heading', { name: 'História 2', exact: true })).toBeVisible()
++  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
++
++  await minimum.fill('15')
++  await maximum.fill('9,99')
++  await apply.click()
++  await expect(page.getByRole('alert').filter({ hasText: 'O preço mínimo' })).toBeVisible()
++  await expect(page).toHaveURL(/\?q=historia$/)
++
++  await minimum.fill('0')
++  const request = page.waitForRequest((req) =>
++    req.url().includes('/api/backend/catalog/books?') &&
++    new URL(req.url()).searchParams.get('maxPrice') === '9.99',
++  )
++  await apply.click()
++  expect(new URL((await request).url()).searchParams.get('minPrice')).toBe('0')
++  await expect(page).toHaveURL(/\?q=historia&minPrice=0&maxPrice=9\.99$/)
++  await expect(results.getByRole('heading')).toHaveCount(2)
++  await expect(results.getByRole('heading', { name: 'História 1', exact: true })).toBeVisible()
++  await results.getByRole('link', { name: 'Ver detalhes de História recém-publicada' }).click()
++  await expect(page).toHaveURL('/livros/78')
++  await expect(page.getByRole('heading', { name: 'História recém-publicada', exact: true, level: 1 })).toBeVisible()
++  await page.goBack()
++  await expect(page).toHaveURL(/\?q=historia&minPrice=0&maxPrice=9\.99$/)
++  await page.reload()
++  await expect(results.getByRole('heading')).toHaveCount(2)
++  await expect(maximum).toHaveValue('9,99')
++
++  const search = page.getByRole('textbox', { name: 'Buscar no catálogo' })
++  await search.fill('autora real')
++  await search.press('Enter')
++  await expect(page).toHaveURL(/\?q=autora\+real&minPrice=0&maxPrice=9\.99$/)
++  await expect(results.getByRole('heading')).toHaveCount(1)
++
++  await page.getByRole('button', { name: 'Limpar filtro' }).click()
++  await expect(page).toHaveURL(/\?q=autora\+real$/)
++  await expect(results.getByRole('heading', { name: 'História 2', exact: true })).toBeVisible()
++})
++
++test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {
++  user.role = 'editor'
++  const login = await page.request.post('/api/backend/auth/login', {
++    headers: { 'X-Orelha-Request': '1' },
++    data: { email: user.email, password: 'valid-password' },
++  })
++  expect(login.ok()).toBeTruthy()
++  await page.goto('/admin')
++  await page.getByRole('button', { name: 'Editar Livro do banco' }).click()
++
++  const session = await page.context().newCDPSession(page)
++  await session.send('Network.emulateNetworkConditions', {
++    offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: 96 * 1024,
++  })
++  await page.getByLabel('E-book', { exact: true }).setInputFiles({
++    name: 'livro.pdf', mimeType: 'application/pdf',
++    buffer: Buffer.concat([Buffer.from('%PDF-1.4\n'), Buffer.alloc(512 * 1024, 32)]),
++  })
++  const send = page.getByRole('button', { name: 'Enviar e-book' })
++  const progress = page.getByRole('progressbar', { name: 'Progresso do envio de e-book' })
++  await send.click()
++  await expect(send).toBeDisabled()
++  await expect(progress).toBeVisible()
++  await expect.poll(async () => Number(await progress.getAttribute('value'))).toBeGreaterThan(0)
++  expect(Number(await progress.getAttribute('value'))).toBeLessThan(100)
++  await expect(page.getByText('Arquivo enviado. Processando…')).toBeVisible()
++  await expect(progress).toHaveAttribute('value', '100')
++  await expect(page.getByText('E-book atualizado.')).toBeVisible()
++  await expect(progress).toHaveCount(0)
++  await expect(send).toBeEnabled()
++
++  await page.getByLabel('Capa', { exact: true }).setInputFiles({
++    name: 'capa.png', mimeType: 'image/png', buffer: Buffer.from('capa inválida'),
++  })
++  await page.getByRole('button', { name: 'Enviar capa' }).click()
++  await expect(page.getByRole('alert').filter({ hasText: 'A capa é inválida.' })).toBeVisible()
++  await expect(page.getByRole('progressbar')).toHaveCount(0)
++  await expect(page.getByRole('button', { name: 'Enviar capa' })).toBeEnabled()
++})
++
+ async function signIn(page: Page) {
+   await page.goto('/entrar')
+   await page.getByLabel('E-mail', { exact: true }).fill(user.email)
+--- /dev/null
++++ b/apps/web/src/components/catalog-results.tsx
+@@ -0,0 +1,148 @@
++'use client'
++
++import Link from 'next/link'
++import { usePathname, useSearchParams } from 'next/navigation'
++import { useEffect, useState, type FormEvent } from 'react'
++import { ArrowLeft } from 'lucide-react'
++import { listAll } from '@/lib/api-client'
++import { mapBook, type RemoteBook } from '@/lib/api-data'
++import type { Book } from '@/lib/books'
++import { parsePriceRange, searchBooks } from '@/lib/search'
++import { BookCard } from './book-card'
++import { useStore } from './store-provider'
++import { Button } from './ui/button'
++import { Input } from './ui/input'
++
++function PriceRangeFilter({ min, max, rangeError }: { min: string; max: string; rangeError: string }) {
++  const pathname = usePathname()
++  const search = useSearchParams()
++  const [error, setError] = useState('')
++  const message = error || rangeError
++
++  function changeRange(filters: string) {
++    const next = new URLSearchParams(search.toString())
++    next.delete('minPrice')
++    next.delete('maxPrice')
++    for (const [name, value] of new URLSearchParams(filters)) next.set(name, value)
++    const query = next.toString()
++    const href = query ? pathname + '?' + query : pathname
++    if (href !== window.location.pathname + window.location.search)
++      window.history.pushState(null, '', href)
++  }
++
++  function submit(event: FormEvent<HTMLFormElement>) {
++    event.preventDefault()
++    const form = new FormData(event.currentTarget)
++    const range = parsePriceRange(String(form.get('minPrice') ?? ''), String(form.get('maxPrice') ?? ''))
++    setError(range.error)
++    if (!range.error) changeRange(range.filters)
++  }
++
++  return (
++    <form className="my-6 border-y border-border py-4" onSubmit={submit}>
++      <fieldset>
++        <legend className="mb-2 text-sm font-medium">Faixa de preço</legend>
++        <div className="flex flex-wrap items-end gap-x-3 gap-y-3">
++          <label className="grid min-w-28 max-w-36 flex-1 gap-1 text-sm text-muted-foreground">
++            Mínimo (R$)
++            <Input name="minPrice" inputMode="decimal" defaultValue={min.replace('.', ',')} placeholder="0,00"
++              maxLength={9} aria-invalid={!!message} aria-describedby={message ? 'price-range-error' : undefined} />
++          </label>
++          <label className="grid min-w-28 max-w-36 flex-1 gap-1 text-sm text-muted-foreground">
++            Máximo (R$)
++            <Input name="maxPrice" inputMode="decimal" defaultValue={max.replace('.', ',')} placeholder="Sem limite"
++              maxLength={9} aria-invalid={!!message} aria-describedby={message ? 'price-range-error' : undefined} />
++          </label>
++          <div className="flex flex-wrap gap-2">
++            <Button variant="outline" type="submit">Aplicar filtro</Button>
++            {(search.has('minPrice') || search.has('maxPrice')) && (
++              <Button variant="ghost" type="button" onClick={() => { setError(''); changeRange('') }}>
++                Limpar filtro
++              </Button>
++            )}
++          </div>
++        </div>
++      </fieldset>
++      {message && <p id="price-range-error" role="alert" className="mt-2 text-sm text-destructive">{message}</p>}
++    </form>
++  )
++}
++
++function Results({ query, books, filters }: { query: string; books: Book[]; filters: string }) {
++  const { cacheCatalogBooks } = useStore()
++  const [filtered, setFiltered] = useState<Book[] | null>(null)
++  const [error, setError] = useState('')
++  const [retry, setRetry] = useState(0)
++  useEffect(() => {
++    if (!filters) return
++    const controller = new AbortController()
++    listAll<RemoteBook>('/catalog/books?' + filters, controller.signal)
++      .then((list) => {
++        if (controller.signal.aborted) return
++        const found = list.map(mapBook)
++        cacheCatalogBooks(found)
++        setFiltered(found)
++      })
++      .catch((cause: unknown) => {
++        if (!controller.signal.aborted)
++          setError(cause instanceof Error ? cause.message : 'Não foi possível carregar os livros.')
++      })
++    return () => controller.abort()
++  }, [filters, retry, cacheCatalogBooks])
++
++  if (error)
++    return (
++      <div className="grid justify-items-start gap-3">
++        <p role="alert">{error}</p>
++        <Button type="button" variant="outline" onClick={() => { setError(''); setRetry((n) => n + 1) }}>
++          Tentar novamente
++        </Button>
++      </div>
++    )
++  if (filters && !filtered) return <p role="status">Carregando livros…</p>
++
++  const results = searchBooks(query, filtered ?? books)
++  return (
++    <>
++      {(query || filters) && (
++        <p className="mb-4 text-sm text-muted-foreground" role="status">
++          {results.length} {results.length === 1 ? 'resultado' : 'resultados'}{query && ` para “${query}”`}
++        </p>
++      )}
++      {results.length ? (
++        <div className="books-grid search-grid">
++          {results.map((book) => <BookCard key={book.id} book={book} />)}
++        </div>
++      ) : (
++        <div className="empty-state">
++          <h2>{query || filters ? 'Nenhum livro encontrado' : 'Ainda não há livros publicados no catálogo.'}</h2>
++          {filters ? <p>Ajuste a faixa de preço ou limpe o filtro.</p> :
++            query && <p>Experimente buscar pelo nome do autor ou por uma categoria.</p>}
++        </div>
++      )}
++    </>
++  )
++}
++
++export function CatalogResults({ query, books }: { query: string; books: Book[] }) {
++  const search = useSearchParams()
++  const min = search.get('minPrice') ?? ''
++  const max = search.get('maxPrice') ?? ''
++  const range = parsePriceRange(min, max)
++
++  return (
++    <>
++      <div className="catalog-intro">
++        <h1>{query ? 'Resultados da pesquisa' : 'Catálogo completo'}</h1>
++      </div>
++      <Button asChild variant="ghost">
++        <Link href="/">
++          <ArrowLeft size={17} aria-hidden="true" />
++          Voltar ao catálogo
++        </Link>
++      </Button>
++      <PriceRangeFilter key={JSON.stringify([min, max])} min={min} max={max} rangeError={range.error} />
++      <Results key={range.filters} query={query} books={books} filters={range.filters} />
++    </>
++  )
++}
