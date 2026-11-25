@@ -1269,3 +1269,63 @@
     min-height: 44px;
   }
 }
+
+.pdf-page {
+  position: relative;
+  width: max-content;
+  margin-inline: auto;
+}
+.pdf-highlight-layer,
+.pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.pdf-highlight-layer {
+  pointer-events: none;
+}
+.pdf-highlight-layer > span {
+  position: absolute;
+  border-radius: 2px;
+  opacity: 0.4;
+}
+.pdf-text-layer {
+  /* PDF.js supplies the font metrics and positions for each transparent run. */
+  --scale-round-x: 1px;
+  --scale-round-y: 1px;
+  text-align: initial;
+  line-height: 1;
+  letter-spacing: normal;
+  word-spacing: normal;
+  text-size-adjust: none;
+  transform-origin: 0 0;
+}
+.pdf-text-layer :is(span, br) {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  cursor: text;
+  transform-origin: 0 0;
+  user-select: text;
+}
+.pdf-text-layer .markedContent {
+  display: contents;
+}
+.pdf-text-layer span:not(.markedContent) {
+  --scale-x: 1;
+  --rotate: 0deg;
+  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0px));
+  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1 / var(--min-font-size)));
+}
+.pdf-text-layer[data-main-rotation='90'] {
+  transform: rotate(90deg) translateY(-100%);
+}
+.pdf-text-layer[data-main-rotation='180'] {
+  transform: rotate(180deg) translate(-100%, -100%);
+}
+.pdf-text-layer[data-main-rotation='270'] {
+  transform: rotate(270deg) translateX(-100%);
+}
+.pdf-text-layer ::selection {
+  background: rgb(100 136 203 / 0.4);
+}

@@ -10,6 +10,17 @@ let variedCatalog = false
 let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
 let progressWrites = 0
 let readerEpub: Buffer | undefined
+let readerFormat: 'epub' | 'pdf' = 'epub'
+let failReaderFileOnce = false
+let storedAnnotations: {
+  id: number
+  type: 'bookmark' | 'highlight'
+  startPosition: string
+  endPosition: string | null
+  highlightedText: string | null
+  color: string
+  note: string | null
+}[] = []
 let owned = false
 let expireLibrary = false
 let privateLibrary = false
@@ -175,16 +186,21 @@ test.beforeAll(async () => {
       return send(200, {
         data: {
           url: '/api/v1/library/41/file?userId=9&signature=test-signature',
-          format: 'epub',
+          format: readerFormat,
           progress: savedProgress,
         },
       })
     if (path === '/api/v1/library/41/file') {
+      if (failReaderFileOnce) {
+        failReaderFileOnce = false
+        return send(503, { message: 'Arquivo temporariamente indisponível.' })
+      }
       const query = new URL(req.url!, 'http://api').searchParams
       if (query.get('userId') !== '9' || query.get('signature') !== 'test-signature')
         return send(403, { message: 'Assinatura inválida' })
-      res.writeHead(200, { 'Content-Type': 'application/epub+zip' })
-      res.end(readerEpub ?? (await readFile(filePath.join(__dirname, 'fixtures/amostra.epub'))))
+      res.writeHead(200, { 'Content-Type': readerFormat === 'pdf' ? 'application/pdf' : 'application/epub+zip' })
+      const fixture = await readFile(filePath.join(__dirname, `fixtures/amostra.${readerFormat}`))
+      res.end(readerFormat === 'epub' ? readerEpub ?? fixture : fixture)
       return
     }
     if (path === '/api/v1/library/41/progress' && req.method === 'PUT') {
@@ -197,7 +213,18 @@ test.beforeAll(async () => {
       }
       return send(200, { data: savedProgress })
     }
-    if (path === '/api/v1/library/41/annotations') return list([])
+    if (path === '/api/v1/library/41/annotations') {
+      if (req.method === 'POST') {
+        const item = { ...JSON.parse(text), id: 81 }
+        storedAnnotations.push(item)
+        return send(201, { data: item })
+      }
+      return list(storedAnnotations)
+    }
+    if (path === '/api/v1/library/41/annotations/81' && req.method === 'DELETE') {
+      storedAnnotations = storedAnnotations.filter(({ id }) => id !== 81)
+      return send(204, null)
+    }
     if (path.match(/^\/api\/v1\/library\/\d+\/(progress|review)$/)) return send(200, { data: null })
     return send(404, { message: 'Não encontrado' })
   })
@@ -211,6 +238,9 @@ test.beforeEach(() => {
   savedProgress = null
   progressWrites = 0
   readerEpub = undefined
+  readerFormat = 'epub'
+  failReaderFileOnce = false
+  storedAnnotations = []
   expireLibrary = false
   privateLibrary = false
   order = null
@@ -368,6 +398,66 @@ async function signIn(page: Page) {
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
   await expect(page).toHaveURL(/biblioteca/)
 }
+
+for (const format of ['epub', 'pdf'] as const) {
+  test(`destaque sem nota reaparece no texto ao reabrir ${format.toUpperCase()}`, async ({ page }) => {
+    readerFormat = format
+    owned = true
+    await signIn(page)
+    await page.goto('/ler/41')
+
+    const text = format === 'epub'
+      ? page.frameLocator('.local-render-area iframe').getByRole('heading', { name: 'O jardim de teste' })
+      : page.locator('.pdf-text-layer span').getByText('Amostra local Orelha', { exact: true })
+    const selected = await text.evaluate((node) => {
+      const doc = node.ownerDocument
+      const selection = doc.getSelection()!
+      const range = doc.createRange()
+      range.setStart(node.firstChild!, 0)
+      range.setEnd(node.firstChild!, 7)
+      selection.removeAllRanges()
+      selection.addRange(range)
+      return range.toString().trim()
+    })
+
+    await page.getByRole('button', { name: 'Abrir notas e marcadores' }).click()
+    await page.getByRole('button', { name: 'Salvar destaque', exact: true }).click()
+    await expect.poll(() => storedAnnotations[0]?.highlightedText).toBe(selected)
+    const saved = storedAnnotations[0]
+    expect(saved).toMatchObject({ type: 'highlight', note: null })
+    const legacy = { ...saved, id: 82, note: 'Nota antiga' }
+    if (format === 'pdf') {
+      expect(saved.startPosition).toBe('page:1:text:0')
+      expect(saved.endPosition).toBe('page:1:text:7')
+      legacy.startPosition = legacy.endPosition = 'page:1'
+    } else {
+      const [base, begin, end] = saved.startPosition.slice(8, -1).split(',')
+      legacy.startPosition = `epubcfi(${base}${begin})`
+      legacy.endPosition = `epubcfi(${base}${end})`
+    }
+
+    const marks = page.locator(format === 'epub' ? '.orelha-epub-highlight rect' : '.pdf-highlight-layer span')
+    await expect(marks.first()).toBeVisible()
+    failReaderFileOnce = format === 'pdf'
+    await page.reload()
+    if (format === 'pdf') {
+      await page.getByRole('button', { name: 'Abrir notas e marcadores' }).click()
+      await expect(page.getByRole('button', { name: 'Adicionar nota' })).toBeVisible()
+      await page.getByRole('button', { name: 'Tentar abrir novamente' }).click()
+    }
+    await expect(marks.first()).toBeVisible()
+    if (format === 'epub')
+      await page.getByRole('button', { name: 'Abrir notas e marcadores' }).click()
+    await expect(page.getByRole('button', { name: 'Adicionar nota' })).toBeVisible()
+    await page.getByRole('button', { name: 'Remover destaque' }).click()
+    await expect(marks).toHaveCount(0)
+
+    storedAnnotations.push(legacy)
+    await page.reload()
+    await expect(marks.first()).toBeVisible()
+  })
+}
+
 test('compra usa preço e parcelas da API e libera licença retornada', async ({ page }) => {
   await signIn(page)
   await page.goto('/livros/41')
@@ -426,7 +516,7 @@ test('leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar',
   )
 })
 
-async function openPagedReader(page: Page) {
+async function openPagedReader(page: Page, publisherSpacing = false) {
   const archive = await JSZip.loadAsync(
     await readFile(filePath.join(__dirname, 'fixtures/amostra.epub')),
   )
@@ -435,7 +525,8 @@ async function openPagedReader(page: Page) {
     { length: 100 },
     (_, index) => `<p>Parágrafo ${index + 1}. ${'Clara leu uma página do seu caderno na varanda. '.repeat(8)}</p>`,
   ).join('')
-  archive.file('OEBPS/chapter.xhtml', chapter.replace('</body>', paragraphs + '</body>'))
+  const styled = publisherSpacing ? chapter.replace('</head>', '<style>p{line-height:1.1}</style></head>') : chapter
+  archive.file('OEBPS/chapter.xhtml', styled.replace('</body>', paragraphs + '</body>'))
   readerEpub = await archive.generateAsync({ type: 'nodebuffer' })
   owned = true
   await signIn(page)
@@ -462,6 +553,55 @@ test('setas do teclado voltam a virar páginas depois de usar o controle com o m
 
   await progress.press('ArrowRight')
   await expect(progress).toBeFocused()
+})
+
+test('EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento', async ({ page }) => {
+  await openPagedReader(page, true)
+  const next = page.getByRole('button', { name: 'Próxima página', exact: true })
+  await next.click()
+  await expect.poll(() => progressWrites).toBeGreaterThan(0)
+  const anchor = savedProgress!.position
+  const writes = progressWrites
+
+  const layout = () => page.locator('.local-render-area').evaluate((area) => {
+    const stage = area.querySelector('.epub-container')
+    const frame = stage?.querySelector('iframe')
+    const doc = frame?.contentDocument
+    const paragraphElement = doc?.querySelector('p')
+    if (!stage || !frame?.contentWindow || !doc?.body || !paragraphElement)
+      return { font: '', spacing: 0, columnMismatch: Infinity, offset: Infinity, advanced: false }
+    const body = frame.contentWindow.getComputedStyle(doc.body)
+    const paragraph = frame.contentWindow.getComputedStyle(paragraphElement)
+    const spread = 2 * (parseFloat(body.columnWidth) + parseFloat(body.columnGap))
+    const left = Math.abs(stage.scrollLeft)
+    return {
+      font: body.fontSize,
+      spacing: Number((parseFloat(paragraph.lineHeight) / parseFloat(paragraph.fontSize)).toFixed(2)),
+      columnMismatch: Math.abs(area.clientWidth - spread),
+      offset: Math.min(left % spread, spread - left % spread),
+      advanced: left > 0,
+    }
+  })
+  await page.getByRole('button', { name: 'Alterar aparência' }).click()
+  const fontSize = page.getByRole('slider', { name: 'Tamanho do texto', exact: true })
+  await fontSize.press('End')
+  await expect.poll(async () => (await layout()).font).toBe('26px')
+  await expect.poll(async () => (await layout()).columnMismatch, { timeout: 4500 }).toBeLessThan(2)
+  await expect.poll(async () => (await layout()).offset).toBeLessThan(2)
+
+  const spacing = page.getByLabel(/Espaçamento/)
+  await spacing.selectOption('2')
+  await expect.poll(async () => (await layout()).spacing).toBe(2)
+  await spacing.selectOption('1.5')
+  await fontSize.press('Home')
+  await expect.poll(layout).toMatchObject({ font: '16px', spacing: 1.5 })
+  await page.keyboard.press('Escape')
+  await expect.poll(async () => (await layout()).columnMismatch).toBeLessThan(2)
+  await expect.poll(async () => (await layout()).offset).toBeLessThan(2)
+  expect(savedProgress!.position).toBe(anchor)
+  expect(progressWrites).toBe(writes)
+  await next.click()
+  await expect.poll(() => progressWrites).toBeGreaterThan(writes)
 })
 
 test('tela cheia mantém a paginação e o trecho atual ao entrar e sair', async ({ page }) => {

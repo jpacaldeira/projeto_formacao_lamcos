@@ -1,0 +1,1201 @@
+diff --git a/apps/web/src/app/restored-reading.css b/apps/web/src/app/restored-reading.css
+index ace8467..86e429e 100644
+--- a/apps/web/src/app/restored-reading.css
++++ b/apps/web/src/app/restored-reading.css
+@@ -1269,3 +1269,63 @@
+     min-height: 44px;
+   }
+ }
++
++.pdf-page {
++  position: relative;
++  width: max-content;
++  margin-inline: auto;
++}
++.pdf-highlight-layer,
++.pdf-text-layer {
++  position: absolute;
++  inset: 0;
++  overflow: hidden;
++}
++.pdf-highlight-layer {
++  pointer-events: none;
++}
++.pdf-highlight-layer > span {
++  position: absolute;
++  border-radius: 2px;
++  opacity: 0.4;
++}
++.pdf-text-layer {
++  /* PDF.js supplies the font metrics and positions for each transparent run. */
++  --scale-round-x: 1px;
++  --scale-round-y: 1px;
++  text-align: initial;
++  line-height: 1;
++  letter-spacing: normal;
++  word-spacing: normal;
++  text-size-adjust: none;
++  transform-origin: 0 0;
++}
++.pdf-text-layer :is(span, br) {
++  position: absolute;
++  color: transparent;
++  white-space: pre;
++  cursor: text;
++  transform-origin: 0 0;
++  user-select: text;
++}
++.pdf-text-layer .markedContent {
++  display: contents;
++}
++.pdf-text-layer span:not(.markedContent) {
++  --scale-x: 1;
++  --rotate: 0deg;
++  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0px));
++  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1 / var(--min-font-size)));
++}
++.pdf-text-layer[data-main-rotation='90'] {
++  transform: rotate(90deg) translateY(-100%);
++}
++.pdf-text-layer[data-main-rotation='180'] {
++  transform: rotate(180deg) translate(-100%, -100%);
++}
++.pdf-text-layer[data-main-rotation='270'] {
++  transform: rotate(270deg) translateX(-100%);
++}
++.pdf-text-layer ::selection {
++  background: rgb(100 136 203 / 0.4);
++}
+diff --git a/apps/web/src/components/local-document.tsx b/apps/web/src/components/local-document.tsx
+index 2ad9369..c0e333e 100644
+--- a/apps/web/src/components/local-document.tsx
++++ b/apps/web/src/components/local-document.tsx
+@@ -1,6 +1,10 @@
+ 'use client'
+-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
++import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
+ import type { ReaderPreferences } from '@/lib/demo-state'
++import {
++  epubHighlightRange, pdfExcerpt, pdfHighlightRange, pdfPosition,
++  type DocumentExcerpt, type DocumentHighlight,
++} from '@/lib/document-highlights'
+ import { Button } from './ui/button'
+ import { ChevronLeft, ChevronRight, FileUp } from 'lucide-react'
+ 
+@@ -19,11 +23,7 @@ export type DocumentPosition = {
+   atStart: boolean
+   atEnd: boolean
+   restored?: boolean
+-}
+-export type DocumentExcerpt = {
+-  startPosition: string
+-  endPosition: string
+-  highlightedText: string
++  repaginated?: boolean
+ }
+ export type DocumentControls = {
+   prev(): Promise<void>
+@@ -37,16 +37,42 @@ type Props = {
+   preferences: ReaderPreferences
+   remote?: RemoteDocument
+   controlsRef?: Ref<DocumentControls>
++  highlights?: readonly DocumentHighlight[]
+   onPosition?(position: DocumentPosition): void
+   onContents?(contents: DocumentEntry[]): void
+   onError?(message: string): void
+ }
+ type EpubLocation = import('epubjs/types/rendition').Location
++type PdfMark = { key: string; left: number; top: number; width: number; height: number; color: string }
++const noHighlights: readonly DocumentHighlight[] = []
++
++type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing' | 'columns'> & {
++  width: number
++  height: number
++}
++
++function epubColors(view: import('epubjs').Rendition, theme: ReaderPreferences['theme']) {
++  const [background, foreground] = {
++    paper: ['#f2e8d1', '#24334b'],
++    blue: ['#1b1b28', '#ede6d5'],
++    white: ['#ffffff', '#202020'],
++    black: ['#111111', '#e8e8e8'],
++  }[theme]
++  view.themes.override('background-color', background, true)
++  view.themes.override('color', foreground, true)
++}
++
++function epubTypography(view: import('epubjs').Rendition, layout: EpubLayout) {
++  view.themes.override('--orelha-font-size', layout.size + 'px')
++  view.themes.override('--orelha-font-family', layout.font === 'serif' ? 'Georgia, serif' : 'Arial, sans-serif')
++  view.themes.override('--orelha-line-height', String(layout.spacing))
++}
+ 
+ export function LocalDocument({
+   preferences,
+   remote,
+   controlsRef,
++  highlights = noHighlights,
+   onPosition,
+   onContents,
+   onError,
+@@ -68,42 +94,71 @@ export function LocalDocument({
+   const [total, setTotal] = useState(1)
+   const [label, setLabel] = useState('')
+   const [epubReady, setEpubReady] = useState(false)
+-  const [width, setWidth] = useState(0)
++  const [{ width, height }, setViewport] = useState({ width: 0, height: 0 })
++  const epubQueue = useRef(Promise.resolve())
++  const appliedLayout = useRef<EpubLayout | null>(null)
++  const pendingLayout = useRef<{ displayed: boolean } | null>(null)
++  const epubNeedsDisplay = useRef(false)
++  const epubPosition = useRef<{ anchor: string; firstVisible: string; percentage: number } | null>(null)
++  const latestPreferences = useRef(preferences)
++  latestPreferences.current = preferences
+   const area = useRef<HTMLDivElement>(null)
+   const canvas = useRef<HTMLCanvasElement>(null)
++  const pdfText = useRef<HTMLDivElement>(null)
++  const [renderedText, setRenderedText] = useState<{ page: number } | null>(null)
++  const [pdfMarks, setPdfMarks] = useState<PdfMark[]>([])
++  const selectedPdf = useRef<DocumentExcerpt | null>(null)
++  const epubHighlights = useRef(new Map<string, string>())
+   const epub = useRef<import('epubjs').Book | null>(null)
+   const rendition = useRef<import('epubjs').Rendition | null>(null)
+   const pdf = useRef<import('pdfjs-dist').PDFDocumentProxy | null>(null)
+   const currentPage = useRef(1)
+   const initialPdf = useRef(true)
++  const displayedPdfPage = useRef<number | null>(null)
+   const selectedCfi = useRef<string | null>(null)
+   const callbacks = useRef({ onPosition, onContents, onError })
+   callbacks.current = { onPosition, onContents, onError }
+   currentPage.current = page
+ 
++  const queueEpub = useCallback((action: (view: import('epubjs').Rendition) => Promise<void>) => {
++    const view = rendition.current
++    const job = epubQueue.current.then(async () => {
++      if (!view || view !== rendition.current) return
++      await action(view)
++      // epub.js reports the location on the next animation frame after navigation.
++      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
++    })
++    epubQueue.current = job.catch(() => {})
++    return job
++  }, [])
++
+   async function navigate(position: string) {
+     selectedCfi.current = null
++    selectedPdf.current = null
+     if (pdf.current) {
+-      const match = /^page:(\d+)$/.exec(position)
+-      if (!match) throw new Error('Este marcador não pertence a uma página PDF.')
+-      setPage(Math.max(1, Math.min(pdf.current.numPages, Number(match[1]))))
+-    } else if (rendition.current) await rendition.current.display(position)
++      const target = pdfPosition(position)
++      if (!target) throw new Error('Este marcador não pertence a uma página PDF.')
++      setPage(Math.min(pdf.current.numPages, target.page))
++    } else await queueEpub((view) => view.display(position))
+   }
+   useImperativeHandle(
+     controlsRef,
+     () => ({
+       async prev() {
+         selectedCfi.current = null
++        selectedPdf.current = null
+         if (pdf.current) setPage((p) => Math.max(1, p - 1))
+-        else await rendition.current?.prev()
++        else await queueEpub((view) => view.prev())
+       },
+       async next() {
+         selectedCfi.current = null
++        selectedPdf.current = null
+         if (pdf.current) setPage((p) => Math.min(pdf.current!.numPages, p + 1))
+-        else await rendition.current?.next()
++        else await queueEpub((view) => view.next())
+       },
+       goTo: navigate,
+       async goToPercentage(percentage) {
++        selectedPdf.current = null
+         if (pdf.current) setPage(1 + Math.round(((pdf.current.numPages - 1) * percentage) / 100))
+         else if (epub.current && rendition.current) {
+           const target = epub.current.locations.cfiFromPercentage(percentage / 100)
+@@ -156,7 +211,14 @@ export function LocalDocument({
+       async excerpt() {
+         if (pdf.current) {
+           const n = currentPage.current
+-          const content = await (await pdf.current.getPage(n)).getTextContent()
++          if (selectedPdf.current && pdfPosition(selectedPdf.current.startPosition)?.page === n)
++            return selectedPdf.current
++          if (displayedPdfPage.current !== n)
++            throw new Error('Aguarde a página terminar de carregar.')
++          const opened = pdf.current
++          const content = await (await opened.getPage(n)).getTextContent()
++          if (opened !== pdf.current || currentPage.current !== n)
++            throw new Error('A página mudou. Selecione o trecho novamente.')
+           const text = content.items
+             .map((item) => ('str' in item ? item.str : ''))
+             .join(' ')
+@@ -200,9 +262,13 @@ export function LocalDocument({
+ 
+   useEffect(() => {
+     if (!area.current) return
+-    const observer = new ResizeObserver((entries) =>
+-      setWidth(Math.round(entries[0]?.contentRect.width ?? 0)),
+-    )
++    const observer = new ResizeObserver(([entry]) => {
++      const width = Math.round(entry.contentRect.width)
++      const height = Math.round(entry.contentRect.height)
++      setViewport((previous) =>
++        previous.width === width && previous.height === height ? previous : { width, height },
++      )
++    })
+     observer.observe(area.current)
+     return () => observer.disconnect()
+   }, [doc])
+@@ -218,8 +284,17 @@ export function LocalDocument({
+     setPage(1)
+     setTotal(1)
+     setEpubReady(false)
++    epubQueue.current = Promise.resolve()
++    pendingLayout.current = null
++    epubNeedsDisplay.current = false
++    epubPosition.current = null
++    appliedLayout.current = null
+     setLabel('')
+     selectedCfi.current = null
++    selectedPdf.current = null
++    epubHighlights.current.clear()
++    setRenderedText(null)
++    displayedPdfPage.current = null
+     initialPdf.current = true
+     callbacks.current.onContents?.([])
+     function failed(message: string) {
+@@ -256,47 +331,101 @@ export function LocalDocument({
+           }
+           collect(navigation.toc)
+           callbacks.current.onContents?.(contents)
+-          const view = localBook.renderTo(area.current!, {
+-            width: '100%',
+-            height: '100%',
+-            spread: preferences.columns === 1 ? 'none' : 'auto',
++          const surface = area.current!
++          const body = surface.closest('.reader-body')
++          const initial = latestPreferences.current
++          const layout = {
++            ...initial,
++            width: surface.clientWidth || body?.clientWidth || window.innerWidth,
++            height: surface.clientHeight || body?.clientHeight || window.innerHeight,
++          }
++          // Numeric dimensions give the observed reading area control over pagination.
++          const view = localBook.renderTo(surface, {
++            width: layout.width,
++            height: layout.height,
++            spread: layout.columns === 1 ? 'none' : 'auto',
+             allowScriptedContent: false,
+           })
+           rendition.current = view
+-          view.on('displayError', () =>
+-            failed('Não foi possível exibir este EPUB. Tente abri-lo novamente.'),
+-          )
+-          const report = (location: EpubLocation, initial = false) => {
++          view.themes.register('default', {
++            'body, p, li, blockquote, dd, dt': {
++              'font-size': 'var(--orelha-font-size) !important',
++              'font-family': 'var(--orelha-font-family) !important',
++              'line-height': 'var(--orelha-line-height) !important',
++            },
++          })
++          epubColors(view, initial.theme)
++          epubTypography(view, layout)
++          appliedLayout.current = layout
++          view.on('displayError', () => {
++            if (!active) return
++            pendingLayout.current = null
++            failed('Não foi possível exibir este EPUB. Tente abri-lo novamente.')
++          })
++          view.on('displayed', () => {
++            if (active && pendingLayout.current) pendingLayout.current.displayed = true
++          })
++          const report = (location: EpubLocation, initial = false, repaginated = false) => {
+             if (!active || !localBook || !location?.start?.cfi || (!restored && !initial)) return
+             const section = location.start.displayed
+             const text = section
+               ? `Seção: página ${section.page} de ${section.total}`
+               : 'Arquivo EPUB'
+             setLabel(text)
+-            const fraction = localBook.locations.percentageFromCfi(location.start.cfi)
++            const last = epubPosition.current
++            const firstVisible = location.start.cfi
++            const resume = initial && remote?.initialPosition?.startsWith('epubcfi(')
++              ? remote.initialPosition
++              : undefined
++            const anchor = resume ?? (repaginated && last ? last.anchor : firstVisible)
++            const fraction = localBook.locations.percentageFromCfi(anchor)
++            const percentage = repaginated && last ? last.percentage :
++              location.atEnd ? 100 : location.atStart ? 0 :
++                Math.round(Math.max(0, Math.min(1, fraction || 0)) * 10000) / 100
++            epubPosition.current = { anchor, firstVisible, percentage }
+             callbacks.current.onPosition?.({
+-              position: location.start.cfi,
+-              percentage: location.atEnd
+-                ? 100
+-                : location.atStart
+-                  ? 0
+-                  : Math.round(Math.max(0, Math.min(1, fraction || 0)) * 10000) / 100,
++              position: anchor,
++              percentage,
+               page: section?.page ?? 1,
+               label: text,
+               atStart: location.atStart,
+               atEnd: location.atEnd,
+               restored: initial,
++              repaginated,
+             })
+           }
+           view.on('relocated', (location: EpubLocation) => {
+-            selectedCfi.current = null
+-            if (!displayComplete) return
++            if (selectedCfi.current && localBook?.spine.get(selectedCfi.current)?.index !== location?.start?.index)
++              selectedCfi.current = null
++            if (!active || !displayComplete || !location?.start?.cfi || !area.current?.clientWidth) return
++            const layout = pendingLayout.current
++            if (layout && !layout.displayed) return
++            if (layout) {
++              pendingLayout.current = null
++            }
+             const initial = !restored
+             restored = true
+-            report(location, initial)
++            const last = epubPosition.current
++            const unchanged = last?.firstVisible === location.start.cfi && last.anchor !== last.firstVisible
++            report(location, initial, !!layout || unchanged)
+           })
+-          view.on('selected', (cfi: string) => {
+-            selectedCfi.current = cfi
++          const selectionDocuments = new WeakSet<Document>()
++          view.hooks.content.register((contents: import('epubjs/types/contents').default) => {
++            const document = contents.document
++            if (!active || !document) return
++            // Themes runs before this hook. Measure the styled document before locating the CFI.
++            contents.emit('expand')
++            if (selectionDocuments.has(document)) return
++            selectionDocuments.add(document)
++            document.addEventListener('selectionchange', () => {
++              if (!active) return
++              const selection = contents.window.getSelection()
++              if (selection && selection.rangeCount && !selection.isCollapsed)
++                selectedCfi.current = contents.cfiFromRange(selection.getRangeAt(0))
++            })
++            document.addEventListener('pointerdown', () => {
++              if (active) selectedCfi.current = null
++            })
+           })
+           view.on('keydown', (event: KeyboardEvent) => {
+             if (
+@@ -307,12 +436,14 @@ export function LocalDocument({
+             )
+               return
+             if (event.key === 'ArrowRight') {
++              selectedCfi.current = null
+               event.preventDefault()
+-              void view.next().catch(() => failed('Não foi possível avançar a leitura.'))
++              void queueEpub((view) => view.next()).catch(() => failed('Não foi possível avançar a leitura.'))
+             }
+             if (event.key === 'ArrowLeft') {
++              selectedCfi.current = null
+               event.preventDefault()
+-              void view.prev().catch(() => failed('Não foi possível voltar a leitura.'))
++              void queueEpub((view) => view.prev()).catch(() => failed('Não foi possível voltar a leitura.'))
+             }
+           })
+           await view.display(remote?.initialPosition)
+@@ -356,6 +487,7 @@ export function LocalDocument({
+     void open()
+     return () => {
+       active = false
++      pendingLayout.current = null
+       rendition.current = null
+       epub.current = null
+       pdf.current = null
+@@ -367,33 +499,147 @@ export function LocalDocument({
+   }, [doc])
+ 
+   useEffect(() => {
+-    if (!epubReady || !rendition.current) return
+-    const themes = rendition.current.themes
+-    const colors = {
+-      paper: ['#f2e8d1', '#24334b'],
+-      blue: ['#1b1b28', '#ede6d5'],
+-      white: ['#ffffff', '#202020'],
+-      black: ['#111111', '#e8e8e8'],
+-    }[preferences.theme]
+-    themes.register('orelha', {
+-      body: {
+-        background: colors[0] + ' !important',
+-        color: colors[1] + ' !important',
+-        'font-family': preferences.font === 'serif' ? 'Georgia, serif' : 'Arial, sans-serif',
+-        'line-height': String(preferences.spacing),
+-      },
+-    })
+-    themes.select('orelha')
+-    themes.fontSize(preferences.size + 'px')
+-  }, [preferences, epubReady])
++    if (epubReady && rendition.current) epubColors(rendition.current, preferences.theme)
++  }, [epubReady, preferences.theme])
++
++  const { size, font, spacing, columns } = preferences
++  useEffect(() => {
++    if (!epubReady || !width || !height) return
++    let obsolete = false
++
++    // The same queue handles page navigation, so a resize cannot overwrite a new reading position.
++    const timeout = window.setTimeout(() => {
++      void queueEpub(async (view) => {
++        // Let epub.js finish any navigation from internal book links before replacing its views.
++        await view.q.enqueue(() => {})
++        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
++        const previous = appliedLayout.current
++        if (obsolete || view !== rendition.current || !previous || !area.current?.clientWidth) return
++        if (!epubPosition.current) {
++          await view.reportLocation()
++          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
++        }
++        const target = epubPosition.current?.anchor
++        if (!target || obsolete || view !== rendition.current) return
++        const dimensionsChanged = width !== previous.width || height !== previous.height
++        const typographyChanged =
++          size !== previous.size || font !== previous.font || spacing !== previous.spacing
++        if (!dimensionsChanged && !typographyChanged && columns === previous.columns && !epubNeedsDisplay.current)
++          return
++
++        const phase = { displayed: false }
++        pendingLayout.current = phase
++        epubNeedsDisplay.current = false
++        const layout = { width, height, size, font, spacing, columns }
++        appliedLayout.current = layout
++        try {
++          view.clear()
++          if (typographyChanged) epubTypography(view, layout)
++          if (columns !== previous.columns) view.spread(columns === 1 ? 'none' : 'auto')
++          if (dimensionsChanged) {
++            // The epub.js runtime accepts a CFI here. Its bundled types only list the dimensions.
++            const resize = view.resize as (width: number, height: number, anchor: string) => void
++            resize.call(view, width, height, target)
++          } else {
++            await view.display(target)
++          }
++          await view.reportLocation()
++          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
++        } finally {
++          if (pendingLayout.current === phase) {
++            pendingLayout.current = null
++            // A panel can hide the reading area before epub.js reports a visible page.
++            epubNeedsDisplay.current = !area.current?.clientWidth
++          }
++        }
++      }).catch(() => {
++        if (!obsolete)
++          callbacks.current.onError?.('Não foi possível repaginar este EPUB. Tente abrir novamente.')
++      })
++    }, 120)
++    return () => {
++      obsolete = true
++      window.clearTimeout(timeout)
++    }
++  }, [epubReady, width, height, size, font, spacing, columns, queueEpub])
++  useEffect(() => {
++    const book = epub.current
++    const view = rendition.current
++    if (!epubReady || !book || !view) return
++    let active = true
++    async function restoreHighlights() {
++      const next = new Map<string, string>()
++      for (const item of highlights) {
++        if (!item.endPosition) continue
++        try {
++          const range = await epubHighlightRange(book!, item.startPosition, item.endPosition)
++          if (range && !next.has(range)) next.set(range, item.color)
++        } catch {
++          // A range pointing at an older edition may no longer exist.
++        }
++        if (!active || view !== rendition.current) return
++      }
++      const applied = epubHighlights.current
++      for (const [range, color] of applied) {
++        if (next.get(range) !== color) view!.annotations.remove(range, 'highlight')
++      }
++      for (const [range, color] of next) {
++        if (applied.get(range) !== color)
++          view!.annotations.highlight(range, undefined, undefined, 'orelha-epub-highlight', {
++            fill: color,
++            'fill-opacity': '0.4',
++            'pointer-events': 'none',
++          })
++      }
++      epubHighlights.current = next
++    }
++    void restoreHighlights()
++    return () => { active = false }
++  }, [epubReady, highlights])
++
++  useEffect(() => {
++    const layer = pdfText.current
++    if (!layer || !renderedText) {
++      setPdfMarks([])
++      return
++    }
++    const origin = layer.parentElement!.getBoundingClientRect()
++    const marks: PdfMark[] = []
++    for (const item of highlights) {
++      const range = pdfHighlightRange(layer, renderedText.page, item)
++      if (!range) continue
++      const seen = new Set<string>()
++      for (const rect of range.getClientRects()) {
++        if (!rect.width || !rect.height) continue
++        const left = rect.left - origin.left
++        const top = rect.top - origin.top
++        const key = `${left}:${top}:${rect.width}:${rect.height}`
++        if (seen.has(key)) continue
++        seen.add(key)
++        marks.push({ key: `${item.id}:${key}`, left, top, width: rect.width, height: rect.height, color: item.color })
++      }
++    }
++    setPdfMarks(marks)
++  }, [highlights, renderedText])
++
+   useEffect(() => {
+-    if (epubReady && rendition.current)
+-      rendition.current.spread(preferences.columns === 1 ? 'none' : 'auto')
+-  }, [preferences.columns, epubReady])
++    if (!renderedText || !pdfText.current) return
++    const layer = pdfText.current
++    function saveSelection() {
++      const excerpt = pdfExcerpt(layer, renderedText!.page, document.getSelection())
++      if (excerpt) selectedPdf.current = excerpt
++    }
++    document.addEventListener('selectionchange', saveSelection)
++    return () => document.removeEventListener('selectionchange', saveSelection)
++  }, [renderedText])
++
+   useEffect(() => {
+     if (!doc || doc.kind !== 'pdf' || !pdf.current || loading) return
+     let active = true
+     let render: import('pdfjs-dist').RenderTask | undefined
++    let textLayer: import('pdfjs-dist').TextLayer | undefined
++    setRenderedText(null)
++    pdfText.current?.replaceChildren()
+     async function draw() {
+       try {
+         const p = await pdf.current!.getPage(page)
+@@ -413,6 +659,24 @@ export function LocalDocument({
+         })
+         await render.promise
+         if (!active) return
++        const layer = pdfText.current
++        if (layer) {
++          try {
++            const content = await p.getTextContent()
++            if (!active) return
++            const { TextLayer } = await import('pdfjs-dist')
++            if (!active) return
++            layer.style.setProperty('--total-scale-factor', String(viewport.scale * viewport.userUnit))
++            textLayer = new TextLayer({ textContentSource: content, container: layer, viewport })
++            await textLayer.render()
++            if (!active) return
++            setRenderedText({ page })
++          } catch {
++            if (!active) return
++            layer.replaceChildren()
++          }
++        }
++        displayedPdfPage.current = page
+         const text = `Página ${page} de ${total}`
+         setLabel(text)
+         callbacks.current.onPosition?.({
+@@ -437,6 +701,7 @@ export function LocalDocument({
+     return () => {
+       active = false
+       render?.cancel()
++      textLayer?.cancel()
+     }
+   }, [doc, page, total, loading, width])
+ 
+@@ -497,7 +762,23 @@ export function LocalDocument({
+           )}
+           <div className={'local-render-area ' + (doc.kind === 'pdf' ? 'is-pdf' : '')} ref={area}>
+             {doc.kind === 'pdf' && (
+-              <canvas ref={canvas} aria-label={'Página ' + page + ' do PDF'} />
++              <div className="pdf-page">
++                <canvas ref={canvas} aria-label={'Página ' + page + ' do PDF'} />
++                {remote && (
++                  <>
++                    <div className="pdf-highlight-layer" aria-hidden="true">
++                      {pdfMarks.map(({ key, color, ...rect }) => (
++                        <span key={key} style={{ ...rect, backgroundColor: color }} />
++                      ))}
++                    </div>
++                    <div
++                      className="pdf-text-layer"
++                      ref={pdfText}
++                      onPointerDown={() => { selectedPdf.current = null }}
++                    />
++                  </>
++                )}
++              </div>
+             )}
+           </div>
+           {!remote && (
+@@ -509,8 +790,7 @@ export function LocalDocument({
+                 disabled={loading || !!error || (doc.kind === 'pdf' && page === 1)}
+                 onClick={() =>
+                   doc.kind === 'epub'
+-                    ? void rendition.current
+-                        ?.prev()
++                    ? void queueEpub((view) => view.prev())
+                         .catch(() => setError('Não foi possível voltar a leitura.'))
+                     : setPage((p) => Math.max(1, p - 1))
+                 }
+@@ -525,8 +805,7 @@ export function LocalDocument({
+                 disabled={loading || !!error || (doc.kind === 'pdf' && page === total)}
+                 onClick={() =>
+                   doc.kind === 'epub'
+-                    ? void rendition.current
+-                        ?.next()
++                    ? void queueEpub((view) => view.next())
+                         .catch(() => setError('Não foi possível avançar a leitura.'))
+                     : setPage((p) => Math.min(total, p + 1))
+                 }
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 5552518..2452150 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -1,6 +1,6 @@
+ 'use client'
+ import Link from 'next/link'
+-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
++import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+ import {
+   ArrowLeft,
+   List,
+@@ -16,6 +16,7 @@ import {
+   Trash2,
+ } from 'lucide-react'
+ import type { Book } from '@/lib/books'
++import { pdfPosition } from '@/lib/document-highlights'
+ import type { ReaderPreferences, ReaderTheme } from '@/lib/demo-state'
+ import { api, payload, listAll, getSessionGeneration } from '@/lib/api-client'
+ import { useStore } from './store-provider'
+@@ -69,8 +70,10 @@ const themes: { id: ReaderTheme; name: string }[] = [
+ ]
+ const message = (error: unknown, fallback: string) =>
+   error instanceof Error ? error.message : fallback
+-const positionLabel = (value: string) =>
+-  /^page:\d+$/.test(value) ? `Página ${value.slice(5)}` : 'Posição no EPUB'
++function positionLabel(value: string) {
++  const pdf = pdfPosition(value)
++  return pdf ? `Página ${pdf.page}` : 'Posição no EPUB'
++}
+ 
+ export function Reader({ book, restart = false }: { book?: Book; restart?: boolean }) {
+   const { state, setState, notify, ready } = useStore()
+@@ -91,6 +94,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   const [searchBusy, setSearchBusy] = useState(false)
+   const [searchError, setSearchError] = useState('')
+   const [annotations, setAnnotations] = useState<Annotation[]>([])
++  const highlights = useMemo(() => annotations.filter((item) => item.type === 'highlight'), [annotations])
+   const [annotationsError, setAnnotationsError] = useState('')
+   const [annotationsLoading, setAnnotationsLoading] = useState(false)
+   const [annotationBusy, setAnnotationBusy] = useState(false)
+@@ -196,6 +200,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     const previous = lastPosition.current
+     lastPosition.current = next
+     setPosition(next)
++    if (next.repaginated) return
+     if (next.restored && (!restart || restartHandled.current === key)) return
+     if (next.restored && restart) restartHandled.current = key
+     if (
+@@ -252,7 +257,6 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     setRemote(undefined)
+     setPosition(null)
+     setContents([])
+-    setAnnotations([])
+     setDraft('')
+     setEditingNote(null)
+     setSyncStatus('idle')
+@@ -313,7 +317,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   }, [ready, bookId, userId, allowed, key, restart, openAttempt, cacheProgress])
+ 
+   useEffect(() => {
+-    // Clear position references before opening another account's or another book's file.
++    // Keep annotations through file retries, and clear them when the account or title changes.
++    setAnnotations([])
+     lastPosition.current = null
+     if (timer.current) clearTimeout(timer.current)
+     pending.current = null
+@@ -500,8 +505,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       if (identity.current === activeKey) setAnnotationBusy(false)
+     }
+   }
+-  async function saveNote() {
+-    if (!bookId || !draft.trim() || !position || annotationBusy) return
++  async function saveHighlight() {
++    if (!bookId || !position || annotationBusy) return
++    const note = draft.trim() || null
+     const activeKey = key
+     const activeSession = getSessionGeneration()
+     setAnnotationBusy(true)
+@@ -515,15 +521,15 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         return
+       if (!editingNote && !excerpt)
+         throw new Error(
+-          'Não há texto selecionável nesta posição. Selecione um trecho no EPUB; PDFs de imagem não permitem anexar uma nota ao texto.',
++          'Não há texto selecionável nesta posição. Selecione um trecho ou avance para uma página com texto.',
+         )
+       const body = editingNote
+-        ? { note: draft.trim() }
++        ? { note }
+         : {
+             type: 'highlight',
+             ...excerpt,
+             color: '#d6ac48',
+-            note: draft.trim(),
++            note,
+           }
+       const item = payload<Annotation>(
+         await api(`/library/${bookId}/annotations${editingNote ? `/${editingNote}` : ''}`, {
+@@ -535,7 +541,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       setAnnotations((items) => [item, ...items.filter((entry) => entry.id !== item.id)])
+       setDraft('')
+       setEditingNote(null)
+-      notify('Nota salva na sua conta.')
++      notify(editingNote ? 'Nota atualizada.' : 'Destaque salvo na sua conta.')
+     } catch (error) {
+       if (identity.current === activeKey)
+         notify(
+@@ -758,6 +764,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                   </span>
+                   <input
+                     type="range"
++                    aria-label="Tamanho do texto"
++                    aria-valuetext={`${preferences.size} pixels`}
+                     min="16"
+                     max="26"
+                     value={preferences.size}
+@@ -765,7 +773,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                   />
+                 </label>
+                 <label className="field">
+-                  Espaçamento
++                  Espaçamento entre linhas
+                   <select
+                     value={preferences.spacing}
+                     onChange={(e) => settings({ spacing: Number(e.target.value) })}
+@@ -794,7 +802,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                     </Button>
+                   </div>
+                   <p className="reader-help">
+-                    Duas páginas quando houver espaço. O PDF mantém a apresentação original.
++                    Duas páginas quando houver espaço. Fonte, tamanho e espaçamento valem para EPUB.
++                    O PDF mantém a página original.
+                   </p>
+                 </fieldset>
+               </>
+@@ -899,9 +908,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                       </Button>
+                     </div>
+                   ))}
+-                <h3 className="reader-notes-heading">Notas</h3>
++                <h3 className="reader-notes-heading">Destaques</h3>
+                 <label className="field">
+-                  {editingNote ? 'Editar nota' : 'Nota para a posição atual'}
++                  {editingNote ? 'Editar nota' : 'Nota opcional'}
+                   <textarea
+                     value={draft}
+                     maxLength={2000}
+@@ -910,21 +919,19 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                   />
+                 </label>
+                 <p className="reader-help">
+-                  A nota acompanha o trecho selecionado ou visível no EPUB e o texto da página atual
+-                  no PDF.
++                  Selecione o trecho que quer destacar. Sem seleção, o leitor usa o texto da página atual.
+                 </p>
+                 <Button
+                   className="w-full mt-3"
+                   disabled={
+-                    !draft.trim() ||
+                     !position ||
+                     annotationBusy ||
+                     annotationsLoading ||
+                     !!annotationsError
+                   }
+-                  onClick={() => void saveNote()}
++                  onClick={() => void saveHighlight()}
+                 >
+-                  {annotationBusy ? 'Salvando…' : editingNote ? 'Salvar alteração' : 'Salvar nota'}
++                  {annotationBusy ? 'Salvando…' : editingNote ? 'Salvar alteração' : 'Salvar destaque'}
+                 </Button>
+                 {editingNote && (
+                   <Button
+@@ -954,7 +961,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                           {item.highlightedText.length > 180 ? '…' : ''}
+                         </blockquote>
+                       )}
+-                      <p>{item.note}</p>
++                      {item.note && <p>{item.note}</p>}
+                       <Button
+                         variant="ghost"
+                         disabled={annotationBusy}
+@@ -963,13 +970,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                           setDraft(item.note ?? '')
+                         }}
+                       >
+-                        Editar nota
++                        {item.note ? 'Editar nota' : 'Adicionar nota'}
+                       </Button>
+                       <Button
+                         variant="ghost"
+                         size="icon"
+                         disabled={annotationBusy}
+-                        aria-label="Remover nota"
++                        aria-label="Remover destaque"
+                         onClick={() => void removeAnnotation(item)}
+                       >
+                         <Trash2 size={16} />
+@@ -1009,6 +1016,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                 <LocalDocument
+                   preferences={preferences}
+                   remote={remote}
++                  highlights={highlights}
+                   controlsRef={controls}
+                   onPosition={moved}
+                   onContents={setContents}
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index bd4dcb5..642cc0a 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -10,6 +10,17 @@ let variedCatalog = false
+ let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
+ let progressWrites = 0
+ let readerEpub: Buffer | undefined
++let readerFormat: 'epub' | 'pdf' = 'epub'
++let failReaderFileOnce = false
++let storedAnnotations: {
++  id: number
++  type: 'bookmark' | 'highlight'
++  startPosition: string
++  endPosition: string | null
++  highlightedText: string | null
++  color: string
++  note: string | null
++}[] = []
+ let owned = false
+ let expireLibrary = false
+ let privateLibrary = false
+@@ -175,16 +186,21 @@ test.beforeAll(async () => {
+       return send(200, {
+         data: {
+           url: '/api/v1/library/41/file?userId=9&signature=test-signature',
+-          format: 'epub',
++          format: readerFormat,
+           progress: savedProgress,
+         },
+       })
+     if (path === '/api/v1/library/41/file') {
++      if (failReaderFileOnce) {
++        failReaderFileOnce = false
++        return send(503, { message: 'Arquivo temporariamente indisponível.' })
++      }
+       const query = new URL(req.url!, 'http://api').searchParams
+       if (query.get('userId') !== '9' || query.get('signature') !== 'test-signature')
+         return send(403, { message: 'Assinatura inválida' })
+-      res.writeHead(200, { 'Content-Type': 'application/epub+zip' })
+-      res.end(readerEpub ?? (await readFile(filePath.join(__dirname, 'fixtures/amostra.epub'))))
++      res.writeHead(200, { 'Content-Type': readerFormat === 'pdf' ? 'application/pdf' : 'application/epub+zip' })
++      const fixture = await readFile(filePath.join(__dirname, `fixtures/amostra.${readerFormat}`))
++      res.end(readerFormat === 'epub' ? readerEpub ?? fixture : fixture)
+       return
+     }
+     if (path === '/api/v1/library/41/progress' && req.method === 'PUT') {
+@@ -197,7 +213,18 @@ test.beforeAll(async () => {
+       }
+       return send(200, { data: savedProgress })
+     }
+-    if (path === '/api/v1/library/41/annotations') return list([])
++    if (path === '/api/v1/library/41/annotations') {
++      if (req.method === 'POST') {
++        const item = { ...JSON.parse(text), id: 81 }
++        storedAnnotations.push(item)
++        return send(201, { data: item })
++      }
++      return list(storedAnnotations)
++    }
++    if (path === '/api/v1/library/41/annotations/81' && req.method === 'DELETE') {
++      storedAnnotations = storedAnnotations.filter(({ id }) => id !== 81)
++      return send(204, null)
++    }
+     if (path.match(/^\/api\/v1\/library\/\d+\/(progress|review)$/)) return send(200, { data: null })
+     return send(404, { message: 'Não encontrado' })
+   })
+@@ -211,6 +238,9 @@ test.beforeEach(() => {
+   savedProgress = null
+   progressWrites = 0
+   readerEpub = undefined
++  readerFormat = 'epub'
++  failReaderFileOnce = false
++  storedAnnotations = []
+   expireLibrary = false
+   privateLibrary = false
+   order = null
+@@ -368,6 +398,66 @@ async function signIn(page: Page) {
+   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+   await expect(page).toHaveURL(/biblioteca/)
+ }
++
++for (const format of ['epub', 'pdf'] as const) {
++  test(`destaque sem nota reaparece no texto ao reabrir ${format.toUpperCase()}`, async ({ page }) => {
++    readerFormat = format
++    owned = true
++    await signIn(page)
++    await page.goto('/ler/41')
++
++    const text = format === 'epub'
++      ? page.frameLocator('.local-render-area iframe').getByRole('heading', { name: 'O jardim de teste' })
++      : page.locator('.pdf-text-layer span').getByText('Amostra local Orelha', { exact: true })
++    const selected = await text.evaluate((node) => {
++      const doc = node.ownerDocument
++      const selection = doc.getSelection()!
++      const range = doc.createRange()
++      range.setStart(node.firstChild!, 0)
++      range.setEnd(node.firstChild!, 7)
++      selection.removeAllRanges()
++      selection.addRange(range)
++      return range.toString().trim()
++    })
++
++    await page.getByRole('button', { name: 'Abrir notas e marcadores' }).click()
++    await page.getByRole('button', { name: 'Salvar destaque', exact: true }).click()
++    await expect.poll(() => storedAnnotations[0]?.highlightedText).toBe(selected)
++    const saved = storedAnnotations[0]
++    expect(saved).toMatchObject({ type: 'highlight', note: null })
++    const legacy = { ...saved, id: 82, note: 'Nota antiga' }
++    if (format === 'pdf') {
++      expect(saved.startPosition).toBe('page:1:text:0')
++      expect(saved.endPosition).toBe('page:1:text:7')
++      legacy.startPosition = legacy.endPosition = 'page:1'
++    } else {
++      const [base, begin, end] = saved.startPosition.slice(8, -1).split(',')
++      legacy.startPosition = `epubcfi(${base}${begin})`
++      legacy.endPosition = `epubcfi(${base}${end})`
++    }
++
++    const marks = page.locator(format === 'epub' ? '.orelha-epub-highlight rect' : '.pdf-highlight-layer span')
++    await expect(marks.first()).toBeVisible()
++    failReaderFileOnce = format === 'pdf'
++    await page.reload()
++    if (format === 'pdf') {
++      await page.getByRole('button', { name: 'Abrir notas e marcadores' }).click()
++      await expect(page.getByRole('button', { name: 'Adicionar nota' })).toBeVisible()
++      await page.getByRole('button', { name: 'Tentar abrir novamente' }).click()
++    }
++    await expect(marks.first()).toBeVisible()
++    if (format === 'epub')
++      await page.getByRole('button', { name: 'Abrir notas e marcadores' }).click()
++    await expect(page.getByRole('button', { name: 'Adicionar nota' })).toBeVisible()
++    await page.getByRole('button', { name: 'Remover destaque' }).click()
++    await expect(marks).toHaveCount(0)
++
++    storedAnnotations.push(legacy)
++    await page.reload()
++    await expect(marks.first()).toBeVisible()
++  })
++}
++
+ test('compra usa preço e parcelas da API e libera licença retornada', async ({ page }) => {
+   await signIn(page)
+   await page.goto('/livros/41')
+@@ -426,7 +516,7 @@ test('leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar',
+   )
+ })
+ 
+-async function openPagedReader(page: Page) {
++async function openPagedReader(page: Page, publisherSpacing = false) {
+   const archive = await JSZip.loadAsync(
+     await readFile(filePath.join(__dirname, 'fixtures/amostra.epub')),
+   )
+@@ -435,7 +525,8 @@ async function openPagedReader(page: Page) {
+     { length: 100 },
+     (_, index) => `<p>Parágrafo ${index + 1}. ${'Clara leu uma página do seu caderno na varanda. '.repeat(8)}</p>`,
+   ).join('')
+-  archive.file('OEBPS/chapter.xhtml', chapter.replace('</body>', paragraphs + '</body>'))
++  const styled = publisherSpacing ? chapter.replace('</head>', '<style>p{line-height:1.1}</style></head>') : chapter
++  archive.file('OEBPS/chapter.xhtml', styled.replace('</body>', paragraphs + '</body>'))
+   readerEpub = await archive.generateAsync({ type: 'nodebuffer' })
+   owned = true
+   await signIn(page)
+@@ -464,6 +555,55 @@ test('setas do teclado voltam a virar páginas depois de usar o controle com o m
+   await expect(progress).toBeFocused()
+ })
+ 
++test('EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento', async ({ page }) => {
++  await openPagedReader(page, true)
++  const next = page.getByRole('button', { name: 'Próxima página', exact: true })
++  await next.click()
++  await expect.poll(() => progressWrites).toBeGreaterThan(0)
++  const anchor = savedProgress!.position
++  const writes = progressWrites
++
++  const layout = () => page.locator('.local-render-area').evaluate((area) => {
++    const stage = area.querySelector('.epub-container')
++    const frame = stage?.querySelector('iframe')
++    const doc = frame?.contentDocument
++    const paragraphElement = doc?.querySelector('p')
++    if (!stage || !frame?.contentWindow || !doc?.body || !paragraphElement)
++      return { font: '', spacing: 0, columnMismatch: Infinity, offset: Infinity, advanced: false }
++    const body = frame.contentWindow.getComputedStyle(doc.body)
++    const paragraph = frame.contentWindow.getComputedStyle(paragraphElement)
++    const spread = 2 * (parseFloat(body.columnWidth) + parseFloat(body.columnGap))
++    const left = Math.abs(stage.scrollLeft)
++    return {
++      font: body.fontSize,
++      spacing: Number((parseFloat(paragraph.lineHeight) / parseFloat(paragraph.fontSize)).toFixed(2)),
++      columnMismatch: Math.abs(area.clientWidth - spread),
++      offset: Math.min(left % spread, spread - left % spread),
++      advanced: left > 0,
++    }
++  })
++  await page.getByRole('button', { name: 'Alterar aparência' }).click()
++  const fontSize = page.getByRole('slider', { name: 'Tamanho do texto', exact: true })
++  await fontSize.press('End')
++  await expect.poll(async () => (await layout()).font).toBe('26px')
++  await expect.poll(async () => (await layout()).columnMismatch, { timeout: 4500 }).toBeLessThan(2)
++  await expect.poll(async () => (await layout()).offset).toBeLessThan(2)
++
++  const spacing = page.getByLabel(/Espaçamento/)
++  await spacing.selectOption('2')
++  await expect.poll(async () => (await layout()).spacing).toBe(2)
++  await spacing.selectOption('1.5')
++  await fontSize.press('Home')
++  await expect.poll(layout).toMatchObject({ font: '16px', spacing: 1.5 })
++  await page.keyboard.press('Escape')
++  await expect.poll(async () => (await layout()).columnMismatch).toBeLessThan(2)
++  await expect.poll(async () => (await layout()).offset).toBeLessThan(2)
++  expect(savedProgress!.position).toBe(anchor)
++  expect(progressWrites).toBe(writes)
++  await next.click()
++  await expect.poll(() => progressWrites).toBeGreaterThan(writes)
++})
++
+ test('tela cheia mantém a paginação e o trecho atual ao entrar e sair', async ({ page }) => {
+   await page.setViewportSize({ width: 1080, height: 780 })
+   await openPagedReader(page)
+diff --git a/docs/10-anotacoes.md b/docs/10-anotacoes.md
+index 4178fd4..ce74afc 100644
+--- a/docs/10-anotacoes.md
++++ b/docs/10-anotacoes.md
+@@ -2,8 +2,16 @@
+ 
+ A API permite que cada leitor guarde várias marcações particulares em seus livros
+ licenciados. `bookmark` é um marcador de posição; `highlight` é um destaque de
+-trecho. Ambos aceitam uma nota opcional e uma cor. A etapa fornece API e exemplos
+-HTTP; a seleção de trechos e a exibição no livro pertencem ao leitor visual futuro.
++trecho. Ambos aceitam uma nota opcional e uma cor.
++
++No leitor web, selecione um trecho de um livro da biblioteca e abra **Notas e
++marcadores**. Use **Salvar destaque** para guardar a seleção. O campo **Nota
++opcional** pode ficar em branco. Ao reabrir o livro, os destaques aparecem no
++texto. PDFs escaneados sem camada de texto permitem marcadores de página.
++
++Para um trecho de PDF, o leitor usa posições como `page:3:text:12`, com a página
++e o deslocamento no texto. Marcações antigas em `page:3` continuam apontando
++para a página. No EPUB, o leitor usa localizadores CFI para o trecho.
+ 
+ ## Preparar o banco
+ 
+--- /dev/null
++++ b/apps/web/src/lib/document-highlights.ts
+@@ -0,0 +1,86 @@
++export type DocumentExcerpt = {
++  startPosition: string
++  endPosition: string
++  highlightedText: string
++}
++
++export type DocumentHighlight = {
++  id: number
++  startPosition: string
++  endPosition: string | null
++  color: string
++}
++
++export function pdfPosition(value: string) {
++  const match = /^page:(\d+)(?::text:(\d+))?$/.exec(value)
++  if (!match) return null
++  const page = Number(match[1])
++  const offset = match[2] === undefined ? null : Number(match[2])
++  return Number.isSafeInteger(page) && page > 0 && (offset === null || Number.isSafeInteger(offset))
++    ? { page, offset }
++    : null
++}
++
++export function pdfExcerpt(layer: HTMLElement, page: number, selection: Selection | null): DocumentExcerpt | null {
++  if (!selection || selection.isCollapsed || !selection.rangeCount) return null
++  const range = selection.getRangeAt(0)
++  if (!layer.contains(range.startContainer) || !layer.contains(range.endContainer)) return null
++  const raw = range.toString()
++  const text = raw.trim().slice(0, 10000)
++  if (!text) return null
++
++  const prefix = document.createRange()
++  prefix.selectNodeContents(layer)
++  prefix.setEnd(range.startContainer, range.startOffset)
++  const start = prefix.toString().length + raw.length - raw.trimStart().length
++  return {
++    startPosition: `page:${page}:text:${start}`,
++    endPosition: `page:${page}:text:${start + text.length}`,
++    highlightedText: text,
++  }
++}
++
++export function pdfHighlightRange(layer: HTMLElement, page: number, highlight: DocumentHighlight) {
++  const start = pdfPosition(highlight.startPosition)
++  const end = highlight.endPosition && pdfPosition(highlight.endPosition)
++  if (start?.page !== page || !end || end.page !== page) return null
++
++  const range = document.createRange()
++  if (start.offset === null && end.offset === null) {
++    range.selectNodeContents(layer)
++    return range
++  }
++  if (start.offset === null || end.offset === null || start.offset >= end.offset) return null
++
++  const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT)
++  let startNode: Node | null = null
++  let offset = 0
++  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
++    const length = node.textContent?.length ?? 0
++    if (!startNode && start.offset < offset + length) {
++      startNode = node
++      range.setStart(node, start.offset - offset)
++    }
++    if (startNode && end.offset <= offset + length) {
++      range.setEnd(node, end.offset - offset)
++      return range
++    }
++    offset += length
++  }
++  return null
++}
++
++export async function epubHighlightRange(book: import('epubjs').Book, start: string, end: string) {
++  if (!start.startsWith('epubcfi(') || !end.startsWith('epubcfi(')) return null
++  const section = book.spine.get(start)
++  if (!section || section !== book.spine.get(end)) return null
++  const range = await book.getRange(start)
++  if (start !== end) {
++    const last = await book.getRange(end)
++    if (range.startContainer.ownerDocument !== last.endContainer.ownerDocument) return null
++    range.setEnd(last.endContainer, last.endOffset)
++  }
++  if (range.collapsed) return null
++  // Keep the selected range CFI, and convert legacy pairs of point CFIs.
++  return start === end ? start : section.cfiFromRange(range)
++}

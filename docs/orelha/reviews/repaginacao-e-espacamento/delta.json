@@ -1,0 +1,63 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_local_document_epubcolors",
+      "label": "epubColors()"
+    },
+    {
+      "id": "apps_web_src_components_local_document_epublayout",
+      "label": "EpubLayout"
+    },
+    {
+      "id": "apps_web_src_components_local_document_epubtypography",
+      "label": "epubTypography()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_components_local_document_epubcolors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_components_local_document_epubtypography",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument_open",
+      "target": "apps_web_src_components_local_document_epubcolors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument_open",
+      "target": "apps_web_src_components_local_document_epubtypography",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_local_document_epubcolors",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_local_document_epublayout",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_local_document_epubtypography",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "3 new nodes, 7 new edges"
+}

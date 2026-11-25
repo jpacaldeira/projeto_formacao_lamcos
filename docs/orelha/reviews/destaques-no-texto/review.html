@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — destaques-no-texto</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: destaques-no-texto</h1>
+<p>Base <code>0259c0724219</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-25T17:02:53Z">2026-11-25T17:02:53Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/filtros-preco-upload/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>6</div><div class="card"><b>Grafo base</b><br>1501 nós · 3764 relações</div><div class="card"><b>Grafo atual</b><br>1512 nós · 3796 relações</div><div class="card"><b>Delta estrutural</b><br>13 new nodes, 39 new edges, 2 nodes removed, 7 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/restored-reading.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/local-document.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/reader.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/src/lib/document-highlights.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/10-anotacoes.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/restored-reading.css b/apps/web/src/app/restored-reading.css
+index ace8467..86e429e 100644
+--- a/apps/web/src/app/restored-reading.css
++++ b/apps/web/src/app/restored-reading.css
+@@ -1269,3 +1269,63 @@
+     min-height: 44px;
+   }
+ }
++
++.pdf-page {
++  position: relative;
++  width: max-content;
++  margin-inline: auto;
++}
++.pdf-highlight-layer,
++.pdf-text-layer {
++  position: absolute;
++  inset: 0;
++  overflow: hidden;
++}
++.pdf-highlight-layer {
++  pointer-events: none;
++}
++.pdf-highlight-layer &gt; span {
++  position: absolute;
++  border-radius: 2px;
++  opacity: 0.4;
++}
++.pdf-text-layer {
++  /* PDF.js supplies the font metrics and positions for each transparent run. */
++  --scale-round-x: 1px;
++  --scale-round-y: 1px;
++  text-align: initial;
++  line-height: 1;
++  letter-spacing: normal;
++  word-spacing: normal;
++  text-size-adjust: none;
++  transform-origin: 0 0;
++}
++.pdf-text-layer :is(span, br) {
++  position: absolute;
++  color: transparent;
++  white-space: pre;
++  cursor: text;
++  transform-origin: 0 0;
++  user-select: text;
++}
++.pdf-text-layer .markedContent {
++  display: contents;
++}
++.pdf-text-layer span:not(.markedContent) {
++  --scale-x: 1;
++  --rotate: 0deg;
++  font-size: calc(var(--total-scale-factor) * var(--min-font-size) * var(--font-height, 0px));
++  transform: rotate(var(--rotate)) scaleX(var(--scale-x)) scale(calc(1 / var(--min-font-size)));
++}
++.pdf-text-layer[data-main-rotation=&#x27;90&#x27;] {
++  transform: rotate(90deg) translateY(-100%);
++}
++.pdf-text-layer[data-main-rotation=&#x27;180&#x27;] {
++  transform: rotate(180deg) translate(-100%, -100%);
++}
++.pdf-text-layer[data-main-rotation=&#x27;270&#x27;] {
++  transform: rotate(270deg) translateX(-100%);
++}
++.pdf-text-layer ::selection {
++  background: rgb(100 136 203 / 0.4);
++}
+diff --git a/apps/web/src/components/local-document.tsx b/apps/web/src/components/local-document.tsx
+index 2ad9369..4cb361e 100644
+--- a/apps/web/src/components/local-document.tsx
++++ b/apps/web/src/components/local-document.tsx
+@@ -1,6 +1,10 @@
+ &#x27;use client&#x27;
+ import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from &#x27;react&#x27;
+ import type { ReaderPreferences } from &#x27;@/lib/demo-state&#x27;
++import {
++  epubHighlightRange, pdfExcerpt, pdfHighlightRange, pdfPosition,
++  type DocumentExcerpt, type DocumentHighlight,
++} from &#x27;@/lib/document-highlights&#x27;
+ import { Button } from &#x27;./ui/button&#x27;
+ import { ChevronLeft, ChevronRight, FileUp } from &#x27;lucide-react&#x27;
+ 
+@@ -20,11 +24,6 @@ export type DocumentPosition = {
+   atEnd: boolean
+   restored?: boolean
+ }
+-export type DocumentExcerpt = {
+-  startPosition: string
+-  endPosition: string
+-  highlightedText: string
+-}
+ export type DocumentControls = {
+   prev(): Promise&lt;void&gt;
+   next(): Promise&lt;void&gt;
+@@ -37,16 +36,20 @@ type Props = {
+   preferences: ReaderPreferences
+   remote?: RemoteDocument
+   controlsRef?: Ref&lt;DocumentControls&gt;
++  highlights?: readonly DocumentHighlight[]
+   onPosition?(position: DocumentPosition): void
+   onContents?(contents: DocumentEntry[]): void
+   onError?(message: string): void
+ }
+ type EpubLocation = import(&#x27;epubjs/types/rendition&#x27;).Location
++type PdfMark = { key: string; left: number; top: number; width: number; height: number; color: string }
++const noHighlights: readonly DocumentHighlight[] = []
+ 
+ export function LocalDocument({
+   preferences,
+   remote,
+   controlsRef,
++  highlights = noHighlights,
+   onPosition,
+   onContents,
+   onError,
+@@ -71,11 +74,17 @@ export function LocalDocument({
+   const [width, setWidth] = useState(0)
+   const area = useRef&lt;HTMLDivElement&gt;(null)
+   const canvas = useRef&lt;HTMLCanvasElement&gt;(null)
++  const pdfText = useRef&lt;HTMLDivElement&gt;(null)
++  const [renderedText, setRenderedText] = useState&lt;{ page: number } | null&gt;(null)
++  const [pdfMarks, setPdfMarks] = useState&lt;PdfMark[]&gt;([])
++  const selectedPdf = useRef&lt;DocumentExcerpt | null&gt;(null)
++  const epubHighlights = useRef(new Map&lt;string, string&gt;())
+   const epub = useRef&lt;import(&#x27;epubjs&#x27;).Book | null&gt;(null)
+   const rendition = useRef&lt;import(&#x27;epubjs&#x27;).Rendition | null&gt;(null)
+   const pdf = useRef&lt;import(&#x27;pdfjs-dist&#x27;).PDFDocumentProxy | null&gt;(null)
+   const currentPage = useRef(1)
+   const initialPdf = useRef(true)
++  const displayedPdfPage = useRef&lt;number | null&gt;(null)
+   const selectedCfi = useRef&lt;string | null&gt;(null)
+   const callbacks = useRef({ onPosition, onContents, onError })
+   callbacks.current = { onPosition, onContents, onError }
+@@ -83,10 +92,11 @@ export function LocalDocument({
+ 
+   async function navigate(position: string) {
+     selectedCfi.current = null
++    selectedPdf.current = null
+     if (pdf.current) {
+-      const match = /^page:(\d+)$/.exec(position)
+-      if (!match) throw new Error(&#x27;Este marcador não pertence a uma página PDF.&#x27;)
+-      setPage(Math.max(1, Math.min(pdf.current.numPages, Number(match[1]))))
++      const target = pdfPosition(position)
++      if (!target) throw new Error(&#x27;Este marcador não pertence a uma página PDF.&#x27;)
++      setPage(Math.min(pdf.current.numPages, target.page))
+     } else if (rendition.current) await rendition.current.display(position)
+   }
+   useImperativeHandle(
+@@ -94,16 +104,19 @@ export function LocalDocument({
+     () =&gt; ({
+       async prev() {
+         selectedCfi.current = null
++        selectedPdf.current = null
+         if (pdf.current) setPage((p) =&gt; Math.max(1, p - 1))
+         else await rendition.current?.prev()
+       },
+       async next() {
+         selectedCfi.current = null
++        selectedPdf.current = null
+         if (pdf.current) setPage((p) =&gt; Math.min(pdf.current!.numPages, p + 1))
+         else await rendition.current?.next()
+       },
+       goTo: navigate,
+       async goToPercentage(percentage) {
++        selectedPdf.current = null
+         if (pdf.current) setPage(1 + Math.round(((pdf.current.numPages - 1) * percentage) / 100))
+         else if (epub.current &amp;&amp; rendition.current) {
+           const target = epub.current.locations.cfiFromPercentage(percentage / 100)
+@@ -156,7 +169,14 @@ export function LocalDocument({
+       async excerpt() {
+         if (pdf.current) {
+           const n = currentPage.current
+-          const content = await (await pdf.current.getPage(n)).getTextContent()
++          if (selectedPdf.current &amp;&amp; pdfPosition(selectedPdf.current.startPosition)?.page === n)
++            return selectedPdf.current
++          if (displayedPdfPage.current !== n)
++            throw new Error(&#x27;Aguarde a página terminar de carregar.&#x27;)
++          const opened = pdf.current
++          const content = await (await opened.getPage(n)).getTextContent()
++          if (opened !== pdf.current || currentPage.current !== n)
++            throw new Error(&#x27;A página mudou. Selecione o trecho novamente.&#x27;)
+           const text = content.items
+             .map((item) =&gt; (&#x27;str&#x27; in item ? item.str : &#x27;&#x27;))
+             .join(&#x27; &#x27;)
+@@ -220,6 +240,10 @@ export function LocalDocument({
+     setEpubReady(false)
+     setLabel(&#x27;&#x27;)
+     selectedCfi.current = null
++    selectedPdf.current = null
++    epubHighlights.current.clear()
++    setRenderedText(null)
++    displayedPdfPage.current = null
+     initialPdf.current = true
+     callbacks.current.onContents?.([])
+     function failed(message: string) {
+@@ -289,14 +313,27 @@ export function LocalDocument({
+             })
+           }
+           view.on(&#x27;relocated&#x27;, (location: EpubLocation) =&gt; {
+-            selectedCfi.current = null
++            if (selectedCfi.current &amp;&amp; localBook?.spine.get(selectedCfi.current)?.index !== location?.start?.index)
++              selectedCfi.current = null
+             if (!displayComplete) return
+             const initial = !restored
+             restored = true
+             report(location, initial)
+           })
+-          view.on(&#x27;selected&#x27;, (cfi: string) =&gt; {
+-            selectedCfi.current = cfi
++          const selectionDocuments = new WeakSet&lt;Document&gt;()
++          view.hooks.content.register((contents: import(&#x27;epubjs/types/contents&#x27;).default) =&gt; {
++            const document = contents.document
++            if (!document || selectionDocuments.has(document)) return
++            selectionDocuments.add(document)
++            document.addEventListener(&#x27;selectionchange&#x27;, () =&gt; {
++              if (!active) return
++              const selection = contents.window.getSelection()
++              if (selection &amp;&amp; selection.rangeCount &amp;&amp; !selection.isCollapsed)
++                selectedCfi.current = contents.cfiFromRange(selection.getRangeAt(0))
++            })
++            document.addEventListener(&#x27;pointerdown&#x27;, () =&gt; {
++              if (active) selectedCfi.current = null
++            })
+           })
+           view.on(&#x27;keydown&#x27;, (event: KeyboardEvent) =&gt; {
+             if (
+@@ -307,10 +344,12 @@ export function LocalDocument({
+             )
+               return
+             if (event.key === &#x27;ArrowRight&#x27;) {
++              selectedCfi.current = null
+               event.preventDefault()
+               void view.next().catch(() =&gt; failed(&#x27;Não foi possível avançar a leitura.&#x27;))
+             }
+             if (event.key === &#x27;ArrowLeft&#x27;) {
++              selectedCfi.current = null
+               event.preventDefault()
+               void view.prev().catch(() =&gt; failed(&#x27;Não foi possível voltar a leitura.&#x27;))
+             }
+@@ -390,10 +429,84 @@ export function LocalDocument({
+     if (epubReady &amp;&amp; rendition.current)
+       rendition.current.spread(preferences.columns === 1 ? &#x27;none&#x27; : &#x27;auto&#x27;)
+   }, [preferences.columns, epubReady])
++  useEffect(() =&gt; {
++    const book = epub.current
++    const view = rendition.current
++    if (!epubReady || !book || !view) return
++    let active = true
++    async function restoreHighlights() {
++      const next = new Map&lt;string, string&gt;()
++      for (const item of highlights) {
++        if (!item.endPosition) continue
++        try {
++          const range = await epubHighlightRange(book!, item.startPosition, item.endPosition)
++          if (range &amp;&amp; !next.has(range)) next.set(range, item.color)
++        } catch {
++          // A range pointing at an older edition may no longer exist.
++        }
++        if (!active || view !== rendition.current) return
++      }
++      const applied = epubHighlights.current
++      for (const [range, color] of applied) {
++        if (next.get(range) !== color) view!.annotations.remove(range, &#x27;highlight&#x27;)
++      }
++      for (const [range, color] of next) {
++        if (applied.get(range) !== color)
++          view!.annotations.highlight(range, undefined, undefined, &#x27;orelha-epub-highlight&#x27;, {
++            fill: color,
++            &#x27;fill-opacity&#x27;: &#x27;0.4&#x27;,
++            &#x27;pointer-events&#x27;: &#x27;none&#x27;,
++          })
++      }
++      epubHighlights.current = next
++    }
++    void restoreHighlights()
++    return () =&gt; { active = false }
++  }, [epubReady, highlights])
++
++  useEffect(() =&gt; {
++    const layer = pdfText.current
++    if (!layer || !renderedText) {
++      setPdfMarks([])
++      return
++    }
++    const origin = layer.parentElement!.getBoundingClientRect()
++    const marks: PdfMark[] = []
++    for (const item of highlights) {
++      const range = pdfHighlightRange(layer, renderedText.page, item)
++      if (!range) continue
++      const seen = new Set&lt;string&gt;()
++      for (const rect of range.getClientRects()) {
++        if (!rect.width || !rect.height) continue
++        const left = rect.left - origin.left
++        const top = rect.top - origin.top
++        const key = `${left}:${top}:${rect.width}:${rect.height}`
++        if (seen.has(key)) continue
++        seen.add(key)
++        marks.push({ key: `${item.id}:${key}`, left, top, width: rect.width, height: rect.height, color: item.color })
++      }
++    }
++    setPdfMarks(marks)
++  }, [highlights, renderedText])
++
++  useEffect(() =&gt; {
++    if (!renderedText || !pdfText.current) return
++    const layer = pdfText.current
++    function saveSelection() {
++      const excerpt = pdfExcerpt(layer, renderedText!.page, document.getSelection())
++      if (excerpt) selectedPdf.current = excerpt
++    }
++    document.addEventListener(&#x27;selectionchange&#x27;, saveSelection)
++    return () =&gt; document.removeEventListener(&#x27;selectionchange&#x27;, saveSelection)
++  }, [renderedText])
++
+   useEffect(() =&gt; {
+     if (!doc || doc.kind !== &#x27;pdf&#x27; || !pdf.current || loading) return
+     let active = true
+     let render: import(&#x27;pdfjs-dist&#x27;).RenderTask | undefined
++    let textLayer: import(&#x27;pdfjs-dist&#x27;).TextLayer | undefined
++    setRenderedText(null)
++    pdfText.current?.replaceChildren()
+     async function draw() {
+       try {
+         const p = await pdf.current!.getPage(page)
+@@ -413,6 +526,24 @@ export function LocalDocument({
+         })
+         await render.promise
+         if (!active) return
++        const layer = pdfText.current
++        if (layer) {
++          try {
++            const content = await p.getTextContent()
++            if (!active) return
++            const { TextLayer } = await import(&#x27;pdfjs-dist&#x27;)
++            if (!active) return
++            layer.style.setProperty(&#x27;--total-scale-factor&#x27;, String(viewport.scale * viewport.userUnit))
++            textLayer = new TextLayer({ textContentSource: content, container: layer, viewport })
++            await textLayer.render()
++            if (!active) return
++            setRenderedText({ page })
++          } catch {
++            if (!active) return
++            layer.replaceChildren()
++          }
++        }
++        displayedPdfPage.current = page
+         const text = `Página ${page} de ${total}`
+         setLabel(text)
+         callbacks.current.onPosition?.({
+@@ -437,6 +568,7 @@ export function LocalDocument({
+     return () =&gt; {
+       active = false
+       render?.cancel()
++      textLayer?.cancel()
+     }
+   }, [doc, page, total, loading, width])
+ 
+@@ -497,7 +629,23 @@ export function LocalDocument({
+           )}
+           &lt;div className={&#x27;local-render-area &#x27; + (doc.kind === &#x27;pdf&#x27; ? &#x27;is-pdf&#x27; : &#x27;&#x27;)} ref={area}&gt;
+             {doc.kind === &#x27;pdf&#x27; &amp;&amp; (
+-              &lt;canvas ref={canvas} aria-label={&#x27;Página &#x27; + page + &#x27; do PDF&#x27;} /&gt;
++              &lt;div className=&quot;pdf-page&quot;&gt;
++                &lt;canvas ref={canvas} aria-label={&#x27;Página &#x27; + page + &#x27; do PDF&#x27;} /&gt;
++                {remote &amp;&amp; (
++                  &lt;&gt;
++                    &lt;div className=&quot;pdf-highlight-layer&quot; aria-hidden=&quot;true&quot;&gt;
++                      {pdfMarks.map(({ key, color, ...rect }) =&gt; (
++                        &lt;span key={key} style={{ ...rect, backgroundColor: color }} /&gt;
++                      ))}
++                    &lt;/div&gt;
++                    &lt;div
++                      className=&quot;pdf-text-layer&quot;
++                      ref={pdfText}
++                      onPointerDown={() =&gt; { selectedPdf.current = null }}
++                    /&gt;
++                  &lt;/&gt;
++                )}
++              &lt;/div&gt;
+             )}
+           &lt;/div&gt;
+           {!remote &amp;&amp; (
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 5552518..c9a5de0 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -1,6 +1,6 @@
+ &#x27;use client&#x27;
+ import Link from &#x27;next/link&#x27;
+-import { useCallback, useEffect, useRef, useState, type CSSProperties } from &#x27;react&#x27;
++import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from &#x27;react&#x27;
+ import {
+   ArrowLeft,
+   List,
+@@ -16,6 +16,7 @@ import {
+   Trash2,
+ } from &#x27;lucide-react&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
++import { pdfPosition } from &#x27;@/lib/document-highlights&#x27;
+ import type { ReaderPreferences, ReaderTheme } from &#x27;@/lib/demo-state&#x27;
+ import { api, payload, listAll, getSessionGeneration } from &#x27;@/lib/api-client&#x27;
+ import { useStore } from &#x27;./store-provider&#x27;
+@@ -69,8 +70,10 @@ const themes: { id: ReaderTheme; name: string }[] = [
+ ]
+ const message = (error: unknown, fallback: string) =&gt;
+   error instanceof Error ? error.message : fallback
+-const positionLabel = (value: string) =&gt;
+-  /^page:\d+$/.test(value) ? `Página ${value.slice(5)}` : &#x27;Posição no EPUB&#x27;
++function positionLabel(value: string) {
++  const pdf = pdfPosition(value)
++  return pdf ? `Página ${pdf.page}` : &#x27;Posição no EPUB&#x27;
++}
+ 
+ export function Reader({ book, restart = false }: { book?: Book; restart?: boolean }) {
+   const { state, setState, notify, ready } = useStore()
+@@ -91,6 +94,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   const [searchBusy, setSearchBusy] = useState(false)
+   const [searchError, setSearchError] = useState(&#x27;&#x27;)
+   const [annotations, setAnnotations] = useState&lt;Annotation[]&gt;([])
++  const highlights = useMemo(() =&gt; annotations.filter((item) =&gt; item.type === &#x27;highlight&#x27;), [annotations])
+   const [annotationsError, setAnnotationsError] = useState(&#x27;&#x27;)
+   const [annotationsLoading, setAnnotationsLoading] = useState(false)
+   const [annotationBusy, setAnnotationBusy] = useState(false)
+@@ -252,7 +256,6 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     setRemote(undefined)
+     setPosition(null)
+     setContents([])
+-    setAnnotations([])
+     setDraft(&#x27;&#x27;)
+     setEditingNote(null)
+     setSyncStatus(&#x27;idle&#x27;)
+@@ -313,7 +316,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   }, [ready, bookId, userId, allowed, key, restart, openAttempt, cacheProgress])
+ 
+   useEffect(() =&gt; {
+-    // Clear position references before opening another account&#x27;s or another book&#x27;s file.
++    // Keep annotations through file retries, and clear them when the account or title changes.
++    setAnnotations([])
+     lastPosition.current = null
+     if (timer.current) clearTimeout(timer.current)
+     pending.current = null
+@@ -500,8 +504,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       if (identity.current === activeKey) setAnnotationBusy(false)
+     }
+   }
+-  async function saveNote() {
+-    if (!bookId || !draft.trim() || !position || annotationBusy) return
++  async function saveHighlight() {
++    if (!bookId || !position || annotationBusy) return
++    const note = draft.trim() || null
+     const activeKey = key
+     const activeSession = getSessionGeneration()
+     setAnnotationBusy(true)
+@@ -515,15 +520,15 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         return
+       if (!editingNote &amp;&amp; !excerpt)
+         throw new Error(
+-          &#x27;Não há texto selecionável nesta posição. Selecione um trecho no EPUB; PDFs de imagem não permitem anexar uma nota ao texto.&#x27;,
++          &#x27;Não há texto selecionável nesta posição. Selecione um trecho ou avance para uma página com texto.&#x27;,
+         )
+       const body = editingNote
+-        ? { note: draft.trim() }
++        ? { note }
+         : {
+             type: &#x27;highlight&#x27;,
+             ...excerpt,
+             color: &#x27;#d6ac48&#x27;,
+-            note: draft.trim(),
++            note,
+           }
+       const item = payload&lt;Annotation&gt;(
+         await api(`/library/${bookId}/annotations${editingNote ? `/${editingNote}` : &#x27;&#x27;}`, {
+@@ -535,7 +540,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       setAnnotations((items) =&gt; [item, ...items.filter((entry) =&gt; entry.id !== item.id)])
+       setDraft(&#x27;&#x27;)
+       setEditingNote(null)
+-      notify(&#x27;Nota salva na sua conta.&#x27;)
++      notify(editingNote ? &#x27;Nota atualizada.&#x27; : &#x27;Destaque salvo na sua conta.&#x27;)
+     } catch (error) {
+       if (identity.current === activeKey)
+         notify(
+@@ -899,9 +904,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                       &lt;/Button&gt;
+                     &lt;/div&gt;
+                   ))}
+-                &lt;h3 className=&quot;reader-notes-heading&quot;&gt;Notas&lt;/h3&gt;
++                &lt;h3 className=&quot;reader-notes-heading&quot;&gt;Destaques&lt;/h3&gt;
+                 &lt;label className=&quot;field&quot;&gt;
+-                  {editingNote ? &#x27;Editar nota&#x27; : &#x27;Nota para a posição atual&#x27;}
++                  {editingNote ? &#x27;Editar nota&#x27; : &#x27;Nota opcional&#x27;}
+                   &lt;textarea
+                     value={draft}
+                     maxLength={2000}
+@@ -910,21 +915,19 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                   /&gt;
+                 &lt;/label&gt;
+                 &lt;p className=&quot;reader-help&quot;&gt;
+-                  A nota acompanha o trecho selecionado ou visível no EPUB e o texto da página atual
+-                  no PDF.
++                  Selecione o trecho que quer destacar. Sem seleção, o leitor usa o texto da página atual.
+                 &lt;/p&gt;
+                 &lt;Button
+                   className=&quot;w-full mt-3&quot;
+                   disabled={
+-                    !draft.trim() ||
+                     !position ||
+                     annotationBusy ||
+                     annotationsLoading ||
+                     !!annotationsError
+                   }
+-                  onClick={() =&gt; void saveNote()}
++                  onClick={() =&gt; void saveHighlight()}
+                 &gt;
+-                  {annotationBusy ? &#x27;Salvando…&#x27; : editingNote ? &#x27;Salvar alteração&#x27; : &#x27;Salvar nota&#x27;}
++                  {annotationBusy ? &#x27;Salvando…&#x27; : editingNote ? &#x27;Salvar alteração&#x27; : &#x27;Salvar destaque&#x27;}
+                 &lt;/Button&gt;
+                 {editingNote &amp;&amp; (
+                   &lt;Button
+@@ -954,7 +957,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                           {item.highlightedText.length &gt; 180 ? &#x27;…&#x27; : &#x27;&#x27;}
+                         &lt;/blockquote&gt;
+                       )}
+-                      &lt;p&gt;{item.note}&lt;/p&gt;
++                      {item.note &amp;&amp; &lt;p&gt;{item.note}&lt;/p&gt;}
+                       &lt;Button
+                         variant=&quot;ghost&quot;
+                         disabled={annotationBusy}
+@@ -963,13 +966,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                           setDraft(item.note ?? &#x27;&#x27;)
+                         }}
+                       &gt;
+-                        Editar nota
++                        {item.note ? &#x27;Editar nota&#x27; : &#x27;Adicionar nota&#x27;}
+                       &lt;/Button&gt;
+                       &lt;Button
+                         variant=&quot;ghost&quot;
+                         size=&quot;icon&quot;
+                         disabled={annotationBusy}
+-                        aria-label=&quot;Remover nota&quot;
++                        aria-label=&quot;Remover destaque&quot;
+                         onClick={() =&gt; void removeAnnotation(item)}
+                       &gt;
+                         &lt;Trash2 size={16} /&gt;
+@@ -1009,6 +1012,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                 &lt;LocalDocument
+                   preferences={preferences}
+                   remote={remote}
++                  highlights={highlights}
+                   controlsRef={controls}
+                   onPosition={moved}
+                   onContents={setContents}
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index bd4dcb5..f85a0b5 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -10,6 +10,17 @@ let variedCatalog = false
+ let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
+ let progressWrites = 0
+ let readerEpub: Buffer | undefined
++let readerFormat: &#x27;epub&#x27; | &#x27;pdf&#x27; = &#x27;epub&#x27;
++let failReaderFileOnce = false
++let storedAnnotations: {
++  id: number
++  type: &#x27;bookmark&#x27; | &#x27;highlight&#x27;
++  startPosition: string
++  endPosition: string | null
++  highlightedText: string | null
++  color: string
++  note: string | null
++}[] = []
+ let owned = false
+ let expireLibrary = false
+ let privateLibrary = false
+@@ -175,16 +186,21 @@ test.beforeAll(async () =&gt; {
+       return send(200, {
+         data: {
+           url: &#x27;/api/v1/library/41/file?userId=9&amp;signature=test-signature&#x27;,
+-          format: &#x27;epub&#x27;,
++          format: readerFormat,
+           progress: savedProgress,
+         },
+       })
+     if (path === &#x27;/api/v1/library/41/file&#x27;) {
++      if (failReaderFileOnce) {
++        failReaderFileOnce = false
++        return send(503, { message: &#x27;Arquivo temporariamente indisponível.&#x27; })
++      }
+       const query = new URL(req.url!, &#x27;http://api&#x27;).searchParams
+       if (query.get(&#x27;userId&#x27;) !== &#x27;9&#x27; || query.get(&#x27;signature&#x27;) !== &#x27;test-signature&#x27;)
+         return send(403, { message: &#x27;Assinatura inválida&#x27; })
+-      res.writeHead(200, { &#x27;Content-Type&#x27;: &#x27;application/epub+zip&#x27; })
+-      res.end(readerEpub ?? (await readFile(filePath.join(__dirname, &#x27;fixtures/amostra.epub&#x27;))))
++      res.writeHead(200, { &#x27;Content-Type&#x27;: readerFormat === &#x27;pdf&#x27; ? &#x27;application/pdf&#x27; : &#x27;application/epub+zip&#x27; })
++      const fixture = await readFile(filePath.join(__dirname, `fixtures/amostra.${readerFormat}`))
++      res.end(readerFormat === &#x27;epub&#x27; ? readerEpub ?? fixture : fixture)
+       return
+     }
+     if (path === &#x27;/api/v1/library/41/progress&#x27; &amp;&amp; req.method === &#x27;PUT&#x27;) {
+@@ -197,7 +213,18 @@ test.beforeAll(async () =&gt; {
+       }
+       return send(200, { data: savedProgress })
+     }
+-    if (path === &#x27;/api/v1/library/41/annotations&#x27;) return list([])
++    if (path === &#x27;/api/v1/library/41/annotations&#x27;) {
++      if (req.method === &#x27;POST&#x27;) {
++        const item = { ...JSON.parse(text), id: 81 }
++        storedAnnotations.push(item)
++        return send(201, { data: item })
++      }
++      return list(storedAnnotations)
++    }
++    if (path === &#x27;/api/v1/library/41/annotations/81&#x27; &amp;&amp; req.method === &#x27;DELETE&#x27;) {
++      storedAnnotations = storedAnnotations.filter(({ id }) =&gt; id !== 81)
++      return send(204, null)
++    }
+     if (path.match(/^\/api\/v1\/library\/\d+\/(progress|review)$/)) return send(200, { data: null })
+     return send(404, { message: &#x27;Não encontrado&#x27; })
+   })
+@@ -211,6 +238,9 @@ test.beforeEach(() =&gt; {
+   savedProgress = null
+   progressWrites = 0
+   readerEpub = undefined
++  readerFormat = &#x27;epub&#x27;
++  failReaderFileOnce = false
++  storedAnnotations = []
+   expireLibrary = false
+   privateLibrary = false
+   order = null
+@@ -368,6 +398,66 @@ async function signIn(page: Page) {
+   await page.getByRole(&#x27;button&#x27;, { name: &#x27;Entrar&#x27;, exact: true }).click()
+   await expect(page).toHaveURL(/biblioteca/)
+ }
++
++for (const format of [&#x27;epub&#x27;, &#x27;pdf&#x27;] as const) {
++  test(`destaque sem nota reaparece no texto ao reabrir ${format.toUpperCase()}`, async ({ page }) =&gt; {
++    readerFormat = format
++    owned = true
++    await signIn(page)
++    await page.goto(&#x27;/ler/41&#x27;)
++
++    const text = format === &#x27;epub&#x27;
++      ? page.frameLocator(&#x27;.local-render-area iframe&#x27;).getByRole(&#x27;heading&#x27;, { name: &#x27;O jardim de teste&#x27; })
++      : page.locator(&#x27;.pdf-text-layer span&#x27;).getByText(&#x27;Amostra local Orelha&#x27;, { exact: true })
++    const selected = await text.evaluate((node) =&gt; {
++      const doc = node.ownerDocument
++      const selection = doc.getSelection()!
++      const range = doc.createRange()
++      range.setStart(node.firstChild!, 0)
++      range.setEnd(node.firstChild!, 7)
++      selection.removeAllRanges()
++      selection.addRange(range)
++      return range.toString().trim()
++    })
++
++    await page.getByRole(&#x27;button&#x27;, { name: &#x27;Abrir notas e marcadores&#x27; }).click()
++    await page.getByRole(&#x27;button&#x27;, { name: &#x27;Salvar destaque&#x27;, exact: true }).click()
++    await expect.poll(() =&gt; storedAnnotations[0]?.highlightedText).toBe(selected)
++    const saved = storedAnnotations[0]
++    expect(saved).toMatchObject({ type: &#x27;highlight&#x27;, note: null })
++    const legacy = { ...saved, id: 82, note: &#x27;Nota antiga&#x27; }
++    if (format === &#x27;pdf&#x27;) {
++      expect(saved.startPosition).toBe(&#x27;page:1:text:0&#x27;)
++      expect(saved.endPosition).toBe(&#x27;page:1:text:7&#x27;)
++      legacy.startPosition = legacy.endPosition = &#x27;page:1&#x27;
++    } else {
++      const [base, begin, end] = saved.startPosition.slice(8, -1).split(&#x27;,&#x27;)
++      legacy.startPosition = `epubcfi(${base}${begin})`
++      legacy.endPosition = `epubcfi(${base}${end})`
++    }
++
++    const marks = page.locator(format === &#x27;epub&#x27; ? &#x27;.orelha-epub-highlight rect&#x27; : &#x27;.pdf-highlight-layer span&#x27;)
++    await expect(marks.first()).toBeVisible()
++    failReaderFileOnce = format === &#x27;pdf&#x27;
++    await page.reload()
++    if (format === &#x27;pdf&#x27;) {
++      await page.getByRole(&#x27;button&#x27;, { name: &#x27;Abrir notas e marcadores&#x27; }).click()
++      await expect(page.getByRole(&#x27;button&#x27;, { name: &#x27;Adicionar nota&#x27; })).toBeVisible()
++      await page.getByRole(&#x27;button&#x27;, { name: &#x27;Tentar abrir novamente&#x27; }).click()
++    }
++    await expect(marks.first()).toBeVisible()
++    if (format === &#x27;epub&#x27;)
++      await page.getByRole(&#x27;button&#x27;, { name: &#x27;Abrir notas e marcadores&#x27; }).click()
++    await expect(page.getByRole(&#x27;button&#x27;, { name: &#x27;Adicionar nota&#x27; })).toBeVisible()
++    await page.getByRole(&#x27;button&#x27;, { name: &#x27;Remover destaque&#x27; }).click()
++    await expect(marks).toHaveCount(0)
++
++    storedAnnotations.push(legacy)
++    await page.reload()
++    await expect(marks.first()).toBeVisible()
++  })
++}
++
+ test(&#x27;compra usa preço e parcelas da API e libera licença retornada&#x27;, async ({ page }) =&gt; {
+   await signIn(page)
+   await page.goto(&#x27;/livros/41&#x27;)
+diff --git a/docs/10-anotacoes.md b/docs/10-anotacoes.md
+index 4178fd4..ce74afc 100644
+--- a/docs/10-anotacoes.md
++++ b/docs/10-anotacoes.md
+@@ -2,8 +2,16 @@
+ 
+ A API permite que cada leitor guarde várias marcações particulares em seus livros
+ licenciados. `bookmark` é um marcador de posição; `highlight` é um destaque de
+-trecho. Ambos aceitam uma nota opcional e uma cor. A etapa fornece API e exemplos
+-HTTP; a seleção de trechos e a exibição no livro pertencem ao leitor visual futuro.
++trecho. Ambos aceitam uma nota opcional e uma cor.
++
++No leitor web, selecione um trecho de um livro da biblioteca e abra **Notas e
++marcadores**. Use **Salvar destaque** para guardar a seleção. O campo **Nota
++opcional** pode ficar em branco. Ao reabrir o livro, os destaques aparecem no
++texto. PDFs escaneados sem camada de texto permitem marcadores de página.
++
++Para um trecho de PDF, o leitor usa posições como `page:3:text:12`, com a página
++e o deslocamento no texto. Marcações antigas em `page:3` continuam apontando
++para a página. No EPUB, o leitor usa localizadores CFI para o trecho.
+ 
+ ## Preparar o banco
+ 
+--- /dev/null
++++ b/apps/web/src/lib/document-highlights.ts
+@@ -0,0 +1,86 @@
++export type DocumentExcerpt = {
++  startPosition: string
++  endPosition: string
++  highlightedText: string
++}
++
++export type DocumentHighlight = {
++  id: number
++  startPosition: string
++  endPosition: string | null
++  color: string
++}
++
++export function pdfPosition(value: string) {
++  const match = /^page:(\d+)(?::text:(\d+))?$/.exec(value)
++  if (!match) return null
++  const page = Number(match[1])
++  const offset = match[2] === undefined ? null : Number(match[2])
++  return Number.isSafeInteger(page) &amp;&amp; page &gt; 0 &amp;&amp; (offset === null || Number.isSafeInteger(offset))
++    ? { page, offset }
++    : null
++}
++
++export function pdfExcerpt(layer: HTMLElement, page: number, selection: Selection | null): DocumentExcerpt | null {
++  if (!selection || selection.isCollapsed || !selection.rangeCount) return null
++  const range = selection.getRangeAt(0)
++  if (!layer.contains(range.startContainer) || !layer.contains(range.endContainer)) return null
++  const raw = range.toString()
++  const text = raw.trim().slice(0, 10000)
++  if (!text) return null
++
++  const prefix = document.createRange()
++  prefix.selectNodeContents(layer)
++  prefix.setEnd(range.startContainer, range.startOffset)
++  const start = prefix.toString().length + raw.length - raw.trimStart().length
++  return {
++    startPosition: `page:${page}:text:${start}`,
++    endPosition: `page:${page}:text:${start + text.length}`,
++    highlightedText: text,
++  }
++}
++
++export function pdfHighlightRange(layer: HTMLElement, page: number, highlight: DocumentHighlight) {
++  const start = pdfPosition(highlight.startPosition)
++  const end = highlight.endPosition &amp;&amp; pdfPosition(highlight.endPosition)
++  if (start?.page !== page || !end || end.page !== page) return null
++
++  const range = document.createRange()
++  if (start.offset === null &amp;&amp; end.offset === null) {
++    range.selectNodeContents(layer)
++    return range
++  }
++  if (start.offset === null || end.offset === null || start.offset &gt;= end.offset) return null
++
++  const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT)
++  let startNode: Node | null = null
++  let offset = 0
++  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
++    const length = node.textContent?.length ?? 0
++    if (!startNode &amp;&amp; start.offset &lt; offset + length) {
++      startNode = node
++      range.setStart(node, start.offset - offset)
++    }
++    if (startNode &amp;&amp; end.offset &lt;= offset + length) {
++      range.setEnd(node, end.offset - offset)
++      return range
++    }
++    offset += length
++  }
++  return null
++}
++
++export async function epubHighlightRange(book: import(&#x27;epubjs&#x27;).Book, start: string, end: string) {
++  if (!start.startsWith(&#x27;epubcfi(&#x27;) || !end.startsWith(&#x27;epubcfi(&#x27;)) return null
++  const section = book.spine.get(start)
++  if (!section || section !== book.spine.get(end)) return null
++  const range = await book.getRange(start)
++  if (start !== end) {
++    const last = await book.getRange(end)
++    if (range.startContainer.ownerDocument !== last.endContainer.ownerDocument) return null
++    range.setEnd(last.endContainer, last.endOffset)
++  }
++  if (range.collapsed) return null
++  // Keep the selected range CFI, and convert legacy pairs of point CFIs.
++  return start === end ? start : section.cfiFromRange(range)
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

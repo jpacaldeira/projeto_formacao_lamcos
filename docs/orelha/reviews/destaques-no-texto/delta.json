@@ -1,0 +1,347 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_local_document_localdocument_restorehighlights",
+      "label": "restoreHighlights()"
+    },
+    {
+      "id": "apps_web_src_components_local_document_localdocument_saveselection",
+      "label": "saveSelection()"
+    },
+    {
+      "id": "apps_web_src_components_local_document_nohighlights",
+      "label": "noHighlights"
+    },
+    {
+      "id": "apps_web_src_components_local_document_pdfmark",
+      "label": "PdfMark"
+    },
+    {
+      "id": "apps_web_src_components_reader_reader_savehighlight",
+      "label": "saveHighlight()"
+    },
+    {
+      "id": "apps_web_src_lib_document_highlights",
+      "label": "document-highlights.ts"
+    },
+    {
+      "id": "apps_web_src_lib_document_highlights_documentexcerpt",
+      "label": "DocumentExcerpt"
+    },
+    {
+      "id": "apps_web_src_lib_document_highlights_documenthighlight",
+      "label": "DocumentHighlight"
+    },
+    {
+      "id": "apps_web_src_lib_document_highlights_epubhighlightrange",
+      "label": "epubHighlightRange()"
+    },
+    {
+      "id": "apps_web_src_lib_document_highlights_pdfexcerpt",
+      "label": "pdfExcerpt()"
+    },
+    {
+      "id": "apps_web_src_lib_document_highlights_pdfhighlightrange",
+      "label": "pdfHighlightRange()"
+    },
+    {
+      "id": "apps_web_src_lib_document_highlights_pdfposition",
+      "label": "pdfPosition()"
+    },
+    {
+      "id": "apps_web_tests_api_integration_spec_storedannotations",
+      "label": "storedAnnotations"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_local_document_documentexcerpt",
+      "label": "DocumentExcerpt"
+    },
+    {
+      "id": "apps_web_src_components_reader_reader_savenote",
+      "label": "saveNote()"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_components_local_document_localdocument_restorehighlights",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_lib_document_highlights_epubhighlightrange",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_lib_document_highlights_pdfexcerpt",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_lib_document_highlights_pdfhighlightrange",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_lib_document_highlights_pdfposition",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument_navigate",
+      "target": "apps_web_src_lib_document_highlights_pdfposition",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument_restorehighlights",
+      "target": "apps_web_src_lib_document_highlights_epubhighlightrange",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument_saveselection",
+      "target": "apps_web_src_lib_document_highlights_pdfexcerpt",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_positionlabel",
+      "target": "apps_web_src_lib_document_highlights_pdfposition",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_savehighlight",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader_savehighlight",
+      "target": "apps_web_src_components_reader_message",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader_savehighlight",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader_savehighlight",
+      "target": "apps_web_src_lib_api_client_getsessiongeneration",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader_savehighlight",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_document_highlights_pdfhighlightrange",
+      "target": "apps_web_src_lib_document_highlights_pdfposition",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_local_document_nohighlights",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_local_document_pdfmark",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_components_local_document_localdocument_restorehighlights",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_components_local_document_localdocument_saveselection",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_savehighlight",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_document_highlights",
+      "target": "apps_web_src_lib_document_highlights_documentexcerpt",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_document_highlights",
+      "target": "apps_web_src_lib_document_highlights_documenthighlight",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_document_highlights",
+      "target": "apps_web_src_lib_document_highlights_epubhighlightrange",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_document_highlights",
+      "target": "apps_web_src_lib_document_highlights_pdfexcerpt",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_document_highlights",
+      "target": "apps_web_src_lib_document_highlights_pdfhighlightrange",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_document_highlights",
+      "target": "apps_web_src_lib_document_highlights_pdfposition",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_api_integration_spec",
+      "target": "apps_web_tests_api_integration_spec_storedannotations",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_document_highlights",
+      "target": "epubjs",
+      "relation": "dynamic_import",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_lib_document_highlights_documentexcerpt",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_lib_document_highlights_documenthighlight",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_lib_document_highlights_epubhighlightrange",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_lib_document_highlights_pdfexcerpt",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_lib_document_highlights_pdfhighlightrange",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_lib_document_highlights_pdfposition",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader",
+      "target": "apps_web_src_lib_document_highlights_pdfposition",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_lib_document_highlights",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument_draw",
+      "target": "ref_pdfjs_dist",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader",
+      "target": "apps_web_src_lib_document_highlights",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_components_local_document_localdocument_saveselection",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_savenote",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader_savenote",
+      "target": "apps_web_src_components_reader_message",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader_savenote",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader_savenote",
+      "target": "apps_web_src_lib_api_client_getsessiongeneration",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader_savenote",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_local_document_documentexcerpt",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_savenote",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "13 new nodes, 39 new edges, 2 nodes removed, 7 edges removed"
+}

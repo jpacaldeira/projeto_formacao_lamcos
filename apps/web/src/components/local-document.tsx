@@ -1,6 +1,10 @@
 'use client'
-import { useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
+import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
 import type { ReaderPreferences } from '@/lib/demo-state'
+import {
+  epubHighlightRange, pdfExcerpt, pdfHighlightRange, pdfPosition,
+  type DocumentExcerpt, type DocumentHighlight,
+} from '@/lib/document-highlights'
 import { Button } from './ui/button'
 import { ChevronLeft, ChevronRight, FileUp } from 'lucide-react'
 
@@ -19,11 +23,7 @@ export type DocumentPosition = {
   atStart: boolean
   atEnd: boolean
   restored?: boolean
-}
-export type DocumentExcerpt = {
-  startPosition: string
-  endPosition: string
-  highlightedText: string
+  repaginated?: boolean
 }
 export type DocumentControls = {
   prev(): Promise<void>
@@ -37,16 +37,42 @@ type Props = {
   preferences: ReaderPreferences
   remote?: RemoteDocument
   controlsRef?: Ref<DocumentControls>
+  highlights?: readonly DocumentHighlight[]
   onPosition?(position: DocumentPosition): void
   onContents?(contents: DocumentEntry[]): void
   onError?(message: string): void
 }
 type EpubLocation = import('epubjs/types/rendition').Location
+type PdfMark = { key: string; left: number; top: number; width: number; height: number; color: string }
+const noHighlights: readonly DocumentHighlight[] = []
+
+type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing' | 'columns'> & {
+  width: number
+  height: number
+}
+
+function epubColors(view: import('epubjs').Rendition, theme: ReaderPreferences['theme']) {
+  const [background, foreground] = {
+    paper: ['#f2e8d1', '#24334b'],
+    blue: ['#1b1b28', '#ede6d5'],
+    white: ['#ffffff', '#202020'],
+    black: ['#111111', '#e8e8e8'],
+  }[theme]
+  view.themes.override('background-color', background, true)
+  view.themes.override('color', foreground, true)
+}
+
+function epubTypography(view: import('epubjs').Rendition, layout: EpubLayout) {
+  view.themes.override('--orelha-font-size', layout.size + 'px')
+  view.themes.override('--orelha-font-family', layout.font === 'serif' ? 'Georgia, serif' : 'Arial, sans-serif')
+  view.themes.override('--orelha-line-height', String(layout.spacing))
+}
 
 export function LocalDocument({
   preferences,
   remote,
   controlsRef,
+  highlights = noHighlights,
   onPosition,
   onContents,
   onError,
@@ -68,42 +94,71 @@ export function LocalDocument({
   const [total, setTotal] = useState(1)
   const [label, setLabel] = useState('')
   const [epubReady, setEpubReady] = useState(false)
-  const [width, setWidth] = useState(0)
+  const [{ width, height }, setViewport] = useState({ width: 0, height: 0 })
+  const epubQueue = useRef(Promise.resolve())
+  const appliedLayout = useRef<EpubLayout | null>(null)
+  const pendingLayout = useRef<{ displayed: boolean } | null>(null)
+  const epubNeedsDisplay = useRef(false)
+  const epubPosition = useRef<{ anchor: string; firstVisible: string; percentage: number } | null>(null)
+  const latestPreferences = useRef(preferences)
+  latestPreferences.current = preferences
   const area = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
+  const pdfText = useRef<HTMLDivElement>(null)
+  const [renderedText, setRenderedText] = useState<{ page: number } | null>(null)
+  const [pdfMarks, setPdfMarks] = useState<PdfMark[]>([])
+  const selectedPdf = useRef<DocumentExcerpt | null>(null)
+  const epubHighlights = useRef(new Map<string, string>())
   const epub = useRef<import('epubjs').Book | null>(null)
   const rendition = useRef<import('epubjs').Rendition | null>(null)
   const pdf = useRef<import('pdfjs-dist').PDFDocumentProxy | null>(null)
   const currentPage = useRef(1)
   const initialPdf = useRef(true)
+  const displayedPdfPage = useRef<number | null>(null)
   const selectedCfi = useRef<string | null>(null)
   const callbacks = useRef({ onPosition, onContents, onError })
   callbacks.current = { onPosition, onContents, onError }
   currentPage.current = page
 
+  const queueEpub = useCallback((action: (view: import('epubjs').Rendition) => Promise<void>) => {
+    const view = rendition.current
+    const job = epubQueue.current.then(async () => {
+      if (!view || view !== rendition.current) return
+      await action(view)
+      // epub.js reports the location on the next animation frame after navigation.
+      await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+    })
+    epubQueue.current = job.catch(() => {})
+    return job
+  }, [])
+
   async function navigate(position: string) {
     selectedCfi.current = null
+    selectedPdf.current = null
     if (pdf.current) {
-      const match = /^page:(\d+)$/.exec(position)
-      if (!match) throw new Error('Este marcador não pertence a uma página PDF.')
-      setPage(Math.max(1, Math.min(pdf.current.numPages, Number(match[1]))))
-    } else if (rendition.current) await rendition.current.display(position)
+      const target = pdfPosition(position)
+      if (!target) throw new Error('Este marcador não pertence a uma página PDF.')
+      setPage(Math.min(pdf.current.numPages, target.page))
+    } else await queueEpub((view) => view.display(position))
   }
   useImperativeHandle(
     controlsRef,
     () => ({
       async prev() {
         selectedCfi.current = null
+        selectedPdf.current = null
         if (pdf.current) setPage((p) => Math.max(1, p - 1))
-        else await rendition.current?.prev()
+        else await queueEpub((view) => view.prev())
       },
       async next() {
         selectedCfi.current = null
+        selectedPdf.current = null
         if (pdf.current) setPage((p) => Math.min(pdf.current!.numPages, p + 1))
-        else await rendition.current?.next()
+        else await queueEpub((view) => view.next())
       },
       goTo: navigate,
       async goToPercentage(percentage) {
+        selectedPdf.current = null
         if (pdf.current) setPage(1 + Math.round(((pdf.current.numPages - 1) * percentage) / 100))
         else if (epub.current && rendition.current) {
           const target = epub.current.locations.cfiFromPercentage(percentage / 100)
@@ -156,7 +211,14 @@ export function LocalDocument({
       async excerpt() {
         if (pdf.current) {
           const n = currentPage.current
-          const content = await (await pdf.current.getPage(n)).getTextContent()
+          if (selectedPdf.current && pdfPosition(selectedPdf.current.startPosition)?.page === n)
+            return selectedPdf.current
+          if (displayedPdfPage.current !== n)
+            throw new Error('Aguarde a página terminar de carregar.')
+          const opened = pdf.current
+          const content = await (await opened.getPage(n)).getTextContent()
+          if (opened !== pdf.current || currentPage.current !== n)
+            throw new Error('A página mudou. Selecione o trecho novamente.')
           const text = content.items
             .map((item) => ('str' in item ? item.str : ''))
             .join(' ')
@@ -200,9 +262,13 @@ export function LocalDocument({
 
   useEffect(() => {
     if (!area.current) return
-    const observer = new ResizeObserver((entries) =>
-      setWidth(Math.round(entries[0]?.contentRect.width ?? 0)),
-    )
+    const observer = new ResizeObserver(([entry]) => {
+      const width = Math.round(entry.contentRect.width)
+      const height = Math.round(entry.contentRect.height)
+      setViewport((previous) =>
+        previous.width === width && previous.height === height ? previous : { width, height },
+      )
+    })
     observer.observe(area.current)
     return () => observer.disconnect()
   }, [doc])
@@ -218,8 +284,17 @@ export function LocalDocument({
     setPage(1)
     setTotal(1)
     setEpubReady(false)
+    epubQueue.current = Promise.resolve()
+    pendingLayout.current = null
+    epubNeedsDisplay.current = false
+    epubPosition.current = null
+    appliedLayout.current = null
     setLabel('')
     selectedCfi.current = null
+    selectedPdf.current = null
+    epubHighlights.current.clear()
+    setRenderedText(null)
+    displayedPdfPage.current = null
     initialPdf.current = true
     callbacks.current.onContents?.([])
     function failed(message: string) {
@@ -256,47 +331,101 @@ export function LocalDocument({
           }
           collect(navigation.toc)
           callbacks.current.onContents?.(contents)
-          const view = localBook.renderTo(area.current!, {
-            width: '100%',
-            height: '100%',
-            spread: preferences.columns === 1 ? 'none' : 'auto',
+          const surface = area.current!
+          const body = surface.closest('.reader-body')
+          const initial = latestPreferences.current
+          const layout = {
+            ...initial,
+            width: surface.clientWidth || body?.clientWidth || window.innerWidth,
+            height: surface.clientHeight || body?.clientHeight || window.innerHeight,
+          }
+          // Numeric dimensions give the observed reading area control over pagination.
+          const view = localBook.renderTo(surface, {
+            width: layout.width,
+            height: layout.height,
+            spread: layout.columns === 1 ? 'none' : 'auto',
             allowScriptedContent: false,
           })
           rendition.current = view
-          view.on('displayError', () =>
-            failed('Não foi possível exibir este EPUB. Tente abri-lo novamente.'),
-          )
-          const report = (location: EpubLocation, initial = false) => {
+          view.themes.register('default', {
+            'body, p, li, blockquote, dd, dt': {
+              'font-size': 'var(--orelha-font-size) !important',
+              'font-family': 'var(--orelha-font-family) !important',
+              'line-height': 'var(--orelha-line-height) !important',
+            },
+          })
+          epubColors(view, initial.theme)
+          epubTypography(view, layout)
+          appliedLayout.current = layout
+          view.on('displayError', () => {
+            if (!active) return
+            pendingLayout.current = null
+            failed('Não foi possível exibir este EPUB. Tente abri-lo novamente.')
+          })
+          view.on('displayed', () => {
+            if (active && pendingLayout.current) pendingLayout.current.displayed = true
+          })
+          const report = (location: EpubLocation, initial = false, repaginated = false) => {
             if (!active || !localBook || !location?.start?.cfi || (!restored && !initial)) return
             const section = location.start.displayed
             const text = section
               ? `Seção: página ${section.page} de ${section.total}`
               : 'Arquivo EPUB'
             setLabel(text)
-            const fraction = localBook.locations.percentageFromCfi(location.start.cfi)
+            const last = epubPosition.current
+            const firstVisible = location.start.cfi
+            const resume = initial && remote?.initialPosition?.startsWith('epubcfi(')
+              ? remote.initialPosition
+              : undefined
+            const anchor = resume ?? (repaginated && last ? last.anchor : firstVisible)
+            const fraction = localBook.locations.percentageFromCfi(anchor)
+            const percentage = repaginated && last ? last.percentage :
+              location.atEnd ? 100 : location.atStart ? 0 :
+                Math.round(Math.max(0, Math.min(1, fraction || 0)) * 10000) / 100
+            epubPosition.current = { anchor, firstVisible, percentage }
             callbacks.current.onPosition?.({
-              position: location.start.cfi,
-              percentage: location.atEnd
-                ? 100
-                : location.atStart
-                  ? 0
-                  : Math.round(Math.max(0, Math.min(1, fraction || 0)) * 10000) / 100,
+              position: anchor,
+              percentage,
               page: section?.page ?? 1,
               label: text,
               atStart: location.atStart,
               atEnd: location.atEnd,
               restored: initial,
+              repaginated,
             })
           }
           view.on('relocated', (location: EpubLocation) => {
-            selectedCfi.current = null
-            if (!displayComplete) return
+            if (selectedCfi.current && localBook?.spine.get(selectedCfi.current)?.index !== location?.start?.index)
+              selectedCfi.current = null
+            if (!active || !displayComplete || !location?.start?.cfi || !area.current?.clientWidth) return
+            const layout = pendingLayout.current
+            if (layout && !layout.displayed) return
+            if (layout) {
+              pendingLayout.current = null
+            }
             const initial = !restored
             restored = true
-            report(location, initial)
+            const last = epubPosition.current
+            const unchanged = last?.firstVisible === location.start.cfi && last.anchor !== last.firstVisible
+            report(location, initial, !!layout || unchanged)
           })
-          view.on('selected', (cfi: string) => {
-            selectedCfi.current = cfi
+          const selectionDocuments = new WeakSet<Document>()
+          view.hooks.content.register((contents: import('epubjs/types/contents').default) => {
+            const document = contents.document
+            if (!active || !document) return
+            // Themes runs before this hook. Measure the styled document before locating the CFI.
+            contents.emit('expand')
+            if (selectionDocuments.has(document)) return
+            selectionDocuments.add(document)
+            document.addEventListener('selectionchange', () => {
+              if (!active) return
+              const selection = contents.window.getSelection()
+              if (selection && selection.rangeCount && !selection.isCollapsed)
+                selectedCfi.current = contents.cfiFromRange(selection.getRangeAt(0))
+            })
+            document.addEventListener('pointerdown', () => {
+              if (active) selectedCfi.current = null
+            })
           })
           view.on('keydown', (event: KeyboardEvent) => {
             if (
@@ -307,12 +436,14 @@ export function LocalDocument({
             )
               return
             if (event.key === 'ArrowRight') {
+              selectedCfi.current = null
               event.preventDefault()
-              void view.next().catch(() => failed('Não foi possível avançar a leitura.'))
+              void queueEpub((view) => view.next()).catch(() => failed('Não foi possível avançar a leitura.'))
             }
             if (event.key === 'ArrowLeft') {
+              selectedCfi.current = null
               event.preventDefault()
-              void view.prev().catch(() => failed('Não foi possível voltar a leitura.'))
+              void queueEpub((view) => view.prev()).catch(() => failed('Não foi possível voltar a leitura.'))
             }
           })
           await view.display(remote?.initialPosition)
@@ -356,6 +487,7 @@ export function LocalDocument({
     void open()
     return () => {
       active = false
+      pendingLayout.current = null
       rendition.current = null
       epub.current = null
       pdf.current = null
@@ -367,33 +499,147 @@ export function LocalDocument({
   }, [doc])
 
   useEffect(() => {
-    if (!epubReady || !rendition.current) return
-    const themes = rendition.current.themes
-    const colors = {
-      paper: ['#f2e8d1', '#24334b'],
-      blue: ['#1b1b28', '#ede6d5'],
-      white: ['#ffffff', '#202020'],
-      black: ['#111111', '#e8e8e8'],
-    }[preferences.theme]
-    themes.register('orelha', {
-      body: {
-        background: colors[0] + ' !important',
-        color: colors[1] + ' !important',
-        'font-family': preferences.font === 'serif' ? 'Georgia, serif' : 'Arial, sans-serif',
-        'line-height': String(preferences.spacing),
-      },
-    })
-    themes.select('orelha')
-    themes.fontSize(preferences.size + 'px')
-  }, [preferences, epubReady])
+    if (epubReady && rendition.current) epubColors(rendition.current, preferences.theme)
+  }, [epubReady, preferences.theme])
+
+  const { size, font, spacing, columns } = preferences
   useEffect(() => {
-    if (epubReady && rendition.current)
-      rendition.current.spread(preferences.columns === 1 ? 'none' : 'auto')
-  }, [preferences.columns, epubReady])
+    if (!epubReady || !width || !height) return
+    let obsolete = false
+
+    // The same queue handles page navigation, so a resize cannot overwrite a new reading position.
+    const timeout = window.setTimeout(() => {
+      void queueEpub(async (view) => {
+        // Let epub.js finish any navigation from internal book links before replacing its views.
+        await view.q.enqueue(() => {})
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        const previous = appliedLayout.current
+        if (obsolete || view !== rendition.current || !previous || !area.current?.clientWidth) return
+        if (!epubPosition.current) {
+          await view.reportLocation()
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        }
+        const target = epubPosition.current?.anchor
+        if (!target || obsolete || view !== rendition.current) return
+        const dimensionsChanged = width !== previous.width || height !== previous.height
+        const typographyChanged =
+          size !== previous.size || font !== previous.font || spacing !== previous.spacing
+        if (!dimensionsChanged && !typographyChanged && columns === previous.columns && !epubNeedsDisplay.current)
+          return
+
+        const phase = { displayed: false }
+        pendingLayout.current = phase
+        epubNeedsDisplay.current = false
+        const layout = { width, height, size, font, spacing, columns }
+        appliedLayout.current = layout
+        try {
+          view.clear()
+          if (typographyChanged) epubTypography(view, layout)
+          if (columns !== previous.columns) view.spread(columns === 1 ? 'none' : 'auto')
+          if (dimensionsChanged) {
+            // The epub.js runtime accepts a CFI here. Its bundled types only list the dimensions.
+            const resize = view.resize as (width: number, height: number, anchor: string) => void
+            resize.call(view, width, height, target)
+          } else {
+            await view.display(target)
+          }
+          await view.reportLocation()
+          await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()))
+        } finally {
+          if (pendingLayout.current === phase) {
+            pendingLayout.current = null
+            // A panel can hide the reading area before epub.js reports a visible page.
+            epubNeedsDisplay.current = !area.current?.clientWidth
+          }
+        }
+      }).catch(() => {
+        if (!obsolete)
+          callbacks.current.onError?.('Não foi possível repaginar este EPUB. Tente abrir novamente.')
+      })
+    }, 120)
+    return () => {
+      obsolete = true
+      window.clearTimeout(timeout)
+    }
+  }, [epubReady, width, height, size, font, spacing, columns, queueEpub])
+  useEffect(() => {
+    const book = epub.current
+    const view = rendition.current
+    if (!epubReady || !book || !view) return
+    let active = true
+    async function restoreHighlights() {
+      const next = new Map<string, string>()
+      for (const item of highlights) {
+        if (!item.endPosition) continue
+        try {
+          const range = await epubHighlightRange(book!, item.startPosition, item.endPosition)
+          if (range && !next.has(range)) next.set(range, item.color)
+        } catch {
+          // A range pointing at an older edition may no longer exist.
+        }
+        if (!active || view !== rendition.current) return
+      }
+      const applied = epubHighlights.current
+      for (const [range, color] of applied) {
+        if (next.get(range) !== color) view!.annotations.remove(range, 'highlight')
+      }
+      for (const [range, color] of next) {
+        if (applied.get(range) !== color)
+          view!.annotations.highlight(range, undefined, undefined, 'orelha-epub-highlight', {
+            fill: color,
+            'fill-opacity': '0.4',
+            'pointer-events': 'none',
+          })
+      }
+      epubHighlights.current = next
+    }
+    void restoreHighlights()
+    return () => { active = false }
+  }, [epubReady, highlights])
+
+  useEffect(() => {
+    const layer = pdfText.current
+    if (!layer || !renderedText) {
+      setPdfMarks([])
+      return
+    }
+    const origin = layer.parentElement!.getBoundingClientRect()
+    const marks: PdfMark[] = []
+    for (const item of highlights) {
+      const range = pdfHighlightRange(layer, renderedText.page, item)
+      if (!range) continue
+      const seen = new Set<string>()
+      for (const rect of range.getClientRects()) {
+        if (!rect.width || !rect.height) continue
+        const left = rect.left - origin.left
+        const top = rect.top - origin.top
+        const key = `${left}:${top}:${rect.width}:${rect.height}`
+        if (seen.has(key)) continue
+        seen.add(key)
+        marks.push({ key: `${item.id}:${key}`, left, top, width: rect.width, height: rect.height, color: item.color })
+      }
+    }
+    setPdfMarks(marks)
+  }, [highlights, renderedText])
+
+  useEffect(() => {
+    if (!renderedText || !pdfText.current) return
+    const layer = pdfText.current
+    function saveSelection() {
+      const excerpt = pdfExcerpt(layer, renderedText!.page, document.getSelection())
+      if (excerpt) selectedPdf.current = excerpt
+    }
+    document.addEventListener('selectionchange', saveSelection)
+    return () => document.removeEventListener('selectionchange', saveSelection)
+  }, [renderedText])
+
   useEffect(() => {
     if (!doc || doc.kind !== 'pdf' || !pdf.current || loading) return
     let active = true
     let render: import('pdfjs-dist').RenderTask | undefined
+    let textLayer: import('pdfjs-dist').TextLayer | undefined
+    setRenderedText(null)
+    pdfText.current?.replaceChildren()
     async function draw() {
       try {
         const p = await pdf.current!.getPage(page)
@@ -413,6 +659,24 @@ export function LocalDocument({
         })
         await render.promise
         if (!active) return
+        const layer = pdfText.current
+        if (layer) {
+          try {
+            const content = await p.getTextContent()
+            if (!active) return
+            const { TextLayer } = await import('pdfjs-dist')
+            if (!active) return
+            layer.style.setProperty('--total-scale-factor', String(viewport.scale * viewport.userUnit))
+            textLayer = new TextLayer({ textContentSource: content, container: layer, viewport })
+            await textLayer.render()
+            if (!active) return
+            setRenderedText({ page })
+          } catch {
+            if (!active) return
+            layer.replaceChildren()
+          }
+        }
+        displayedPdfPage.current = page
         const text = `Página ${page} de ${total}`
         setLabel(text)
         callbacks.current.onPosition?.({
@@ -437,6 +701,7 @@ export function LocalDocument({
     return () => {
       active = false
       render?.cancel()
+      textLayer?.cancel()
     }
   }, [doc, page, total, loading, width])
 
@@ -497,7 +762,23 @@ export function LocalDocument({
           )}
           <div className={'local-render-area ' + (doc.kind === 'pdf' ? 'is-pdf' : '')} ref={area}>
             {doc.kind === 'pdf' && (
-              <canvas ref={canvas} aria-label={'Página ' + page + ' do PDF'} />
+              <div className="pdf-page">
+                <canvas ref={canvas} aria-label={'Página ' + page + ' do PDF'} />
+                {remote && (
+                  <>
+                    <div className="pdf-highlight-layer" aria-hidden="true">
+                      {pdfMarks.map(({ key, color, ...rect }) => (
+                        <span key={key} style={{ ...rect, backgroundColor: color }} />
+                      ))}
+                    </div>
+                    <div
+                      className="pdf-text-layer"
+                      ref={pdfText}
+                      onPointerDown={() => { selectedPdf.current = null }}
+                    />
+                  </>
+                )}
+              </div>
             )}
           </div>
           {!remote && (
@@ -509,8 +790,7 @@ export function LocalDocument({
                 disabled={loading || !!error || (doc.kind === 'pdf' && page === 1)}
                 onClick={() =>
                   doc.kind === 'epub'
-                    ? void rendition.current
-                        ?.prev()
+                    ? void queueEpub((view) => view.prev())
                         .catch(() => setError('Não foi possível voltar a leitura.'))
                     : setPage((p) => Math.max(1, p - 1))
                 }
@@ -525,8 +805,7 @@ export function LocalDocument({
                 disabled={loading || !!error || (doc.kind === 'pdf' && page === total)}
                 onClick={() =>
                   doc.kind === 'epub'
-                    ? void rendition.current
-                        ?.next()
+                    ? void queueEpub((view) => view.next())
                         .catch(() => setError('Não foi possível avançar a leitura.'))
                     : setPage((p) => Math.min(total, p + 1))
                 }

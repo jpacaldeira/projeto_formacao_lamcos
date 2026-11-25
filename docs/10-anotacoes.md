@@ -2,8 +2,16 @@
 
 A API permite que cada leitor guarde várias marcações particulares em seus livros
 licenciados. `bookmark` é um marcador de posição; `highlight` é um destaque de
-trecho. Ambos aceitam uma nota opcional e uma cor. A etapa fornece API e exemplos
-HTTP; a seleção de trechos e a exibição no livro pertencem ao leitor visual futuro.
+trecho. Ambos aceitam uma nota opcional e uma cor.
+
+No leitor web, selecione um trecho de um livro da biblioteca e abra **Notas e
+marcadores**. Use **Salvar destaque** para guardar a seleção. O campo **Nota
+opcional** pode ficar em branco. Ao reabrir o livro, os destaques aparecem no
+texto. PDFs escaneados sem camada de texto permitem marcadores de página.
+
+Para um trecho de PDF, o leitor usa posições como `page:3:text:12`, com a página
+e o deslocamento no texto. Marcações antigas em `page:3` continuam apontando
+para a página. No EPUB, o leitor usa localizadores CFI para o trecho.
 
 ## Preparar o banco
 

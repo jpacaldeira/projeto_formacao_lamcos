@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import {
   ArrowLeft,
   List,
@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import type { Book } from '@/lib/books'
+import { pdfPosition } from '@/lib/document-highlights'
 import type { ReaderPreferences, ReaderTheme } from '@/lib/demo-state'
 import { api, payload, listAll, getSessionGeneration } from '@/lib/api-client'
 import { useStore } from './store-provider'
@@ -69,8 +70,10 @@ const themes: { id: ReaderTheme; name: string }[] = [
 ]
 const message = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback
-const positionLabel = (value: string) =>
-  /^page:\d+$/.test(value) ? `Página ${value.slice(5)}` : 'Posição no EPUB'
+function positionLabel(value: string) {
+  const pdf = pdfPosition(value)
+  return pdf ? `Página ${pdf.page}` : 'Posição no EPUB'
+}
 
 export function Reader({ book, restart = false }: { book?: Book; restart?: boolean }) {
   const { state, setState, notify, ready } = useStore()
@@ -91,6 +94,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   const [searchBusy, setSearchBusy] = useState(false)
   const [searchError, setSearchError] = useState('')
   const [annotations, setAnnotations] = useState<Annotation[]>([])
+  const highlights = useMemo(() => annotations.filter((item) => item.type === 'highlight'), [annotations])
   const [annotationsError, setAnnotationsError] = useState('')
   const [annotationsLoading, setAnnotationsLoading] = useState(false)
   const [annotationBusy, setAnnotationBusy] = useState(false)
@@ -196,6 +200,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     const previous = lastPosition.current
     lastPosition.current = next
     setPosition(next)
+    if (next.repaginated) return
     if (next.restored && (!restart || restartHandled.current === key)) return
     if (next.restored && restart) restartHandled.current = key
     if (
@@ -252,7 +257,6 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     setRemote(undefined)
     setPosition(null)
     setContents([])
-    setAnnotations([])
     setDraft('')
     setEditingNote(null)
     setSyncStatus('idle')
@@ -313,7 +317,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   }, [ready, bookId, userId, allowed, key, restart, openAttempt, cacheProgress])
 
   useEffect(() => {
-    // Clear position references before opening another account's or another book's file.
+    // Keep annotations through file retries, and clear them when the account or title changes.
+    setAnnotations([])
     lastPosition.current = null
     if (timer.current) clearTimeout(timer.current)
     pending.current = null
@@ -500,8 +505,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       if (identity.current === activeKey) setAnnotationBusy(false)
     }
   }
-  async function saveNote() {
-    if (!bookId || !draft.trim() || !position || annotationBusy) return
+  async function saveHighlight() {
+    if (!bookId || !position || annotationBusy) return
+    const note = draft.trim() || null
     const activeKey = key
     const activeSession = getSessionGeneration()
     setAnnotationBusy(true)
@@ -515,15 +521,15 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
         return
       if (!editingNote && !excerpt)
         throw new Error(
-          'Não há texto selecionável nesta posição. Selecione um trecho no EPUB; PDFs de imagem não permitem anexar uma nota ao texto.',
+          'Não há texto selecionável nesta posição. Selecione um trecho ou avance para uma página com texto.',
         )
       const body = editingNote
-        ? { note: draft.trim() }
+        ? { note }
         : {
             type: 'highlight',
             ...excerpt,
             color: '#d6ac48',
-            note: draft.trim(),
+            note,
           }
       const item = payload<Annotation>(
         await api(`/library/${bookId}/annotations${editingNote ? `/${editingNote}` : ''}`, {
@@ -535,7 +541,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       setAnnotations((items) => [item, ...items.filter((entry) => entry.id !== item.id)])
       setDraft('')
       setEditingNote(null)
-      notify('Nota salva na sua conta.')
+      notify(editingNote ? 'Nota atualizada.' : 'Destaque salvo na sua conta.')
     } catch (error) {
       if (identity.current === activeKey)
         notify(
@@ -758,6 +764,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                   </span>
                   <input
                     type="range"
+                    aria-label="Tamanho do texto"
+                    aria-valuetext={`${preferences.size} pixels`}
                     min="16"
                     max="26"
                     value={preferences.size}
@@ -765,7 +773,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                   />
                 </label>
                 <label className="field">
-                  Espaçamento
+                  Espaçamento entre linhas
                   <select
                     value={preferences.spacing}
                     onChange={(e) => settings({ spacing: Number(e.target.value) })}
@@ -794,7 +802,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                     </Button>
                   </div>
                   <p className="reader-help">
-                    Duas páginas quando houver espaço. O PDF mantém a apresentação original.
+                    Duas páginas quando houver espaço. Fonte, tamanho e espaçamento valem para EPUB.
+                    O PDF mantém a página original.
                   </p>
                 </fieldset>
               </>
@@ -899,9 +908,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                       </Button>
                     </div>
                   ))}
-                <h3 className="reader-notes-heading">Notas</h3>
+                <h3 className="reader-notes-heading">Destaques</h3>
                 <label className="field">
-                  {editingNote ? 'Editar nota' : 'Nota para a posição atual'}
+                  {editingNote ? 'Editar nota' : 'Nota opcional'}
                   <textarea
                     value={draft}
                     maxLength={2000}
@@ -910,21 +919,19 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                   />
                 </label>
                 <p className="reader-help">
-                  A nota acompanha o trecho selecionado ou visível no EPUB e o texto da página atual
-                  no PDF.
+                  Selecione o trecho que quer destacar. Sem seleção, o leitor usa o texto da página atual.
                 </p>
                 <Button
                   className="w-full mt-3"
                   disabled={
-                    !draft.trim() ||
                     !position ||
                     annotationBusy ||
                     annotationsLoading ||
                     !!annotationsError
                   }
-                  onClick={() => void saveNote()}
+                  onClick={() => void saveHighlight()}
                 >
-                  {annotationBusy ? 'Salvando…' : editingNote ? 'Salvar alteração' : 'Salvar nota'}
+                  {annotationBusy ? 'Salvando…' : editingNote ? 'Salvar alteração' : 'Salvar destaque'}
                 </Button>
                 {editingNote && (
                   <Button
@@ -954,7 +961,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                           {item.highlightedText.length > 180 ? '…' : ''}
                         </blockquote>
                       )}
-                      <p>{item.note}</p>
+                      {item.note && <p>{item.note}</p>}
                       <Button
                         variant="ghost"
                         disabled={annotationBusy}
@@ -963,13 +970,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                           setDraft(item.note ?? '')
                         }}
                       >
-                        Editar nota
+                        {item.note ? 'Editar nota' : 'Adicionar nota'}
                       </Button>
                       <Button
                         variant="ghost"
                         size="icon"
                         disabled={annotationBusy}
-                        aria-label="Remover nota"
+                        aria-label="Remover destaque"
                         onClick={() => void removeAnnotation(item)}
                       >
                         <Trash2 size={16} />
@@ -1009,6 +1016,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                 <LocalDocument
                   preferences={preferences}
                   remote={remote}
+                  highlights={highlights}
                   controlsRef={controls}
                   onPosition={moved}
                   onContents={setContents}
