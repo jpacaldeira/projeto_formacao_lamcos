@@ -12,9 +12,9 @@ import { truncateDatabase } from '../helpers/database.js'
 
 type PublicReaderData = {
   readCount: number | null
-  favoriteBook: { id: number }
+  favoriteBook: { id: number; coverUrl: string | null }
   favoriteAuthor: { name: string }
-  reviews: { comment: string | null }[]
+  reviews: { comment: string | null; bookAuthor: string; bookCoverUrl: string | null }[]
 }
 type CreatedOrderData = {
   id: number
@@ -129,6 +129,9 @@ test.group('Integração web | contratos HTTP', (group) => {
     assert.equal(payload.favoriteBook.id, book.id)
     assert.equal(payload.favoriteAuthor.name, author.name)
     assert.equal(payload.reviews[0].comment, 'Visível')
+    assert.equal(payload.reviews[0].bookAuthor, author.name)
+    assert.isString(payload.reviews[0].bookCoverUrl)
+    assert.equal(payload.reviews[0].bookCoverUrl, payload.favoriteBook.coverUrl)
     for (const key of ['email', 'role', 'password', 'token', 'avatarPath', 'orders', 'licenses'])
       assert.notProperty(payload, key)
     const hidden = await client.patch('/api/v1/account/profile').loginAs(user).json({

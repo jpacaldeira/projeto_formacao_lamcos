@@ -8,6 +8,7 @@ import { normalize } from '../src/lib/utils'
 let upstream: Server
 let ownReview = false
 let variedCatalog = false
+let publicReader = false
 let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
 let progressWrites = 0
 let readerEpub: Buffer | undefined
@@ -120,6 +121,34 @@ test.beforeAll(async () => {
       return list(ownReview ? [{ id: 301, rating: 5, comment: 'Minha avaliação' }] : [])
     if (path === '/api/v1/catalog/authors') return list([{ id: 7, name: 'Autora real' }])
     if (path === '/api/v1/catalog/categories') return list(variedCatalog ? catalogCategories : book.categories)
+    if (path === '/api/v1/readers/9') {
+      if (!publicReader) return send(404, { code: 'READER_NOT_FOUND' })
+      return send(200, { data: {
+        id: user.id,
+        fullName: user.fullName,
+        avatarUrl: '/api/v1/readers/9/avatar',
+        createdAt: user.createdAt,
+        favoriteBook: book,
+        favoriteAuthor: book.authors[0],
+        readCount: null,
+        reviews: [{
+          bookId: newlyPublished.id,
+          bookTitle: newlyPublished.title,
+          bookAuthor: newlyPublished.authors[0].name,
+          bookCoverUrl: '/uploads/book-covers/profile-test.png',
+          rating: 4,
+          comment: 'Uma avaliação pública.',
+        }],
+      } })
+    }
+    if ((publicReader && path === '/api/v1/readers/9/avatar') ||
+        path === '/uploads/book-covers/profile-test.png') {
+      res.writeHead(200, { 'Content-Type': 'image/png' })
+      return res.end(Buffer.from(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lS8AAAAASUVORK5CYII=',
+        'base64',
+      ))
+    }
     if (path === '/api/v1/auth/login') {
       if (JSON.parse(text).password !== 'valid-password')
         return send(401, { code: 'INVALID_CREDENTIALS', message: 'E-mail ou senha inválidos.' })
@@ -151,7 +180,13 @@ test.beforeAll(async () => {
     }
     if (ownReview && path === '/api/v1/library/41/review')
       return send(200, { data: { id: 301, rating: 5, comment: 'Minha avaliação' } })
-    if (path === '/api/v1/account/profile') return send(200, { data: user })
+    if (path === '/api/v1/account/profile') {
+      const profile = publicReader ? {
+        ...user, isPublic: true, favoriteBookId: book.id, favoriteAuthorId: book.authors[0].id,
+        favoriteAuthorName: book.authors[0].name,
+      } : user
+      return send(200, { data: profile })
+    }
     if (path === '/api/v1/account/logout') return send(200, { message: 'ok' })
     if (path === '/api/v1/library') {
       const entry = {
@@ -250,6 +285,7 @@ test.beforeEach(() => {
   owned = false
   ownReview = false
   variedCatalog = false
+  publicReader = false
   savedProgress = null
   progressWrites = 0
   readerEpub = undefined
@@ -406,6 +442,53 @@ test('login com credenciais erradas preserva a mensagem da API', async ({ page }
   await page.getByLabel('Senha', { exact: true }).fill('senha-incorreta')
   await page.getByRole('button', { name: 'Entrar', exact: true }).click()
   await expect(page.locator('form').getByRole('alert')).toHaveText('E-mail ou senha inválidos.')
+})
+
+test('perfil público usa o layout do Meu perfil e exibe só os dados públicos', async ({ page }, info) => {
+  publicReader = true
+  owned = true
+  await signIn(page)
+  await page.goto('/perfil')
+  const main = page.locator('main#main')
+  const ownFavorites = main.getByRole('region', { name: 'Histórias que ficam' })
+  await expect(ownFavorites.getByRole('heading', { name: book.title })).toBeVisible()
+  const cover = ownFavorites.locator('.restored-profile-favorite-body .book-cover')
+  const ownCoverSize = await cover.boundingBox()
+  await main.getByRole('button', { name: 'Ver como visitante' }).click()
+  await expect(page).toHaveURL('/leitores/9')
+  await expect(main.getByRole('heading', { name: user.fullName })).toBeVisible()
+  await expect(main.getByRole('link', { name: 'Voltar ao meu perfil' })).toBeVisible()
+  await expect(ownFavorites.getByRole('heading', { name: book.authors[0].name })).toBeVisible()
+  expect((await cover.boundingBox())!.width).toBe(ownCoverSize!.width)
+  await expect(main.getByText('biblioteca', { exact: false })).toHaveCount(0)
+  await expect(main.getByRole('link', { name: 'Editar perfil' })).toHaveCount(0)
+  await expect(main.getByRole('link', { name: 'Editar avaliação' })).toHaveCount(0)
+  await expect(main.getByRole('heading', { name: newlyPublished.title })).toBeVisible()
+  await expect(main.getByRole('img', { name: '4 de 5 estrelas' })).toBeVisible()
+  await expect(main.locator('.restored-profile-review-thumbnail')).toHaveAttribute(
+    'src', '/api/backend/media/book-covers/profile-test.png',
+  )
+  await expect(main.getByText('Uma avaliação pública.')).toBeVisible()
+  await expect(main.getByText('1 avaliação', { exact: true })).toBeVisible()
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  await page.screenshot({ path: info.outputPath('perfil-publico-desktop.png'), fullPage: true })
+
+  await page.setViewportSize({ width: 390, height: 844 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  const favoriteCards = ownFavorites.locator('.restored-profile-favorite')
+  const cards = await favoriteCards.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().top))
+  expect(cards[1]).toBeGreaterThan(cards[0])
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  const header = await page.locator('.site-header').boundingBox()
+  const avatar = await main.locator('.restored-profile-avatar').boundingBox()
+  expect(avatar!.y).toBeGreaterThan(header!.y + header!.height)
+  await page.screenshot({ path: info.outputPath('perfil-publico-mobile.png'), fullPage: true })
+
+  publicReader = false
+  await page.reload()
+  await expect(main.getByRole('heading', { name: 'Este perfil é privado ou não está disponível.' })).toBeVisible()
+  await expect(main.getByText(user.fullName)).toHaveCount(0)
+  await expect(main.getByText('Uma avaliação pública.')).toHaveCount(0)
 })
 
 test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {

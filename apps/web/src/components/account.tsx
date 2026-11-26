@@ -12,25 +12,22 @@ import {
   Check,
   CircleHelp,
   CreditCard,
-  Feather,
-  Heart,
   ImagePlus,
   KeyRound,
   LockKeyhole,
-  Pencil,
   QrCode,
   ReceiptText,
   ShieldCheck,
-  Star,
   UserRound,
 } from 'lucide-react'
-import { listAll, api, payload, beginSession } from '@/lib/api-client'
+import { listAll, api, assetUrl, payload, beginSession } from '@/lib/api-client'
 import type { RemoteLicense, RemoteUser } from '@/lib/api-data'
 import { isStaffRole } from '@/lib/admin-access'
 import { books as demoBooks } from '@/lib/books'
 import { money, safeReturnTo } from '@/lib/utils'
 import { useStore } from './store-provider'
 import { BookCover } from './book-cover'
+import { ReaderProfileLayout, UserInitials } from './reader-profile-layout'
 import { Input } from './ui/input'
 import { Button } from './ui/button'
 
@@ -237,25 +234,9 @@ export function Protected({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-function UserInitials({ name }: { name: string }) {
-  return (
-    <span>
-      {name
-        .trim()
-        .split(/\s+/)
-        .slice(0, 2)
-        .map((v) => v[0] || '')
-        .join('')
-        .toLocaleUpperCase('pt-BR')}
-    </span>
-  )
-}
-
 export function Profile() {
-  const router = useRouter()
-  const { state, bookById, setState } = useStore()
+  const { state, bookById, setState, authors } = useStore()
   const [reviewStatus, setReviewStatus] = useState<'loading' | 'ready' | 'error'>('loading')
-  const [visitor] = useState(false)
   const p = state.profile
   const { owned, userId, role } = state
   useEffect(() => {
@@ -287,267 +268,32 @@ export function Profile() {
       })
     return () => controller.abort()
   }, [owned, role, setState, userId])
-  const read = state.owned.filter((id) => state.progress[id]?.percentage === 100).length
-  const book = bookById(p.favoriteBook)
-  const visible = !visitor || p.isPublic
-  const reviews = Object.entries(state.reviews).filter(
-    ([id]) => bookById(Number(id)) && state.owned.includes(Number(id)),
-  )
-  const memberSince = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' }).format(
-    new Date(p.createdAt + 'T12:00:00'),
-  )
+
+  const readCount = owned.filter((id) => state.progress[id]?.percentage === 100).length
+  const reviews = Object.entries(state.reviews).flatMap(([id, review]) => {
+    const bookId = Number(id)
+    const book = bookById(bookId)
+    return book && owned.includes(bookId)
+      ? [{ bookId, title: book.title, author: book.author, book, rating: review.rating, comment: review.comment }]
+      : []
+  })
+  const author = authors.find(({ id }) => id === p.favoriteAuthorId)
+
   return (
-    <main className="restored-profile" id="main">
-      <div className="restored-profile-banner" aria-hidden="true" />
-      <section className="restored-profile-band" aria-label="Identidade do leitor">
-        <div className="restored-profile-stage">
-          <div className="restored-profile-identity">
-            <span className="restored-profile-avatar">
-              {!visible ? (
-                <LockKeyhole size={38} aria-hidden="true" />
-              ) : p.avatar ? (
-                <img src={p.avatar} alt={'Foto de ' + p.name} />
-              ) : (
-                <UserInitials name={p.name} />
-              )}
-            </span>
-            <div className="restored-profile-name">
-              <h1>{visible ? p.name : 'Perfil privado'}</h1>
-              <p>
-                {visible
-                  ? `Leitor · Desde ${memberSince}`
-                  : 'Este leitor mantém suas informações privadas.'}
-              </p>
-            </div>
-            <div className="restored-profile-actions">
-              <Button
-                variant="outline"
-                aria-pressed={visitor}
-                onClick={() => router.push('/leitores/' + state.userId)}
-              >
-                {visitor ? <ArrowLeft size={18} /> : <Eye size={18} />}
-                {visitor ? 'Voltar ao meu perfil' : 'Ver como visitante'}
-              </Button>
-              {!visitor && (
-                <Button asChild>
-                  <Link href="/configuracoes">
-                    <Pencil size={18} />
-                    Editar perfil
-                  </Link>
-                </Button>
-              )}
-            </div>
-          </div>
-          <div className="restored-profile-stats">
-            <dl>
-              {(!visitor || (p.isPublic && p.showRead)) && (
-                <div>
-                  <dd>{read}</dd>
-                  <dt>
-                    livros
-                    <br />
-                    concluídos
-                  </dt>
-                </div>
-              )}
-              {!visitor && (
-                <div>
-                  <dd>{state.owned.length}</dd>
-                  <dt>
-                    livros na
-                    <br />
-                    biblioteca
-                  </dt>
-                </div>
-              )}
-            </dl>
-            <span className="restored-profile-view">
-              <UserRound size={18} />
-              {visitor ? 'Prévia de visitante' : 'Minha conta'}
-            </span>
-          </div>
-        </div>
-      </section>
-      <div className="page restored-profile-content">
-        {visitor && (
-          <p className="restored-profile-notice" role="status">
-            Esta é a prévia das informações que a visibilidade do seu perfil permite compartilhar.
-          </p>
-        )}
-        {visible ? (
-          <>
-            <section aria-labelledby="profile-favorites-title">
-              <div className="restored-profile-heading">
-                <div>
-                  <h2 id="profile-favorites-title">Histórias que ficam</h2>
-                  <p>Um pouco do seu gosto pela leitura.</p>
-                </div>
-                {!visitor && (
-                  <Link className="restored-account-text-link" href="/configuracoes#favoritos">
-                    Escolher favoritos
-                  </Link>
-                )}
-              </div>
-              <div className="restored-profile-favorites">
-                {(book || !visitor) && (
-                  <article className="restored-profile-favorite">
-                    <p className="restored-profile-favorite-label">
-                      <Heart size={21} />
-                      Livro favorito
-                    </p>
-                    {book ? (
-                      <Link href={'/livros/' + book.id} className="restored-profile-favorite-body">
-                        <BookCover book={book} />
-                        <div>
-                          <h3>{book.title}</h3>
-                          <p>{book.author}</p>
-                          <small>{book.category}</small>
-                        </div>
-                      </Link>
-                    ) : (
-                      <p className="restored-profile-empty">
-                        Você ainda não escolheu um livro favorito.
-                      </p>
-                    )}
-                  </article>
-                )}
-                {(!visitor || p.favoriteAuthor) && (
-                  <article className="restored-profile-favorite">
-                    <p className="restored-profile-favorite-label">
-                      <Feather size={21} />
-                      Autor favorito
-                    </p>
-                    {p.favoriteAuthor ? (
-                      <Link
-                        href={'/?q=' + encodeURIComponent(p.favoriteAuthor)}
-                        className="restored-profile-favorite-body"
-                      >
-                        <span className="restored-profile-author" aria-hidden="true">
-                          <UserInitials name={p.favoriteAuthor} />
-                        </span>
-                        <div>
-                          <h3>{p.favoriteAuthor}</h3>
-                          <p>Uma voz que você gosta de acompanhar.</p>
-                        </div>
-                      </Link>
-                    ) : (
-                      <p className="restored-profile-empty">
-                        Você ainda não escolheu um autor favorito.
-                      </p>
-                    )}
-                  </article>
-                )}
-              </div>
-            </section>
-            <section className="restored-profile-reviews" aria-labelledby="profile-reviews-title">
-              <div className="restored-profile-heading">
-                <div>
-                  <h2 id="profile-reviews-title">Avaliações</h2>
-                  <p>Suas impressões sobre as histórias que leu.</p>
-                </div>
-                {reviewStatus === 'ready' && (
-                  <span>
-                    {reviews.length} {reviews.length === 1 ? 'avaliação' : 'avaliações'}
-                  </span>
-                )}
-              </div>
-              {reviewStatus === 'loading' ? (
-                <p role="status">Carregando avaliações…</p>
-              ) : reviewStatus === 'error' ? (
-                <p role="alert">Não foi possível carregar suas avaliações.</p>
-              ) : reviews.length ? (
-                reviews.map(([id, review]) => {
-                  const reviewed = bookById(Number(id))!
-                  return (
-                    <article className="restored-profile-review" key={id}>
-                      <Link
-                        href={'/livros/' + id}
-                        className="restored-profile-review-cover"
-                        aria-label={'Ver ' + reviewed.title}
-                      >
-                        <BookCover book={reviewed} miniature />
-                      </Link>
-                      <div className="restored-profile-review-copy">
-                        <div className="restored-profile-review-title">
-                          <h3>
-                            <Link href={'/livros/' + id}>{reviewed.title}</Link>
-                          </h3>
-                          <span
-                            className="restored-profile-rating"
-                            aria-label={review.rating + ' de 5 estrelas'}
-                          >
-                            {Array.from({ length: 5 }, (_, i) => (
-                              <Star
-                                key={i}
-                                size={16}
-                                fill={i < review.rating ? 'currentColor' : 'none'}
-                                aria-hidden="true"
-                              />
-                            ))}
-                          </span>
-                        </div>
-                        <p className="restored-profile-review-author">{reviewed.author}</p>
-                        {review.comment ? (
-                          <p className="restored-profile-review-text">{review.comment}</p>
-                        ) : (
-                          <p className="restored-profile-review-text">Avaliação sem comentário.</p>
-                        )}
-                        {!visitor && (
-                          <Link href={'/biblioteca/' + id} className="restored-account-text-link">
-                            Editar avaliação
-                          </Link>
-                        )}
-                      </div>
-                    </article>
-                  )
-                })
-              ) : (
-                <div className="restored-profile-empty-reviews">
-                  <Star size={24} />
-                  <div>
-                    <h3>
-                      {visitor
-                        ? 'Este leitor ainda não avaliou livros.'
-                        : 'Suas próximas impressões ficam aqui.'}
-                    </h3>
-                    <p>
-                      {visitor
-                        ? 'As avaliações aparecerão aqui quando forem registradas.'
-                        : 'Abra um livro da biblioteca e registre sua avaliação.'}
-                    </p>
-                  </div>
-                  {!visitor && (
-                    <Button asChild variant="outline">
-                      <Link href="/biblioteca">
-                        Meus livros
-                        <ArrowRight size={17} />
-                      </Link>
-                    </Button>
-                  )}
-                </div>
-              )}
-            </section>
-          </>
-        ) : (
-          <section className="restored-profile-private">
-            <LockKeyhole size={34} />
-            <h2>Este perfil é privado.</h2>
-            <p>
-              Os favoritos, as avaliações e as informações de leitura ficam ocultos na prévia de
-              visitante.
-            </p>
-            <Button asChild variant="outline">
-              <Link href="/configuracoes">Rever privacidade</Link>
-            </Button>
-          </section>
-        )}
-        {!visitor && (
-          <p className="restored-profile-local-note">
-            Seu perfil e suas avaliações são salvos na sua conta.
-          </p>
-        )}
-      </div>
-    </main>
+    <ReaderProfileLayout
+      name={p.name}
+      avatar={p.avatar}
+      createdAt={p.createdAt}
+      readCount={readCount}
+      favoriteBook={bookById(p.favoriteBook)}
+      favoriteAuthor={p.favoriteAuthor ? {
+        id: p.favoriteAuthorId,
+        name: p.favoriteAuthor,
+        photo: assetUrl(author?.photoUrl),
+      } : null}
+      reviews={reviews}
+      owner={{ id: userId, libraryCount: owned.length, reviewStatus }}
+    />
   )
 }
 

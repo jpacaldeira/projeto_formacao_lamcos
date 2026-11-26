@@ -24,8 +24,6 @@ export default class ReadersController {
           .whereNull('deleted_at')
           .first()
       : null
-    const relations = book ? await BookService.relationIds([book.id]) : null
-    const favoriteBook = book ? await toBookResource(book, relations!.get(book.id)!) : null
     const author = user.favoriteAuthor
     const favoriteAuthor = author
       ? {
@@ -51,8 +49,28 @@ export default class ReadersController {
       .where('reviews.moderation_status', 'visible')
       .where('books.status', 'published')
       .whereNull('books.deleted_at')
-      .select('reviews.*', 'books.title as book_title')
+      .select('reviews.*', 'books.title as book_title', 'books.cover_path as book_cover_path')
       .orderBy('reviews.id', 'desc')
+    const bookIds = [...new Set([...(book ? [book.id] : []), ...reviews.map((review) => review.bookId)])]
+    const relations = await BookService.relationIds(bookIds)
+    const favoriteBook = book ? await toBookResource(book, relations.get(book.id)!) : null
+    const visibleReviews = await Promise.all(
+      reviews.map(async (review) => {
+        const coverPath = review.$extras.book_cover_path as string | null
+        const authors = relations.get(review.bookId)?.authors ?? []
+        return {
+          id: review.id,
+          bookId: review.bookId,
+          bookTitle: review.$extras.book_title,
+          bookCoverUrl: coverPath ? await drive.use('bookCovers').getUrl(coverPath) : null,
+          bookAuthor: authors.map(({ name }) => name).join(', '),
+          rating: review.rating,
+          comment: review.comment,
+          createdAt: review.createdAt.toUTC().toISO(),
+          updatedAt: review.updatedAt.toUTC().toISO(),
+        }
+      })
+    )
     return {
       data: {
         ...publicReaderIdentity(user),
@@ -60,15 +78,7 @@ export default class ReadersController {
         favoriteBook,
         favoriteAuthor,
         readCount: user.showReadCount ? Number(count?.total ?? 0) : null,
-        reviews: reviews.map((review) => ({
-          id: review.id,
-          bookId: review.bookId,
-          bookTitle: review.$extras.book_title,
-          rating: review.rating,
-          comment: review.comment,
-          createdAt: review.createdAt.toUTC().toISO(),
-          updatedAt: review.updatedAt.toUTC().toISO(),
-        })),
+        reviews: visibleReviews,
       },
     }
   }

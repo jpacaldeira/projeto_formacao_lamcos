@@ -1,9 +1,14 @@
 'use client'
+
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { api, assetUrl, payload } from '@/lib/api-client'
+import { LockKeyhole } from 'lucide-react'
+import { api, ApiError, assetUrl, payload } from '@/lib/api-client'
 import { mapBook, type RemoteBook } from '@/lib/api-data'
-import { BookCover } from './book-cover'
+import { ReaderProfileLayout } from './reader-profile-layout'
+import { useStore } from './store-provider'
+import { Button } from './ui/button'
+
 type PublicReader = {
   id: number
   fullName: string | null
@@ -13,104 +18,84 @@ type PublicReader = {
   favoriteAuthor: { id: number; name: string; photoUrl: string | null } | null
   readCount: number | null
   reviews: {
-    id: number
     bookId: number
     bookTitle: string
+    bookCoverUrl?: string | null
+    bookAuthor?: string
     rating: number
     comment: string | null
   }[]
 }
+type Result =
+  | { id: number; profile: PublicReader }
+  | { id: number; error: string; unavailable: boolean }
+
 export function PublicProfile({ id }: { id: number }) {
-  const [profile, setProfile] = useState<PublicReader | null>(null)
-  const [error, setError] = useState('')
+  const { userId, books } = useStore()
+  const [result, setResult] = useState<Result | null>(null)
+  const ownPreview = userId === id
   useEffect(() => {
-    let active = true
-    setProfile(null)
-    setError('')
-    if (!Number.isSafeInteger(id) || id < 1) {
-      setError('Perfil não encontrado.')
-      return
-    }
-    api(`/readers/${id}`)
+    const controller = new AbortController()
+    api('/readers/' + id, { signal: controller.signal })
       .then((raw) => {
-        if (active) setProfile(payload<PublicReader>(raw))
+        if (!controller.signal.aborted) setResult({ id, profile: payload<PublicReader>(raw) })
       })
-      .catch((e) => {
-        if (active)
-          setError(e.status === 404 ? 'Este perfil é privado ou não está disponível.' : e.message)
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return
+        setResult({
+          id,
+          unavailable: error instanceof ApiError && error.status === 404,
+          error: error instanceof Error ? error.message : 'Não foi possível carregar o perfil.',
+        })
       })
-    return () => {
-      active = false
-    }
+    return () => controller.abort()
   }, [id])
-  if (!profile)
+
+  if (result?.id !== id)
     return (
-      <main id="main" className="page empty-state">
-        <h1>{error || 'Carregando perfil…'}</h1>
-        <Link href="/">Voltar ao catálogo</Link>
+      <main id="main" className="page empty-state" aria-busy="true">
+        <p role="status">Carregando perfil…</p>
       </main>
     )
-  const book = profile.favoriteBook ? mapBook(profile.favoriteBook) : null
+
+  if ('error' in result)
+    return (
+      <main id="main" className="page empty-state">
+        {result.unavailable && <LockKeyhole size={34} aria-hidden="true" />}
+        <h1>{result.unavailable ? 'Este perfil é privado ou não está disponível.' : result.error}</h1>
+        <Button asChild variant="outline">
+          {ownPreview ? <Link href="/perfil">Voltar ao meu perfil</Link> : <Link href="/">Voltar ao catálogo</Link>}
+        </Button>
+      </main>
+    )
+
+  const { profile } = result
+  const favoriteBook = profile.favoriteBook ? mapBook(profile.favoriteBook) : null
+  const author = profile.favoriteAuthor
+  const booksById = new Map(books.map((book) => [book.id, book]))
+  if (favoriteBook) booksById.set(favoriteBook.id, favoriteBook)
+
   return (
-    <main id="main" className="restored-profile">
-      <div className="restored-profile-banner" aria-hidden="true" />
-      <section className="restored-profile-band">
-        <div className="restored-profile-stage">
-          <div className="restored-profile-identity">
-            <span className="restored-profile-avatar">
-              {profile.avatarUrl ? (
-                <img src={assetUrl(profile.avatarUrl)} alt="" />
-              ) : (
-                <span>{(profile.fullName || 'Leitor').slice(0, 2).toUpperCase()}</span>
-              )}
-            </span>
-            <div className="restored-profile-name">
-              <h1>{profile.fullName || 'Leitor'}</h1>
-              <p>Perfil do leitor</p>
-            </div>
-          </div>
-          {profile.readCount !== null && <p>{profile.readCount} livros concluídos</p>}
-        </div>
-      </section>
-      <div className="page restored-profile-content">
-        <section>
-          <h2>Histórias que ficam</h2>
-          <div className="restored-profile-favorites">
-            {book && (
-              <article className="restored-profile-favorite">
-                <BookCover book={book} miniature />
-                <div>
-                  <h3>{book.title}</h3>
-                  <p>{book.author}</p>
-                  <Link href={'/livros/' + book.id}>Ver livro favorito</Link>
-                </div>
-              </article>
-            )}
-            {profile.favoriteAuthor && (
-              <article className="restored-profile-favorite">
-                <div>
-                  <h3>{profile.favoriteAuthor.name}</h3>
-                  <p>Autor favorito</p>
-                </div>
-              </article>
-            )}
-          </div>
-        </section>
-        <section>
-          <h2>Avaliações</h2>
-          {profile.reviews.length ? (
-            profile.reviews.map((review) => (
-              <article key={review.id} className="review-entry">
-                <Link href={'/livros/' + review.bookId}>{review.bookTitle}</Link>
-                <p>{review.rating} de 5 estrelas</p>
-                <p>{review.comment || 'Avaliação sem comentário.'}</p>
-              </article>
-            ))
-          ) : (
-            <p>Este leitor ainda não compartilhou avaliações.</p>
-          )}
-        </section>
-      </div>
-    </main>
+    <ReaderProfileLayout
+      name={profile.fullName || 'Leitor'}
+      avatar={assetUrl(profile.avatarUrl)}
+      createdAt={profile.createdAt}
+      readCount={profile.readCount}
+      favoriteBook={favoriteBook}
+      favoriteAuthor={author ? { id: author.id, name: author.name, photo: assetUrl(author.photoUrl) } : null}
+      reviews={profile.reviews.map((review) => {
+        const book = booksById.get(review.bookId)
+        return {
+          bookId: review.bookId,
+          title: review.bookTitle,
+          author: review.bookAuthor || book?.author,
+          rating: review.rating,
+          comment: review.comment,
+          book,
+          coverUrl: assetUrl(review.bookCoverUrl),
+        }
+      })}
+      ownPreview={ownPreview}
+    />
   )
 }

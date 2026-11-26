@@ -299,6 +299,7 @@
   overflow: hidden;
 }
 .restored-profile .restored-profile-avatar img,
+.restored-profile .restored-profile-author img,
 .restored-settings .restored-settings-nav-avatar img,
 .restored-settings .restored-settings-photo-circle img {
   width: 100%;
@@ -355,6 +356,7 @@
   padding-left: 40px;
 }
 .restored-profile .restored-profile-stats dd {
+  order: -1;
   color: var(--account-cream);
   font:
     400 35px/1 Georgia,
@@ -475,6 +477,7 @@
   place-items: center;
   width: 115px;
   height: 115px;
+  overflow: hidden;
   border-radius: 50%;
   background: #4a4253;
   color: #eadfe5;
@@ -501,9 +504,18 @@
 .restored-profile .restored-profile-review-cover {
   flex-shrink: 0;
 }
-.restored-profile .restored-profile-review .book-cover.is-miniature {
+.restored-profile .restored-profile-review .book-cover.is-miniature,
+.restored-profile .restored-profile-review-thumbnail {
   width: 52px;
   height: 78px;
+}
+.restored-profile .restored-profile-review-thumbnail {
+  display: grid;
+  place-items: center;
+  object-fit: cover;
+  border-radius: 4px;
+  background: var(--account-panel);
+  color: var(--account-muted);
 }
 .restored-profile .restored-profile-review-copy {
   min-width: 0;
