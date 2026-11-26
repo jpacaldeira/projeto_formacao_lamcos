@@ -21,7 +21,7 @@ type ErrorBody = {
 const networkError = () =>
   new ApiError('Não foi possível conectar. Verifique sua conexão e tente novamente.', 0)
 
-function responseError(raw: ErrorBody | null, status: number, generation: number) {
+function responseError(raw: ErrorBody | null, status: number, generation: number, expiresSession = true) {
   const field = raw?.fields?.[0]?.message ?? raw?.errors?.[0]?.message
   const message =
     typeof field === 'string'
@@ -29,10 +29,12 @@ function responseError(raw: ErrorBody | null, status: number, generation: number
       : typeof raw?.message === 'string'
         ? raw.message
         : 'Não foi possível concluir a solicitação.'
-  if (status === 401 && generation === sessionGeneration && typeof window !== 'undefined')
-    window.dispatchEvent(new Event('orelha:session-expired'))
-
-  return new ApiError(status === 401 ? 'Sua sessão terminou. Entre novamente.' : message, status)
+  if (status === 401 && expiresSession) {
+    if (generation === sessionGeneration && typeof window !== 'undefined')
+      window.dispatchEvent(new Event('orelha:session-expired'))
+    return new ApiError('Sua sessão terminou. Entre novamente.', status)
+  }
+  return new ApiError(message, status)
 }
 
 export type UploadProgress =
@@ -106,7 +108,7 @@ export async function api<T = unknown>(
     throw networkError()
   }
   const raw = response.status === 204 ? null : await response.json().catch(() => null)
-  if (!response.ok) throw responseError(raw, response.status, generation)
+  if (!response.ok) throw responseError(raw, response.status, generation, !path.startsWith('/auth/'))
   return raw as T
 }
 export async function listAll<T>(path: string, signal?: AbortSignal): Promise<T[]> {

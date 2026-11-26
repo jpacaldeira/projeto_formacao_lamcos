@@ -1,0 +1,1197 @@
+diff --git a/README.md b/README.md
+index b538ba1..0a51bc8 100644
+--- a/README.md
++++ b/README.md
+@@ -62,7 +62,7 @@ npm run dev
+ 
+ A API responde em `http://127.0.0.1:3333`. As credenciais PostgreSQL do `.env.example` correspondem ao `docker-compose.yml` e servem para desenvolvimento local. O `.env` fica fora do Git.
+ 
+-A configuração inicial usa PostgreSQL, tokens com validade de 7 dias e limite de 5 requisições de login por minuto por IP. O limitador usa memória, adequada para uma única instância local; seus contadores reiniciam com o processo.
++A configuração inicial usa PostgreSQL, tokens com validade de 7 dias e limite de 5 requisições de login por minuto por combinação de IP e e-mail, com teto de 50 por IP. O limitador usa memória, adequada para uma única instância local; seus contadores reiniciam com o processo.
+ 
+ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o campo `data.token` da resposta de cadastro ou login para a variável `@token` desse arquivo.
+ 
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 56fa1e4..666083c 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -68,6 +68,7 @@ export type ScannedRoutes = {
+     'categories.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'categories.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'book_media.limits': { paramsTuple?: []; params?: {} }
+     'book_media.cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'book_media.remove_cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'book_media.ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+@@ -132,6 +133,7 @@ export type ScannedRoutes = {
+     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'categories.index': { paramsTuple?: []; params?: {} }
+     'categories.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'book_media.limits': { paramsTuple?: []; params?: {} }
+     'books.index': { paramsTuple?: []; params?: {} }
+     'books.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'users.index': { paramsTuple?: []; params?: {} }
+@@ -179,6 +181,7 @@ export type ScannedRoutes = {
+     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'categories.index': { paramsTuple?: []; params?: {} }
+     'categories.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
++    'book_media.limits': { paramsTuple?: []; params?: {} }
+     'books.index': { paramsTuple?: []; params?: {} }
+     'books.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+     'users.index': { paramsTuple?: []; params?: {} }
+diff --git a/apps/backend/app/controllers/book_media_controller.ts b/apps/backend/app/controllers/book_media_controller.ts
+index 5bd9026..af717dc 100644
+--- a/apps/backend/app/controllers/book_media_controller.ts
++++ b/apps/backend/app/controllers/book_media_controller.ts
+@@ -5,6 +5,7 @@ import type { MultipartFile } from '@adonisjs/core/bodyparser'
+ import type { HttpContext } from '@adonisjs/core/http'
+ import drive from '@adonisjs/drive/services/main'
+ import { ebookMaxSizeMb } from '#config/uploads'
++import { CommerceError, commerceError } from '#exceptions/commerce_error'
+ import Book from '#models/book'
+ import BookService, { BookPublicationError } from '#services/book_service'
+ import BookTransformer, { toBookResource } from '#transformers/book_transformer'
+@@ -141,6 +142,7 @@ export default class BookMediaController {
+   }
+ 
+   private handleError(ctx: HttpContext, error: unknown) {
++    if (error instanceof CommerceError) return commerceError(ctx.response, error)
+     if (error instanceof BookPublicationError)
+       return ctx.response.unprocessableEntity({
+         code: error.code,
+diff --git a/apps/backend/app/controllers/catalog_controller.ts b/apps/backend/app/controllers/catalog_controller.ts
+index 41aeb21..b4a5d4a 100644
+--- a/apps/backend/app/controllers/catalog_controller.ts
++++ b/apps/backend/app/controllers/catalog_controller.ts
+@@ -13,6 +13,33 @@ import {
+ } from '#validators/commerce'
+ 
+ type SelectorResource = { id: number; name: string; photoUrl?: string | null }
++// As colunas são constantes locais. O termo pesquisado sempre é passado como parâmetro.
++function normalized(column: string) {
++  return `lower(translate(${column}, 'áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ',
++    'aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN'))`
++}
++
++const searchText = normalized(`concat_ws(' ', books.title, books.subtitle,
++  (SELECT string_agg(a.name, ' ') FROM author_book ab JOIN authors a ON a.id = ab.author_id WHERE ab.book_id = books.id),
++  (SELECT string_agg(c.name, ' ') FROM category_book cb JOIN categories c ON c.id = cb.category_id WHERE cb.book_id = books.id)
++)`)
++
++function escapeLike(term: string) {
++  return term.replace(/[\\%_]/g, '\\$&')
++}
++
++function nearbyWord(term: string) {
++  if (!/^[a-z0-9]{4,24}$/.test(term)) return null
++  // Uma troca, remoção ou inserção por palavra. O prefixo começa em uma fronteira.
++  const variations = Array.from(term, (_, index) => {
++    const before = term.slice(0, index)
++    const after = term.slice(index + 1)
++    const next = term.slice(index)
++    return [before + '[[:alnum:]]' + after, before + after + '\\M', before + '[[:alnum:]]' + next]
++  })
++  return `\\m(${variations.flat().join('|')})`
++}
++
+ class SelectorTransformer extends BaseTransformer<SelectorResource> {
+   toObject() {
+     return this.resource
+@@ -63,23 +90,27 @@ export default class CatalogController {
+         code: 'INVALID_PRICE_RANGE',
+         message: 'O preço mínimo deve ser menor ou igual ao máximo.',
+       })
+-    const query = Book.query()
+-      .where('status', 'published')
+-      .whereNull('deleted_at')
+-      .orderBy('title')
+-      .orderBy('id')
++    const query = Book.query().where('status', 'published').whereNull('deleted_at')
+     if (filters.search) {
+-      const escaped = `%${filters.search.replace(/[\\%_]/g, '\\$&')}%`
+-      query.where((builder) =>
+-        builder
+-          .whereILike('title', escaped)
+-          .orWhereILike('subtitle', escaped)
+-          .orWhereRaw(
+-            'EXISTS (SELECT 1 FROM author_book ab JOIN authors a ON a.id = ab.author_id WHERE ab.book_id = books.id AND a.name ILIKE ?)',
+-            [escaped]
+-          )
++      const term = filters.search.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
++      const words = [...new Set(term.split(/\s+/))]
++      for (const word of words) {
++        const contains = `%${escapeLike(word)}%`
++        const nearby = nearbyWord(word)
++        query.where((builder) => {
++          builder.whereRaw(`${searchText} LIKE ?`, [contains])
++          if (nearby) builder.orWhereRaw(`${searchText} ~ ?`, [nearby])
++        })
++      }
++      const title = normalized('books.title')
++      const phrase = escapeLike(term)
++      query.orderByRaw(
++        `CASE WHEN ${title} = ? THEN 0 WHEN ${title} LIKE ? THEN 1
++          WHEN ${searchText} LIKE ? THEN 2 ELSE 3 END`,
++        [term, `${phrase}%`, `%${phrase}%`]
+       )
+     }
++    query.orderBy('title').orderBy('id')
+     if (filters.authorId)
+       query.whereRaw(
+         'EXISTS (SELECT 1 FROM author_book ab WHERE ab.book_id = books.id AND ab.author_id = ?)',
+diff --git a/apps/backend/app/services/book_service.ts b/apps/backend/app/services/book_service.ts
+index 38add5e..02582b2 100644
+--- a/apps/backend/app/services/book_service.ts
++++ b/apps/backend/app/services/book_service.ts
+@@ -4,6 +4,8 @@ import drive from '@adonisjs/drive/services/main'
+ import type { QueryClientContract } from '@adonisjs/lucid/types/database'
+ import type { Infer } from '@vinejs/vine/types'
+ import Book from '#models/book'
++import License from '#models/license'
++import { CommerceError } from '#exceptions/commerce_error'
+ import { recordAudit } from '#services/audit_service'
+ import type { BookRelations } from '#transformers/book_transformer'
+ import type { createBookValidator, updateBookValidator } from '#validators/book'
+@@ -303,6 +305,17 @@ export default class BookService {
+       const oldValues = auditValues(book, relations)
+       const previousPath = kind === 'cover' ? book.coverPath : book.ebookPath
+       const previousFormat = book.format
++      // A concessão de licença também trava esta linha antes de consultar ou alterar as licenças.
++      if (kind === 'ebook' && !key && book.ebookPath) {
++        const activeLicense = await License.query({ client: trx })
++          .where({ bookId: id, status: 'active' })
++          .first()
++        if (activeLicense)
++          throw new CommerceError(
++            'EBOOK_HAS_ACTIVE_LICENSES',
++            'Há leitores com acesso a este livro. Substitua o e-book para manter a leitura disponível.'
++          )
++      }
+       if (kind === 'cover') book.coverPath = key
+       else {
+         book.ebookPath = key
+diff --git a/apps/backend/start/limiter.ts b/apps/backend/start/limiter.ts
+index aa63add..1f19921 100644
+--- a/apps/backend/start/limiter.ts
++++ b/apps/backend/start/limiter.ts
+@@ -1,6 +1,17 @@
++import { createHash } from 'node:crypto'
++import type { HttpContext } from '@adonisjs/core/http'
++import type { NextFn } from '@adonisjs/core/types/http'
+ import limiter from '@adonisjs/limiter/services/main'
+ 
+-// Conta todas as requisições de login por IP, inclusive as bem-sucedidas.
+-export const loginThrottle = limiter.define('login', () => {
+-  return limiter.allowRequests(5).every('1 minute')
++export async function loginIpThrottle({ request }: HttpContext, next: NextFn) {
++  // O teto geral não escreve cabeçalhos sobre a resposta do limite por conta.
++  await limiter.use({ requests: 50, duration: '1 minute' }).consume(`login_ip:${request.ip()}`)
++  return next()
++}
++
++export const loginThrottle = limiter.define('login', ({ request }) => {
++  const input: unknown = request.input('email')
++  const email = typeof input === 'string' && input.length <= 254 ? input.trim().toLowerCase() : ''
++  const account = createHash('sha256').update(email).digest('hex')
++  return limiter.allowRequests(5).every('1 minute').usingKey(`${request.ip()}:${account}`)
+ })
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 0e7689f..0bd3efe 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -8,7 +8,7 @@
+ */
+ 
+ import { middleware } from '#start/kernel'
+-import { loginThrottle } from '#start/limiter'
++import { loginIpThrottle, loginThrottle } from '#start/limiter'
+ import router from '@adonisjs/core/services/router'
+ import { controllers } from '#generated/controllers'
+ 
+@@ -131,7 +131,7 @@ router
+     router
+       .group(() => {
+         router.post('signup', [controllers.NewAccount, 'store'])
+-        router.post('login', [controllers.AccessTokens, 'store']).use(loginThrottle)
++        router.post('login', [controllers.AccessTokens, 'store']).use([loginIpThrottle, loginThrottle])
+       })
+       .prefix('auth')
+       .as('auth')
+diff --git a/apps/backend/tests/functional/api_errors.spec.ts b/apps/backend/tests/functional/api_errors.spec.ts
+index 09a3a98..5f3fd2d 100644
+--- a/apps/backend/tests/functional/api_errors.spec.ts
++++ b/apps/backend/tests/functional/api_errors.spec.ts
+@@ -52,10 +52,13 @@ test.group('Contrato de erros | API', (group) => {
+     })
+ 
+     for (let i = 0; i < 4; i++) {
+-      const attempt = await client.post('/api/v1/auth/login').unsafeJson({})
++      const attempt = await client.post('/api/v1/auth/login').unsafeJson({ email: 'ausente@livraria.test' })
+       attempt.assertStatus(422)
+     }
+-    const limited = await client.post('/api/v1/auth/login').unsafeJson({})
++    const other = await client.post('/api/v1/auth/login').unsafeJson({ email: 'outra@livraria.test' })
++    other.assertStatus(422)
++
++    const limited = await client.post('/api/v1/auth/login').unsafeJson({ email: 'AUSENTE@livraria.test' })
+     limited.assertStatus(429)
+     limited.assertHeader('retry-after')
+     limited.assertHeader('x-ratelimit-limit', '5')
+@@ -66,4 +69,15 @@ test.group('Contrato de erros | API', (group) => {
+       message: 'Muitas solicitações. Tente novamente em instantes.',
+     })
+   })
++
++  test('o teto por IP ainda se aplica a tentativas com contas diferentes', async ({ client }) => {
++    for (let i = 0; i < 50; i++) {
++      const attempt = await client.post('/api/v1/auth/login').unsafeJson({ email: `teste-${i}@livraria.test` })
++      attempt.assertStatus(422)
++    }
++    const limited = await client.post('/api/v1/auth/login').unsafeJson({ email: 'outra@livraria.test' })
++    limited.assertStatus(429)
++    limited.assertHeader('retry-after')
++    limited.assertHeader('x-ratelimit-limit', '50')
++  })
+ })
+diff --git a/apps/backend/tests/functional/commerce.spec.ts b/apps/backend/tests/functional/commerce.spec.ts
+index c2abad9..9194092 100644
+--- a/apps/backend/tests/functional/commerce.spec.ts
++++ b/apps/backend/tests/functional/commerce.spec.ts
+@@ -425,11 +425,51 @@ test.group('Compra e biblioteca | API', (group) => {
+     const search = await client.get('/api/v1/catalog/books').qs({ search: 'Autor de teste' })
+     search.assertStatus(200)
+     assert.lengthOf(search.body().data, 2)
++    const category = await db.from('category_book').where('book_id', promo.id).firstOrFail()
++    await db.from('categories').where('id', category.category_id).update({ name: 'Ficção histórica' })
++    const author = await db.from('author_book').where('book_id', promo.id).firstOrFail()
++    const combined = await client.get('/api/v1/catalog/books').qs({
++      search: 'historca ficcao autor', authorId: author.author_id, categoryId: category.category_id,
++      minPrice: 9, maxPrice: 11, perPage: 1,
++    })
++    combined.assertStatus(200)
++    assert.deepEqual(combined.body().data.map((item) => item.id), [promo.id])
+     await normal.merge({ deletedAt: DateTime.utc() }).save()
+     const invisible = await client.get(`/api/v1/catalog/books/${normal.id}`)
+     invisible.assertStatus(404)
+   })
+ 
++  test('licença ativa preserva o arquivo de um livro retirado da loja', async ({ client, assert }) => {
++    const [reader, editor, support] = await Promise.all([user(), user('editor'), user('support')])
++    const title = await book()
++    const order = await client.post('/api/v1/orders').loginAs(reader)
++      .json({ bookIds: [title.id], paymentMethod: 'pix' })
++    order.assertStatus(201)
++    const orderUrl = `/api/v1/orders/${entityId(order)}`
++    const paid = await client.post(`${orderUrl}/simulate-payment`).loginAs(reader)
++      .json({ outcome: 'approved' })
++    paid.assertStatus(200)
++
++    const bookUrl = `/api/v1/books/${title.id}`
++    const unavailable = await client.patch(bookUrl).loginAs(editor).json({ status: 'unavailable' })
++    unavailable.assertStatus(200)
++    const removal = await client.delete(`${bookUrl}/ebook`).loginAs(editor)
++    removal.assertStatus(409)
++    removal.assertBodyContains({ code: 'EBOOK_HAS_ACTIVE_LICENSES' })
++    const access = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
++    access.assertStatus(200)
++    const file = await client.get(access.body().data.url).loginAs(reader)
++    file.assertStatus(200)
++
++    const refunded = await client.post(`${orderUrl}/refund`).loginAs(support).json({ reason: 'Teste' })
++    refunded.assertStatus(200)
++    const revoked = await client.get(access.body().data.url).loginAs(reader)
++    revoked.assertStatus(403)
++    const removed = await client.delete(`${bookUrl}/ebook`).loginAs(editor)
++    removed.assertStatus(200)
++    assert.isFalse(await drive.use('ebooks').exists(title.ebookPath!))
++  })
++
+   test('total zero é válido e total acima da precisão do banco é rejeitado', async ({
+     client,
+     assert,
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index d657f5b..816ed39 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -99,6 +99,10 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+       'content-length',
+       'content-range',
+       'accept-ranges',
++      'retry-after',
++      'x-ratelimit-limit',
++      'x-ratelimit-remaining',
++      'x-ratelimit-reset',
+     ]) {
+       const value = upstream.headers.get(name)
+       if (value) outgoing.set(name, value)
+diff --git a/apps/web/src/components/catalog-results.tsx b/apps/web/src/components/catalog-results.tsx
+index 6459f90..c0e045b 100644
+--- a/apps/web/src/components/catalog-results.tsx
++++ b/apps/web/src/components/catalog-results.tsx
+@@ -3,60 +3,96 @@
+ import Link from 'next/link'
+ import { usePathname, useSearchParams } from 'next/navigation'
+ import { useEffect, useState, type FormEvent } from 'react'
+-import { ArrowLeft } from 'lucide-react'
+-import { listAll } from '@/lib/api-client'
++import { ArrowLeft, ChevronDown } from 'lucide-react'
++import { api } from '@/lib/api-client'
+ import { mapBook, type RemoteBook } from '@/lib/api-data'
+ import type { Book } from '@/lib/books'
+-import { parsePriceRange, searchBooks } from '@/lib/search'
++import { catalogFilterNames, catalogId, parsePriceRange } from '@/lib/search'
+ import { BookCard } from './book-card'
+ import { useStore } from './store-provider'
+ import { Button } from './ui/button'
+ import { Input } from './ui/input'
+ 
+-function PriceRangeFilter({ min, max, rangeError }: { min: string; max: string; rangeError: string }) {
+-  const pathname = usePathname()
+-  const search = useSearchParams()
+-  const [error, setError] = useState('')
+-  const message = error || rangeError
++type CatalogFilters = { authorId: string; categoryId: string; minPrice: string; maxPrice: string }
++type PageInfo = { lastPage: number; total?: number }
+ 
+-  function changeRange(filters: string) {
+-    const next = new URLSearchParams(search.toString())
+-    next.delete('minPrice')
+-    next.delete('maxPrice')
+-    for (const [name, value] of new URLSearchParams(filters)) next.set(name, value)
+-    const query = next.toString()
+-    const href = query ? pathname + '?' + query : pathname
+-    if (href !== window.location.pathname + window.location.search)
+-      window.history.pushState(null, '', href)
+-  }
++function FilterSelect({
++  name, label, value, options,
++}: {
++  name: string
++  label: string
++  value: string
++  options: { id: number; name: string }[]
++}) {
++  const [selected, setSelected] = useState(value)
++  return (
++    <div className="grid min-w-0 gap-1 text-sm text-muted-foreground">
++      <label htmlFor={name}>{label}</label>
++      <span className="relative">
++        <select id={name} name={name} value={selected} onChange={(event) => setSelected(event.target.value)}
++          className="h-9 w-full appearance-none truncate rounded-md border border-input bg-background pl-3 pr-8 text-base text-foreground shadow-xs focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm">
++          <option value="">Todos</option>
++          {selected && !options.some((item) => String(item.id) === selected) &&
++            <option value={selected}>Selecionado</option>}
++          {options.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
++        </select>
++        <ChevronDown size={15} className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
++      </span>
++    </div>
++  )
++}
++
++function Filters({
++  values, rangeError, onChange,
++}: {
++  values: CatalogFilters
++  rangeError: string
++  onChange: (values: URLSearchParams) => void
++}) {
++  const { authors, categories } = useStore()
++  const [error, setError] = useState<string | null>(null)
++  const message = error ?? rangeError
+ 
+   function submit(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault()
+     const form = new FormData(event.currentTarget)
+     const range = parsePriceRange(String(form.get('minPrice') ?? ''), String(form.get('maxPrice') ?? ''))
+     setError(range.error)
+-    if (!range.error) changeRange(range.filters)
++    if (range.error) return
++    const next = new URLSearchParams()
++    for (const name of ['authorId', 'categoryId']) {
++      const value = catalogId(String(form.get(name) ?? ''))
++      if (value) next.set(name, value)
++    }
++    for (const [name, value] of new URLSearchParams(range.filters)) next.set(name, value)
++    onChange(next)
+   }
+ 
+   return (
+     <form className="my-6 border-y border-border py-4" onSubmit={submit}>
+       <fieldset>
+-        <legend className="mb-2 text-sm font-medium">Faixa de preço</legend>
+-        <div className="flex flex-wrap items-end gap-x-3 gap-y-3">
+-          <label className="grid min-w-28 max-w-36 flex-1 gap-1 text-sm text-muted-foreground">
+-            Mínimo (R$)
+-            <Input name="minPrice" inputMode="decimal" defaultValue={min.replace('.', ',')} placeholder="0,00"
+-              maxLength={9} aria-invalid={!!message} aria-describedby={message ? 'price-range-error' : undefined} />
+-          </label>
+-          <label className="grid min-w-28 max-w-36 flex-1 gap-1 text-sm text-muted-foreground">
+-            Máximo (R$)
+-            <Input name="maxPrice" inputMode="decimal" defaultValue={max.replace('.', ',')} placeholder="Sem limite"
+-              maxLength={9} aria-invalid={!!message} aria-describedby={message ? 'price-range-error' : undefined} />
+-          </label>
++        <legend className="mb-2 text-sm font-medium">Filtrar catálogo</legend>
++        <div className="flex flex-wrap items-end gap-3">
++          <div className="grid w-full max-w-xl grid-cols-2 gap-3 sm:flex-1 sm:basis-72">
++            <FilterSelect name="authorId" label="Autor" value={values.authorId} options={authors} />
++            <FilterSelect name="categoryId" label="Categoria" value={values.categoryId} options={categories} />
++          </div>
++          <div className="grid w-full max-w-sm grid-cols-2 gap-3 sm:flex-1 sm:basis-64">
++            <label className="grid gap-1 text-sm text-muted-foreground">
++              Mínimo (R$)
++              <Input name="minPrice" inputMode="decimal" defaultValue={values.minPrice.replace('.', ',')} placeholder="0,00"
++                maxLength={9} aria-invalid={!!message} aria-describedby={message ? 'price-range-error' : undefined} />
++            </label>
++            <label className="grid gap-1 text-sm text-muted-foreground">
++              Máximo (R$)
++              <Input name="maxPrice" inputMode="decimal" defaultValue={values.maxPrice.replace('.', ',')} placeholder="Sem limite"
++                maxLength={9} aria-invalid={!!message} aria-describedby={message ? 'price-range-error' : undefined} />
++            </label>
++          </div>
+           <div className="flex flex-wrap gap-2">
+             <Button variant="outline" type="submit">Aplicar filtro</Button>
+-            {(search.has('minPrice') || search.has('maxPrice')) && (
+-              <Button variant="ghost" type="button" onClick={() => { setError(''); changeRange('') }}>
++            {Object.values(values).some(Boolean) && (
++              <Button variant="ghost" type="button" onClick={() => { setError(''); onChange(new URLSearchParams()) }}>
+                 Limpar filtro
+               </Button>
+             )}
+@@ -68,27 +104,34 @@ function PriceRangeFilter({ min, max, rangeError }: { min: string; max: string;
+   )
+ }
+ 
+-function Results({ query, books, filters }: { query: string; books: Book[]; filters: string }) {
++function Results({
++  query, request, page, pageHref,
++}: {
++  query: string
++  request: string
++  page: number
++  pageHref: (page: number) => string
++}) {
+   const { cacheCatalogBooks } = useStore()
+-  const [filtered, setFiltered] = useState<Book[] | null>(null)
++  const [result, setResult] = useState<{ books: Book[]; lastPage: number; total: number } | null>(null)
+   const [error, setError] = useState('')
+   const [retry, setRetry] = useState(0)
+   useEffect(() => {
+-    if (!filters) return
+     const controller = new AbortController()
+-    listAll<RemoteBook>('/catalog/books?' + filters, controller.signal)
+-      .then((list) => {
+-        if (controller.signal.aborted) return
+-        const found = list.map(mapBook)
+-        cacheCatalogBooks(found)
+-        setFiltered(found)
+-      })
+-      .catch((cause: unknown) => {
+-        if (!controller.signal.aborted)
+-          setError(cause instanceof Error ? cause.message : 'Não foi possível carregar os livros.')
+-      })
++    api<{ data: RemoteBook[]; meta?: PageInfo; metadata?: PageInfo }>(
++      '/catalog/books?' + request, { signal: controller.signal },
++    ).then((body) => {
++      if (controller.signal.aborted) return
++      const books = body.data.map(mapBook)
++      const meta = body.meta ?? body.metadata
++      cacheCatalogBooks(books)
++      setResult({ books, lastPage: Math.max(1, meta?.lastPage ?? 1), total: meta?.total ?? books.length })
++    }).catch((cause: unknown) => {
++      if (!controller.signal.aborted)
++        setError(cause instanceof Error ? cause.message : 'Não foi possível carregar os livros.')
++    })
+     return () => controller.abort()
+-  }, [filters, retry, cacheCatalogBooks])
++  }, [request, retry, cacheCatalogBooks])
+ 
+   if (error)
+     return (
+@@ -99,36 +142,78 @@ function Results({ query, books, filters }: { query: string; books: Book[]; filt
+         </Button>
+       </div>
+     )
+-  if (filters && !filtered) return <p role="status">Carregando livros…</p>
++  if (!result) return <p role="status">Carregando livros…</p>
++  if (page > result.lastPage)
++    return (
++      <div className="empty-state">
++        <h2>Esta página não está disponível</h2>
++        <Link href={pageHref(1)}>Voltar à primeira página</Link>
++      </div>
++    )
+ 
+-  const results = searchBooks(query, filtered ?? books)
+   return (
+     <>
+-      {(query || filters) && (
+-        <p className="mb-4 text-sm text-muted-foreground" role="status">
+-          {results.length} {results.length === 1 ? 'resultado' : 'resultados'}{query && ` para “${query}”`}
+-        </p>
+-      )}
+-      {results.length ? (
++      <p className="mb-4 text-sm text-muted-foreground" role="status">
++        {result.total} {result.total === 1 ? 'resultado' : 'resultados'}{query && <> para “{query}”</>}
++      </p>
++      {result.books.length ? (
+         <div className="books-grid search-grid">
+-          {results.map((book) => <BookCard key={book.id} book={book} />)}
++          {result.books.map((book) => <BookCard key={book.id} book={book} />)}
+         </div>
+       ) : (
+         <div className="empty-state">
+-          <h2>{query || filters ? 'Nenhum livro encontrado' : 'Ainda não há livros publicados no catálogo.'}</h2>
+-          {filters ? <p>Ajuste a faixa de preço ou limpe o filtro.</p> :
+-            query && <p>Experimente buscar pelo nome do autor ou por uma categoria.</p>}
++          <h2>Nenhum livro encontrado</h2>
++          {(query || new URLSearchParams(request).size > 2) && <p>Ajuste a pesquisa ou os filtros.</p>}
+         </div>
+       )}
++      {result.lastPage > 1 && (
++        <nav aria-label="Paginação do catálogo" className="mt-8 flex flex-wrap items-center justify-center gap-3">
++          {page > 1 && <Button asChild variant="outline"><Link href={pageHref(page - 1)} rel="prev">Anterior</Link></Button>}
++          <span className="text-sm text-muted-foreground tabular-nums">Página {page} de {result.lastPage}</span>
++          {page < result.lastPage && <Button asChild variant="outline"><Link href={pageHref(page + 1)} rel="next">Próxima</Link></Button>}
++        </nav>
++      )}
+     </>
+   )
+ }
+ 
+-export function CatalogResults({ query, books }: { query: string; books: Book[] }) {
++export function CatalogResults({ query }: { query: string }) {
++  const pathname = usePathname()
+   const search = useSearchParams()
+-  const min = search.get('minPrice') ?? ''
+-  const max = search.get('maxPrice') ?? ''
+-  const range = parsePriceRange(min, max)
++  const values = {
++    authorId: catalogId(search.get('authorId')),
++    categoryId: catalogId(search.get('categoryId')),
++    minPrice: search.get('minPrice') ?? '',
++    maxPrice: search.get('maxPrice') ?? '',
++  }
++  const range = parsePriceRange(values.minPrice, values.maxPrice)
++  const page = Number(catalogId(search.get('page'))) || 1
++  const request = new URLSearchParams({ page: String(page), perPage: '24' })
++  if (query.trim()) request.set('search', query.trim())
++  for (const name of ['authorId', 'categoryId'] as const)
++    if (values[name]) request.set(name, values[name])
++  for (const [name, value] of new URLSearchParams(range.filters)) request.set(name, value)
++
++  function href(params: URLSearchParams) {
++    return params.size ? pathname + '?' + params.toString() : '/catalogo'
++  }
++
++  function changeFilters(next: URLSearchParams) {
++    const params = new URLSearchParams(search.toString())
++    params.delete('page')
++    for (const name of catalogFilterNames) params.delete(name)
++    for (const [name, value] of next) params.set(name, value)
++    const nextHref = href(params)
++    if (nextHref !== window.location.pathname + window.location.search)
++      window.history.pushState(null, '', nextHref)
++  }
++
++  function pageHref(next: number) {
++    const params = new URLSearchParams(search.toString())
++    if (next > 1) params.set('page', String(next))
++    else params.delete('page')
++    return href(params)
++  }
+ 
+   return (
+     <>
+@@ -141,8 +226,8 @@ export function CatalogResults({ query, books }: { query: string; books: Book[]
+           Voltar ao catálogo
+         </Link>
+       </Button>
+-      <PriceRangeFilter key={JSON.stringify([min, max])} min={min} max={max} rangeError={range.error} />
+-      <Results key={range.filters} query={query} books={books} filters={range.filters} />
++      <Filters key={JSON.stringify(values)} values={values} rangeError={range.error} onChange={changeFilters} />
++      <Results key={request.toString()} query={query.trim()} request={request.toString()} page={page} pageHref={pageHref} />
+     </>
+   )
+ }
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 137b5ae..a7300ed 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -1,7 +1,7 @@
+ 'use client'
+ import Link from 'next/link'
+ import { useSearchParams } from 'next/navigation'
+-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
++import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+ import { BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
+ import { api, payload } from '@/lib/api-client'
+ import type { Book } from '@/lib/books'
+@@ -12,6 +12,7 @@ import { money } from '@/lib/utils'
+ import { BookCover } from './book-cover'
+ import { BookReviews } from './book-reviews'
+ import { CatalogResults } from './catalog-results'
++import { hasCatalogFilters } from '@/lib/search'
+ import { BookCard } from './book-card'
+ import { HomeIntro } from './home-intro'
+ import { Button } from './ui/button'
+@@ -145,7 +146,7 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+   const root = useRef<HTMLElement>(null)
+   const [seed, setSeed] = useState<number | null>(null)
+   const search = useSearchParams()
+-  const isHome = !query && !showAll && !search.has('minPrice') && !search.has('maxPrice')
++  const isHome = !query.trim() && !showAll && !hasCatalogFilters(search)
+   const shelves = useMemo(
+     () => (isHome && seed !== null ? catalogShelves(books, seed) : null),
+     [isHome, books, seed],
+@@ -192,7 +193,7 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+   return (
+     <main className="page catalog-page" id="main" ref={root}>
+       {!shelves ? (
+-        <CatalogResults query={query} books={books} />
++        <CatalogResults query={query} />
+       ) : (
+         <>
+           <HomeIntro selected={shelves.featured} />
+@@ -206,9 +207,9 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+               )}
+             </div>
+             <nav className="category-nav" aria-label="Categorias">
+-              {categories.map((category) => (
+-                <Link href={'/?q=' + encodeURIComponent(category)} key={category}>
+-                  {category}
++              {categories.map(({ id, name }) => (
++                <Link href={'/catalogo?categoryId=' + id} key={id}>
++                  {name}
+                 </Link>
+               ))}
+             </nav>
+@@ -253,7 +254,9 @@ export function BookDetail({ book }: { book: Book }) {
+       <nav className="detail-breadcrumb" aria-label="Navegação do livro">
+         <Link href="/">Catálogo</Link>
+         <ChevronRight size={13} aria-hidden="true" />
+-        <Link href={'/?q=' + encodeURIComponent(book.category)}>{book.category}</Link>
++        {book.categories?.[0]
++          ? <Link href={'/catalogo?categoryId=' + book.categories[0].id}>{book.categories[0].name}</Link>
++          : <span>{book.category}</span>}
+         <ChevronRight size={13} aria-hidden="true" />
+         <span aria-current="page">{book.title}</span>
+       </nav>
+@@ -267,9 +270,14 @@ export function BookDetail({ book }: { book: Book }) {
+         <div className="detail-copy">
+           <h1>{book.title}</h1>
+           <div className="detail-byline">
+-            <Link className="detail-author" href={'/?q=' + encodeURIComponent(book.author)}>
+-              por <span>{book.author}</span>
+-            </Link>
++            <span className="detail-author">
++              por <span>{book.authors?.length ? book.authors.map(({ id, name }, index) => (
++                <Fragment key={id}>
++                  {index > 0 ? ', ' : ''}
++                  <Link href={'/catalogo?authorId=' + id}>{name}</Link>
++                </Fragment>
++              )) : book.author}</span>
++            </span>
+             {score === null ? (
+               <span className="detail-rating-empty">Sem avaliações</span>
+             ) : (
+diff --git a/apps/web/src/components/site-header.tsx b/apps/web/src/components/site-header.tsx
+index 7f5ed82..a69a8f9 100644
+--- a/apps/web/src/components/site-header.tsx
++++ b/apps/web/src/components/site-header.tsx
+@@ -15,14 +15,17 @@ import {
+   Tag,
+   X,
+ } from 'lucide-react'
++import { api } from '@/lib/api-client'
++import { mapBook, type RemoteBook } from '@/lib/api-data'
++import type { Book } from '@/lib/books'
+ import { useStore } from './store-provider'
+ import { BookCover } from './book-cover'
+ import { Button } from './ui/button'
+-import { parsePriceRange, searchBooks } from '@/lib/search'
++import { catalogFilterNames, catalogId, parsePriceRange, searchBooks } from '@/lib/search'
+ import { normalize } from '@/lib/utils'
+ import { isStaffRole } from '@/lib/admin-access'
+ export function SiteHeader() {
+-  const { state, ready, notify, books, logout } = useStore()
++  const { state, ready, notify, books, authors: people, categories: groups, catalogReady, logout } = useStore()
+   const router = useRouter()
+   const pathname = usePathname()
+   const searchParams = useSearchParams()
+@@ -47,28 +50,56 @@ export function SiteHeader() {
+     document.addEventListener('pointerdown', close)
+     return () => document.removeEventListener('pointerdown', close)
+   }, [])
+-  const range = pathname === '/' || pathname === '/catalogo'
++  const inCatalog = pathname === '/' || pathname === '/catalogo'
++  const filters = new URLSearchParams(inCatalog
+     ? parsePriceRange(searchParams.get('minPrice') ?? '', searchParams.get('maxPrice') ?? '').filters
+-    : ''
+-  const priceParams = new URLSearchParams(range)
+-  const min = Math.round(Number(priceParams.get('minPrice') ?? -Infinity) * 100)
+-  const max = Math.round(Number(priceParams.get('maxPrice') ?? Infinity) * 100)
+-  const results = searchBooks(debounced, range
+-    ? books.filter(({ price }) => price >= min && price <= max)
+-    : books)
++    : '')
++  const authorId = inCatalog ? catalogId(searchParams.get('authorId')) : ''
++  const categoryId = inCatalog ? catalogId(searchParams.get('categoryId')) : ''
++  if (authorId) filters.set('authorId', authorId)
++  if (categoryId) filters.set('categoryId', categoryId)
++  const min = Math.round(Number(filters.get('minPrice') ?? -Infinity) * 100)
++  const max = Math.round(Number(filters.get('maxPrice') ?? Infinity) * 100)
++  const localResults = searchBooks(debounced, books.filter((book) =>
++    book.price >= min && book.price <= max &&
++    (!authorId || book.authors?.some((author) => author.id === Number(authorId))) &&
++    (!categoryId || book.categories?.some((category) => category.id === Number(categoryId))),
++  ))
+ 
+-  function searchHref(term: string) {
++  const [suggestions, setSuggestions] = useState<{ request: string; books: Book[] }>()
++  const suggestionParams = new URLSearchParams(filters)
++  suggestionParams.set('search', debounced.trim())
++  suggestionParams.set('perPage', '4')
++  const suggestionRequest = suggestionParams.toString()
++  const needsSuggestions = !catalogReady && open && !!debounced.trim()
++  useEffect(() => {
++    if (!needsSuggestions) return
++    const controller = new AbortController()
++    api<{ data: RemoteBook[] }>('/catalog/books?' + suggestionRequest, { signal: controller.signal })
++      .then(({ data }) => {
++        if (!controller.signal.aborted)
++          setSuggestions({ request: suggestionRequest, books: data.map(mapBook) })
++      })
++      .catch(() => { /* Cached books still provide suggestions. */ })
++    return () => controller.abort()
++  }, [needsSuggestions, suggestionRequest])
++  const results = needsSuggestions && suggestions?.request === suggestionRequest
++    ? suggestions.books : localResults
++
++  function searchHref(term: string, filter?: { name: 'authorId' | 'categoryId'; id: number }) {
+     const params = new URLSearchParams()
+     if (term.trim()) params.set('q', term.trim())
+-    for (const [name, value] of priceParams) params.set(name, value)
+-    return params.size ? '/?' + params.toString() : '/'
++    for (const name of catalogFilterNames) {
++      const value = filters.get(name)
++      if (value) params.set(name, value)
++    }
++    if (filter) params.set(filter.name, String(filter.id))
++    const target = filter || pathname === '/catalogo' ? '/catalogo' : '/'
++    return params.size ? target + '?' + params.toString() : target
+   }
+-  const authors = [...new Set(results.map((b) => b.author))].filter((a) =>
+-    normalize(a).includes(normalize(debounced)),
+-  )
+-  const categories = [...new Set(results.map((b) => b.category))].filter((c) =>
+-    normalize(c).includes(normalize(debounced)),
+-  )
++  const normalizedQuery = normalize(debounced)
++  const authors = people.filter(({ name }) => normalize(name).includes(normalizedQuery)).slice(0, 3)
++  const categories = groups.filter(({ name }) => normalize(name).includes(normalizedQuery)).slice(0, 3)
+   const links = [
+     ...(isStaffRole(state.role)
+       ? [{ href: '/admin', label: 'Painel administrativo', icon: LayoutDashboard }]
+@@ -163,21 +194,21 @@ export function SiteHeader() {
+                 {authors.length > 0 && (
+                   <section>
+                     <h2>Autores</h2>
+-                    {authors.slice(0, 3).map((author) => (
++                    {authors.map(({ id, name }) => (
+                       <Link
+-                        key={author}
+-                        href={searchHref(author)}
++                        key={id}
++                        href={searchHref('', { name: 'authorId', id })}
+                         onClick={() => setOpen(false)}
+                         className="suggestion"
+                       >
+                         <span className="suggestion-person" aria-hidden="true">
+-                          {author
++                          {name
+                             .split(' ')
+                             .map((s) => s[0])
+                             .slice(0, 2)
+                             .join('')}
+                         </span>
+-                        {author}
++                        {name}
+                       </Link>
+                     ))}
+                   </section>
+@@ -185,22 +216,22 @@ export function SiteHeader() {
+                 {categories.length > 0 && (
+                   <section>
+                     <h2>Categorias</h2>
+-                    {categories.map((c) => (
++                    {categories.map(({ id, name }) => (
+                       <Link
+-                        key={c}
+-                        href={searchHref(c)}
++                        key={id}
++                        href={searchHref('', { name: 'categoryId', id })}
+                         onClick={() => setOpen(false)}
+                         className="suggestion"
+                       >
+                         <Tag size={17} aria-hidden="true" />
+-                        {c}
++                        {name}
+                       </Link>
+                     ))}
+                   </section>
+                 )}
+                 <Link
+                   className="all-results"
+-                  href={'/?q=' + encodeURIComponent(query)}
++                  href={searchHref(query)}
+                   onClick={() => setOpen(false)}
+                 >
+                   Ver todos os resultados
+diff --git a/apps/web/src/components/store-provider.tsx b/apps/web/src/components/store-provider.tsx
+index 4733315..e24b34a 100644
+--- a/apps/web/src/components/store-provider.tsx
++++ b/apps/web/src/components/store-provider.tsx
+@@ -12,7 +12,7 @@ import {
+   type ReactNode,
+ } from 'react'
+ import type { DemoState } from '@/lib/demo-state'
+-import type { Book } from '@/lib/books'
++import type { Book, BookCategory } from '@/lib/books'
+ import { api, ApiError, listAll, payload, beginSession } from '@/lib/api-client'
+ import {
+   mapBook,
+@@ -61,7 +61,7 @@ type Store = {
+   ordersReady: boolean
+   notify: (text: string) => void
+   books: Book[]
+-  categories: string[]
++  categories: BookCategory[]
+   authors: Author[]
+   bookById: (id: number) => Book | undefined
+   refreshAccount: (waitForDetails?: boolean) => Promise<void>
+@@ -75,7 +75,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   const [books, setBooks] = useState<Book[]>([])
+   const [libraryBooks, setLibraryBooks] = useState<Book[]>([])
+   const [authors, setAuthors] = useState<Author[]>([])
+-  const [categories, setCategories] = useState<string[]>([])
++  const [categories, setCategories] = useState<BookCategory[]>([])
+   const [ready, setReady] = useState(false)
+   const [catalogReady, setCatalogReady] = useState(false)
+   const [libraryReady, setLibraryReady] = useState(false)
+@@ -86,19 +86,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   const current = useRef(state)
+   current.current = state
+   const notify = useCallback((text: string) => setNotice(text), [])
+-  const refreshCatalog = useCallback(async () => {
+-    try {
+-      const [catalog, people, groups] = await Promise.all([
+-        listAll<RemoteBook>('/catalog/books'),
+-        listAll<Author>('/catalog/authors'),
+-        listAll<{ id: number; name: string }>('/catalog/categories'),
+-      ])
+-      setBooks(catalog.map(mapBook))
+-      setAuthors(people)
+-      setCategories(groups.map((c) => c.name))
+-    } finally {
+-      setCatalogReady(true)
++  const catalogRequest = useRef<Promise<void> | null>(null)
++  const refreshDirectories = useCallback((signal?: AbortSignal) => Promise.all([
++    listAll<Author>('/catalog/authors', signal).then(setAuthors),
++    listAll<BookCategory>('/catalog/categories', signal).then(setCategories),
++  ]), [])
++  const refreshCatalog = useCallback(() => {
++    if (!catalogRequest.current) {
++      catalogRequest.current = listAll<RemoteBook>('/catalog/books')
++        .then((catalog) => { setBooks(catalog.map(mapBook)) })
++        .catch((error: unknown) => {
++          setError(error instanceof Error ? error.message : 'Não foi possível carregar o catálogo.')
++          throw error
++        })
++        .finally(() => {
++          catalogRequest.current = null
++          setCatalogReady(true)
++        })
+     }
++    return catalogRequest.current
+   }, [])
+   const cacheCatalogBooks = useCallback((fresh: Book[]) => {
+     if (!fresh.length) return
+@@ -251,15 +257,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+       if (active && !(error instanceof ApiError && error.status === 401))
+         setError(error instanceof Error ? error.message : 'Não foi possível carregar os dados.')
+     }
+-    void refreshCatalog().catch(report)
++    const directories = new AbortController()
++    void refreshDirectories(directories.signal).catch(report)
+     void refreshAccount().catch(report)
+     return () => {
+       active = false
++      directories.abort()
+       ++generation.current
+       window.removeEventListener('orelha:session-expired', expired)
+       window.removeEventListener('orelha:session-starting', expired)
+     }
+-  }, [refreshCatalog, refreshAccount, resetPrivate])
++  }, [refreshDirectories, refreshAccount, resetPrivate])
+   useEffect(() => {
+     if (ready)
+       try {
+@@ -325,7 +333,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+           {error}{' '}
+           <button
+             onClick={() =>
+-              Promise.allSettled([refreshCatalog(), refreshAccount()]).then((results) => {
++              Promise.allSettled([refreshCatalog(), refreshDirectories(), refreshAccount()]).then((results) => {
+                 const failure = results.find(
+                   (result) =>
+                     result.status === 'rejected' &&
+diff --git a/apps/web/src/components/storefront.tsx b/apps/web/src/components/storefront.tsx
+index 697bc4a..903403d 100644
+--- a/apps/web/src/components/storefront.tsx
++++ b/apps/web/src/components/storefront.tsx
+@@ -1,5 +1,7 @@
+ 'use client'
+ import Link from 'next/link'
++import { useEffect } from 'react'
++import { hasCatalogFilters } from '@/lib/search'
+ import { usePathname, useSearchParams } from 'next/navigation'
+ import { useStore } from './store-provider'
+ import { PublicProfile } from './public-profile'
+@@ -11,7 +13,7 @@ import { Library, OwnedBook } from './library'
+ import { Reader } from './reader'
+ import { Button } from './ui/button'
+ export default function Storefront() {
+-  const { state, bookById, ready, catalogReady, libraryReady, ordersReady } = useStore()
++  const { state, bookById, ready, catalogReady, libraryReady, ordersReady, refreshCatalog } = useStore()
+   const path = usePathname()
+   const params = useSearchParams()
+   const parts = path.split('/').filter(Boolean)
+@@ -20,8 +22,13 @@ export default function Storefront() {
+   const isReader = parts[0] === 'ler'
+   const isAuth = path === '/entrar' || path === '/criar-conta'
+   const showShell = !isReader && !isAuth
++  const isHome = path === '/' && !params.get('q')?.trim() && !hasCatalogFilters(params)
+   const needsCatalog =
+-    path === '/' || ['catalogo', 'livros', 'carrinho', 'checkout', 'pedidos'].includes(parts[0])
++    isHome || (parts[0] === 'livros' && !book) ||
++    ['carrinho', 'checkout', 'pedidos', 'perfil', 'configuracoes'].includes(parts[0])
++  useEffect(() => {
++    if (needsCatalog && !catalogReady) void refreshCatalog().catch(() => {})
++  }, [needsCatalog, catalogReady, refreshCatalog])
+   const needsAccount =
+     ['carrinho', 'checkout', 'biblioteca', 'pedidos', 'perfil', 'configuracoes'].includes(
+       parts[0],
+diff --git a/apps/web/src/lib/api-client.ts b/apps/web/src/lib/api-client.ts
+index 8952f3e..e66464c 100644
+--- a/apps/web/src/lib/api-client.ts
++++ b/apps/web/src/lib/api-client.ts
+@@ -21,7 +21,7 @@ type ErrorBody = {
+ const networkError = () =>
+   new ApiError('Não foi possível conectar. Verifique sua conexão e tente novamente.', 0)
+ 
+-function responseError(raw: ErrorBody | null, status: number, generation: number) {
++function responseError(raw: ErrorBody | null, status: number, generation: number, expiresSession = true) {
+   const field = raw?.fields?.[0]?.message ?? raw?.errors?.[0]?.message
+   const message =
+     typeof field === 'string'
+@@ -29,10 +29,12 @@ function responseError(raw: ErrorBody | null, status: number, generation: number
+       : typeof raw?.message === 'string'
+         ? raw.message
+         : 'Não foi possível concluir a solicitação.'
+-  if (status === 401 && generation === sessionGeneration && typeof window !== 'undefined')
+-    window.dispatchEvent(new Event('orelha:session-expired'))
+-
+-  return new ApiError(status === 401 ? 'Sua sessão terminou. Entre novamente.' : message, status)
++  if (status === 401 && expiresSession) {
++    if (generation === sessionGeneration && typeof window !== 'undefined')
++      window.dispatchEvent(new Event('orelha:session-expired'))
++    return new ApiError('Sua sessão terminou. Entre novamente.', status)
++  }
++  return new ApiError(message, status)
+ }
+ 
+ export type UploadProgress =
+@@ -106,7 +108,7 @@ export async function api<T = unknown>(
+     throw networkError()
+   }
+   const raw = response.status === 204 ? null : await response.json().catch(() => null)
+-  if (!response.ok) throw responseError(raw, response.status, generation)
++  if (!response.ok) throw responseError(raw, response.status, generation, !path.startsWith('/auth/'))
+   return raw as T
+ }
+ export async function listAll<T>(path: string, signal?: AbortSignal): Promise<T[]> {
+diff --git a/apps/web/src/lib/api-data.ts b/apps/web/src/lib/api-data.ts
+index 7f3850f..b2f1a25 100644
+--- a/apps/web/src/lib/api-data.ts
++++ b/apps/web/src/lib/api-data.ts
+@@ -63,6 +63,7 @@ export function mapBook(b: RemoteBook): Book {
+     title: b.title,
+     author: b.authors?.map((a) => a.name).join(', ') || 'Autor não informado',
+     authorId: b.authors?.[0]?.id,
++    authors: b.authors,
+     category: b.categories?.map((c) => c.name).join(', ') || 'Sem categoria',
+     categories: b.categories,
+     createdAt: b.createdAt,
+diff --git a/apps/web/src/lib/books.ts b/apps/web/src/lib/books.ts
+index ae9b80d..484b38f 100644
+--- a/apps/web/src/lib/books.ts
++++ b/apps/web/src/lib/books.ts
+@@ -6,6 +6,7 @@ export type Book = {
+   hasEbook?: boolean
+   averageRating?: number | null
+   authorId?: number
++  authors?: { id: number; name: string }[]
+   language?: string
+   publisher?: string
+   title: string
+diff --git a/apps/web/src/lib/search.ts b/apps/web/src/lib/search.ts
+index 2e6ed9a..c39cf8c 100644
+--- a/apps/web/src/lib/search.ts
++++ b/apps/web/src/lib/search.ts
+@@ -40,6 +40,16 @@ export function searchBooks(query: string, catalog: Book[] = books): Book[] {
+     .map((x) => x.book)
+ }
+ 
++export const catalogFilterNames = ['authorId', 'categoryId', 'minPrice', 'maxPrice'] as const
++
++export function hasCatalogFilters(params: Pick<URLSearchParams, 'has'>) {
++  return catalogFilterNames.some((name) => params.has(name)) || params.has('page')
++}
++
++export function catalogId(raw: string | null) {
++  return raw && /^[1-9]\d*$/.test(raw) && Number(raw) <= 2147483647 ? raw : ''
++}
++
+ export function parsePriceRange(min: string, max: string) {
+   const params = new URLSearchParams()
+   for (const [name, value] of [['minPrice', min], ['maxPrice', max]]) {
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 642cc0a..8bd551d 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -3,6 +3,7 @@ import filePath from 'node:path'
+ import { test, expect, type Page } from '@playwright/test'
+ import JSZip from 'jszip'
+ import { createServer, type Server } from 'node:http'
++import { normalize } from '../src/lib/utils'
+ 
+ let upstream: Server
+ let ownReview = false
+@@ -91,10 +92,23 @@ test.beforeAll(async () => {
+       const min = url.searchParams.get('minPrice')
+       const max = url.searchParams.get('maxPrice')
+       const snapshot = variedCatalog && (min !== null || max !== null) ? [...books, newlyPublished] : books
+-      return list(snapshot.filter(({ price, promoPrice }) =>
+-        (min === null || (promoPrice ?? price) >= Number(min)) &&
+-        (max === null || (promoPrice ?? price) <= Number(max)),
+-      ))
++      const authorId = url.searchParams.get('authorId')
++      const categoryId = url.searchParams.get('categoryId')
++      const term = normalize(url.searchParams.get('search') ?? '')
++      const currentPage = Number(url.searchParams.get('page') ?? 1)
++      const perPage = Number(url.searchParams.get('perPage') ?? 20)
++      const found = snapshot.filter((entry) =>
++        (min === null || (entry.promoPrice ?? entry.price) >= Number(min)) &&
++        (max === null || (entry.promoPrice ?? entry.price) <= Number(max)) &&
++        (!authorId || entry.authors.some(({ id }) => id === Number(authorId))) &&
++        (!categoryId || entry.categories.some(({ id }) => id === Number(categoryId))) &&
++        [entry.title, ...entry.authors.map(({ name }) => name), ...entry.categories.map(({ name }) => name)]
++          .some((text) => normalize(text).includes(term)),
++      )
++      return send(200, {
++        data: found.slice((currentPage - 1) * perPage, currentPage * perPage),
++        metadata: { currentPage, lastPage: Math.max(1, Math.ceil(found.length / perPage)), total: found.length },
++      })
+     }
+     if (path === '/api/v1/catalog/books/41')
+       return send(200, { data: { ...book, averageRating: 4.67 } })
+@@ -108,7 +122,7 @@ test.beforeAll(async () => {
+     if (path === '/api/v1/catalog/categories') return list(variedCatalog ? catalogCategories : book.categories)
+     if (path === '/api/v1/auth/login') {
+       if (JSON.parse(text).password !== 'valid-password')
+-        return send(400, { message: 'Credenciais inválidas' })
++        return send(401, { code: 'INVALID_CREDENTIALS', message: 'E-mail ou senha inválidos.' })
+       return send(200, { data: { user, token } })
+     }
+     if (req.headers.authorization !== `Bearer ${token}`)
+@@ -228,7 +242,8 @@ test.beforeAll(async () => {
+     if (path.match(/^\/api\/v1\/library\/\d+\/(progress|review)$/)) return send(200, { data: null })
+     return send(404, { message: 'Não encontrado' })
+   })
+-  await new Promise<void>((resolve) => upstream.listen(3318, '127.0.0.1', resolve))
++  const upstreamPort = Number(process.env.ORELHA_TEST_API_PORT ?? 3318)
++  await new Promise<void>((resolve) => upstream.listen(upstreamPort, '127.0.0.1', resolve))
+ })
+ test.beforeEach(() => {
+   user.role = 'reader'
+@@ -261,7 +276,8 @@ test('proxy protege sessão, origem e rotas privadas', async ({ request, baseURL
+       })
+     ).status(),
+   ).toBe(403)
+-  expect((await request.get('/api/backend/users')).status()).toBe(404)
++  expect((await request.get('/api/backend/users')).status()).toBe(401)
++  expect((await request.get('/api/backend/rota-desconhecida')).status()).toBe(404)
+   const login = await request.post('/api/backend/auth/login', {
+     headers: { Origin: baseURL! },
+     data: { email: user.email, password: 'valid-password' },
+@@ -351,6 +367,47 @@ test('faixa de preço usa a API, preserva a busca e aceita centavos com vírgula
+   await expect(results.getByRole('heading', { name: 'História 2', exact: true })).toBeVisible()
+ })
+ 
++test('filtros exatos de autor e categoria combinam, reiniciam a página e sobrevivem ao reload', async ({ page }) => {
++  variedCatalog = true
++  const requests: URL[] = []
++  page.on('request', (request) => {
++    if (request.url().includes('/api/backend/catalog/books?')) requests.push(new URL(request.url()))
++  })
++  await page.goto('/catalogo?page=2')
++  await expect(page.locator('.search-grid .book-card')).toHaveCount(6)
++  expect([...new Set(requests.map(({ searchParams }) => searchParams.get('page')))]).toEqual(['2'])
++  expect(requests.every(({ searchParams }) => searchParams.get('perPage') === '24')).toBe(true)
++
++  const author = page.getByLabel('Autor', { exact: true })
++  const category = page.getByLabel('Categoria', { exact: true })
++  await author.selectOption('7')
++  await category.selectOption('9')
++  await page.getByRole('button', { name: 'Aplicar filtro' }).click()
++  await expect(page).toHaveURL(/\/catalogo\?authorId=7&categoryId=9$/)
++  await expect(page.locator('.search-grid .book-card')).toHaveCount(10)
++  expect(requests.at(-1)?.searchParams.get('categoryId')).toBe('9')
++  expect(requests.at(-1)?.searchParams.get('page')).toBe('1')
++
++  await page.reload()
++  await expect(author.getByRole('option', { name: 'Autora real' })).toBeAttached()
++  await expect(category.getByRole('option', { name: 'Fantasia' })).toBeAttached()
++  await expect(author).toHaveValue('7')
++  await expect(category).toHaveValue('9')
++  await expect(page.locator('.search-grid .book-card')).toHaveCount(10)
++
++  await page.getByRole('button', { name: 'Limpar filtro' }).click()
++  await expect(page).toHaveURL('/catalogo')
++  await expect(page.locator('.search-grid .book-card')).toHaveCount(24)
++})
++
++test('login com credenciais erradas preserva a mensagem da API', async ({ page }) => {
++  await page.goto('/entrar')
++  await page.getByLabel('E-mail').fill(user.email)
++  await page.getByLabel('Senha', { exact: true }).fill('senha-incorreta')
++  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
++  await expect(page.locator('form').getByRole('alert')).toHaveText('E-mail ou senha inválidos.')
++})
++
+ test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {
+   user.role = 'editor'
+   const login = await page.request.post('/api/backend/auth/login', {
+@@ -864,7 +921,10 @@ test('prateleiras variam por visita, evitam repetição e deixam todo o catálog
+   await page.getByRole('link', { name: 'Ver catálogo completo' }).click()
+   await expect(page).toHaveURL(/\/catalogo$/)
+   await expect(page.getByRole('heading', { name: 'Catálogo completo' })).toBeInViewport()
+-  await expect(page.locator('.search-grid .book-card')).toHaveCount(30)
++  await expect(page.locator('.search-grid .book-card')).toHaveCount(24)
++  await page.getByRole('link', { name: 'Próxima' }).click()
++  await expect(page).toHaveURL(/\/catalogo\?page=2$/)
++  await expect(page.locator('.search-grid .book-card')).toHaveCount(6)
+   await page.getByRole('link', { name: 'Voltar ao catálogo', exact: true }).click()
+   await expect.poll(() => ids(discovery)).toEqual(discoveryBefore)
+   await expect.poll(() => ids(genre)).toEqual(genreBooks)

@@ -6,6 +6,7 @@ export type Book = {
   hasEbook?: boolean
   averageRating?: number | null
   authorId?: number
+  authors?: { id: number; name: string }[]
   language?: string
   publisher?: string
   title: string

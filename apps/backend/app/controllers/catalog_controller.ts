@@ -13,6 +13,33 @@ import {
 } from '#validators/commerce'
 
 type SelectorResource = { id: number; name: string; photoUrl?: string | null }
+// As colunas são constantes locais. O termo pesquisado sempre é passado como parâmetro.
+function normalized(column: string) {
+  return `lower(translate(${column}, 'áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ',
+    'aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN'))`
+}
+
+const searchText = normalized(`concat_ws(' ', books.title, books.subtitle,
+  (SELECT string_agg(a.name, ' ') FROM author_book ab JOIN authors a ON a.id = ab.author_id WHERE ab.book_id = books.id),
+  (SELECT string_agg(c.name, ' ') FROM category_book cb JOIN categories c ON c.id = cb.category_id WHERE cb.book_id = books.id)
+)`)
+
+function escapeLike(term: string) {
+  return term.replace(/[\\%_]/g, '\\$&')
+}
+
+function nearbyWord(term: string) {
+  if (!/^[a-z0-9]{4,24}$/.test(term)) return null
+  // Uma troca, remoção ou inserção por palavra. O prefixo começa em uma fronteira.
+  const variations = Array.from(term, (_, index) => {
+    const before = term.slice(0, index)
+    const after = term.slice(index + 1)
+    const next = term.slice(index)
+    return [before + '[[:alnum:]]' + after, before + after + '\\M', before + '[[:alnum:]]' + next]
+  })
+  return `\\m(${variations.flat().join('|')})`
+}
+
 class SelectorTransformer extends BaseTransformer<SelectorResource> {
   toObject() {
     return this.resource
@@ -63,23 +90,27 @@ export default class CatalogController {
         code: 'INVALID_PRICE_RANGE',
         message: 'O preço mínimo deve ser menor ou igual ao máximo.',
       })
-    const query = Book.query()
-      .where('status', 'published')
-      .whereNull('deleted_at')
-      .orderBy('title')
-      .orderBy('id')
+    const query = Book.query().where('status', 'published').whereNull('deleted_at')
     if (filters.search) {
-      const escaped = `%${filters.search.replace(/[\\%_]/g, '\\$&')}%`
-      query.where((builder) =>
-        builder
-          .whereILike('title', escaped)
-          .orWhereILike('subtitle', escaped)
-          .orWhereRaw(
-            'EXISTS (SELECT 1 FROM author_book ab JOIN authors a ON a.id = ab.author_id WHERE ab.book_id = books.id AND a.name ILIKE ?)',
-            [escaped]
-          )
+      const term = filters.search.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+      const words = [...new Set(term.split(/\s+/))]
+      for (const word of words) {
+        const contains = `%${escapeLike(word)}%`
+        const nearby = nearbyWord(word)
+        query.where((builder) => {
+          builder.whereRaw(`${searchText} LIKE ?`, [contains])
+          if (nearby) builder.orWhereRaw(`${searchText} ~ ?`, [nearby])
+        })
+      }
+      const title = normalized('books.title')
+      const phrase = escapeLike(term)
+      query.orderByRaw(
+        `CASE WHEN ${title} = ? THEN 0 WHEN ${title} LIKE ? THEN 1
+          WHEN ${searchText} LIKE ? THEN 2 ELSE 3 END`,
+        [term, `${phrase}%`, `%${phrase}%`]
       )
     }
+    query.orderBy('title').orderBy('id')
     if (filters.authorId)
       query.whereRaw(
         'EXISTS (SELECT 1 FROM author_book ab WHERE ab.book_id = books.id AND ab.author_id = ?)',

@@ -40,6 +40,16 @@ export function searchBooks(query: string, catalog: Book[] = books): Book[] {
     .map((x) => x.book)
 }
 
+export const catalogFilterNames = ['authorId', 'categoryId', 'minPrice', 'maxPrice'] as const
+
+export function hasCatalogFilters(params: Pick<URLSearchParams, 'has'>) {
+  return catalogFilterNames.some((name) => params.has(name)) || params.has('page')
+}
+
+export function catalogId(raw: string | null) {
+  return raw && /^[1-9]\d*$/.test(raw) && Number(raw) <= 2147483647 ? raw : ''
+}
+
 export function parsePriceRange(min: string, max: string) {
   const params = new URLSearchParams()
   for (const [name, value] of [['minPrice', min], ['maxPrice', max]]) {

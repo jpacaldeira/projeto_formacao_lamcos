@@ -63,6 +63,7 @@ export function mapBook(b: RemoteBook): Book {
     title: b.title,
     author: b.authors?.map((a) => a.name).join(', ') || 'Autor não informado',
     authorId: b.authors?.[0]?.id,
+    authors: b.authors,
     category: b.categories?.map((c) => c.name).join(', ') || 'Sem categoria',
     categories: b.categories,
     createdAt: b.createdAt,

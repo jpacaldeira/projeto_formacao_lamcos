@@ -99,6 +99,10 @@ async function forward(request: NextRequest, context: { params: Promise<{ path: 
       'content-length',
       'content-range',
       'accept-ranges',
+      'retry-after',
+      'x-ratelimit-limit',
+      'x-ratelimit-remaining',
+      'x-ratelimit-reset',
     ]) {
       const value = upstream.headers.get(name)
       if (value) outgoing.set(name, value)

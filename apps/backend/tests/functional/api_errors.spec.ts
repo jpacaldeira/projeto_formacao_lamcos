@@ -52,10 +52,13 @@ test.group('Contrato de erros | API', (group) => {
     })
 
     for (let i = 0; i < 4; i++) {
-      const attempt = await client.post('/api/v1/auth/login').unsafeJson({})
+      const attempt = await client.post('/api/v1/auth/login').unsafeJson({ email: 'ausente@livraria.test' })
       attempt.assertStatus(422)
     }
-    const limited = await client.post('/api/v1/auth/login').unsafeJson({})
+    const other = await client.post('/api/v1/auth/login').unsafeJson({ email: 'outra@livraria.test' })
+    other.assertStatus(422)
+
+    const limited = await client.post('/api/v1/auth/login').unsafeJson({ email: 'AUSENTE@livraria.test' })
     limited.assertStatus(429)
     limited.assertHeader('retry-after')
     limited.assertHeader('x-ratelimit-limit', '5')
@@ -65,5 +68,16 @@ test.group('Contrato de erros | API', (group) => {
       code: 'RATE_LIMITED',
       message: 'Muitas solicitações. Tente novamente em instantes.',
     })
+  })
+
+  test('o teto por IP ainda se aplica a tentativas com contas diferentes', async ({ client }) => {
+    for (let i = 0; i < 50; i++) {
+      const attempt = await client.post('/api/v1/auth/login').unsafeJson({ email: `teste-${i}@livraria.test` })
+      attempt.assertStatus(422)
+    }
+    const limited = await client.post('/api/v1/auth/login').unsafeJson({ email: 'outra@livraria.test' })
+    limited.assertStatus(429)
+    limited.assertHeader('retry-after')
+    limited.assertHeader('x-ratelimit-limit', '50')
   })
 })

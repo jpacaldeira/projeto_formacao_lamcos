@@ -4,6 +4,8 @@ import drive from '@adonisjs/drive/services/main'
 import type { QueryClientContract } from '@adonisjs/lucid/types/database'
 import type { Infer } from '@vinejs/vine/types'
 import Book from '#models/book'
+import License from '#models/license'
+import { CommerceError } from '#exceptions/commerce_error'
 import { recordAudit } from '#services/audit_service'
 import type { BookRelations } from '#transformers/book_transformer'
 import type { createBookValidator, updateBookValidator } from '#validators/book'
@@ -303,6 +305,17 @@ export default class BookService {
       const oldValues = auditValues(book, relations)
       const previousPath = kind === 'cover' ? book.coverPath : book.ebookPath
       const previousFormat = book.format
+      // A concessão de licença também trava esta linha antes de consultar ou alterar as licenças.
+      if (kind === 'ebook' && !key && book.ebookPath) {
+        const activeLicense = await License.query({ client: trx })
+          .where({ bookId: id, status: 'active' })
+          .first()
+        if (activeLicense)
+          throw new CommerceError(
+            'EBOOK_HAS_ACTIVE_LICENSES',
+            'Há leitores com acesso a este livro. Substitua o e-book para manter a leitura disponível.'
+          )
+      }
       if (kind === 'cover') book.coverPath = key
       else {
         book.ebookPath = key

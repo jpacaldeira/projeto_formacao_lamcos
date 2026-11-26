@@ -425,9 +425,49 @@ test.group('Compra e biblioteca | API', (group) => {
     const search = await client.get('/api/v1/catalog/books').qs({ search: 'Autor de teste' })
     search.assertStatus(200)
     assert.lengthOf(search.body().data, 2)
+    const category = await db.from('category_book').where('book_id', promo.id).firstOrFail()
+    await db.from('categories').where('id', category.category_id).update({ name: 'Ficção histórica' })
+    const author = await db.from('author_book').where('book_id', promo.id).firstOrFail()
+    const combined = await client.get('/api/v1/catalog/books').qs({
+      search: 'historca ficcao autor', authorId: author.author_id, categoryId: category.category_id,
+      minPrice: 9, maxPrice: 11, perPage: 1,
+    })
+    combined.assertStatus(200)
+    assert.deepEqual(combined.body().data.map((item) => item.id), [promo.id])
     await normal.merge({ deletedAt: DateTime.utc() }).save()
     const invisible = await client.get(`/api/v1/catalog/books/${normal.id}`)
     invisible.assertStatus(404)
+  })
+
+  test('licença ativa preserva o arquivo de um livro retirado da loja', async ({ client, assert }) => {
+    const [reader, editor, support] = await Promise.all([user(), user('editor'), user('support')])
+    const title = await book()
+    const order = await client.post('/api/v1/orders').loginAs(reader)
+      .json({ bookIds: [title.id], paymentMethod: 'pix' })
+    order.assertStatus(201)
+    const orderUrl = `/api/v1/orders/${entityId(order)}`
+    const paid = await client.post(`${orderUrl}/simulate-payment`).loginAs(reader)
+      .json({ outcome: 'approved' })
+    paid.assertStatus(200)
+
+    const bookUrl = `/api/v1/books/${title.id}`
+    const unavailable = await client.patch(bookUrl).loginAs(editor).json({ status: 'unavailable' })
+    unavailable.assertStatus(200)
+    const removal = await client.delete(`${bookUrl}/ebook`).loginAs(editor)
+    removal.assertStatus(409)
+    removal.assertBodyContains({ code: 'EBOOK_HAS_ACTIVE_LICENSES' })
+    const access = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
+    access.assertStatus(200)
+    const file = await client.get(access.body().data.url).loginAs(reader)
+    file.assertStatus(200)
+
+    const refunded = await client.post(`${orderUrl}/refund`).loginAs(support).json({ reason: 'Teste' })
+    refunded.assertStatus(200)
+    const revoked = await client.get(access.body().data.url).loginAs(reader)
+    revoked.assertStatus(403)
+    const removed = await client.delete(`${bookUrl}/ebook`).loginAs(editor)
+    removed.assertStatus(200)
+    assert.isFalse(await drive.use('ebooks').exists(title.ebookPath!))
   })
 
   test('total zero é válido e total acima da precisão do banco é rejeitado', async ({

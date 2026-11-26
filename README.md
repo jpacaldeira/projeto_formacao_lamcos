@@ -62,7 +62,7 @@ npm run dev
 
 A API responde em `http://127.0.0.1:3333`. As credenciais PostgreSQL do `.env.example` correspondem ao `docker-compose.yml` e servem para desenvolvimento local. O `.env` fica fora do Git.
 
-A configuração inicial usa PostgreSQL, tokens com validade de 7 dias e limite de 5 requisições de login por minuto por IP. O limitador usa memória, adequada para uma única instância local; seus contadores reiniciam com o processo.
+A configuração inicial usa PostgreSQL, tokens com validade de 7 dias e limite de 5 requisições de login por minuto por combinação de IP e e-mail, com teto de 50 por IP. O limitador usa memória, adequada para uma única instância local; seus contadores reiniciam com o processo.
 
 Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o campo `data.token` da resposta de cadastro ou login para a variável `@token` desse arquivo.
 

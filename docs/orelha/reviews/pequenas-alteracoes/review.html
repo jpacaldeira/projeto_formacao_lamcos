@@ -1,0 +1,1234 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — pequenas-alteracoes</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: pequenas-alteracoes</h1>
+<p>Base <code>4453a13c8b93</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-26T02:18:28Z">2026-11-26T02:18:28Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/repaginacao-e-espacamento/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>20</div><div class="card"><b>Grafo base</b><br>1515 nós · 3803 relações</div><div class="card"><b>Grafo atual</b><br>1528 nós · 3859 relações</div><div class="card"><b>Delta estrutural</b><br>16 new nodes, 70 new edges, 3 nodes removed, 14 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/routes.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/book_media_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/catalog_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/book_service.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/limiter.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/api_errors.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/commerce.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/api/backend/[...path]/route.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/catalog-results.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/catalog.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/site-header.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/store-provider.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/storefront.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/api-client.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/api-data.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/books.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/search.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/README.md b/README.md
+index b538ba1..0a51bc8 100644
+--- a/README.md
++++ b/README.md
+@@ -62,7 +62,7 @@ npm run dev
+ 
+ A API responde em `http://127.0.0.1:3333`. As credenciais PostgreSQL do `.env.example` correspondem ao `docker-compose.yml` e servem para desenvolvimento local. O `.env` fica fora do Git.
+ 
+-A configuração inicial usa PostgreSQL, tokens com validade de 7 dias e limite de 5 requisições de login por minuto por IP. O limitador usa memória, adequada para uma única instância local; seus contadores reiniciam com o processo.
++A configuração inicial usa PostgreSQL, tokens com validade de 7 dias e limite de 5 requisições de login por minuto por combinação de IP e e-mail, com teto de 50 por IP. O limitador usa memória, adequada para uma única instância local; seus contadores reiniciam com o processo.
+ 
+ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o campo `data.token` da resposta de cadastro ou login para a variável `@token` desse arquivo.
+ 
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 56fa1e4..666083c 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -68,6 +68,7 @@ export type ScannedRoutes = {
+     &#x27;categories.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;book_media.limits&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;book_media.cover&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;book_media.remove_cover&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;book_media.ebook&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -132,6 +133,7 @@ export type ScannedRoutes = {
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;categories.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;book_media.limits&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;users.index&#x27;: { paramsTuple?: []; params?: {} }
+@@ -179,6 +181,7 @@ export type ScannedRoutes = {
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;categories.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;book_media.limits&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;users.index&#x27;: { paramsTuple?: []; params?: {} }
+diff --git a/apps/backend/app/controllers/book_media_controller.ts b/apps/backend/app/controllers/book_media_controller.ts
+index 5bd9026..af717dc 100644
+--- a/apps/backend/app/controllers/book_media_controller.ts
++++ b/apps/backend/app/controllers/book_media_controller.ts
+@@ -5,6 +5,7 @@ import type { MultipartFile } from &#x27;@adonisjs/core/bodyparser&#x27;
+ import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import { ebookMaxSizeMb } from &#x27;#config/uploads&#x27;
++import { CommerceError, commerceError } from &#x27;#exceptions/commerce_error&#x27;
+ import Book from &#x27;#models/book&#x27;
+ import BookService, { BookPublicationError } from &#x27;#services/book_service&#x27;
+ import BookTransformer, { toBookResource } from &#x27;#transformers/book_transformer&#x27;
+@@ -141,6 +142,7 @@ export default class BookMediaController {
+   }
+ 
+   private handleError(ctx: HttpContext, error: unknown) {
++    if (error instanceof CommerceError) return commerceError(ctx.response, error)
+     if (error instanceof BookPublicationError)
+       return ctx.response.unprocessableEntity({
+         code: error.code,
+diff --git a/apps/backend/app/controllers/catalog_controller.ts b/apps/backend/app/controllers/catalog_controller.ts
+index 41aeb21..b4a5d4a 100644
+--- a/apps/backend/app/controllers/catalog_controller.ts
++++ b/apps/backend/app/controllers/catalog_controller.ts
+@@ -13,6 +13,33 @@ import {
+ } from &#x27;#validators/commerce&#x27;
+ 
+ type SelectorResource = { id: number; name: string; photoUrl?: string | null }
++// As colunas são constantes locais. O termo pesquisado sempre é passado como parâmetro.
++function normalized(column: string) {
++  return `lower(translate(${column}, &#x27;áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ&#x27;,
++    &#x27;aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN&#x27;))`
++}
++
++const searchText = normalized(`concat_ws(&#x27; &#x27;, books.title, books.subtitle,
++  (SELECT string_agg(a.name, &#x27; &#x27;) FROM author_book ab JOIN authors a ON a.id = ab.author_id WHERE ab.book_id = books.id),
++  (SELECT string_agg(c.name, &#x27; &#x27;) FROM category_book cb JOIN categories c ON c.id = cb.category_id WHERE cb.book_id = books.id)
++)`)
++
++function escapeLike(term: string) {
++  return term.replace(/[\\%_]/g, &#x27;\\$&amp;&#x27;)
++}
++
++function nearbyWord(term: string) {
++  if (!/^[a-z0-9]{4,24}$/.test(term)) return null
++  // Uma troca, remoção ou inserção por palavra. O prefixo começa em uma fronteira.
++  const variations = Array.from(term, (_, index) =&gt; {
++    const before = term.slice(0, index)
++    const after = term.slice(index + 1)
++    const next = term.slice(index)
++    return [before + &#x27;[[:alnum:]]&#x27; + after, before + after + &#x27;\\M&#x27;, before + &#x27;[[:alnum:]]&#x27; + next]
++  })
++  return `\\m(${variations.flat().join(&#x27;|&#x27;)})`
++}
++
+ class SelectorTransformer extends BaseTransformer&lt;SelectorResource&gt; {
+   toObject() {
+     return this.resource
+@@ -63,23 +90,27 @@ export default class CatalogController {
+         code: &#x27;INVALID_PRICE_RANGE&#x27;,
+         message: &#x27;O preço mínimo deve ser menor ou igual ao máximo.&#x27;,
+       })
+-    const query = Book.query()
+-      .where(&#x27;status&#x27;, &#x27;published&#x27;)
+-      .whereNull(&#x27;deleted_at&#x27;)
+-      .orderBy(&#x27;title&#x27;)
+-      .orderBy(&#x27;id&#x27;)
++    const query = Book.query().where(&#x27;status&#x27;, &#x27;published&#x27;).whereNull(&#x27;deleted_at&#x27;)
+     if (filters.search) {
+-      const escaped = `%${filters.search.replace(/[\\%_]/g, &#x27;\\$&amp;&#x27;)}%`
+-      query.where((builder) =&gt;
+-        builder
+-          .whereILike(&#x27;title&#x27;, escaped)
+-          .orWhereILike(&#x27;subtitle&#x27;, escaped)
+-          .orWhereRaw(
+-            &#x27;EXISTS (SELECT 1 FROM author_book ab JOIN authors a ON a.id = ab.author_id WHERE ab.book_id = books.id AND a.name ILIKE ?)&#x27;,
+-            [escaped]
+-          )
++      const term = filters.search.normalize(&#x27;NFD&#x27;).replace(/\p{M}/gu, &#x27;&#x27;).toLowerCase().trim()
++      const words = [...new Set(term.split(/\s+/))]
++      for (const word of words) {
++        const contains = `%${escapeLike(word)}%`
++        const nearby = nearbyWord(word)
++        query.where((builder) =&gt; {
++          builder.whereRaw(`${searchText} LIKE ?`, [contains])
++          if (nearby) builder.orWhereRaw(`${searchText} ~ ?`, [nearby])
++        })
++      }
++      const title = normalized(&#x27;books.title&#x27;)
++      const phrase = escapeLike(term)
++      query.orderByRaw(
++        `CASE WHEN ${title} = ? THEN 0 WHEN ${title} LIKE ? THEN 1
++          WHEN ${searchText} LIKE ? THEN 2 ELSE 3 END`,
++        [term, `${phrase}%`, `%${phrase}%`]
+       )
+     }
++    query.orderBy(&#x27;title&#x27;).orderBy(&#x27;id&#x27;)
+     if (filters.authorId)
+       query.whereRaw(
+         &#x27;EXISTS (SELECT 1 FROM author_book ab WHERE ab.book_id = books.id AND ab.author_id = ?)&#x27;,
+diff --git a/apps/backend/app/services/book_service.ts b/apps/backend/app/services/book_service.ts
+index 38add5e..02582b2 100644
+--- a/apps/backend/app/services/book_service.ts
++++ b/apps/backend/app/services/book_service.ts
+@@ -4,6 +4,8 @@ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import type { QueryClientContract } from &#x27;@adonisjs/lucid/types/database&#x27;
+ import type { Infer } from &#x27;@vinejs/vine/types&#x27;
+ import Book from &#x27;#models/book&#x27;
++import License from &#x27;#models/license&#x27;
++import { CommerceError } from &#x27;#exceptions/commerce_error&#x27;
+ import { recordAudit } from &#x27;#services/audit_service&#x27;
+ import type { BookRelations } from &#x27;#transformers/book_transformer&#x27;
+ import type { createBookValidator, updateBookValidator } from &#x27;#validators/book&#x27;
+@@ -303,6 +305,17 @@ export default class BookService {
+       const oldValues = auditValues(book, relations)
+       const previousPath = kind === &#x27;cover&#x27; ? book.coverPath : book.ebookPath
+       const previousFormat = book.format
++      // A concessão de licença também trava esta linha antes de consultar ou alterar as licenças.
++      if (kind === &#x27;ebook&#x27; &amp;&amp; !key &amp;&amp; book.ebookPath) {
++        const activeLicense = await License.query({ client: trx })
++          .where({ bookId: id, status: &#x27;active&#x27; })
++          .first()
++        if (activeLicense)
++          throw new CommerceError(
++            &#x27;EBOOK_HAS_ACTIVE_LICENSES&#x27;,
++            &#x27;Há leitores com acesso a este livro. Substitua o e-book para manter a leitura disponível.&#x27;
++          )
++      }
+       if (kind === &#x27;cover&#x27;) book.coverPath = key
+       else {
+         book.ebookPath = key
+diff --git a/apps/backend/start/limiter.ts b/apps/backend/start/limiter.ts
+index aa63add..1f19921 100644
+--- a/apps/backend/start/limiter.ts
++++ b/apps/backend/start/limiter.ts
+@@ -1,6 +1,17 @@
++import { createHash } from &#x27;node:crypto&#x27;
++import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
++import type { NextFn } from &#x27;@adonisjs/core/types/http&#x27;
+ import limiter from &#x27;@adonisjs/limiter/services/main&#x27;
+ 
+-// Conta todas as requisições de login por IP, inclusive as bem-sucedidas.
+-export const loginThrottle = limiter.define(&#x27;login&#x27;, () =&gt; {
+-  return limiter.allowRequests(5).every(&#x27;1 minute&#x27;)
++export async function loginIpThrottle({ request }: HttpContext, next: NextFn) {
++  // O teto geral não escreve cabeçalhos sobre a resposta do limite por conta.
++  await limiter.use({ requests: 50, duration: &#x27;1 minute&#x27; }).consume(`login_ip:${request.ip()}`)
++  return next()
++}
++
++export const loginThrottle = limiter.define(&#x27;login&#x27;, ({ request }) =&gt; {
++  const input: unknown = request.input(&#x27;email&#x27;)
++  const email = typeof input === &#x27;string&#x27; &amp;&amp; input.length &lt;= 254 ? input.trim().toLowerCase() : &#x27;&#x27;
++  const account = createHash(&#x27;sha256&#x27;).update(email).digest(&#x27;hex&#x27;)
++  return limiter.allowRequests(5).every(&#x27;1 minute&#x27;).usingKey(`${request.ip()}:${account}`)
+ })
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 0e7689f..0bd3efe 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -8,7 +8,7 @@
+ */
+ 
+ import { middleware } from &#x27;#start/kernel&#x27;
+-import { loginThrottle } from &#x27;#start/limiter&#x27;
++import { loginIpThrottle, loginThrottle } from &#x27;#start/limiter&#x27;
+ import router from &#x27;@adonisjs/core/services/router&#x27;
+ import { controllers } from &#x27;#generated/controllers&#x27;
+ 
+@@ -131,7 +131,7 @@ router
+     router
+       .group(() =&gt; {
+         router.post(&#x27;signup&#x27;, [controllers.NewAccount, &#x27;store&#x27;])
+-        router.post(&#x27;login&#x27;, [controllers.AccessTokens, &#x27;store&#x27;]).use(loginThrottle)
++        router.post(&#x27;login&#x27;, [controllers.AccessTokens, &#x27;store&#x27;]).use([loginIpThrottle, loginThrottle])
+       })
+       .prefix(&#x27;auth&#x27;)
+       .as(&#x27;auth&#x27;)
+diff --git a/apps/backend/tests/functional/api_errors.spec.ts b/apps/backend/tests/functional/api_errors.spec.ts
+index 09a3a98..5f3fd2d 100644
+--- a/apps/backend/tests/functional/api_errors.spec.ts
++++ b/apps/backend/tests/functional/api_errors.spec.ts
+@@ -52,10 +52,13 @@ test.group(&#x27;Contrato de erros | API&#x27;, (group) =&gt; {
+     })
+ 
+     for (let i = 0; i &lt; 4; i++) {
+-      const attempt = await client.post(&#x27;/api/v1/auth/login&#x27;).unsafeJson({})
++      const attempt = await client.post(&#x27;/api/v1/auth/login&#x27;).unsafeJson({ email: &#x27;ausente@livraria.test&#x27; })
+       attempt.assertStatus(422)
+     }
+-    const limited = await client.post(&#x27;/api/v1/auth/login&#x27;).unsafeJson({})
++    const other = await client.post(&#x27;/api/v1/auth/login&#x27;).unsafeJson({ email: &#x27;outra@livraria.test&#x27; })
++    other.assertStatus(422)
++
++    const limited = await client.post(&#x27;/api/v1/auth/login&#x27;).unsafeJson({ email: &#x27;AUSENTE@livraria.test&#x27; })
+     limited.assertStatus(429)
+     limited.assertHeader(&#x27;retry-after&#x27;)
+     limited.assertHeader(&#x27;x-ratelimit-limit&#x27;, &#x27;5&#x27;)
+@@ -66,4 +69,15 @@ test.group(&#x27;Contrato de erros | API&#x27;, (group) =&gt; {
+       message: &#x27;Muitas solicitações. Tente novamente em instantes.&#x27;,
+     })
+   })
++
++  test(&#x27;o teto por IP ainda se aplica a tentativas com contas diferentes&#x27;, async ({ client }) =&gt; {
++    for (let i = 0; i &lt; 50; i++) {
++      const attempt = await client.post(&#x27;/api/v1/auth/login&#x27;).unsafeJson({ email: `teste-${i}@livraria.test` })
++      attempt.assertStatus(422)
++    }
++    const limited = await client.post(&#x27;/api/v1/auth/login&#x27;).unsafeJson({ email: &#x27;outra@livraria.test&#x27; })
++    limited.assertStatus(429)
++    limited.assertHeader(&#x27;retry-after&#x27;)
++    limited.assertHeader(&#x27;x-ratelimit-limit&#x27;, &#x27;50&#x27;)
++  })
+ })
+diff --git a/apps/backend/tests/functional/commerce.spec.ts b/apps/backend/tests/functional/commerce.spec.ts
+index c2abad9..9194092 100644
+--- a/apps/backend/tests/functional/commerce.spec.ts
++++ b/apps/backend/tests/functional/commerce.spec.ts
+@@ -425,11 +425,51 @@ test.group(&#x27;Compra e biblioteca | API&#x27;, (group) =&gt; {
+     const search = await client.get(&#x27;/api/v1/catalog/books&#x27;).qs({ search: &#x27;Autor de teste&#x27; })
+     search.assertStatus(200)
+     assert.lengthOf(search.body().data, 2)
++    const category = await db.from(&#x27;category_book&#x27;).where(&#x27;book_id&#x27;, promo.id).firstOrFail()
++    await db.from(&#x27;categories&#x27;).where(&#x27;id&#x27;, category.category_id).update({ name: &#x27;Ficção histórica&#x27; })
++    const author = await db.from(&#x27;author_book&#x27;).where(&#x27;book_id&#x27;, promo.id).firstOrFail()
++    const combined = await client.get(&#x27;/api/v1/catalog/books&#x27;).qs({
++      search: &#x27;historca ficcao autor&#x27;, authorId: author.author_id, categoryId: category.category_id,
++      minPrice: 9, maxPrice: 11, perPage: 1,
++    })
++    combined.assertStatus(200)
++    assert.deepEqual(combined.body().data.map((item) =&gt; item.id), [promo.id])
+     await normal.merge({ deletedAt: DateTime.utc() }).save()
+     const invisible = await client.get(`/api/v1/catalog/books/${normal.id}`)
+     invisible.assertStatus(404)
+   })
+ 
++  test(&#x27;licença ativa preserva o arquivo de um livro retirado da loja&#x27;, async ({ client, assert }) =&gt; {
++    const [reader, editor, support] = await Promise.all([user(), user(&#x27;editor&#x27;), user(&#x27;support&#x27;)])
++    const title = await book()
++    const order = await client.post(&#x27;/api/v1/orders&#x27;).loginAs(reader)
++      .json({ bookIds: [title.id], paymentMethod: &#x27;pix&#x27; })
++    order.assertStatus(201)
++    const orderUrl = `/api/v1/orders/${entityId(order)}`
++    const paid = await client.post(`${orderUrl}/simulate-payment`).loginAs(reader)
++      .json({ outcome: &#x27;approved&#x27; })
++    paid.assertStatus(200)
++
++    const bookUrl = `/api/v1/books/${title.id}`
++    const unavailable = await client.patch(bookUrl).loginAs(editor).json({ status: &#x27;unavailable&#x27; })
++    unavailable.assertStatus(200)
++    const removal = await client.delete(`${bookUrl}/ebook`).loginAs(editor)
++    removal.assertStatus(409)
++    removal.assertBodyContains({ code: &#x27;EBOOK_HAS_ACTIVE_LICENSES&#x27; })
++    const access = await client.post(`/api/v1/library/${title.id}/access`).loginAs(reader)
++    access.assertStatus(200)
++    const file = await client.get(access.body().data.url).loginAs(reader)
++    file.assertStatus(200)
++
++    const refunded = await client.post(`${orderUrl}/refund`).loginAs(support).json({ reason: &#x27;Teste&#x27; })
++    refunded.assertStatus(200)
++    const revoked = await client.get(access.body().data.url).loginAs(reader)
++    revoked.assertStatus(403)
++    const removed = await client.delete(`${bookUrl}/ebook`).loginAs(editor)
++    removed.assertStatus(200)
++    assert.isFalse(await drive.use(&#x27;ebooks&#x27;).exists(title.ebookPath!))
++  })
++
+   test(&#x27;total zero é válido e total acima da precisão do banco é rejeitado&#x27;, async ({
+     client,
+     assert,
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index d657f5b..816ed39 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -99,6 +99,10 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+       &#x27;content-length&#x27;,
+       &#x27;content-range&#x27;,
+       &#x27;accept-ranges&#x27;,
++      &#x27;retry-after&#x27;,
++      &#x27;x-ratelimit-limit&#x27;,
++      &#x27;x-ratelimit-remaining&#x27;,
++      &#x27;x-ratelimit-reset&#x27;,
+     ]) {
+       const value = upstream.headers.get(name)
+       if (value) outgoing.set(name, value)
+diff --git a/apps/web/src/components/catalog-results.tsx b/apps/web/src/components/catalog-results.tsx
+index 6459f90..c0e045b 100644
+--- a/apps/web/src/components/catalog-results.tsx
++++ b/apps/web/src/components/catalog-results.tsx
+@@ -3,60 +3,96 @@
+ import Link from &#x27;next/link&#x27;
+ import { usePathname, useSearchParams } from &#x27;next/navigation&#x27;
+ import { useEffect, useState, type FormEvent } from &#x27;react&#x27;
+-import { ArrowLeft } from &#x27;lucide-react&#x27;
+-import { listAll } from &#x27;@/lib/api-client&#x27;
++import { ArrowLeft, ChevronDown } from &#x27;lucide-react&#x27;
++import { api } from &#x27;@/lib/api-client&#x27;
+ import { mapBook, type RemoteBook } from &#x27;@/lib/api-data&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
+-import { parsePriceRange, searchBooks } from &#x27;@/lib/search&#x27;
++import { catalogFilterNames, catalogId, parsePriceRange } from &#x27;@/lib/search&#x27;
+ import { BookCard } from &#x27;./book-card&#x27;
+ import { useStore } from &#x27;./store-provider&#x27;
+ import { Button } from &#x27;./ui/button&#x27;
+ import { Input } from &#x27;./ui/input&#x27;
+ 
+-function PriceRangeFilter({ min, max, rangeError }: { min: string; max: string; rangeError: string }) {
+-  const pathname = usePathname()
+-  const search = useSearchParams()
+-  const [error, setError] = useState(&#x27;&#x27;)
+-  const message = error || rangeError
++type CatalogFilters = { authorId: string; categoryId: string; minPrice: string; maxPrice: string }
++type PageInfo = { lastPage: number; total?: number }
+ 
+-  function changeRange(filters: string) {
+-    const next = new URLSearchParams(search.toString())
+-    next.delete(&#x27;minPrice&#x27;)
+-    next.delete(&#x27;maxPrice&#x27;)
+-    for (const [name, value] of new URLSearchParams(filters)) next.set(name, value)
+-    const query = next.toString()
+-    const href = query ? pathname + &#x27;?&#x27; + query : pathname
+-    if (href !== window.location.pathname + window.location.search)
+-      window.history.pushState(null, &#x27;&#x27;, href)
+-  }
++function FilterSelect({
++  name, label, value, options,
++}: {
++  name: string
++  label: string
++  value: string
++  options: { id: number; name: string }[]
++}) {
++  const [selected, setSelected] = useState(value)
++  return (
++    &lt;div className=&quot;grid min-w-0 gap-1 text-sm text-muted-foreground&quot;&gt;
++      &lt;label htmlFor={name}&gt;{label}&lt;/label&gt;
++      &lt;span className=&quot;relative&quot;&gt;
++        &lt;select id={name} name={name} value={selected} onChange={(event) =&gt; setSelected(event.target.value)}
++          className=&quot;h-9 w-full appearance-none truncate rounded-md border border-input bg-background pl-3 pr-8 text-base text-foreground shadow-xs focus-visible:border-ring focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:text-sm&quot;&gt;
++          &lt;option value=&quot;&quot;&gt;Todos&lt;/option&gt;
++          {selected &amp;&amp; !options.some((item) =&gt; String(item.id) === selected) &amp;&amp;
++            &lt;option value={selected}&gt;Selecionado&lt;/option&gt;}
++          {options.map((item) =&gt; &lt;option key={item.id} value={item.id}&gt;{item.name}&lt;/option&gt;)}
++        &lt;/select&gt;
++        &lt;ChevronDown size={15} className=&quot;pointer-events-none absolute right-3 top-1/2 -translate-y-1/2&quot; aria-hidden=&quot;true&quot; /&gt;
++      &lt;/span&gt;
++    &lt;/div&gt;
++  )
++}
++
++function Filters({
++  values, rangeError, onChange,
++}: {
++  values: CatalogFilters
++  rangeError: string
++  onChange: (values: URLSearchParams) =&gt; void
++}) {
++  const { authors, categories } = useStore()
++  const [error, setError] = useState&lt;string | null&gt;(null)
++  const message = error ?? rangeError
+ 
+   function submit(event: FormEvent&lt;HTMLFormElement&gt;) {
+     event.preventDefault()
+     const form = new FormData(event.currentTarget)
+     const range = parsePriceRange(String(form.get(&#x27;minPrice&#x27;) ?? &#x27;&#x27;), String(form.get(&#x27;maxPrice&#x27;) ?? &#x27;&#x27;))
+     setError(range.error)
+-    if (!range.error) changeRange(range.filters)
++    if (range.error) return
++    const next = new URLSearchParams()
++    for (const name of [&#x27;authorId&#x27;, &#x27;categoryId&#x27;]) {
++      const value = catalogId(String(form.get(name) ?? &#x27;&#x27;))
++      if (value) next.set(name, value)
++    }
++    for (const [name, value] of new URLSearchParams(range.filters)) next.set(name, value)
++    onChange(next)
+   }
+ 
+   return (
+     &lt;form className=&quot;my-6 border-y border-border py-4&quot; onSubmit={submit}&gt;
+       &lt;fieldset&gt;
+-        &lt;legend className=&quot;mb-2 text-sm font-medium&quot;&gt;Faixa de preço&lt;/legend&gt;
+-        &lt;div className=&quot;flex flex-wrap items-end gap-x-3 gap-y-3&quot;&gt;
+-          &lt;label className=&quot;grid min-w-28 max-w-36 flex-1 gap-1 text-sm text-muted-foreground&quot;&gt;
+-            Mínimo (R$)
+-            &lt;Input name=&quot;minPrice&quot; inputMode=&quot;decimal&quot; defaultValue={min.replace(&#x27;.&#x27;, &#x27;,&#x27;)} placeholder=&quot;0,00&quot;
+-              maxLength={9} aria-invalid={!!message} aria-describedby={message ? &#x27;price-range-error&#x27; : undefined} /&gt;
+-          &lt;/label&gt;
+-          &lt;label className=&quot;grid min-w-28 max-w-36 flex-1 gap-1 text-sm text-muted-foreground&quot;&gt;
+-            Máximo (R$)
+-            &lt;Input name=&quot;maxPrice&quot; inputMode=&quot;decimal&quot; defaultValue={max.replace(&#x27;.&#x27;, &#x27;,&#x27;)} placeholder=&quot;Sem limite&quot;
+-              maxLength={9} aria-invalid={!!message} aria-describedby={message ? &#x27;price-range-error&#x27; : undefined} /&gt;
+-          &lt;/label&gt;
++        &lt;legend className=&quot;mb-2 text-sm font-medium&quot;&gt;Filtrar catálogo&lt;/legend&gt;
++        &lt;div className=&quot;flex flex-wrap items-end gap-3&quot;&gt;
++          &lt;div className=&quot;grid w-full max-w-xl grid-cols-2 gap-3 sm:flex-1 sm:basis-72&quot;&gt;
++            &lt;FilterSelect name=&quot;authorId&quot; label=&quot;Autor&quot; value={values.authorId} options={authors} /&gt;
++            &lt;FilterSelect name=&quot;categoryId&quot; label=&quot;Categoria&quot; value={values.categoryId} options={categories} /&gt;
++          &lt;/div&gt;
++          &lt;div className=&quot;grid w-full max-w-sm grid-cols-2 gap-3 sm:flex-1 sm:basis-64&quot;&gt;
++            &lt;label className=&quot;grid gap-1 text-sm text-muted-foreground&quot;&gt;
++              Mínimo (R$)
++              &lt;Input name=&quot;minPrice&quot; inputMode=&quot;decimal&quot; defaultValue={values.minPrice.replace(&#x27;.&#x27;, &#x27;,&#x27;)} placeholder=&quot;0,00&quot;
++                maxLength={9} aria-invalid={!!message} aria-describedby={message ? &#x27;price-range-error&#x27; : undefined} /&gt;
++            &lt;/label&gt;
++            &lt;label className=&quot;grid gap-1 text-sm text-muted-foreground&quot;&gt;
++              Máximo (R$)
++              &lt;Input name=&quot;maxPrice&quot; inputMode=&quot;decimal&quot; defaultValue={values.maxPrice.replace(&#x27;.&#x27;, &#x27;,&#x27;)} placeholder=&quot;Sem limite&quot;
++                maxLength={9} aria-invalid={!!message} aria-describedby={message ? &#x27;price-range-error&#x27; : undefined} /&gt;
++            &lt;/label&gt;
++          &lt;/div&gt;
+           &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
+             &lt;Button variant=&quot;outline&quot; type=&quot;submit&quot;&gt;Aplicar filtro&lt;/Button&gt;
+-            {(search.has(&#x27;minPrice&#x27;) || search.has(&#x27;maxPrice&#x27;)) &amp;&amp; (
+-              &lt;Button variant=&quot;ghost&quot; type=&quot;button&quot; onClick={() =&gt; { setError(&#x27;&#x27;); changeRange(&#x27;&#x27;) }}&gt;
++            {Object.values(values).some(Boolean) &amp;&amp; (
++              &lt;Button variant=&quot;ghost&quot; type=&quot;button&quot; onClick={() =&gt; { setError(&#x27;&#x27;); onChange(new URLSearchParams()) }}&gt;
+                 Limpar filtro
+               &lt;/Button&gt;
+             )}
+@@ -68,27 +104,34 @@ function PriceRangeFilter({ min, max, rangeError }: { min: string; max: string;
+   )
+ }
+ 
+-function Results({ query, books, filters }: { query: string; books: Book[]; filters: string }) {
++function Results({
++  query, request, page, pageHref,
++}: {
++  query: string
++  request: string
++  page: number
++  pageHref: (page: number) =&gt; string
++}) {
+   const { cacheCatalogBooks } = useStore()
+-  const [filtered, setFiltered] = useState&lt;Book[] | null&gt;(null)
++  const [result, setResult] = useState&lt;{ books: Book[]; lastPage: number; total: number } | null&gt;(null)
+   const [error, setError] = useState(&#x27;&#x27;)
+   const [retry, setRetry] = useState(0)
+   useEffect(() =&gt; {
+-    if (!filters) return
+     const controller = new AbortController()
+-    listAll&lt;RemoteBook&gt;(&#x27;/catalog/books?&#x27; + filters, controller.signal)
+-      .then((list) =&gt; {
+-        if (controller.signal.aborted) return
+-        const found = list.map(mapBook)
+-        cacheCatalogBooks(found)
+-        setFiltered(found)
+-      })
+-      .catch((cause: unknown) =&gt; {
+-        if (!controller.signal.aborted)
+-          setError(cause instanceof Error ? cause.message : &#x27;Não foi possível carregar os livros.&#x27;)
+-      })
++    api&lt;{ data: RemoteBook[]; meta?: PageInfo; metadata?: PageInfo }&gt;(
++      &#x27;/catalog/books?&#x27; + request, { signal: controller.signal },
++    ).then((body) =&gt; {
++      if (controller.signal.aborted) return
++      const books = body.data.map(mapBook)
++      const meta = body.meta ?? body.metadata
++      cacheCatalogBooks(books)
++      setResult({ books, lastPage: Math.max(1, meta?.lastPage ?? 1), total: meta?.total ?? books.length })
++    }).catch((cause: unknown) =&gt; {
++      if (!controller.signal.aborted)
++        setError(cause instanceof Error ? cause.message : &#x27;Não foi possível carregar os livros.&#x27;)
++    })
+     return () =&gt; controller.abort()
+-  }, [filters, retry, cacheCatalogBooks])
++  }, [request, retry, cacheCatalogBooks])
+ 
+   if (error)
+     return (
+@@ -99,36 +142,78 @@ function Results({ query, books, filters }: { query: string; books: Book[]; filt
+         &lt;/Button&gt;
+       &lt;/div&gt;
+     )
+-  if (filters &amp;&amp; !filtered) return &lt;p role=&quot;status&quot;&gt;Carregando livros…&lt;/p&gt;
++  if (!result) return &lt;p role=&quot;status&quot;&gt;Carregando livros…&lt;/p&gt;
++  if (page &gt; result.lastPage)
++    return (
++      &lt;div className=&quot;empty-state&quot;&gt;
++        &lt;h2&gt;Esta página não está disponível&lt;/h2&gt;
++        &lt;Link href={pageHref(1)}&gt;Voltar à primeira página&lt;/Link&gt;
++      &lt;/div&gt;
++    )
+ 
+-  const results = searchBooks(query, filtered ?? books)
+   return (
+     &lt;&gt;
+-      {(query || filters) &amp;&amp; (
+-        &lt;p className=&quot;mb-4 text-sm text-muted-foreground&quot; role=&quot;status&quot;&gt;
+-          {results.length} {results.length === 1 ? &#x27;resultado&#x27; : &#x27;resultados&#x27;}{query &amp;&amp; ` para “${query}”`}
+-        &lt;/p&gt;
+-      )}
+-      {results.length ? (
++      &lt;p className=&quot;mb-4 text-sm text-muted-foreground&quot; role=&quot;status&quot;&gt;
++        {result.total} {result.total === 1 ? &#x27;resultado&#x27; : &#x27;resultados&#x27;}{query &amp;&amp; &lt;&gt; para “{query}”&lt;/&gt;}
++      &lt;/p&gt;
++      {result.books.length ? (
+         &lt;div className=&quot;books-grid search-grid&quot;&gt;
+-          {results.map((book) =&gt; &lt;BookCard key={book.id} book={book} /&gt;)}
++          {result.books.map((book) =&gt; &lt;BookCard key={book.id} book={book} /&gt;)}
+         &lt;/div&gt;
+       ) : (
+         &lt;div className=&quot;empty-state&quot;&gt;
+-          &lt;h2&gt;{query || filters ? &#x27;Nenhum livro encontrado&#x27; : &#x27;Ainda não há livros publicados no catálogo.&#x27;}&lt;/h2&gt;
+-          {filters ? &lt;p&gt;Ajuste a faixa de preço ou limpe o filtro.&lt;/p&gt; :
+-            query &amp;&amp; &lt;p&gt;Experimente buscar pelo nome do autor ou por uma categoria.&lt;/p&gt;}
++          &lt;h2&gt;Nenhum livro encontrado&lt;/h2&gt;
++          {(query || new URLSearchParams(request).size &gt; 2) &amp;&amp; &lt;p&gt;Ajuste a pesquisa ou os filtros.&lt;/p&gt;}
+         &lt;/div&gt;
+       )}
++      {result.lastPage &gt; 1 &amp;&amp; (
++        &lt;nav aria-label=&quot;Paginação do catálogo&quot; className=&quot;mt-8 flex flex-wrap items-center justify-center gap-3&quot;&gt;
++          {page &gt; 1 &amp;&amp; &lt;Button asChild variant=&quot;outline&quot;&gt;&lt;Link href={pageHref(page - 1)} rel=&quot;prev&quot;&gt;Anterior&lt;/Link&gt;&lt;/Button&gt;}
++          &lt;span className=&quot;text-sm text-muted-foreground tabular-nums&quot;&gt;Página {page} de {result.lastPage}&lt;/span&gt;
++          {page &lt; result.lastPage &amp;&amp; &lt;Button asChild variant=&quot;outline&quot;&gt;&lt;Link href={pageHref(page + 1)} rel=&quot;next&quot;&gt;Próxima&lt;/Link&gt;&lt;/Button&gt;}
++        &lt;/nav&gt;
++      )}
+     &lt;/&gt;
+   )
+ }
+ 
+-export function CatalogResults({ query, books }: { query: string; books: Book[] }) {
++export function CatalogResults({ query }: { query: string }) {
++  const pathname = usePathname()
+   const search = useSearchParams()
+-  const min = search.get(&#x27;minPrice&#x27;) ?? &#x27;&#x27;
+-  const max = search.get(&#x27;maxPrice&#x27;) ?? &#x27;&#x27;
+-  const range = parsePriceRange(min, max)
++  const values = {
++    authorId: catalogId(search.get(&#x27;authorId&#x27;)),
++    categoryId: catalogId(search.get(&#x27;categoryId&#x27;)),
++    minPrice: search.get(&#x27;minPrice&#x27;) ?? &#x27;&#x27;,
++    maxPrice: search.get(&#x27;maxPrice&#x27;) ?? &#x27;&#x27;,
++  }
++  const range = parsePriceRange(values.minPrice, values.maxPrice)
++  const page = Number(catalogId(search.get(&#x27;page&#x27;))) || 1
++  const request = new URLSearchParams({ page: String(page), perPage: &#x27;24&#x27; })
++  if (query.trim()) request.set(&#x27;search&#x27;, query.trim())
++  for (const name of [&#x27;authorId&#x27;, &#x27;categoryId&#x27;] as const)
++    if (values[name]) request.set(name, values[name])
++  for (const [name, value] of new URLSearchParams(range.filters)) request.set(name, value)
++
++  function href(params: URLSearchParams) {
++    return params.size ? pathname + &#x27;?&#x27; + params.toString() : &#x27;/catalogo&#x27;
++  }
++
++  function changeFilters(next: URLSearchParams) {
++    const params = new URLSearchParams(search.toString())
++    params.delete(&#x27;page&#x27;)
++    for (const name of catalogFilterNames) params.delete(name)
++    for (const [name, value] of next) params.set(name, value)
++    const nextHref = href(params)
++    if (nextHref !== window.location.pathname + window.location.search)
++      window.history.pushState(null, &#x27;&#x27;, nextHref)
++  }
++
++  function pageHref(next: number) {
++    const params = new URLSearchParams(search.toString())
++    if (next &gt; 1) params.set(&#x27;page&#x27;, String(next))
++    else params.delete(&#x27;page&#x27;)
++    return href(params)
++  }
+ 
+   return (
+     &lt;&gt;
+@@ -141,8 +226,8 @@ export function CatalogResults({ query, books }: { query: string; books: Book[]
+           Voltar ao catálogo
+         &lt;/Link&gt;
+       &lt;/Button&gt;
+-      &lt;PriceRangeFilter key={JSON.stringify([min, max])} min={min} max={max} rangeError={range.error} /&gt;
+-      &lt;Results key={range.filters} query={query} books={books} filters={range.filters} /&gt;
++      &lt;Filters key={JSON.stringify(values)} values={values} rangeError={range.error} onChange={changeFilters} /&gt;
++      &lt;Results key={request.toString()} query={query.trim()} request={request.toString()} page={page} pageHref={pageHref} /&gt;
+     &lt;/&gt;
+   )
+ }
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 137b5ae..a7300ed 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -1,7 +1,7 @@
+ &#x27;use client&#x27;
+ import Link from &#x27;next/link&#x27;
+ import { useSearchParams } from &#x27;next/navigation&#x27;
+-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from &#x27;react&#x27;
++import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from &#x27;react&#x27;
+ import { BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from &#x27;lucide-react&#x27;
+ import { api, payload } from &#x27;@/lib/api-client&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
+@@ -12,6 +12,7 @@ import { money } from &#x27;@/lib/utils&#x27;
+ import { BookCover } from &#x27;./book-cover&#x27;
+ import { BookReviews } from &#x27;./book-reviews&#x27;
+ import { CatalogResults } from &#x27;./catalog-results&#x27;
++import { hasCatalogFilters } from &#x27;@/lib/search&#x27;
+ import { BookCard } from &#x27;./book-card&#x27;
+ import { HomeIntro } from &#x27;./home-intro&#x27;
+ import { Button } from &#x27;./ui/button&#x27;
+@@ -145,7 +146,7 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+   const root = useRef&lt;HTMLElement&gt;(null)
+   const [seed, setSeed] = useState&lt;number | null&gt;(null)
+   const search = useSearchParams()
+-  const isHome = !query &amp;&amp; !showAll &amp;&amp; !search.has(&#x27;minPrice&#x27;) &amp;&amp; !search.has(&#x27;maxPrice&#x27;)
++  const isHome = !query.trim() &amp;&amp; !showAll &amp;&amp; !hasCatalogFilters(search)
+   const shelves = useMemo(
+     () =&gt; (isHome &amp;&amp; seed !== null ? catalogShelves(books, seed) : null),
+     [isHome, books, seed],
+@@ -192,7 +193,7 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+   return (
+     &lt;main className=&quot;page catalog-page&quot; id=&quot;main&quot; ref={root}&gt;
+       {!shelves ? (
+-        &lt;CatalogResults query={query} books={books} /&gt;
++        &lt;CatalogResults query={query} /&gt;
+       ) : (
+         &lt;&gt;
+           &lt;HomeIntro selected={shelves.featured} /&gt;
+@@ -206,9 +207,9 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
+               )}
+             &lt;/div&gt;
+             &lt;nav className=&quot;category-nav&quot; aria-label=&quot;Categorias&quot;&gt;
+-              {categories.map((category) =&gt; (
+-                &lt;Link href={&#x27;/?q=&#x27; + encodeURIComponent(category)} key={category}&gt;
+-                  {category}
++              {categories.map(({ id, name }) =&gt; (
++                &lt;Link href={&#x27;/catalogo?categoryId=&#x27; + id} key={id}&gt;
++                  {name}
+                 &lt;/Link&gt;
+               ))}
+             &lt;/nav&gt;
+@@ -253,7 +254,9 @@ export function BookDetail({ book }: { book: Book }) {
+       &lt;nav className=&quot;detail-breadcrumb&quot; aria-label=&quot;Navegação do livro&quot;&gt;
+         &lt;Link href=&quot;/&quot;&gt;Catálogo&lt;/Link&gt;
+         &lt;ChevronRight size={13} aria-hidden=&quot;true&quot; /&gt;
+-        &lt;Link href={&#x27;/?q=&#x27; + encodeURIComponent(book.category)}&gt;{book.category}&lt;/Link&gt;
++        {book.categories?.[0]
++          ? &lt;Link href={&#x27;/catalogo?categoryId=&#x27; + book.categories[0].id}&gt;{book.categories[0].name}&lt;/Link&gt;
++          : &lt;span&gt;{book.category}&lt;/span&gt;}
+         &lt;ChevronRight size={13} aria-hidden=&quot;true&quot; /&gt;
+         &lt;span aria-current=&quot;page&quot;&gt;{book.title}&lt;/span&gt;
+       &lt;/nav&gt;
+@@ -267,9 +270,14 @@ export function BookDetail({ book }: { book: Book }) {
+         &lt;div className=&quot;detail-copy&quot;&gt;
+           &lt;h1&gt;{book.title}&lt;/h1&gt;
+           &lt;div className=&quot;detail-byline&quot;&gt;
+-            &lt;Link className=&quot;detail-author&quot; href={&#x27;/?q=&#x27; + encodeURIComponent(book.author)}&gt;
+-              por &lt;span&gt;{book.author}&lt;/span&gt;
+-            &lt;/Link&gt;
++            &lt;span className=&quot;detail-author&quot;&gt;
++              por &lt;span&gt;{book.authors?.length ? book.authors.map(({ id, name }, index) =&gt; (
++                &lt;Fragment key={id}&gt;
++                  {index &gt; 0 ? &#x27;, &#x27; : &#x27;&#x27;}
++                  &lt;Link href={&#x27;/catalogo?authorId=&#x27; + id}&gt;{name}&lt;/Link&gt;
++                &lt;/Fragment&gt;
++              )) : book.author}&lt;/span&gt;
++            &lt;/span&gt;
+             {score === null ? (
+               &lt;span className=&quot;detail-rating-empty&quot;&gt;Sem avaliações&lt;/span&gt;
+             ) : (
+diff --git a/apps/web/src/components/site-header.tsx b/apps/web/src/components/site-header.tsx
+index 7f5ed82..a69a8f9 100644
+--- a/apps/web/src/components/site-header.tsx
++++ b/apps/web/src/components/site-header.tsx
+@@ -15,14 +15,17 @@ import {
+   Tag,
+   X,
+ } from &#x27;lucide-react&#x27;
++import { api } from &#x27;@/lib/api-client&#x27;
++import { mapBook, type RemoteBook } from &#x27;@/lib/api-data&#x27;
++import type { Book } from &#x27;@/lib/books&#x27;
+ import { useStore } from &#x27;./store-provider&#x27;
+ import { BookCover } from &#x27;./book-cover&#x27;
+ import { Button } from &#x27;./ui/button&#x27;
+-import { parsePriceRange, searchBooks } from &#x27;@/lib/search&#x27;
++import { catalogFilterNames, catalogId, parsePriceRange, searchBooks } from &#x27;@/lib/search&#x27;
+ import { normalize } from &#x27;@/lib/utils&#x27;
+ import { isStaffRole } from &#x27;@/lib/admin-access&#x27;
+ export function SiteHeader() {
+-  const { state, ready, notify, books, logout } = useStore()
++  const { state, ready, notify, books, authors: people, categories: groups, catalogReady, logout } = useStore()
+   const router = useRouter()
+   const pathname = usePathname()
+   const searchParams = useSearchParams()
+@@ -47,28 +50,56 @@ export function SiteHeader() {
+     document.addEventListener(&#x27;pointerdown&#x27;, close)
+     return () =&gt; document.removeEventListener(&#x27;pointerdown&#x27;, close)
+   }, [])
+-  const range = pathname === &#x27;/&#x27; || pathname === &#x27;/catalogo&#x27;
++  const inCatalog = pathname === &#x27;/&#x27; || pathname === &#x27;/catalogo&#x27;
++  const filters = new URLSearchParams(inCatalog
+     ? parsePriceRange(searchParams.get(&#x27;minPrice&#x27;) ?? &#x27;&#x27;, searchParams.get(&#x27;maxPrice&#x27;) ?? &#x27;&#x27;).filters
+-    : &#x27;&#x27;
+-  const priceParams = new URLSearchParams(range)
+-  const min = Math.round(Number(priceParams.get(&#x27;minPrice&#x27;) ?? -Infinity) * 100)
+-  const max = Math.round(Number(priceParams.get(&#x27;maxPrice&#x27;) ?? Infinity) * 100)
+-  const results = searchBooks(debounced, range
+-    ? books.filter(({ price }) =&gt; price &gt;= min &amp;&amp; price &lt;= max)
+-    : books)
++    : &#x27;&#x27;)
++  const authorId = inCatalog ? catalogId(searchParams.get(&#x27;authorId&#x27;)) : &#x27;&#x27;
++  const categoryId = inCatalog ? catalogId(searchParams.get(&#x27;categoryId&#x27;)) : &#x27;&#x27;
++  if (authorId) filters.set(&#x27;authorId&#x27;, authorId)
++  if (categoryId) filters.set(&#x27;categoryId&#x27;, categoryId)
++  const min = Math.round(Number(filters.get(&#x27;minPrice&#x27;) ?? -Infinity) * 100)
++  const max = Math.round(Number(filters.get(&#x27;maxPrice&#x27;) ?? Infinity) * 100)
++  const localResults = searchBooks(debounced, books.filter((book) =&gt;
++    book.price &gt;= min &amp;&amp; book.price &lt;= max &amp;&amp;
++    (!authorId || book.authors?.some((author) =&gt; author.id === Number(authorId))) &amp;&amp;
++    (!categoryId || book.categories?.some((category) =&gt; category.id === Number(categoryId))),
++  ))
+ 
+-  function searchHref(term: string) {
++  const [suggestions, setSuggestions] = useState&lt;{ request: string; books: Book[] }&gt;()
++  const suggestionParams = new URLSearchParams(filters)
++  suggestionParams.set(&#x27;search&#x27;, debounced.trim())
++  suggestionParams.set(&#x27;perPage&#x27;, &#x27;4&#x27;)
++  const suggestionRequest = suggestionParams.toString()
++  const needsSuggestions = !catalogReady &amp;&amp; open &amp;&amp; !!debounced.trim()
++  useEffect(() =&gt; {
++    if (!needsSuggestions) return
++    const controller = new AbortController()
++    api&lt;{ data: RemoteBook[] }&gt;(&#x27;/catalog/books?&#x27; + suggestionRequest, { signal: controller.signal })
++      .then(({ data }) =&gt; {
++        if (!controller.signal.aborted)
++          setSuggestions({ request: suggestionRequest, books: data.map(mapBook) })
++      })
++      .catch(() =&gt; { /* Cached books still provide suggestions. */ })
++    return () =&gt; controller.abort()
++  }, [needsSuggestions, suggestionRequest])
++  const results = needsSuggestions &amp;&amp; suggestions?.request === suggestionRequest
++    ? suggestions.books : localResults
++
++  function searchHref(term: string, filter?: { name: &#x27;authorId&#x27; | &#x27;categoryId&#x27;; id: number }) {
+     const params = new URLSearchParams()
+     if (term.trim()) params.set(&#x27;q&#x27;, term.trim())
+-    for (const [name, value] of priceParams) params.set(name, value)
+-    return params.size ? &#x27;/?&#x27; + params.toString() : &#x27;/&#x27;
++    for (const name of catalogFilterNames) {
++      const value = filters.get(name)
++      if (value) params.set(name, value)
++    }
++    if (filter) params.set(filter.name, String(filter.id))
++    const target = filter || pathname === &#x27;/catalogo&#x27; ? &#x27;/catalogo&#x27; : &#x27;/&#x27;
++    return params.size ? target + &#x27;?&#x27; + params.toString() : target
+   }
+-  const authors = [...new Set(results.map((b) =&gt; b.author))].filter((a) =&gt;
+-    normalize(a).includes(normalize(debounced)),
+-  )
+-  const categories = [...new Set(results.map((b) =&gt; b.category))].filter((c) =&gt;
+-    normalize(c).includes(normalize(debounced)),
+-  )
++  const normalizedQuery = normalize(debounced)
++  const authors = people.filter(({ name }) =&gt; normalize(name).includes(normalizedQuery)).slice(0, 3)
++  const categories = groups.filter(({ name }) =&gt; normalize(name).includes(normalizedQuery)).slice(0, 3)
+   const links = [
+     ...(isStaffRole(state.role)
+       ? [{ href: &#x27;/admin&#x27;, label: &#x27;Painel administrativo&#x27;, icon: LayoutDashboard }]
+@@ -163,21 +194,21 @@ export function SiteHeader() {
+                 {authors.length &gt; 0 &amp;&amp; (
+                   &lt;section&gt;
+                     &lt;h2&gt;Autores&lt;/h2&gt;
+-                    {authors.slice(0, 3).map((author) =&gt; (
++                    {authors.map(({ id, name }) =&gt; (
+                       &lt;Link
+-                        key={author}
+-                        href={searchHref(author)}
++                        key={id}
++                        href={searchHref(&#x27;&#x27;, { name: &#x27;authorId&#x27;, id })}
+                         onClick={() =&gt; setOpen(false)}
+                         className=&quot;suggestion&quot;
+                       &gt;
+                         &lt;span className=&quot;suggestion-person&quot; aria-hidden=&quot;true&quot;&gt;
+-                          {author
++                          {name
+                             .split(&#x27; &#x27;)
+                             .map((s) =&gt; s[0])
+                             .slice(0, 2)
+                             .join(&#x27;&#x27;)}
+                         &lt;/span&gt;
+-                        {author}
++                        {name}
+                       &lt;/Link&gt;
+                     ))}
+                   &lt;/section&gt;
+@@ -185,22 +216,22 @@ export function SiteHeader() {
+                 {categories.length &gt; 0 &amp;&amp; (
+                   &lt;section&gt;
+                     &lt;h2&gt;Categorias&lt;/h2&gt;
+-                    {categories.map((c) =&gt; (
++                    {categories.map(({ id, name }) =&gt; (
+                       &lt;Link
+-                        key={c}
+-                        href={searchHref(c)}
++                        key={id}
++                        href={searchHref(&#x27;&#x27;, { name: &#x27;categoryId&#x27;, id })}
+                         onClick={() =&gt; setOpen(false)}
+                         className=&quot;suggestion&quot;
+                       &gt;
+                         &lt;Tag size={17} aria-hidden=&quot;true&quot; /&gt;
+-                        {c}
++                        {name}
+                       &lt;/Link&gt;
+                     ))}
+                   &lt;/section&gt;
+                 )}
+                 &lt;Link
+                   className=&quot;all-results&quot;
+-                  href={&#x27;/?q=&#x27; + encodeURIComponent(query)}
++                  href={searchHref(query)}
+                   onClick={() =&gt; setOpen(false)}
+                 &gt;
+                   Ver todos os resultados
+diff --git a/apps/web/src/components/store-provider.tsx b/apps/web/src/components/store-provider.tsx
+index 4733315..e24b34a 100644
+--- a/apps/web/src/components/store-provider.tsx
++++ b/apps/web/src/components/store-provider.tsx
+@@ -12,7 +12,7 @@ import {
+   type ReactNode,
+ } from &#x27;react&#x27;
+ import type { DemoState } from &#x27;@/lib/demo-state&#x27;
+-import type { Book } from &#x27;@/lib/books&#x27;
++import type { Book, BookCategory } from &#x27;@/lib/books&#x27;
+ import { api, ApiError, listAll, payload, beginSession } from &#x27;@/lib/api-client&#x27;
+ import {
+   mapBook,
+@@ -61,7 +61,7 @@ type Store = {
+   ordersReady: boolean
+   notify: (text: string) =&gt; void
+   books: Book[]
+-  categories: string[]
++  categories: BookCategory[]
+   authors: Author[]
+   bookById: (id: number) =&gt; Book | undefined
+   refreshAccount: (waitForDetails?: boolean) =&gt; Promise&lt;void&gt;
+@@ -75,7 +75,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   const [books, setBooks] = useState&lt;Book[]&gt;([])
+   const [libraryBooks, setLibraryBooks] = useState&lt;Book[]&gt;([])
+   const [authors, setAuthors] = useState&lt;Author[]&gt;([])
+-  const [categories, setCategories] = useState&lt;string[]&gt;([])
++  const [categories, setCategories] = useState&lt;BookCategory[]&gt;([])
+   const [ready, setReady] = useState(false)
+   const [catalogReady, setCatalogReady] = useState(false)
+   const [libraryReady, setLibraryReady] = useState(false)
+@@ -86,19 +86,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   const current = useRef(state)
+   current.current = state
+   const notify = useCallback((text: string) =&gt; setNotice(text), [])
+-  const refreshCatalog = useCallback(async () =&gt; {
+-    try {
+-      const [catalog, people, groups] = await Promise.all([
+-        listAll&lt;RemoteBook&gt;(&#x27;/catalog/books&#x27;),
+-        listAll&lt;Author&gt;(&#x27;/catalog/authors&#x27;),
+-        listAll&lt;{ id: number; name: string }&gt;(&#x27;/catalog/categories&#x27;),
+-      ])
+-      setBooks(catalog.map(mapBook))
+-      setAuthors(people)
+-      setCategories(groups.map((c) =&gt; c.name))
+-    } finally {
+-      setCatalogReady(true)
++  const catalogRequest = useRef&lt;Promise&lt;void&gt; | null&gt;(null)
++  const refreshDirectories = useCallback((signal?: AbortSignal) =&gt; Promise.all([
++    listAll&lt;Author&gt;(&#x27;/catalog/authors&#x27;, signal).then(setAuthors),
++    listAll&lt;BookCategory&gt;(&#x27;/catalog/categories&#x27;, signal).then(setCategories),
++  ]), [])
++  const refreshCatalog = useCallback(() =&gt; {
++    if (!catalogRequest.current) {
++      catalogRequest.current = listAll&lt;RemoteBook&gt;(&#x27;/catalog/books&#x27;)
++        .then((catalog) =&gt; { setBooks(catalog.map(mapBook)) })
++        .catch((error: unknown) =&gt; {
++          setError(error instanceof Error ? error.message : &#x27;Não foi possível carregar o catálogo.&#x27;)
++          throw error
++        })
++        .finally(() =&gt; {
++          catalogRequest.current = null
++          setCatalogReady(true)
++        })
+     }
++    return catalogRequest.current
+   }, [])
+   const cacheCatalogBooks = useCallback((fresh: Book[]) =&gt; {
+     if (!fresh.length) return
+@@ -251,15 +257,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+       if (active &amp;&amp; !(error instanceof ApiError &amp;&amp; error.status === 401))
+         setError(error instanceof Error ? error.message : &#x27;Não foi possível carregar os dados.&#x27;)
+     }
+-    void refreshCatalog().catch(report)
++    const directories = new AbortController()
++    void refreshDirectories(directories.signal).catch(report)
+     void refreshAccount().catch(report)
+     return () =&gt; {
+       active = false
++      directories.abort()
+       ++generation.current
+       window.removeEventListener(&#x27;orelha:session-expired&#x27;, expired)
+       window.removeEventListener(&#x27;orelha:session-starting&#x27;, expired)
+     }
+-  }, [refreshCatalog, refreshAccount, resetPrivate])
++  }, [refreshDirectories, refreshAccount, resetPrivate])
+   useEffect(() =&gt; {
+     if (ready)
+       try {
+@@ -325,7 +333,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+           {error}{&#x27; &#x27;}
+           &lt;button
+             onClick={() =&gt;
+-              Promise.allSettled([refreshCatalog(), refreshAccount()]).then((results) =&gt; {
++              Promise.allSettled([refreshCatalog(), refreshDirectories(), refreshAccount()]).then((results) =&gt; {
+                 const failure = results.find(
+                   (result) =&gt;
+                     result.status === &#x27;rejected&#x27; &amp;&amp;
+diff --git a/apps/web/src/components/storefront.tsx b/apps/web/src/components/storefront.tsx
+index 697bc4a..903403d 100644
+--- a/apps/web/src/components/storefront.tsx
++++ b/apps/web/src/components/storefront.tsx
+@@ -1,5 +1,7 @@
+ &#x27;use client&#x27;
+ import Link from &#x27;next/link&#x27;
++import { useEffect } from &#x27;react&#x27;
++import { hasCatalogFilters } from &#x27;@/lib/search&#x27;
+ import { usePathname, useSearchParams } from &#x27;next/navigation&#x27;
+ import { useStore } from &#x27;./store-provider&#x27;
+ import { PublicProfile } from &#x27;./public-profile&#x27;
+@@ -11,7 +13,7 @@ import { Library, OwnedBook } from &#x27;./library&#x27;
+ import { Reader } from &#x27;./reader&#x27;
+ import { Button } from &#x27;./ui/button&#x27;
+ export default function Storefront() {
+-  const { state, bookById, ready, catalogReady, libraryReady, ordersReady } = useStore()
++  const { state, bookById, ready, catalogReady, libraryReady, ordersReady, refreshCatalog } = useStore()
+   const path = usePathname()
+   const params = useSearchParams()
+   const parts = path.split(&#x27;/&#x27;).filter(Boolean)
+@@ -20,8 +22,13 @@ export default function Storefront() {
+   const isReader = parts[0] === &#x27;ler&#x27;
+   const isAuth = path === &#x27;/entrar&#x27; || path === &#x27;/criar-conta&#x27;
+   const showShell = !isReader &amp;&amp; !isAuth
++  const isHome = path === &#x27;/&#x27; &amp;&amp; !params.get(&#x27;q&#x27;)?.trim() &amp;&amp; !hasCatalogFilters(params)
+   const needsCatalog =
+-    path === &#x27;/&#x27; || [&#x27;catalogo&#x27;, &#x27;livros&#x27;, &#x27;carrinho&#x27;, &#x27;checkout&#x27;, &#x27;pedidos&#x27;].includes(parts[0])
++    isHome || (parts[0] === &#x27;livros&#x27; &amp;&amp; !book) ||
++    [&#x27;carrinho&#x27;, &#x27;checkout&#x27;, &#x27;pedidos&#x27;, &#x27;perfil&#x27;, &#x27;configuracoes&#x27;].includes(parts[0])
++  useEffect(() =&gt; {
++    if (needsCatalog &amp;&amp; !catalogReady) void refreshCatalog().catch(() =&gt; {})
++  }, [needsCatalog, catalogReady, refreshCatalog])
+   const needsAccount =
+     [&#x27;carrinho&#x27;, &#x27;checkout&#x27;, &#x27;biblioteca&#x27;, &#x27;pedidos&#x27;, &#x27;perfil&#x27;, &#x27;configuracoes&#x27;].includes(
+       parts[0],
+diff --git a/apps/web/src/lib/api-client.ts b/apps/web/src/lib/api-client.ts
+index 8952f3e..e66464c 100644
+--- a/apps/web/src/lib/api-client.ts
++++ b/apps/web/src/lib/api-client.ts
+@@ -21,7 +21,7 @@ type ErrorBody = {
+ const networkError = () =&gt;
+   new ApiError(&#x27;Não foi possível conectar. Verifique sua conexão e tente novamente.&#x27;, 0)
+ 
+-function responseError(raw: ErrorBody | null, status: number, generation: number) {
++function responseError(raw: ErrorBody | null, status: number, generation: number, expiresSession = true) {
+   const field = raw?.fields?.[0]?.message ?? raw?.errors?.[0]?.message
+   const message =
+     typeof field === &#x27;string&#x27;
+@@ -29,10 +29,12 @@ function responseError(raw: ErrorBody | null, status: number, generation: number
+       : typeof raw?.message === &#x27;string&#x27;
+         ? raw.message
+         : &#x27;Não foi possível concluir a solicitação.&#x27;
+-  if (status === 401 &amp;&amp; generation === sessionGeneration &amp;&amp; typeof window !== &#x27;undefined&#x27;)
+-    window.dispatchEvent(new Event(&#x27;orelha:session-expired&#x27;))
+-
+-  return new ApiError(status === 401 ? &#x27;Sua sessão terminou. Entre novamente.&#x27; : message, status)
++  if (status === 401 &amp;&amp; expiresSession) {
++    if (generation === sessionGeneration &amp;&amp; typeof window !== &#x27;undefined&#x27;)
++      window.dispatchEvent(new Event(&#x27;orelha:session-expired&#x27;))
++    return new ApiError(&#x27;Sua sessão terminou. Entre novamente.&#x27;, status)
++  }
++  return new ApiError(message, status)
+ }
+ 
+ export type UploadProgress =
+@@ -106,7 +108,7 @@ export async function api&lt;T = unknown&gt;(
+     throw networkError()
+   }
+   const raw = response.status === 204 ? null : await response.json().catch(() =&gt; null)
+-  if (!response.ok) throw responseError(raw, response.status, generation)
++  if (!response.ok) throw responseError(raw, response.status, generation, !path.startsWith(&#x27;/auth/&#x27;))
+   return raw as T
+ }
+ export async function listAll&lt;T&gt;(path: string, signal?: AbortSignal): Promise&lt;T[]&gt; {
+diff --git a/apps/web/src/lib/api-data.ts b/apps/web/src/lib/api-data.ts
+index 7f3850f..b2f1a25 100644
+--- a/apps/web/src/lib/api-data.ts
++++ b/apps/web/src/lib/api-data.ts
+@@ -63,6 +63,7 @@ export function mapBook(b: RemoteBook): Book {
+     title: b.title,
+     author: b.authors?.map((a) =&gt; a.name).join(&#x27;, &#x27;) || &#x27;Autor não informado&#x27;,
+     authorId: b.authors?.[0]?.id,
++    authors: b.authors,
+     category: b.categories?.map((c) =&gt; c.name).join(&#x27;, &#x27;) || &#x27;Sem categoria&#x27;,
+     categories: b.categories,
+     createdAt: b.createdAt,
+diff --git a/apps/web/src/lib/books.ts b/apps/web/src/lib/books.ts
+index ae9b80d..484b38f 100644
+--- a/apps/web/src/lib/books.ts
++++ b/apps/web/src/lib/books.ts
+@@ -6,6 +6,7 @@ export type Book = {
+   hasEbook?: boolean
+   averageRating?: number | null
+   authorId?: number
++  authors?: { id: number; name: string }[]
+   language?: string
+   publisher?: string
+   title: string
+diff --git a/apps/web/src/lib/search.ts b/apps/web/src/lib/search.ts
+index 2e6ed9a..c39cf8c 100644
+--- a/apps/web/src/lib/search.ts
++++ b/apps/web/src/lib/search.ts
+@@ -40,6 +40,16 @@ export function searchBooks(query: string, catalog: Book[] = books): Book[] {
+     .map((x) =&gt; x.book)
+ }
+ 
++export const catalogFilterNames = [&#x27;authorId&#x27;, &#x27;categoryId&#x27;, &#x27;minPrice&#x27;, &#x27;maxPrice&#x27;] as const
++
++export function hasCatalogFilters(params: Pick&lt;URLSearchParams, &#x27;has&#x27;&gt;) {
++  return catalogFilterNames.some((name) =&gt; params.has(name)) || params.has(&#x27;page&#x27;)
++}
++
++export function catalogId(raw: string | null) {
++  return raw &amp;&amp; /^[1-9]\d*$/.test(raw) &amp;&amp; Number(raw) &lt;= 2147483647 ? raw : &#x27;&#x27;
++}
++
+ export function parsePriceRange(min: string, max: string) {
+   const params = new URLSearchParams()
+   for (const [name, value] of [[&#x27;minPrice&#x27;, min], [&#x27;maxPrice&#x27;, max]]) {
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 642cc0a..8bd551d 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -3,6 +3,7 @@ import filePath from &#x27;node:path&#x27;
+ import { test, expect, type Page } from &#x27;@playwright/test&#x27;
+ import JSZip from &#x27;jszip&#x27;
+ import { createServer, type Server } from &#x27;node:http&#x27;
++import { normalize } from &#x27;../src/lib/utils&#x27;
+ 
+ let upstream: Server
+ let ownReview = false
+@@ -91,10 +92,23 @@ test.beforeAll(async () =&gt; {
+       const min = url.searchParams.get(&#x27;minPrice&#x27;)
+       const max = url.searchParams.get(&#x27;maxPrice&#x27;)
+       const snapshot = variedCatalog &amp;&amp; (min !== null || max !== null) ? [...books, newlyPublished] : books
+-      return list(snapshot.filter(({ price, promoPrice }) =&gt;
+-        (min === null || (promoPrice ?? price) &gt;= Number(min)) &amp;&amp;
+-        (max === null || (promoPrice ?? price) &lt;= Number(max)),
+-      ))
++      const authorId = url.searchParams.get(&#x27;authorId&#x27;)
++      const categoryId = url.searchParams.get(&#x27;categoryId&#x27;)
++      const term = normalize(url.searchParams.get(&#x27;search&#x27;) ?? &#x27;&#x27;)
++      const currentPage = Number(url.searchParams.get(&#x27;page&#x27;) ?? 1)
++      const perPage = Number(url.searchParams.get(&#x27;perPage&#x27;) ?? 20)
++      const found = snapshot.filter((entry) =&gt;
++        (min === null || (entry.promoPrice ?? entry.price) &gt;= Number(min)) &amp;&amp;
++        (max === null || (entry.promoPrice ?? entry.price) &lt;= Number(max)) &amp;&amp;
++        (!authorId || entry.authors.some(({ id }) =&gt; id === Number(authorId))) &amp;&amp;
++        (!categoryId || entry.categories.some(({ id }) =&gt; id === Number(categoryId))) &amp;&amp;
++        [entry.title, ...entry.authors.map(({ name }) =&gt; name), ...entry.categories.map(({ name }) =&gt; name)]
++          .some((text) =&gt; normalize(text).includes(term)),
++      )
++      return send(200, {
++        data: found.slice((currentPage - 1) * perPage, currentPage * perPage),
++        metadata: { currentPage, lastPage: Math.max(1, Math.ceil(found.length / perPage)), total: found.length },
++      })
+     }
+     if (path === &#x27;/api/v1/catalog/books/41&#x27;)
+       return send(200, { data: { ...book, averageRating: 4.67 } })
+@@ -108,7 +122,7 @@ test.beforeAll(async () =&gt; {
+     if (path === &#x27;/api/v1/catalog/categories&#x27;) return list(variedCatalog ? catalogCategories : book.categories)
+     if (path === &#x27;/api/v1/auth/login&#x27;) {
+       if (JSON.parse(text).password !== &#x27;valid-password&#x27;)
+-        return send(400, { message: &#x27;Credenciais inválidas&#x27; })
++        return send(401, { code: &#x27;INVALID_CREDENTIALS&#x27;, message: &#x27;E-mail ou senha inválidos.&#x27; })
+       return send(200, { data: { user, token } })
+     }
+     if (req.headers.authorization !== `Bearer ${token}`)
+@@ -228,7 +242,8 @@ test.beforeAll(async () =&gt; {
+     if (path.match(/^\/api\/v1\/library\/\d+\/(progress|review)$/)) return send(200, { data: null })
+     return send(404, { message: &#x27;Não encontrado&#x27; })
+   })
+-  await new Promise&lt;void&gt;((resolve) =&gt; upstream.listen(3318, &#x27;127.0.0.1&#x27;, resolve))
++  const upstreamPort = Number(process.env.ORELHA_TEST_API_PORT ?? 3318)
++  await new Promise&lt;void&gt;((resolve) =&gt; upstream.listen(upstreamPort, &#x27;127.0.0.1&#x27;, resolve))
+ })
+ test.beforeEach(() =&gt; {
+   user.role = &#x27;reader&#x27;
+@@ -261,7 +276,8 @@ test(&#x27;proxy protege sessão, origem e rotas privadas&#x27;, async ({ request, baseURL
+       })
+     ).status(),
+   ).toBe(403)
+-  expect((await request.get(&#x27;/api/backend/users&#x27;)).status()).toBe(404)
++  expect((await request.get(&#x27;/api/backend/users&#x27;)).status()).toBe(401)
++  expect((await request.get(&#x27;/api/backend/rota-desconhecida&#x27;)).status()).toBe(404)
+   const login = await request.post(&#x27;/api/backend/auth/login&#x27;, {
+     headers: { Origin: baseURL! },
+     data: { email: user.email, password: &#x27;valid-password&#x27; },
+@@ -351,6 +367,47 @@ test(&#x27;faixa de preço usa a API, preserva a busca e aceita centavos com vírgula
+   await expect(results.getByRole(&#x27;heading&#x27;, { name: &#x27;História 2&#x27;, exact: true })).toBeVisible()
+ })
+ 
++test(&#x27;filtros exatos de autor e categoria combinam, reiniciam a página e sobrevivem ao reload&#x27;, async ({ page }) =&gt; {
++  variedCatalog = true
++  const requests: URL[] = []
++  page.on(&#x27;request&#x27;, (request) =&gt; {
++    if (request.url().includes(&#x27;/api/backend/catalog/books?&#x27;)) requests.push(new URL(request.url()))
++  })
++  await page.goto(&#x27;/catalogo?page=2&#x27;)
++  await expect(page.locator(&#x27;.search-grid .book-card&#x27;)).toHaveCount(6)
++  expect([...new Set(requests.map(({ searchParams }) =&gt; searchParams.get(&#x27;page&#x27;)))]).toEqual([&#x27;2&#x27;])
++  expect(requests.every(({ searchParams }) =&gt; searchParams.get(&#x27;perPage&#x27;) === &#x27;24&#x27;)).toBe(true)
++
++  const author = page.getByLabel(&#x27;Autor&#x27;, { exact: true })
++  const category = page.getByLabel(&#x27;Categoria&#x27;, { exact: true })
++  await author.selectOption(&#x27;7&#x27;)
++  await category.selectOption(&#x27;9&#x27;)
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Aplicar filtro&#x27; }).click()
++  await expect(page).toHaveURL(/\/catalogo\?authorId=7&amp;categoryId=9$/)
++  await expect(page.locator(&#x27;.search-grid .book-card&#x27;)).toHaveCount(10)
++  expect(requests.at(-1)?.searchParams.get(&#x27;categoryId&#x27;)).toBe(&#x27;9&#x27;)
++  expect(requests.at(-1)?.searchParams.get(&#x27;page&#x27;)).toBe(&#x27;1&#x27;)
++
++  await page.reload()
++  await expect(author.getByRole(&#x27;option&#x27;, { name: &#x27;Autora real&#x27; })).toBeAttached()
++  await expect(category.getByRole(&#x27;option&#x27;, { name: &#x27;Fantasia&#x27; })).toBeAttached()
++  await expect(author).toHaveValue(&#x27;7&#x27;)
++  await expect(category).toHaveValue(&#x27;9&#x27;)
++  await expect(page.locator(&#x27;.search-grid .book-card&#x27;)).toHaveCount(10)
++
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Limpar filtro&#x27; }).click()
++  await expect(page).toHaveURL(&#x27;/catalogo&#x27;)
++  await expect(page.locator(&#x27;.search-grid .book-card&#x27;)).toHaveCount(24)
++})
++
++test(&#x27;login com credenciais erradas preserva a mensagem da API&#x27;, async ({ page }) =&gt; {
++  await page.goto(&#x27;/entrar&#x27;)
++  await page.getByLabel(&#x27;E-mail&#x27;).fill(user.email)
++  await page.getByLabel(&#x27;Senha&#x27;, { exact: true }).fill(&#x27;senha-incorreta&#x27;)
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Entrar&#x27;, exact: true }).click()
++  await expect(page.locator(&#x27;form&#x27;).getByRole(&#x27;alert&#x27;)).toHaveText(&#x27;E-mail ou senha inválidos.&#x27;)
++})
++
+ test(&#x27;progresso do upload mostra envio, processamento e resultado do servidor&#x27;, async ({ page }) =&gt; {
+   user.role = &#x27;editor&#x27;
+   const login = await page.request.post(&#x27;/api/backend/auth/login&#x27;, {
+@@ -864,7 +921,10 @@ test(&#x27;prateleiras variam por visita, evitam repetição e deixam todo o catálog
+   await page.getByRole(&#x27;link&#x27;, { name: &#x27;Ver catálogo completo&#x27; }).click()
+   await expect(page).toHaveURL(/\/catalogo$/)
+   await expect(page.getByRole(&#x27;heading&#x27;, { name: &#x27;Catálogo completo&#x27; })).toBeInViewport()
+-  await expect(page.locator(&#x27;.search-grid .book-card&#x27;)).toHaveCount(30)
++  await expect(page.locator(&#x27;.search-grid .book-card&#x27;)).toHaveCount(24)
++  await page.getByRole(&#x27;link&#x27;, { name: &#x27;Próxima&#x27; }).click()
++  await expect(page).toHaveURL(/\/catalogo\?page=2$/)
++  await expect(page.locator(&#x27;.search-grid .book-card&#x27;)).toHaveCount(6)
+   await page.getByRole(&#x27;link&#x27;, { name: &#x27;Voltar ao catálogo&#x27;, exact: true }).click()
+   await expect.poll(() =&gt; ids(discovery)).toEqual(discoveryBefore)
+   await expect.poll(() =&gt; ids(genre)).toEqual(genreBooks)
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

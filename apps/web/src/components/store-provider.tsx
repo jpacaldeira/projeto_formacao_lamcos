@@ -12,7 +12,7 @@ import {
   type ReactNode,
 } from 'react'
 import type { DemoState } from '@/lib/demo-state'
-import type { Book } from '@/lib/books'
+import type { Book, BookCategory } from '@/lib/books'
 import { api, ApiError, listAll, payload, beginSession } from '@/lib/api-client'
 import {
   mapBook,
@@ -61,7 +61,7 @@ type Store = {
   ordersReady: boolean
   notify: (text: string) => void
   books: Book[]
-  categories: string[]
+  categories: BookCategory[]
   authors: Author[]
   bookById: (id: number) => Book | undefined
   refreshAccount: (waitForDetails?: boolean) => Promise<void>
@@ -75,7 +75,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [books, setBooks] = useState<Book[]>([])
   const [libraryBooks, setLibraryBooks] = useState<Book[]>([])
   const [authors, setAuthors] = useState<Author[]>([])
-  const [categories, setCategories] = useState<string[]>([])
+  const [categories, setCategories] = useState<BookCategory[]>([])
   const [ready, setReady] = useState(false)
   const [catalogReady, setCatalogReady] = useState(false)
   const [libraryReady, setLibraryReady] = useState(false)
@@ -86,19 +86,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const current = useRef(state)
   current.current = state
   const notify = useCallback((text: string) => setNotice(text), [])
-  const refreshCatalog = useCallback(async () => {
-    try {
-      const [catalog, people, groups] = await Promise.all([
-        listAll<RemoteBook>('/catalog/books'),
-        listAll<Author>('/catalog/authors'),
-        listAll<{ id: number; name: string }>('/catalog/categories'),
-      ])
-      setBooks(catalog.map(mapBook))
-      setAuthors(people)
-      setCategories(groups.map((c) => c.name))
-    } finally {
-      setCatalogReady(true)
+  const catalogRequest = useRef<Promise<void> | null>(null)
+  const refreshDirectories = useCallback((signal?: AbortSignal) => Promise.all([
+    listAll<Author>('/catalog/authors', signal).then(setAuthors),
+    listAll<BookCategory>('/catalog/categories', signal).then(setCategories),
+  ]), [])
+  const refreshCatalog = useCallback(() => {
+    if (!catalogRequest.current) {
+      catalogRequest.current = listAll<RemoteBook>('/catalog/books')
+        .then((catalog) => { setBooks(catalog.map(mapBook)) })
+        .catch((error: unknown) => {
+          setError(error instanceof Error ? error.message : 'Não foi possível carregar o catálogo.')
+          throw error
+        })
+        .finally(() => {
+          catalogRequest.current = null
+          setCatalogReady(true)
+        })
     }
+    return catalogRequest.current
   }, [])
   const cacheCatalogBooks = useCallback((fresh: Book[]) => {
     if (!fresh.length) return
@@ -251,15 +257,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       if (active && !(error instanceof ApiError && error.status === 401))
         setError(error instanceof Error ? error.message : 'Não foi possível carregar os dados.')
     }
-    void refreshCatalog().catch(report)
+    const directories = new AbortController()
+    void refreshDirectories(directories.signal).catch(report)
     void refreshAccount().catch(report)
     return () => {
       active = false
+      directories.abort()
       ++generation.current
       window.removeEventListener('orelha:session-expired', expired)
       window.removeEventListener('orelha:session-starting', expired)
     }
-  }, [refreshCatalog, refreshAccount, resetPrivate])
+  }, [refreshDirectories, refreshAccount, resetPrivate])
   useEffect(() => {
     if (ready)
       try {
@@ -325,7 +333,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           {error}{' '}
           <button
             onClick={() =>
-              Promise.allSettled([refreshCatalog(), refreshAccount()]).then((results) => {
+              Promise.allSettled([refreshCatalog(), refreshDirectories(), refreshAccount()]).then((results) => {
                 const failure = results.find(
                   (result) =>
                     result.status === 'rejected' &&

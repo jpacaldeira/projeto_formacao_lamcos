@@ -3,6 +3,7 @@ import filePath from 'node:path'
 import { test, expect, type Page } from '@playwright/test'
 import JSZip from 'jszip'
 import { createServer, type Server } from 'node:http'
+import { normalize } from '../src/lib/utils'
 
 let upstream: Server
 let ownReview = false
@@ -91,10 +92,23 @@ test.beforeAll(async () => {
       const min = url.searchParams.get('minPrice')
       const max = url.searchParams.get('maxPrice')
       const snapshot = variedCatalog && (min !== null || max !== null) ? [...books, newlyPublished] : books
-      return list(snapshot.filter(({ price, promoPrice }) =>
-        (min === null || (promoPrice ?? price) >= Number(min)) &&
-        (max === null || (promoPrice ?? price) <= Number(max)),
-      ))
+      const authorId = url.searchParams.get('authorId')
+      const categoryId = url.searchParams.get('categoryId')
+      const term = normalize(url.searchParams.get('search') ?? '')
+      const currentPage = Number(url.searchParams.get('page') ?? 1)
+      const perPage = Number(url.searchParams.get('perPage') ?? 20)
+      const found = snapshot.filter((entry) =>
+        (min === null || (entry.promoPrice ?? entry.price) >= Number(min)) &&
+        (max === null || (entry.promoPrice ?? entry.price) <= Number(max)) &&
+        (!authorId || entry.authors.some(({ id }) => id === Number(authorId))) &&
+        (!categoryId || entry.categories.some(({ id }) => id === Number(categoryId))) &&
+        [entry.title, ...entry.authors.map(({ name }) => name), ...entry.categories.map(({ name }) => name)]
+          .some((text) => normalize(text).includes(term)),
+      )
+      return send(200, {
+        data: found.slice((currentPage - 1) * perPage, currentPage * perPage),
+        metadata: { currentPage, lastPage: Math.max(1, Math.ceil(found.length / perPage)), total: found.length },
+      })
     }
     if (path === '/api/v1/catalog/books/41')
       return send(200, { data: { ...book, averageRating: 4.67 } })
@@ -108,7 +122,7 @@ test.beforeAll(async () => {
     if (path === '/api/v1/catalog/categories') return list(variedCatalog ? catalogCategories : book.categories)
     if (path === '/api/v1/auth/login') {
       if (JSON.parse(text).password !== 'valid-password')
-        return send(400, { message: 'Credenciais inválidas' })
+        return send(401, { code: 'INVALID_CREDENTIALS', message: 'E-mail ou senha inválidos.' })
       return send(200, { data: { user, token } })
     }
     if (req.headers.authorization !== `Bearer ${token}`)
@@ -228,7 +242,8 @@ test.beforeAll(async () => {
     if (path.match(/^\/api\/v1\/library\/\d+\/(progress|review)$/)) return send(200, { data: null })
     return send(404, { message: 'Não encontrado' })
   })
-  await new Promise<void>((resolve) => upstream.listen(3318, '127.0.0.1', resolve))
+  const upstreamPort = Number(process.env.ORELHA_TEST_API_PORT ?? 3318)
+  await new Promise<void>((resolve) => upstream.listen(upstreamPort, '127.0.0.1', resolve))
 })
 test.beforeEach(() => {
   user.role = 'reader'
@@ -261,7 +276,8 @@ test('proxy protege sessão, origem e rotas privadas', async ({ request, baseURL
       })
     ).status(),
   ).toBe(403)
-  expect((await request.get('/api/backend/users')).status()).toBe(404)
+  expect((await request.get('/api/backend/users')).status()).toBe(401)
+  expect((await request.get('/api/backend/rota-desconhecida')).status()).toBe(404)
   const login = await request.post('/api/backend/auth/login', {
     headers: { Origin: baseURL! },
     data: { email: user.email, password: 'valid-password' },
@@ -349,6 +365,47 @@ test('faixa de preço usa a API, preserva a busca e aceita centavos com vírgula
   await page.getByRole('button', { name: 'Limpar filtro' }).click()
   await expect(page).toHaveURL(/\?q=autora\+real$/)
   await expect(results.getByRole('heading', { name: 'História 2', exact: true })).toBeVisible()
+})
+
+test('filtros exatos de autor e categoria combinam, reiniciam a página e sobrevivem ao reload', async ({ page }) => {
+  variedCatalog = true
+  const requests: URL[] = []
+  page.on('request', (request) => {
+    if (request.url().includes('/api/backend/catalog/books?')) requests.push(new URL(request.url()))
+  })
+  await page.goto('/catalogo?page=2')
+  await expect(page.locator('.search-grid .book-card')).toHaveCount(6)
+  expect([...new Set(requests.map(({ searchParams }) => searchParams.get('page')))]).toEqual(['2'])
+  expect(requests.every(({ searchParams }) => searchParams.get('perPage') === '24')).toBe(true)
+
+  const author = page.getByLabel('Autor', { exact: true })
+  const category = page.getByLabel('Categoria', { exact: true })
+  await author.selectOption('7')
+  await category.selectOption('9')
+  await page.getByRole('button', { name: 'Aplicar filtro' }).click()
+  await expect(page).toHaveURL(/\/catalogo\?authorId=7&categoryId=9$/)
+  await expect(page.locator('.search-grid .book-card')).toHaveCount(10)
+  expect(requests.at(-1)?.searchParams.get('categoryId')).toBe('9')
+  expect(requests.at(-1)?.searchParams.get('page')).toBe('1')
+
+  await page.reload()
+  await expect(author.getByRole('option', { name: 'Autora real' })).toBeAttached()
+  await expect(category.getByRole('option', { name: 'Fantasia' })).toBeAttached()
+  await expect(author).toHaveValue('7')
+  await expect(category).toHaveValue('9')
+  await expect(page.locator('.search-grid .book-card')).toHaveCount(10)
+
+  await page.getByRole('button', { name: 'Limpar filtro' }).click()
+  await expect(page).toHaveURL('/catalogo')
+  await expect(page.locator('.search-grid .book-card')).toHaveCount(24)
+})
+
+test('login com credenciais erradas preserva a mensagem da API', async ({ page }) => {
+  await page.goto('/entrar')
+  await page.getByLabel('E-mail').fill(user.email)
+  await page.getByLabel('Senha', { exact: true }).fill('senha-incorreta')
+  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
+  await expect(page.locator('form').getByRole('alert')).toHaveText('E-mail ou senha inválidos.')
 })
 
 test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {
@@ -864,7 +921,10 @@ test('prateleiras variam por visita, evitam repetição e deixam todo o catálog
   await page.getByRole('link', { name: 'Ver catálogo completo' }).click()
   await expect(page).toHaveURL(/\/catalogo$/)
   await expect(page.getByRole('heading', { name: 'Catálogo completo' })).toBeInViewport()
-  await expect(page.locator('.search-grid .book-card')).toHaveCount(30)
+  await expect(page.locator('.search-grid .book-card')).toHaveCount(24)
+  await page.getByRole('link', { name: 'Próxima' }).click()
+  await expect(page).toHaveURL(/\/catalogo\?page=2$/)
+  await expect(page.locator('.search-grid .book-card')).toHaveCount(6)
   await page.getByRole('link', { name: 'Voltar ao catálogo', exact: true }).click()
   await expect.poll(() => ids(discovery)).toEqual(discoveryBefore)
   await expect.poll(() => ids(genre)).toEqual(genreBooks)

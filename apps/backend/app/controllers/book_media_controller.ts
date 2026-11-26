@@ -5,6 +5,7 @@ import type { MultipartFile } from '@adonisjs/core/bodyparser'
 import type { HttpContext } from '@adonisjs/core/http'
 import drive from '@adonisjs/drive/services/main'
 import { ebookMaxSizeMb } from '#config/uploads'
+import { CommerceError, commerceError } from '#exceptions/commerce_error'
 import Book from '#models/book'
 import BookService, { BookPublicationError } from '#services/book_service'
 import BookTransformer, { toBookResource } from '#transformers/book_transformer'
@@ -141,6 +142,7 @@ export default class BookMediaController {
   }
 
   private handleError(ctx: HttpContext, error: unknown) {
+    if (error instanceof CommerceError) return commerceError(ctx.response, error)
     if (error instanceof BookPublicationError)
       return ctx.response.unprocessableEntity({
         code: error.code,

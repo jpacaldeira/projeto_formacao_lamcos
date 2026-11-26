@@ -15,14 +15,17 @@ import {
   Tag,
   X,
 } from 'lucide-react'
+import { api } from '@/lib/api-client'
+import { mapBook, type RemoteBook } from '@/lib/api-data'
+import type { Book } from '@/lib/books'
 import { useStore } from './store-provider'
 import { BookCover } from './book-cover'
 import { Button } from './ui/button'
-import { parsePriceRange, searchBooks } from '@/lib/search'
+import { catalogFilterNames, catalogId, parsePriceRange, searchBooks } from '@/lib/search'
 import { normalize } from '@/lib/utils'
 import { isStaffRole } from '@/lib/admin-access'
 export function SiteHeader() {
-  const { state, ready, notify, books, logout } = useStore()
+  const { state, ready, notify, books, authors: people, categories: groups, catalogReady, logout } = useStore()
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
@@ -47,28 +50,56 @@ export function SiteHeader() {
     document.addEventListener('pointerdown', close)
     return () => document.removeEventListener('pointerdown', close)
   }, [])
-  const range = pathname === '/' || pathname === '/catalogo'
+  const inCatalog = pathname === '/' || pathname === '/catalogo'
+  const filters = new URLSearchParams(inCatalog
     ? parsePriceRange(searchParams.get('minPrice') ?? '', searchParams.get('maxPrice') ?? '').filters
-    : ''
-  const priceParams = new URLSearchParams(range)
-  const min = Math.round(Number(priceParams.get('minPrice') ?? -Infinity) * 100)
-  const max = Math.round(Number(priceParams.get('maxPrice') ?? Infinity) * 100)
-  const results = searchBooks(debounced, range
-    ? books.filter(({ price }) => price >= min && price <= max)
-    : books)
+    : '')
+  const authorId = inCatalog ? catalogId(searchParams.get('authorId')) : ''
+  const categoryId = inCatalog ? catalogId(searchParams.get('categoryId')) : ''
+  if (authorId) filters.set('authorId', authorId)
+  if (categoryId) filters.set('categoryId', categoryId)
+  const min = Math.round(Number(filters.get('minPrice') ?? -Infinity) * 100)
+  const max = Math.round(Number(filters.get('maxPrice') ?? Infinity) * 100)
+  const localResults = searchBooks(debounced, books.filter((book) =>
+    book.price >= min && book.price <= max &&
+    (!authorId || book.authors?.some((author) => author.id === Number(authorId))) &&
+    (!categoryId || book.categories?.some((category) => category.id === Number(categoryId))),
+  ))
 
-  function searchHref(term: string) {
+  const [suggestions, setSuggestions] = useState<{ request: string; books: Book[] }>()
+  const suggestionParams = new URLSearchParams(filters)
+  suggestionParams.set('search', debounced.trim())
+  suggestionParams.set('perPage', '4')
+  const suggestionRequest = suggestionParams.toString()
+  const needsSuggestions = !catalogReady && open && !!debounced.trim()
+  useEffect(() => {
+    if (!needsSuggestions) return
+    const controller = new AbortController()
+    api<{ data: RemoteBook[] }>('/catalog/books?' + suggestionRequest, { signal: controller.signal })
+      .then(({ data }) => {
+        if (!controller.signal.aborted)
+          setSuggestions({ request: suggestionRequest, books: data.map(mapBook) })
+      })
+      .catch(() => { /* Cached books still provide suggestions. */ })
+    return () => controller.abort()
+  }, [needsSuggestions, suggestionRequest])
+  const results = needsSuggestions && suggestions?.request === suggestionRequest
+    ? suggestions.books : localResults
+
+  function searchHref(term: string, filter?: { name: 'authorId' | 'categoryId'; id: number }) {
     const params = new URLSearchParams()
     if (term.trim()) params.set('q', term.trim())
-    for (const [name, value] of priceParams) params.set(name, value)
-    return params.size ? '/?' + params.toString() : '/'
+    for (const name of catalogFilterNames) {
+      const value = filters.get(name)
+      if (value) params.set(name, value)
+    }
+    if (filter) params.set(filter.name, String(filter.id))
+    const target = filter || pathname === '/catalogo' ? '/catalogo' : '/'
+    return params.size ? target + '?' + params.toString() : target
   }
-  const authors = [...new Set(results.map((b) => b.author))].filter((a) =>
-    normalize(a).includes(normalize(debounced)),
-  )
-  const categories = [...new Set(results.map((b) => b.category))].filter((c) =>
-    normalize(c).includes(normalize(debounced)),
-  )
+  const normalizedQuery = normalize(debounced)
+  const authors = people.filter(({ name }) => normalize(name).includes(normalizedQuery)).slice(0, 3)
+  const categories = groups.filter(({ name }) => normalize(name).includes(normalizedQuery)).slice(0, 3)
   const links = [
     ...(isStaffRole(state.role)
       ? [{ href: '/admin', label: 'Painel administrativo', icon: LayoutDashboard }]
@@ -163,21 +194,21 @@ export function SiteHeader() {
                 {authors.length > 0 && (
                   <section>
                     <h2>Autores</h2>
-                    {authors.slice(0, 3).map((author) => (
+                    {authors.map(({ id, name }) => (
                       <Link
-                        key={author}
-                        href={searchHref(author)}
+                        key={id}
+                        href={searchHref('', { name: 'authorId', id })}
                         onClick={() => setOpen(false)}
                         className="suggestion"
                       >
                         <span className="suggestion-person" aria-hidden="true">
-                          {author
+                          {name
                             .split(' ')
                             .map((s) => s[0])
                             .slice(0, 2)
                             .join('')}
                         </span>
-                        {author}
+                        {name}
                       </Link>
                     ))}
                   </section>
@@ -185,22 +216,22 @@ export function SiteHeader() {
                 {categories.length > 0 && (
                   <section>
                     <h2>Categorias</h2>
-                    {categories.map((c) => (
+                    {categories.map(({ id, name }) => (
                       <Link
-                        key={c}
-                        href={searchHref(c)}
+                        key={id}
+                        href={searchHref('', { name: 'categoryId', id })}
                         onClick={() => setOpen(false)}
                         className="suggestion"
                       >
                         <Tag size={17} aria-hidden="true" />
-                        {c}
+                        {name}
                       </Link>
                     ))}
                   </section>
                 )}
                 <Link
                   className="all-results"
-                  href={'/?q=' + encodeURIComponent(query)}
+                  href={searchHref(query)}
                   onClick={() => setOpen(false)}
                 >
                   Ver todos os resultados

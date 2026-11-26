@@ -1,5 +1,7 @@
 'use client'
 import Link from 'next/link'
+import { useEffect } from 'react'
+import { hasCatalogFilters } from '@/lib/search'
 import { usePathname, useSearchParams } from 'next/navigation'
 import { useStore } from './store-provider'
 import { PublicProfile } from './public-profile'
@@ -11,7 +13,7 @@ import { Library, OwnedBook } from './library'
 import { Reader } from './reader'
 import { Button } from './ui/button'
 export default function Storefront() {
-  const { state, bookById, ready, catalogReady, libraryReady, ordersReady } = useStore()
+  const { state, bookById, ready, catalogReady, libraryReady, ordersReady, refreshCatalog } = useStore()
   const path = usePathname()
   const params = useSearchParams()
   const parts = path.split('/').filter(Boolean)
@@ -20,8 +22,13 @@ export default function Storefront() {
   const isReader = parts[0] === 'ler'
   const isAuth = path === '/entrar' || path === '/criar-conta'
   const showShell = !isReader && !isAuth
+  const isHome = path === '/' && !params.get('q')?.trim() && !hasCatalogFilters(params)
   const needsCatalog =
-    path === '/' || ['catalogo', 'livros', 'carrinho', 'checkout', 'pedidos'].includes(parts[0])
+    isHome || (parts[0] === 'livros' && !book) ||
+    ['carrinho', 'checkout', 'pedidos', 'perfil', 'configuracoes'].includes(parts[0])
+  useEffect(() => {
+    if (needsCatalog && !catalogReady) void refreshCatalog().catch(() => {})
+  }, [needsCatalog, catalogReady, refreshCatalog])
   const needsAccount =
     ['carrinho', 'checkout', 'biblioteca', 'pedidos', 'perfil', 'configuracoes'].includes(
       parts[0],

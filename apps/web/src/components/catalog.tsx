@@ -1,7 +1,7 @@
 'use client'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from 'lucide-react'
 import { api, payload } from '@/lib/api-client'
 import type { Book } from '@/lib/books'
@@ -12,6 +12,7 @@ import { money } from '@/lib/utils'
 import { BookCover } from './book-cover'
 import { BookReviews } from './book-reviews'
 import { CatalogResults } from './catalog-results'
+import { hasCatalogFilters } from '@/lib/search'
 import { BookCard } from './book-card'
 import { HomeIntro } from './home-intro'
 import { Button } from './ui/button'
@@ -145,7 +146,7 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
   const root = useRef<HTMLElement>(null)
   const [seed, setSeed] = useState<number | null>(null)
   const search = useSearchParams()
-  const isHome = !query && !showAll && !search.has('minPrice') && !search.has('maxPrice')
+  const isHome = !query.trim() && !showAll && !hasCatalogFilters(search)
   const shelves = useMemo(
     () => (isHome && seed !== null ? catalogShelves(books, seed) : null),
     [isHome, books, seed],
@@ -192,7 +193,7 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
   return (
     <main className="page catalog-page" id="main" ref={root}>
       {!shelves ? (
-        <CatalogResults query={query} books={books} />
+        <CatalogResults query={query} />
       ) : (
         <>
           <HomeIntro selected={shelves.featured} />
@@ -206,9 +207,9 @@ export function Catalog({ query, showAll = false }: { query: string; showAll?: b
               )}
             </div>
             <nav className="category-nav" aria-label="Categorias">
-              {categories.map((category) => (
-                <Link href={'/?q=' + encodeURIComponent(category)} key={category}>
-                  {category}
+              {categories.map(({ id, name }) => (
+                <Link href={'/catalogo?categoryId=' + id} key={id}>
+                  {name}
                 </Link>
               ))}
             </nav>
@@ -253,7 +254,9 @@ export function BookDetail({ book }: { book: Book }) {
       <nav className="detail-breadcrumb" aria-label="Navegação do livro">
         <Link href="/">Catálogo</Link>
         <ChevronRight size={13} aria-hidden="true" />
-        <Link href={'/?q=' + encodeURIComponent(book.category)}>{book.category}</Link>
+        {book.categories?.[0]
+          ? <Link href={'/catalogo?categoryId=' + book.categories[0].id}>{book.categories[0].name}</Link>
+          : <span>{book.category}</span>}
         <ChevronRight size={13} aria-hidden="true" />
         <span aria-current="page">{book.title}</span>
       </nav>
@@ -267,9 +270,14 @@ export function BookDetail({ book }: { book: Book }) {
         <div className="detail-copy">
           <h1>{book.title}</h1>
           <div className="detail-byline">
-            <Link className="detail-author" href={'/?q=' + encodeURIComponent(book.author)}>
-              por <span>{book.author}</span>
-            </Link>
+            <span className="detail-author">
+              por <span>{book.authors?.length ? book.authors.map(({ id, name }, index) => (
+                <Fragment key={id}>
+                  {index > 0 ? ', ' : ''}
+                  <Link href={'/catalogo?authorId=' + id}>{name}</Link>
+                </Fragment>
+              )) : book.author}</span>
+            </span>
             {score === null ? (
               <span className="detail-rating-empty">Sem avaliações</span>
             ) : (
