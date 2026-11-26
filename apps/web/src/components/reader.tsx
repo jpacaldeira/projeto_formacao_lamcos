@@ -10,6 +10,7 @@ import {
   Maximize2,
   Minimize2,
   Focus,
+  Ellipsis,
   ChevronLeft,
   ChevronRight,
   X,
@@ -17,7 +18,7 @@ import {
 } from 'lucide-react'
 import type { Book } from '@/lib/books'
 import { pdfPosition } from '@/lib/document-highlights'
-import type { ReaderPreferences, ReaderTheme } from '@/lib/demo-state'
+import { readerTextSize, type ReaderPreferences, type ReaderTheme } from '@/lib/demo-state'
 import { api, payload, listAll, getSessionGeneration } from '@/lib/api-client'
 import { useStore } from './store-provider'
 import { Button } from './ui/button'
@@ -30,7 +31,14 @@ import {
   type DocumentPosition,
 } from './local-document'
 
-type Panel = 'contents' | 'search' | 'notes' | 'appearance' | null
+const panelTitles = {
+  contents: 'Sumário',
+  search: 'Buscar no livro',
+  notes: 'Notas e marcadores',
+  appearance: 'Aparência',
+  tools: 'Ferramentas',
+}
+type Panel = keyof typeof panelTitles | null
 type ProgressResponse = {
   position: string
   percentage: number
@@ -375,16 +383,24 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     document.addEventListener('fullscreenchange', change)
     return () => document.removeEventListener('fullscreenchange', change)
   }, [ready, allowed])
+  const close = useCallback(() => {
+    setPanel(null)
+    requestAnimationFrame(() => {
+      opener.current?.focus({ preventScroll: true })
+      if (document.activeElement !== opener.current)
+        readingContent.current?.focus({ preventScroll: true })
+    })
+  }, [])
+
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
       if (event.key === 'Escape') {
-        if (panel) {
-          setPanel(null)
-          requestAnimationFrame(() => opener.current?.focus())
-        } else setFocus(false)
+        if (panel) close()
+        else setFocus(false)
         return
       }
       if (
+        panelRef.current?.contains(event.target as Node) ||
         !book ||
         !allowed ||
         !position ||
@@ -405,18 +421,17 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     }
     document.addEventListener('keydown', keydown)
     return () => document.removeEventListener('keydown', keydown)
-  }, [panel, book, allowed, position])
+  }, [panel, book, allowed, position, close])
   useEffect(() => {
-    if (panel) panelRef.current?.querySelector<HTMLElement>('input,button,select')?.focus()
+    const element = panelRef.current
+    if (!panel || !element) return
+    element.scrollTop = 0
+    element.querySelector<HTMLElement>('input,button,select')?.focus({ preventScroll: true })
   }, [panel])
 
   function toggle(next: Panel, button: HTMLElement) {
     opener.current = button
     setPanel((current) => (current === next ? null : next))
-  }
-  function close() {
-    setPanel(null)
-    requestAnimationFrame(() => opener.current?.focus())
   }
   function settings(patch: Partial<ReaderPreferences>) {
     setState((s) => ({ ...s, reader: { ...s.reader, ...patch } }))
@@ -597,7 +612,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
         </div>
         <div className="reader-tools" role="group" aria-label="Ferramentas de leitura">
           {book && (
-            <>
+            <div className="reader-library-tools">
               <Button
                 variant="ghost"
                 size="icon"
@@ -646,7 +661,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
               >
                 <NotebookPen size={21} />
               </Button>
-            </>
+            </div>
           )}
           {book && <span className="reader-tools-divider reader-secondary" aria-hidden="true" />}
           <Button
@@ -688,34 +703,32 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
               {fullscreen ? <Minimize2 size={19} /> : <Maximize2 size={19} />}
             </Button>
           )}
+          {(book || fullscreenAvailable) && (
+            <Button
+              variant="ghost"
+              size="icon"
+              className="reader-more-control"
+              aria-label="Mais ferramentas"
+              aria-expanded={panel === 'tools'}
+              aria-controls="reader-side-panel"
+              onClick={(e) => toggle('tools', e.currentTarget)}
+            >
+              <Ellipsis size={21} />
+            </Button>
+          )}
         </div>
       </header>
-      <div className={'reader-body ' + (panel ? 'has-panel' : '')}>
+      <div className="reader-body">
+        {panel && <div className="reader-panel-scrim" aria-hidden="true" onClick={close} />}
         {panel && (
           <aside
             id="reader-side-panel"
             className="reader-panel"
             ref={panelRef}
-            aria-label={
-              panel === 'appearance'
-                ? 'Aparência do leitor'
-                : panel === 'contents'
-                  ? 'Sumário'
-                  : panel === 'search'
-                    ? 'Busca no livro'
-                    : 'Notas e marcadores'
-            }
+            aria-labelledby="reader-side-panel-title"
           >
             <div className="reader-panel-heading">
-              <h2>
-                {panel === 'appearance'
-                  ? 'Aparência'
-                  : panel === 'contents'
-                    ? 'Sumário'
-                    : panel === 'search'
-                      ? 'Buscar no livro'
-                      : 'Notas e marcadores'}
-              </h2>
+              <h2 id="reader-side-panel-title">{panelTitles[panel]}</h2>
               <Button variant="ghost" size="icon" aria-label="Fechar painel" onClick={close}>
                 <X size={19} />
               </Button>
@@ -766,8 +779,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                     type="range"
                     aria-label="Tamanho do texto"
                     aria-valuetext={`${preferences.size} pixels`}
-                    min="16"
-                    max="26"
+                    min={readerTextSize.min}
+                    max={readerTextSize.max}
+                    step={1}
                     value={preferences.size}
                     onChange={(e) => settings({ size: Number(e.target.value) })}
                   />
@@ -783,30 +797,44 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                     <option value="2">Amplo</option>
                   </select>
                 </label>
-                <fieldset>
-                  <legend>Páginas na tela</legend>
-                  <div className="reader-choice-row">
-                    <Button
-                      variant="outline"
-                      aria-pressed={preferences.columns === 1}
-                      onClick={() => settings({ columns: 1 })}
-                    >
-                      Uma
-                    </Button>
-                    <Button
-                      variant="outline"
-                      aria-pressed={preferences.columns === 2}
-                      onClick={() => settings({ columns: 2 })}
-                    >
-                      Duas
-                    </Button>
-                  </div>
-                  <p className="reader-help">
-                    Duas páginas quando houver espaço. Fonte, tamanho e espaçamento valem para EPUB.
-                    O PDF mantém a página original.
-                  </p>
-                </fieldset>
+                <p className="reader-help">
+                  No EPUB, as páginas acompanham a orientação da tela. O PDF mantém a diagramação original.
+                </p>
               </>
+            ) : panel === 'tools' ? (
+              <div className="reader-tool-list">
+                {book && (
+                  <>
+                    <Button variant="ghost" onClick={() => setPanel('contents')}>
+                      <List size={18} /> Abrir sumário
+                    </Button>
+                    <Button variant="ghost" onClick={() => setPanel('search')}>
+                      <Search size={18} /> Buscar no livro
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      aria-pressed={isBookmarked}
+                      disabled={!position || annotationBusy || annotationsLoading || !!annotationsError}
+                      onClick={() => void bookmark()}
+                    >
+                      <Bookmark size={18} fill={isBookmarked ? 'currentColor' : 'none'} />
+                      {isBookmarked ? 'Remover marcador' : 'Marcar página'}
+                    </Button>
+                    <Button variant="ghost" onClick={() => setPanel('notes')}>
+                      <NotebookPen size={18} /> Abrir notas e marcadores
+                    </Button>
+                  </>
+                )}
+                {fullscreenAvailable && (
+                  <Button variant="ghost" onClick={() => {
+                    close()
+                    void toggleFullscreen()
+                  }}>
+                    {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+                    {fullscreen ? 'Sair da tela cheia' : 'Entrar em tela cheia'}
+                  </Button>
+                )}
+              </div>
             ) : panel === 'contents' ? (
               <nav aria-label="Capítulos">
                 {!contents.length && (
@@ -996,12 +1024,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
           {book ? (
             <>
               {loading && (
-                <p className="p-6" role="status">
+                <p className="p-6 text-center" role="status">
                   Obtendo o arquivo protegido…
                 </p>
               )}
               {(loadError || engineError) && (
-                <div className="p-6" role="alert">
+                <div className="p-6 text-center" role="alert">
                   <p className="error-message">{loadError || engineError}</p>
                   <Button
                     variant="outline"
@@ -1031,7 +1059,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       </div>
       {book && (
         <>
-          <div className="local-file-controls" role="status" aria-live="polite">
+          <div className="local-file-controls reader-sync-status" data-state={syncStatus} role="status" aria-live="polite">
             <span>
               {syncStatus === 'saving'
                 ? 'Salvando progresso…'

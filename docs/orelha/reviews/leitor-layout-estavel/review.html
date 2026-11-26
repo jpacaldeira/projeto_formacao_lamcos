@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — leitor-layout-estavel</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: leitor-layout-estavel</h1>
+<p>Base <code>d64372afa84a</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-26T02:33:18Z">2026-11-26T02:33:18Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/pequenas-alteracoes/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>5</div><div class="card"><b>Grafo base</b><br>1528 nós · 3859 relações</div><div class="card"><b>Grafo atual</b><br>1527 nós · 3857 relações</div><div class="card"><b>Delta estrutural</b><br>1 node removed, 2 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/globals.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/restored-reading.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/local-document.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/reader.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/globals.css b/apps/web/src/app/globals.css
+index d90a92f..4a000e5 100644
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -1588,6 +1588,7 @@ img {
+     serif;
+ }
+ .reader-body {
++  position: relative;
+   display: flex;
+   min-height: 0;
+   flex: 1;
+@@ -1835,16 +1836,6 @@ img {
+   white-space: pre-wrap;
+   overflow-wrap: anywhere;
+ }
+-.focus-mode .reader-tools &gt; button:not(:last-child) {
+-  display: none;
+-}
+-.focus-mode .reader-book-label span {
+-  display: none;
+-}
+-.focus-mode .reader-toolbar {
+-  padding-top: 5px;
+-  padding-bottom: 5px;
+-}
+ .focus-mode .demo-reader-label {
+   visibility: hidden;
+ }
+@@ -2259,9 +2250,6 @@ img {
+     width: 100%;
+     padding: 20px 24px;
+   }
+-  .reader-body.has-panel .reader-document {
+-    display: none;
+-  }
+   .reader-pages {
+     padding: 30px 28px 32px;
+     gap: 0;
+@@ -2295,15 +2283,6 @@ img {
+   .reader-panel fieldset {
+     max-width: 440px;
+   }
+-  .focus-mode .reader-tools {
+-    width: auto;
+-    order: 0;
+-    border: 0;
+-    padding: 0;
+-  }
+-  .focus-mode .reader-book-label {
+-    max-width: calc(100% - 110px);
+-  }
+   .local-file-bar {
+     padding: 12px 20px;
+     gap: 10px;
+diff --git a/apps/web/src/app/restored-reading.css b/apps/web/src/app/restored-reading.css
+index 86e429e..972b71b 100644
+--- a/apps/web/src/app/restored-reading.css
++++ b/apps/web/src/app/restored-reading.css
+@@ -497,9 +497,9 @@
+   --reader-border: #24334b25;
+   --reader-highlight: #d7c28c;
+   --reader-highlight-ink: #202938;
++  --reader-page-max: 1160px;
+   color-scheme: light;
+   height: 100dvh;
+-  min-height: 360px;
+   font-size: 13px;
+ }
+ .restored-reader[data-theme=&#x27;blue&#x27;] {
+@@ -593,9 +593,18 @@
+   margin: 0 5px;
+   background: #ffffff25;
+ }
++.restored-reader .reader-panel-scrim {
++  display: none;
++}
+ .restored-reader .reader-panel {
+-  width: 245px;
++  position: absolute;
++  z-index: 2;
++  inset-block: 0;
++  inset-inline-start: 0;
++  width: clamp(245px, 20vw, 300px);
+   padding: 20px 18px 28px;
++  overscroll-behavior: contain;
++  box-shadow: 4px 0 24px #17192326;
+   border-top: 0;
+   border-right: 1px solid var(--reader-border);
+   background: var(--reader-panel-bg);
+@@ -781,10 +790,16 @@
+   font-size: 12px;
+ }
+ .restored-reader .reader-document {
++  max-width: var(--reader-page-max);
++  margin-inline: auto;
+   background: var(--reader-bg);
+   color: var(--reader-ink);
+   scrollbar-color: var(--reader-muted) var(--reader-bg);
+ }
++.restored-reader .local-render-area[data-columns=&#x27;1&#x27;] {
++  max-width: 800px;
++  margin-inline: auto;
++}
+ .restored-reader .demo-reader-label {
+   margin-top: 16px;
+   color: var(--reader-muted);
+@@ -870,21 +885,8 @@
+   font-size: 10px;
+   font-variant-numeric: tabular-nums;
+ }
+-.restored-reader.focus-mode .reader-tools &gt; button {
+-  display: inline-flex;
+-}
+-.restored-reader.focus-mode .reader-tools &gt; .reader-secondary {
+-  display: none;
+-}
+-.restored-reader.focus-mode .reader-toolbar {
+-  padding-top: 6px;
+-  padding-bottom: 6px;
+-}
+-.restored-reader.focus-mode .reader-book-label span {
+-  display: none;
+-}
+-.restored-reader.focus-mode .reader-pages {
+-  padding-top: 42px;
++.restored-reader.focus-mode :is(.reader-secondary, .reader-book-label span) {
++  visibility: hidden;
+ }
+ .restored-reader .local-file-bar {
+   gap: 16px;
+@@ -945,11 +947,6 @@
+   margin: 12px 20px;
+ }
+ 
+-@media (min-width: 641px) {
+-  .restored-reader .reader-body.has-panel .reader-document {
+-    display: block;
+-  }
+-}
+ @media (max-width: 820px) {
+   .restored-library {
+     padding: 29px 26px 48px;
+@@ -982,9 +979,6 @@
+   .restored-reader .reader-book-label strong {
+     max-width: 220px;
+   }
+-  .restored-reader .reader-panel {
+-    width: 230px;
+-  }
+   .restored-reader .reader-pages {
+     gap: 30px;
+     padding: 32px 36px;
+@@ -1140,14 +1134,6 @@
+   .restored-reader .reader-tools-divider {
+     margin: 0 2px;
+   }
+-  .restored-reader .reader-panel {
+-    width: 100%;
+-    padding: 19px 20px 28px;
+-    border-right: 0;
+-  }
+-  .restored-reader .reader-body.has-panel .reader-document {
+-    display: none;
+-  }
+   .restored-reader .reader-panel fieldset {
+     max-width: none;
+   }
+@@ -1201,19 +1187,6 @@
+   .restored-reader .reader-percentage {
+     min-width: 29px;
+   }
+-  .restored-reader.focus-mode .reader-tools {
+-    order: 0;
+-    width: auto;
+-    border: 0;
+-    padding: 0;
+-    margin-left: auto;
+-  }
+-  .restored-reader.focus-mode .reader-book-label {
+-    max-width: calc(100% - 135px);
+-  }
+-  .restored-reader.focus-mode .reader-pages {
+-    padding-top: 30px;
+-  }
+   .restored-reader .local-file-bar {
+     gap: 9px;
+     padding: 12px 20px;
+@@ -1265,6 +1238,24 @@
+   color: #e8e8e8;
+ }
+ @media (max-width: 760px) {
++  .restored-reader .reader-panel-scrim {
++    display: block;
++    position: absolute;
++    z-index: 1;
++    inset: 0;
++    background: #17192326;
++  }
++  .restored-reader .reader-panel {
++    inset-block-start: auto;
++    inset-inline: 0;
++    width: auto;
++    max-height: 86%;
++    padding: 19px 20px 28px;
++    border-right: 0;
++    border-top: 1px solid var(--reader-border);
++    border-radius: 14px 14px 0 0;
++    box-shadow: 0 -4px 24px #17192326;
++  }
+   .restored-reader .reader-panel button {
+     min-height: 44px;
+   }
+diff --git a/apps/web/src/components/local-document.tsx b/apps/web/src/components/local-document.tsx
+index c0e333e..9231e45 100644
+--- a/apps/web/src/components/local-document.tsx
++++ b/apps/web/src/components/local-document.tsx
+@@ -344,6 +344,7 @@ export function LocalDocument({
+             width: layout.width,
+             height: layout.height,
+             spread: layout.columns === 1 ? &#x27;none&#x27; : &#x27;auto&#x27;,
++            minSpreadWidth: 900,
+             allowScriptedContent: false,
+           })
+           rendition.current = view
+@@ -760,7 +761,11 @@ export function LocalDocument({
+               Abrindo arquivo…
+             &lt;/p&gt;
+           )}
+-          &lt;div className={&#x27;local-render-area &#x27; + (doc.kind === &#x27;pdf&#x27; ? &#x27;is-pdf&#x27; : &#x27;&#x27;)} ref={area}&gt;
++          &lt;div
++            className={&#x27;local-render-area&#x27; + (doc.kind === &#x27;pdf&#x27; ? &#x27; is-pdf&#x27; : &#x27;&#x27;)}
++            data-columns={doc.kind === &#x27;epub&#x27; ? preferences.columns : undefined}
++            ref={area}
++          &gt;
+             {doc.kind === &#x27;pdf&#x27; &amp;&amp; (
+               &lt;div className=&quot;pdf-page&quot;&gt;
+                 &lt;canvas ref={canvas} aria-label={&#x27;Página &#x27; + page + &#x27; do PDF&#x27;} /&gt;
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 2452150..95c0181 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -375,16 +375,20 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     document.addEventListener(&#x27;fullscreenchange&#x27;, change)
+     return () =&gt; document.removeEventListener(&#x27;fullscreenchange&#x27;, change)
+   }, [ready, allowed])
++  const close = useCallback(() =&gt; {
++    setPanel(null)
++    requestAnimationFrame(() =&gt; opener.current?.focus({ preventScroll: true }))
++  }, [])
++
+   useEffect(() =&gt; {
+     function keydown(event: KeyboardEvent) {
+       if (event.key === &#x27;Escape&#x27;) {
+-        if (panel) {
+-          setPanel(null)
+-          requestAnimationFrame(() =&gt; opener.current?.focus())
+-        } else setFocus(false)
++        if (panel) close()
++        else setFocus(false)
+         return
+       }
+       if (
++        panelRef.current?.contains(event.target as Node) ||
+         !book ||
+         !allowed ||
+         !position ||
+@@ -405,19 +409,16 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     }
+     document.addEventListener(&#x27;keydown&#x27;, keydown)
+     return () =&gt; document.removeEventListener(&#x27;keydown&#x27;, keydown)
+-  }, [panel, book, allowed, position])
++  }, [panel, book, allowed, position, close])
+   useEffect(() =&gt; {
+-    if (panel) panelRef.current?.querySelector&lt;HTMLElement&gt;(&#x27;input,button,select&#x27;)?.focus()
++    if (panel)
++      panelRef.current?.querySelector&lt;HTMLElement&gt;(&#x27;input,button,select&#x27;)?.focus({ preventScroll: true })
+   }, [panel])
+ 
+   function toggle(next: Panel, button: HTMLElement) {
+     opener.current = button
+     setPanel((current) =&gt; (current === next ? null : next))
+   }
+-  function close() {
+-    setPanel(null)
+-    requestAnimationFrame(() =&gt; opener.current?.focus())
+-  }
+   function settings(patch: Partial&lt;ReaderPreferences&gt;) {
+     setState((s) =&gt; ({ ...s, reader: { ...s.reader, ...patch } }))
+   }
+@@ -690,7 +691,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+           )}
+         &lt;/div&gt;
+       &lt;/header&gt;
+-      &lt;div className={&#x27;reader-body &#x27; + (panel ? &#x27;has-panel&#x27; : &#x27;&#x27;)}&gt;
++      &lt;div className=&quot;reader-body&quot;&gt;
++        {panel &amp;&amp; &lt;div className=&quot;reader-panel-scrim&quot; aria-hidden=&quot;true&quot; onClick={close} /&gt;}
+         {panel &amp;&amp; (
+           &lt;aside
+             id=&quot;reader-side-panel&quot;
+@@ -996,12 +998,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+           {book ? (
+             &lt;&gt;
+               {loading &amp;&amp; (
+-                &lt;p className=&quot;p-6&quot; role=&quot;status&quot;&gt;
++                &lt;p className=&quot;p-6 text-center&quot; role=&quot;status&quot;&gt;
+                   Obtendo o arquivo protegido…
+                 &lt;/p&gt;
+               )}
+               {(loadError || engineError) &amp;&amp; (
+-                &lt;div className=&quot;p-6&quot; role=&quot;alert&quot;&gt;
++                &lt;div className=&quot;p-6 text-center&quot; role=&quot;alert&quot;&gt;
+                   &lt;p className=&quot;error-message&quot;&gt;{loadError || engineError}&lt;/p&gt;
+                   &lt;Button
+                     variant=&quot;outline&quot;
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 8bd551d..18c45df 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -661,6 +661,73 @@ test(&#x27;EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento&#x27;, async (
+   await expect.poll(() =&gt; progressWrites).toBeGreaterThan(writes)
+ })
+ 
++for (const [device, viewport] of [
++  [&#x27;desktop&#x27;, { width: 1440, height: 1000 }],
++  [&#x27;celular&#x27;, { width: 390, height: 844 }],
++] as const) {
++  test(`painéis e modo foco mantêm a diagramação no ${device}`, async ({ page }) =&gt; {
++    await page.setViewportSize(viewport)
++    await openPagedReader(page)
++    const next = page.getByRole(&#x27;button&#x27;, { name: &#x27;Próxima página&#x27;, exact: true })
++    await next.click()
++    await expect.poll(() =&gt; progressWrites).toBeGreaterThan(0)
++    const saved = { position: savedProgress!.position, writes: progressWrites }
++
++    const layout = () =&gt; page.locator(&#x27;.local-render-area&#x27;).evaluate((area) =&gt; {
++      const rect = area.getBoundingClientRect()
++      const stage = area.querySelector(&#x27;.epub-container&#x27;)
++      const frame = stage?.querySelector(&#x27;iframe&#x27;)
++      const body = frame?.contentDocument?.body
++      const style = body &amp;&amp; frame?.contentWindow?.getComputedStyle(body)
++      return {
++        x: rect.x, y: rect.y, width: rect.width, height: rect.height,
++        left: stage?.scrollLeft,
++        column: style?.columnWidth, gap: style?.columnGap,
++      }
++    })
++    const initial = await layout()
++    const label = page.locator(&#x27;.reader-position &gt; span&#x27;)
++    const initialLabel = await label.textContent()
++    expect(initial.width).toBeGreaterThan(0)
++    expect(initial.height).toBeGreaterThan(0)
++
++    for (const name of [&#x27;Alterar aparência&#x27;, &#x27;Abrir notas e marcadores&#x27;, &#x27;Abrir sumário&#x27;, &#x27;Buscar no livro&#x27;]) {
++      const opener = page.getByRole(&#x27;button&#x27;, { name, exact: true })
++      await opener.click()
++      const close = page.getByRole(&#x27;button&#x27;, { name: &#x27;Fechar painel&#x27;, exact: true })
++      await expect(close).toBeFocused()
++      await expect.poll(layout, { timeout: 3000 }).toEqual(initial)
++      await expect(label).toHaveText(initialLabel!)
++      await close.press(&#x27;Escape&#x27;)
++      await expect(opener).toBeFocused()
++      await expect.poll(layout).toEqual(initial)
++    }
++    const focus = page.getByRole(&#x27;button&#x27;, { name: &#x27;Entrar no modo foco&#x27; })
++    await focus.click()
++    await expect(page.getByRole(&#x27;button&#x27;, { name: &#x27;Alterar aparência&#x27; })).toBeHidden()
++    await expect.poll(layout, { timeout: 3000 }).toEqual(initial)
++    await expect(label).toHaveText(initialLabel!)
++    await page.getByRole(&#x27;button&#x27;, { name: &#x27;Sair do modo foco&#x27; }).click()
++    await expect.poll(layout).toEqual(initial)
++    expect(savedProgress!.position).toBe(saved.position)
++    expect(progressWrites).toBe(saved.writes)
++
++    // A janela realmente redimensionada recompõe a leitura e mantém a âncora.
++    await page.setViewportSize(device === &#x27;desktop&#x27;
++      ? { width: 768, height: 950 }
++      : { width: 844, height: 390 })
++    await expect.poll(async () =&gt; (await layout()).width).not.toBe(initial.width)
++    await expect.poll(async () =&gt; {
++      const { width, column } = await layout()
++      return Math.abs(width - parseFloat(column ?? &#x27;&#x27;))
++    }).toBeLessThan(2)
++    expect(savedProgress!.position).toBe(saved.position)
++    expect(progressWrites).toBe(saved.writes)
++    await next.click()
++    await expect.poll(() =&gt; progressWrites).toBeGreaterThan(saved.writes)
++  })
++}
++
+ test(&#x27;tela cheia mantém a paginação e o trecho atual ao entrar e sair&#x27;, async ({ page }) =&gt; {
+   await page.setViewportSize({ width: 1080, height: 780 })
+   await openPagedReader(page)
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

@@ -1,0 +1,25 @@
+{
+  "new_nodes": [],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_reader_reader_close",
+      "label": "close()"
+    }
+  ],
+  "new_edges": [],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_reader_reader_goto",
+      "target": "apps_web_src_components_reader_reader_close",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_close",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "1 node removed, 2 edges removed"
+}

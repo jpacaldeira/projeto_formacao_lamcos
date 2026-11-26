@@ -6,8 +6,15 @@ export type ReaderPreferences = {
   size: number
   font: 'serif' | 'sans'
   spacing: number
-  columns: 1 | 2
 }
+export const readerTextSize = { min: 12, max: 26, default: 18 }
+
+export function restoreReaderTextSize(value: unknown) {
+  return typeof value === 'number' && Number.isFinite(value)
+    ? Math.max(readerTextSize.min, Math.min(readerTextSize.max, Math.round(value)))
+    : readerTextSize.default
+}
+
 export type Profile = {
   name: string
   email: string
@@ -71,7 +78,7 @@ export function initialState(): DemoState {
     reviews: {},
     notes: [],
     bookmarks: {},
-    reader: { theme: 'paper', size: 18, font: 'serif', spacing: 1.75, columns: 2 },
+    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75 },
   }
 }
 const isRecord = (x: unknown): x is Record<string, unknown> =>
@@ -112,10 +119,9 @@ export function restoreState(raw: string | null): DemoState {
       theme: ['paper', 'blue', 'white', 'black'].includes(String(reader.theme))
         ? (reader.theme as ReaderTheme)
         : 'paper',
-      size: typeof reader.size === 'number' ? Math.max(16, Math.min(26, reader.size)) : 18,
+      size: restoreReaderTextSize(reader.size),
       font: reader.font === 'sans' ? 'sans' : 'serif',
       spacing: [1.5, 1.75, 2].includes(Number(reader.spacing)) ? Number(reader.spacing) : 1.75,
-      columns: reader.columns === 1 ? 1 : 2,
     }
     fresh.progress = {}
     if (isRecord(data.progress))

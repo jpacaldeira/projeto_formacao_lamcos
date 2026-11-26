@@ -573,7 +573,10 @@ test('leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar',
   )
 })
 
-async function openPagedReader(page: Page, publisherSpacing = false) {
+async function openPagedReader(
+  page: Page,
+  { publisherSpacing = false, publisherLayout = false } = {},
+) {
   const archive = await JSZip.loadAsync(
     await readFile(filePath.join(__dirname, 'fixtures/amostra.epub')),
   )
@@ -584,6 +587,13 @@ async function openPagedReader(page: Page, publisherSpacing = false) {
   ).join('')
   const styled = publisherSpacing ? chapter.replace('</head>', '<style>p{line-height:1.1}</style></head>') : chapter
   archive.file('OEBPS/chapter.xhtml', styled.replace('</body>', paragraphs + '</body>'))
+  if (publisherLayout) {
+    const metadata = await archive.file('OEBPS/content.opf')!.async('string')
+    archive.file('OEBPS/content.opf', metadata.replace(
+      '</metadata>',
+      '<meta property="rendition:flow">scrolled-doc</meta><meta property="rendition:spread">none</meta></metadata>',
+    ))
+  }
   readerEpub = await archive.generateAsync({ type: 'nodebuffer' })
   owned = true
   await signIn(page)
@@ -613,7 +623,7 @@ test('setas do teclado voltam a virar páginas depois de usar o controle com o m
 })
 
 test('EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento', async ({ page }) => {
-  await openPagedReader(page, true)
+  await openPagedReader(page, { publisherSpacing: true })
   const next = page.getByRole('button', { name: 'Próxima página', exact: true })
   await next.click()
   await expect.poll(() => progressWrites).toBeGreaterThan(0)
@@ -651,7 +661,7 @@ test('EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento', async (
   await expect.poll(async () => (await layout()).spacing).toBe(2)
   await spacing.selectOption('1.5')
   await fontSize.press('Home')
-  await expect.poll(layout).toMatchObject({ font: '16px', spacing: 1.5 })
+  await expect.poll(layout).toMatchObject({ font: '12px', spacing: 1.5 })
   await page.keyboard.press('Escape')
   await expect.poll(async () => (await layout()).columnMismatch).toBeLessThan(2)
   await expect.poll(async () => (await layout()).offset).toBeLessThan(2)
@@ -659,7 +669,101 @@ test('EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento', async (
   expect(progressWrites).toBe(writes)
   await next.click()
   await expect.poll(() => progressWrites).toBeGreaterThan(writes)
+  await page.getByRole('button', { name: 'Alterar aparência' }).click()
+  await fontSize.press('ArrowRight')
+  await expect.poll(layout).toMatchObject({ font: '13px', spacing: 1.5 })
+  await page.reload()
+  await expect.poll(layout).toMatchObject({ font: '13px', spacing: 1.5 })
 })
+
+for (const [device, viewport] of [
+  ['desktop', { width: 1440, height: 1000 }],
+  ['celular', { width: 390, height: 844 }],
+] as const) {
+  test(`painéis e modo foco mantêm a diagramação no ${device}`, async ({ page }) => {
+    await page.setViewportSize(viewport)
+    await openPagedReader(page, { publisherLayout: device === 'celular' })
+    const next = page.getByRole('button', { name: 'Próxima página', exact: true })
+    await next.click()
+    await expect.poll(() => progressWrites).toBeGreaterThan(0)
+    const saved = { position: savedProgress!.position, writes: progressWrites }
+
+    const layout = () => page.locator('.local-render-area').evaluate((area) => {
+      const rect = area.getBoundingClientRect()
+      const stage = area.querySelector('.epub-container')
+      const frame = stage?.querySelector('iframe')
+      const body = frame?.contentDocument?.body
+      const style = body && frame?.contentWindow?.getComputedStyle(body)
+      return {
+        x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+        left: stage?.scrollLeft,
+        column: style?.columnWidth, gap: style?.columnGap,
+      }
+    })
+    const initial = await layout()
+    const label = page.locator('.reader-position > span')
+    const initialLabel = await label.textContent()
+    expect(initial.width).toBeGreaterThan(0)
+    expect(initial.height).toBeGreaterThan(0)
+    const more = page.getByRole('button', { name: 'Mais ferramentas', exact: true })
+    const mobile = device === 'celular'
+    if (mobile) {
+      expect(Math.abs(initial.width - parseFloat(initial.column ?? ''))).toBeLessThan(2)
+      expect((await page.locator('.reader-toolbar').boundingBox())!.height).toBeLessThan(50)
+      expect((await page.locator('.reader-footer').boundingBox())!.height).toBeLessThan(50)
+      expect((await more.boundingBox())!.width).toBeGreaterThanOrEqual(44)
+    }
+
+    for (const name of ['Alterar aparência', 'Abrir notas e marcadores', 'Abrir sumário', 'Buscar no livro']) {
+      const action = page.getByRole('button', { name, exact: true })
+      const inMore = mobile && name !== 'Alterar aparência'
+      if (inMore) {
+        await more.click()
+        await expect.poll(layout).toEqual(initial)
+      }
+      await action.click()
+      if (name === 'Alterar aparência') await expect(page.getByText('Páginas na tela')).toHaveCount(0)
+      const close = page.getByRole('button', { name: 'Fechar painel', exact: true })
+      await expect(close).toBeFocused()
+      await expect.poll(layout, { timeout: 3000 }).toEqual(initial)
+      await expect(label).toHaveText(initialLabel!)
+      await close.press('Escape')
+      await expect(inMore ? more : action).toBeFocused()
+      await expect.poll(layout).toEqual(initial)
+    }
+    const focus = page.getByRole('button', { name: 'Entrar no modo foco' })
+    await focus.click()
+    await expect(page.getByRole('button', { name: 'Alterar aparência' })).toBeHidden()
+    await expect.poll(layout, { timeout: 3000 }).toEqual(initial)
+    await expect(label).toHaveText(initialLabel!)
+    await page.getByRole('button', { name: 'Sair do modo foco' }).click()
+    await expect.poll(layout).toEqual(initial)
+    expect(savedProgress!.position).toBe(saved.position)
+    expect(progressWrites).toBe(saved.writes)
+
+    // A janela realmente redimensionada recompõe a leitura e mantém a âncora.
+    await page.setViewportSize(device === 'desktop'
+      ? { width: 768, height: 950 }
+      : { width: 844, height: 390 })
+    if (mobile) await page.evaluate(() => window.dispatchEvent(new Event('orientationchange')))
+    await expect.poll(async () => (await layout()).width).not.toBe(initial.width)
+    const spreadDifference = async () => {
+      const { width, column, gap } = await layout()
+      const columnWidth = parseFloat(column ?? '')
+      const spread = mobile ? 2 * (columnWidth + parseFloat(gap ?? '')) : columnWidth
+      return Math.abs(width - spread)
+    }
+    await expect.poll(spreadDifference).toBeLessThan(2)
+    expect(savedProgress!.position).toBe(saved.position)
+    expect(progressWrites).toBe(saved.writes)
+    if (mobile) {
+      await page.reload()
+      await expect.poll(spreadDifference).toBeLessThan(2)
+    }
+    await next.click()
+    await expect.poll(() => progressWrites).toBeGreaterThan(saved.writes)
+  })
+}
 
 test('tela cheia mantém a paginação e o trecho atual ao entrar e sair', async ({ page }) => {
   await page.setViewportSize({ width: 1080, height: 780 })

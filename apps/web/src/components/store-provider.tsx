@@ -11,7 +11,7 @@ import {
   type SetStateAction,
   type ReactNode,
 } from 'react'
-import type { DemoState } from '@/lib/demo-state'
+import { readerTextSize, restoreReaderTextSize, type DemoState } from '@/lib/demo-state'
 import type { Book, BookCategory } from '@/lib/books'
 import { api, ApiError, listAll, payload, beginSession } from '@/lib/api-client'
 import {
@@ -48,7 +48,7 @@ function initial(): State {
     reviews: {},
     notes: [],
     bookmarks: {},
-    reader: { theme: 'paper', size: 18, font: 'serif', spacing: 1.75, columns: 2 },
+    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75 },
   }
 }
 type Store = {
@@ -245,9 +245,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             ...(['paper', 'blue', 'white', 'black'].includes(local.reader?.theme)
               ? { theme: local.reader.theme }
               : {}),
-            size: [16, 18, 20, 22, 24, 26].includes(local.reader?.size) ? local.reader.size : 18,
+            size: restoreReaderTextSize(local.reader?.size),
             font: local.reader?.font === 'sans' ? 'sans' : 'serif',
-            columns: local.reader?.columns === 1 ? 1 : 2,
             spacing: [1.5, 1.75, 2].includes(local.reader?.spacing) ? local.reader.spacing : 1.75,
           },
         }))

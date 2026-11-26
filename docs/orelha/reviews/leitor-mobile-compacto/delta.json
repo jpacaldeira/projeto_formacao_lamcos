@@ -1,0 +1,119 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_local_document_measurereadingviewport",
+      "label": "measureReadingViewport()"
+    },
+    {
+      "id": "apps_web_src_components_local_document_readingviewport",
+      "label": "ReadingViewport"
+    },
+    {
+      "id": "apps_web_src_components_reader_paneltitles",
+      "label": "panelTitles"
+    },
+    {
+      "id": "apps_web_src_lib_demo_state_readertextsize",
+      "label": "readerTextSize"
+    },
+    {
+      "id": "apps_web_src_lib_demo_state_restorereadertextsize",
+      "label": "restoreReaderTextSize()"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_reader_reader_close",
+      "label": "close()"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_components_local_document_measurereadingviewport",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document_localdocument_open",
+      "target": "apps_web_src_components_local_document_measurereadingviewport",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_store_provider_storeprovider",
+      "target": "apps_web_src_lib_demo_state_restorereadertextsize",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_demo_state_restorestate",
+      "target": "apps_web_src_lib_demo_state_restorereadertextsize",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_local_document_measurereadingviewport",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_local_document_readingviewport",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader",
+      "target": "apps_web_src_components_reader_paneltitles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_demo_state",
+      "target": "apps_web_src_lib_demo_state_readertextsize",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_demo_state",
+      "target": "apps_web_src_lib_demo_state_restorereadertextsize",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader",
+      "target": "apps_web_src_lib_demo_state_readertextsize",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_store_provider",
+      "target": "apps_web_src_lib_demo_state_readertextsize",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_store_provider",
+      "target": "apps_web_src_lib_demo_state_restorereadertextsize",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_reader_reader_goto",
+      "target": "apps_web_src_components_reader_reader_close",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_close",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "5 new nodes, 12 new edges, 1 node removed, 2 edges removed"
+}

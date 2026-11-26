@@ -1588,6 +1588,7 @@ img {
     serif;
 }
 .reader-body {
+  position: relative;
   display: flex;
   min-height: 0;
   flex: 1;
@@ -1834,16 +1835,6 @@ img {
   font-size: 14px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.focus-mode .reader-tools > button:not(:last-child) {
-  display: none;
-}
-.focus-mode .reader-book-label span {
-  display: none;
-}
-.focus-mode .reader-toolbar {
-  padding-top: 5px;
-  padding-bottom: 5px;
 }
 .focus-mode .demo-reader-label {
   visibility: hidden;
@@ -2259,9 +2250,6 @@ img {
     width: 100%;
     padding: 20px 24px;
   }
-  .reader-body.has-panel .reader-document {
-    display: none;
-  }
   .reader-pages {
     padding: 30px 28px 32px;
     gap: 0;
@@ -2294,15 +2282,6 @@ img {
   }
   .reader-panel fieldset {
     max-width: 440px;
-  }
-  .focus-mode .reader-tools {
-    width: auto;
-    order: 0;
-    border: 0;
-    padding: 0;
-  }
-  .focus-mode .reader-book-label {
-    max-width: calc(100% - 110px);
   }
   .local-file-bar {
     padding: 12px 20px;

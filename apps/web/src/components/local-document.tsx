@@ -46,9 +46,20 @@ type EpubLocation = import('epubjs/types/rendition').Location
 type PdfMark = { key: string; left: number; top: number; width: number; height: number; color: string }
 const noHighlights: readonly DocumentHighlight[] = []
 
-type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing' | 'columns'> & {
-  width: number
-  height: number
+type ReadingViewport = { width: number; height: number; columns: 1 | 2 }
+type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing'> & ReadingViewport
+const minSpreadWidth = 480
+
+function measureReadingViewport(surface: HTMLElement, previous?: EpubLayout | null): ReadingViewport {
+  const reader = surface.closest('.reader-shell')
+  const width = surface.clientWidth
+  const height = surface.clientHeight
+  // Fullscreen keeps the spread while it can hold the original page dimensions.
+  if (reader && document.fullscreenElement === reader && previous?.width === width && previous.height === height)
+    return { width, height, columns: previous.columns }
+
+  const horizontal = (reader?.clientWidth ?? window.innerWidth) > (reader?.clientHeight ?? window.innerHeight)
+  return { width, height, columns: horizontal && width >= minSpreadWidth ? 2 : 1 }
 }
 
 function epubColors(view: import('epubjs').Rendition, theme: ReaderPreferences['theme']) {
@@ -94,7 +105,7 @@ export function LocalDocument({
   const [total, setTotal] = useState(1)
   const [label, setLabel] = useState('')
   const [epubReady, setEpubReady] = useState(false)
-  const [{ width, height }, setViewport] = useState({ width: 0, height: 0 })
+  const [{ width, height, columns }, setViewport] = useState<ReadingViewport>({ width: 0, height: 0, columns: 1 })
   const epubQueue = useRef(Promise.resolve())
   const appliedLayout = useRef<EpubLayout | null>(null)
   const pendingLayout = useRef<{ displayed: boolean } | null>(null)
@@ -261,15 +272,19 @@ export function LocalDocument({
   )
 
   useEffect(() => {
-    if (!area.current) return
-    const observer = new ResizeObserver(([entry]) => {
-      const width = Math.round(entry.contentRect.width)
-      const height = Math.round(entry.contentRect.height)
+    const surface = area.current
+    if (!surface) return
+    const observer = new ResizeObserver(() => {
+      const next = measureReadingViewport(surface, appliedLayout.current)
       setViewport((previous) =>
-        previous.width === width && previous.height === height ? previous : { width, height },
+        previous.width === next.width && previous.height === next.height && previous.columns === next.columns
+          ? previous
+          : next,
       )
     })
-    observer.observe(area.current)
+    observer.observe(surface)
+    const reader = surface.closest('.reader-shell')
+    if (reader) observer.observe(reader)
     return () => observer.disconnect()
   }, [doc])
   useEffect(() => {
@@ -332,18 +347,15 @@ export function LocalDocument({
           collect(navigation.toc)
           callbacks.current.onContents?.(contents)
           const surface = area.current!
-          const body = surface.closest('.reader-body')
           const initial = latestPreferences.current
-          const layout = {
-            ...initial,
-            width: surface.clientWidth || body?.clientWidth || window.innerWidth,
-            height: surface.clientHeight || body?.clientHeight || window.innerHeight,
-          }
+          const layout = { ...initial, ...measureReadingViewport(surface) }
           // Numeric dimensions give the observed reading area control over pagination.
           const view = localBook.renderTo(surface, {
             width: layout.width,
             height: layout.height,
-            spread: layout.columns === 1 ? 'none' : 'auto',
+            flow: 'paginated',
+            minSpreadWidth,
+            resizeOnOrientationChange: false,
             allowScriptedContent: false,
           })
           rendition.current = view
@@ -446,6 +458,10 @@ export function LocalDocument({
               void queueEpub((view) => view.prev()).catch(() => failed('Não foi possível voltar a leitura.'))
             }
           })
+          await view.started
+          if (!active) return
+          // The EPUB may set its own spread during startup. Apply the reader layout before displaying.
+          view.spread(layout.columns === 1 ? 'none' : 'auto')
           await view.display(remote?.initialPosition)
           if (!active) return
           displayComplete = true
@@ -502,7 +518,7 @@ export function LocalDocument({
     if (epubReady && rendition.current) epubColors(rendition.current, preferences.theme)
   }, [epubReady, preferences.theme])
 
-  const { size, font, spacing, columns } = preferences
+  const { size, font, spacing } = preferences
   useEffect(() => {
     if (!epubReady || !width || !height) return
     let obsolete = false
@@ -548,7 +564,7 @@ export function LocalDocument({
         } finally {
           if (pendingLayout.current === phase) {
             pendingLayout.current = null
-            // A panel can hide the reading area before epub.js reports a visible page.
+            // The reading area may disappear before epub.js reports a visible page.
             epubNeedsDisplay.current = !area.current?.clientWidth
           }
         }
@@ -760,7 +776,10 @@ export function LocalDocument({
               Abrindo arquivo…
             </p>
           )}
-          <div className={'local-render-area ' + (doc.kind === 'pdf' ? 'is-pdf' : '')} ref={area}>
+          <div
+            className={'local-render-area' + (doc.kind === 'pdf' ? ' is-pdf' : '')}
+            ref={area}
+          >
             {doc.kind === 'pdf' && (
               <div className="pdf-page">
                 <canvas ref={canvas} aria-label={'Página ' + page + ' do PDF'} />

@@ -1,0 +1,1023 @@
+diff --git a/apps/web/src/app/globals.css b/apps/web/src/app/globals.css
+index d90a92f..4a000e5 100644
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -1588,6 +1588,7 @@ img {
+     serif;
+ }
+ .reader-body {
++  position: relative;
+   display: flex;
+   min-height: 0;
+   flex: 1;
+@@ -1835,16 +1836,6 @@ img {
+   white-space: pre-wrap;
+   overflow-wrap: anywhere;
+ }
+-.focus-mode .reader-tools > button:not(:last-child) {
+-  display: none;
+-}
+-.focus-mode .reader-book-label span {
+-  display: none;
+-}
+-.focus-mode .reader-toolbar {
+-  padding-top: 5px;
+-  padding-bottom: 5px;
+-}
+ .focus-mode .demo-reader-label {
+   visibility: hidden;
+ }
+@@ -2259,9 +2250,6 @@ img {
+     width: 100%;
+     padding: 20px 24px;
+   }
+-  .reader-body.has-panel .reader-document {
+-    display: none;
+-  }
+   .reader-pages {
+     padding: 30px 28px 32px;
+     gap: 0;
+@@ -2295,15 +2283,6 @@ img {
+   .reader-panel fieldset {
+     max-width: 440px;
+   }
+-  .focus-mode .reader-tools {
+-    width: auto;
+-    order: 0;
+-    border: 0;
+-    padding: 0;
+-  }
+-  .focus-mode .reader-book-label {
+-    max-width: calc(100% - 110px);
+-  }
+   .local-file-bar {
+     padding: 12px 20px;
+     gap: 10px;
+diff --git a/apps/web/src/app/restored-reading.css b/apps/web/src/app/restored-reading.css
+index 86e429e..6fee415 100644
+--- a/apps/web/src/app/restored-reading.css
++++ b/apps/web/src/app/restored-reading.css
+@@ -488,6 +488,7 @@
+   font-size: 12px;
+ }
+ .restored-reader {
++  position: relative;
+   --reader-bg: #f2e8d1;
+   --reader-ink: #24334b;
+   --reader-muted: #596273;
+@@ -497,9 +498,9 @@
+   --reader-border: #24334b25;
+   --reader-highlight: #d7c28c;
+   --reader-highlight-ink: #202938;
++  --reader-page-max: 1160px;
+   color-scheme: light;
+   height: 100dvh;
+-  min-height: 360px;
+   font-size: 13px;
+ }
+ .restored-reader[data-theme='blue'] {
+@@ -549,7 +550,7 @@
+   color-scheme: dark;
+ }
+ .restored-reader .reader-toolbar > a,
+-.restored-reader .reader-tools > button,
++.restored-reader :is(.reader-tools, .reader-library-tools) > button,
+ .restored-reader .reader-footer > button {
+   min-width: 37px;
+   width: 37px;
+@@ -577,8 +578,13 @@
+   align-items: center;
+   gap: 3px;
+ }
+-.restored-reader .reader-tools > button[aria-expanded='true'],
+-.restored-reader .reader-tools > button[aria-pressed='true'] {
++.restored-reader .reader-library-tools {
++  display: contents;
++}
++.restored-reader .reader-tools > .reader-more-control {
++  display: none;
++}
++.restored-reader :is(.reader-tools, .reader-library-tools) > button:is([aria-expanded='true'], [aria-pressed='true']) {
+   background: #ffffff15;
+   color: var(--reader-chrome-ink);
+ }
+@@ -593,9 +599,18 @@
+   margin: 0 5px;
+   background: #ffffff25;
+ }
++.restored-reader .reader-panel-scrim {
++  display: none;
++}
+ .restored-reader .reader-panel {
+-  width: 245px;
++  position: absolute;
++  z-index: 2;
++  inset-block: 0;
++  inset-inline-start: 0;
++  width: clamp(245px, 20vw, 300px);
+   padding: 20px 18px 28px;
++  overscroll-behavior: contain;
++  box-shadow: 4px 0 24px #17192326;
+   border-top: 0;
+   border-right: 1px solid var(--reader-border);
+   background: var(--reader-panel-bg);
+@@ -781,6 +796,8 @@
+   font-size: 12px;
+ }
+ .restored-reader .reader-document {
++  max-width: var(--reader-page-max);
++  margin-inline: auto;
+   background: var(--reader-bg);
+   color: var(--reader-ink);
+   scrollbar-color: var(--reader-muted) var(--reader-bg);
+@@ -870,21 +887,8 @@
+   font-size: 10px;
+   font-variant-numeric: tabular-nums;
+ }
+-.restored-reader.focus-mode .reader-tools > button {
+-  display: inline-flex;
+-}
+-.restored-reader.focus-mode .reader-tools > .reader-secondary {
+-  display: none;
+-}
+-.restored-reader.focus-mode .reader-toolbar {
+-  padding-top: 6px;
+-  padding-bottom: 6px;
+-}
+-.restored-reader.focus-mode .reader-book-label span {
+-  display: none;
+-}
+-.restored-reader.focus-mode .reader-pages {
+-  padding-top: 42px;
++.restored-reader.focus-mode :is(.reader-secondary, .reader-book-label span) {
++  visibility: hidden;
+ }
+ .restored-reader .local-file-bar {
+   gap: 16px;
+@@ -945,11 +949,6 @@
+   margin: 12px 20px;
+ }
+ 
+-@media (min-width: 641px) {
+-  .restored-reader .reader-body.has-panel .reader-document {
+-    display: block;
+-  }
+-}
+ @media (max-width: 820px) {
+   .restored-library {
+     padding: 29px 26px 48px;
+@@ -982,9 +981,6 @@
+   .restored-reader .reader-book-label strong {
+     max-width: 220px;
+   }
+-  .restored-reader .reader-panel {
+-    width: 230px;
+-  }
+   .restored-reader .reader-pages {
+     gap: 30px;
+     padding: 32px 36px;
+@@ -1104,50 +1100,6 @@
+   .restored-owned .owned-review-actions > button {
+     min-height: 44px;
+   }
+-  .restored-reader .reader-toolbar {
+-    flex-wrap: wrap;
+-    gap: 7px;
+-    padding: 10px 12px 8px;
+-  }
+-  .restored-reader .reader-toolbar > a {
+-    width: 36px;
+-    min-width: 36px;
+-    min-height: 38px;
+-    height: 38px;
+-  }
+-  .restored-reader .reader-book-label {
+-    flex: 1;
+-    max-width: calc(100% - 47px);
+-  }
+-  .restored-reader .reader-book-label strong {
+-    max-width: none;
+-    font-size: 12px;
+-  }
+-  .restored-reader .reader-tools {
+-    order: 3;
+-    width: 100%;
+-    justify-content: space-between;
+-    gap: 0;
+-    padding-top: 5px;
+-    border-top: 1px solid #ffffff18;
+-  }
+-  .restored-reader .reader-tools > button {
+-    width: 37px;
+-    min-width: 37px;
+-    min-height: 40px;
+-    height: 40px;
+-  }
+-  .restored-reader .reader-tools-divider {
+-    margin: 0 2px;
+-  }
+-  .restored-reader .reader-panel {
+-    width: 100%;
+-    padding: 19px 20px 28px;
+-    border-right: 0;
+-  }
+-  .restored-reader .reader-body.has-panel .reader-document {
+-    display: none;
+-  }
+   .restored-reader .reader-panel fieldset {
+     max-width: none;
+   }
+@@ -1179,49 +1131,6 @@
+   .restored-reader .chapter-title h2 {
+     font-size: 26px;
+   }
+-  .restored-reader .reader-footer {
+-    gap: 9px;
+-    padding: 9px 10px;
+-  }
+-  .restored-reader .reader-footer > button {
+-    width: 33px;
+-    min-width: 33px;
+-  }
+-  .restored-reader .reader-position {
+-    flex-direction: column;
+-    align-items: stretch;
+-    gap: 1px;
+-  }
+-  .restored-reader .reader-position span {
+-    text-align: center;
+-  }
+-  .restored-reader .reader-position input {
+-    height: 23px;
+-  }
+-  .restored-reader .reader-percentage {
+-    min-width: 29px;
+-  }
+-  .restored-reader.focus-mode .reader-tools {
+-    order: 0;
+-    width: auto;
+-    border: 0;
+-    padding: 0;
+-    margin-left: auto;
+-  }
+-  .restored-reader.focus-mode .reader-book-label {
+-    max-width: calc(100% - 135px);
+-  }
+-  .restored-reader.focus-mode .reader-pages {
+-    padding-top: 30px;
+-  }
+-  .restored-reader .local-file-bar {
+-    gap: 9px;
+-    padding: 12px 20px;
+-  }
+-  .restored-reader .local-file-bar > span {
+-    width: 100%;
+-    max-width: 100%;
+-  }
+   .restored-reader .local-empty h1 {
+     font-size: 27px;
+   }
+@@ -1264,7 +1173,128 @@
+   background: #111;
+   color: #e8e8e8;
+ }
++@media (orientation: portrait) {
++  .restored-reader {
++    --reader-page-max: 800px;
++  }
++}
++
++@media (max-width: 760px), (orientation: landscape) and (max-height: 560px) {
++  .restored-reader .reader-toolbar,
++  .restored-reader .reader-footer {
++    flex-wrap: nowrap;
++    gap: 4px;
++    padding-inline: max(8px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-right));
++  }
++  .restored-reader .reader-toolbar {
++    padding-block: env(safe-area-inset-top) 0;
++  }
++  .restored-reader .reader-footer {
++    padding-block: 0 env(safe-area-inset-bottom);
++    border-top: 1px solid var(--reader-border);
++  }
++  .restored-reader .reader-toolbar > a,
++  .restored-reader .reader-tools > button,
++  .restored-reader .reader-footer > button {
++    width: 44px;
++    min-width: 44px;
++    height: 44px;
++    min-height: 44px;
++  }
++  .restored-reader .reader-book-label {
++    flex: 1;
++    max-width: none;
++  }
++  .restored-reader .reader-book-label span,
++  .restored-reader .reader-tools > :is(.reader-library-tools, .reader-tools-divider, .reader-fullscreen-control) {
++    display: none;
++  }
++  .restored-reader .reader-tools {
++    order: 0;
++    width: auto;
++    gap: 0;
++    padding: 0;
++    border: 0;
++  }
++  .restored-reader .reader-tools > .reader-more-control {
++    display: inline-flex;
++  }
++  .restored-reader .reader-position {
++    flex-direction: row;
++    min-width: 0;
++  }
++  .restored-reader .reader-position input {
++    width: 100%;
++    height: 44px;
++  }
++  .restored-reader .reader-position > span,
++  .restored-reader .reader-sync-status:not([data-state='error'], [data-state='conflict']) {
++    position: absolute;
++    width: 1px;
++    height: 1px;
++    overflow: hidden;
++    padding: 0;
++    border: 0;
++    clip-path: inset(50%);
++    white-space: nowrap;
++  }
++  .restored-reader .reader-sync-status:is([data-state='error'], [data-state='conflict']) {
++    position: absolute;
++    z-index: 3;
++    inset-inline: 8px;
++    bottom: calc(45px + env(safe-area-inset-bottom));
++    flex-wrap: wrap;
++    gap: 4px 12px;
++    padding: 8px;
++    border-radius: 6px;
++  }
++  .restored-reader .reader-tool-list {
++    display: grid;
++    gap: 4px;
++  }
++  .restored-reader .reader-tool-list > button {
++    justify-content: flex-start;
++    min-height: 44px;
++  }
++  .restored-reader .local-file-bar {
++    gap: 8px;
++    padding: 0 8px;
++  }
++  .restored-reader .local-file-bar .upload-label {
++    min-height: 44px;
++    flex-shrink: 0;
++  }
++  .restored-reader .local-file-bar > span {
++    flex: 1;
++    min-width: 0;
++    width: auto;
++    max-width: none;
++  }
++  .restored-reader .local-document > .local-file-controls {
++    gap: 10px;
++    padding: 0 8px;
++  }
++}
++
+ @media (max-width: 760px) {
++  .restored-reader .reader-panel-scrim {
++    display: block;
++    position: absolute;
++    z-index: 1;
++    inset: 0;
++    background: #17192326;
++  }
++  .restored-reader .reader-panel {
++    inset-block-start: auto;
++    inset-inline: 0;
++    width: auto;
++    max-height: 86%;
++    padding: 19px 20px 28px;
++    border-right: 0;
++    border-top: 1px solid var(--reader-border);
++    border-radius: 14px 14px 0 0;
++    box-shadow: 0 -4px 24px #17192326;
++  }
+   .restored-reader .reader-panel button {
+     min-height: 44px;
+   }
+diff --git a/apps/web/src/components/local-document.tsx b/apps/web/src/components/local-document.tsx
+index c0e333e..d4c0cd9 100644
+--- a/apps/web/src/components/local-document.tsx
++++ b/apps/web/src/components/local-document.tsx
+@@ -46,9 +46,20 @@ type EpubLocation = import('epubjs/types/rendition').Location
+ type PdfMark = { key: string; left: number; top: number; width: number; height: number; color: string }
+ const noHighlights: readonly DocumentHighlight[] = []
+ 
+-type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing' | 'columns'> & {
+-  width: number
+-  height: number
++type ReadingViewport = { width: number; height: number; columns: 1 | 2 }
++type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing'> & ReadingViewport
++const minSpreadWidth = 480
++
++function measureReadingViewport(surface: HTMLElement, previous?: EpubLayout | null): ReadingViewport {
++  const reader = surface.closest('.reader-shell')
++  const width = surface.clientWidth
++  const height = surface.clientHeight
++  // Fullscreen keeps the spread while it can hold the original page dimensions.
++  if (reader && document.fullscreenElement === reader && previous?.width === width && previous.height === height)
++    return { width, height, columns: previous.columns }
++
++  const horizontal = (reader?.clientWidth ?? window.innerWidth) > (reader?.clientHeight ?? window.innerHeight)
++  return { width, height, columns: horizontal && width >= minSpreadWidth ? 2 : 1 }
+ }
+ 
+ function epubColors(view: import('epubjs').Rendition, theme: ReaderPreferences['theme']) {
+@@ -94,7 +105,7 @@ export function LocalDocument({
+   const [total, setTotal] = useState(1)
+   const [label, setLabel] = useState('')
+   const [epubReady, setEpubReady] = useState(false)
+-  const [{ width, height }, setViewport] = useState({ width: 0, height: 0 })
++  const [{ width, height, columns }, setViewport] = useState<ReadingViewport>({ width: 0, height: 0, columns: 1 })
+   const epubQueue = useRef(Promise.resolve())
+   const appliedLayout = useRef<EpubLayout | null>(null)
+   const pendingLayout = useRef<{ displayed: boolean } | null>(null)
+@@ -261,15 +272,19 @@ export function LocalDocument({
+   )
+ 
+   useEffect(() => {
+-    if (!area.current) return
+-    const observer = new ResizeObserver(([entry]) => {
+-      const width = Math.round(entry.contentRect.width)
+-      const height = Math.round(entry.contentRect.height)
++    const surface = area.current
++    if (!surface) return
++    const observer = new ResizeObserver(() => {
++      const next = measureReadingViewport(surface, appliedLayout.current)
+       setViewport((previous) =>
+-        previous.width === width && previous.height === height ? previous : { width, height },
++        previous.width === next.width && previous.height === next.height && previous.columns === next.columns
++          ? previous
++          : next,
+       )
+     })
+-    observer.observe(area.current)
++    observer.observe(surface)
++    const reader = surface.closest('.reader-shell')
++    if (reader) observer.observe(reader)
+     return () => observer.disconnect()
+   }, [doc])
+   useEffect(() => {
+@@ -332,18 +347,15 @@ export function LocalDocument({
+           collect(navigation.toc)
+           callbacks.current.onContents?.(contents)
+           const surface = area.current!
+-          const body = surface.closest('.reader-body')
+           const initial = latestPreferences.current
+-          const layout = {
+-            ...initial,
+-            width: surface.clientWidth || body?.clientWidth || window.innerWidth,
+-            height: surface.clientHeight || body?.clientHeight || window.innerHeight,
+-          }
++          const layout = { ...initial, ...measureReadingViewport(surface) }
+           // Numeric dimensions give the observed reading area control over pagination.
+           const view = localBook.renderTo(surface, {
+             width: layout.width,
+             height: layout.height,
+-            spread: layout.columns === 1 ? 'none' : 'auto',
++            flow: 'paginated',
++            minSpreadWidth,
++            resizeOnOrientationChange: false,
+             allowScriptedContent: false,
+           })
+           rendition.current = view
+@@ -446,6 +458,10 @@ export function LocalDocument({
+               void queueEpub((view) => view.prev()).catch(() => failed('Não foi possível voltar a leitura.'))
+             }
+           })
++          await view.started
++          if (!active) return
++          // The EPUB may set its own spread during startup. Apply the reader layout before displaying.
++          view.spread(layout.columns === 1 ? 'none' : 'auto')
+           await view.display(remote?.initialPosition)
+           if (!active) return
+           displayComplete = true
+@@ -502,7 +518,7 @@ export function LocalDocument({
+     if (epubReady && rendition.current) epubColors(rendition.current, preferences.theme)
+   }, [epubReady, preferences.theme])
+ 
+-  const { size, font, spacing, columns } = preferences
++  const { size, font, spacing } = preferences
+   useEffect(() => {
+     if (!epubReady || !width || !height) return
+     let obsolete = false
+@@ -548,7 +564,7 @@ export function LocalDocument({
+         } finally {
+           if (pendingLayout.current === phase) {
+             pendingLayout.current = null
+-            // A panel can hide the reading area before epub.js reports a visible page.
++            // The reading area may disappear before epub.js reports a visible page.
+             epubNeedsDisplay.current = !area.current?.clientWidth
+           }
+         }
+@@ -760,7 +776,10 @@ export function LocalDocument({
+               Abrindo arquivo…
+             </p>
+           )}
+-          <div className={'local-render-area ' + (doc.kind === 'pdf' ? 'is-pdf' : '')} ref={area}>
++          <div
++            className={'local-render-area' + (doc.kind === 'pdf' ? ' is-pdf' : '')}
++            ref={area}
++          >
+             {doc.kind === 'pdf' && (
+               <div className="pdf-page">
+                 <canvas ref={canvas} aria-label={'Página ' + page + ' do PDF'} />
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 2452150..6dc7739 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -10,6 +10,7 @@ import {
+   Maximize2,
+   Minimize2,
+   Focus,
++  Ellipsis,
+   ChevronLeft,
+   ChevronRight,
+   X,
+@@ -17,7 +18,7 @@ import {
+ } from 'lucide-react'
+ import type { Book } from '@/lib/books'
+ import { pdfPosition } from '@/lib/document-highlights'
+-import type { ReaderPreferences, ReaderTheme } from '@/lib/demo-state'
++import { readerTextSize, type ReaderPreferences, type ReaderTheme } from '@/lib/demo-state'
+ import { api, payload, listAll, getSessionGeneration } from '@/lib/api-client'
+ import { useStore } from './store-provider'
+ import { Button } from './ui/button'
+@@ -30,7 +31,14 @@ import {
+   type DocumentPosition,
+ } from './local-document'
+ 
+-type Panel = 'contents' | 'search' | 'notes' | 'appearance' | null
++const panelTitles = {
++  contents: 'Sumário',
++  search: 'Buscar no livro',
++  notes: 'Notas e marcadores',
++  appearance: 'Aparência',
++  tools: 'Ferramentas',
++}
++type Panel = keyof typeof panelTitles | null
+ type ProgressResponse = {
+   position: string
+   percentage: number
+@@ -375,16 +383,24 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     document.addEventListener('fullscreenchange', change)
+     return () => document.removeEventListener('fullscreenchange', change)
+   }, [ready, allowed])
++  const close = useCallback(() => {
++    setPanel(null)
++    requestAnimationFrame(() => {
++      opener.current?.focus({ preventScroll: true })
++      if (document.activeElement !== opener.current)
++        readingContent.current?.focus({ preventScroll: true })
++    })
++  }, [])
++
+   useEffect(() => {
+     function keydown(event: KeyboardEvent) {
+       if (event.key === 'Escape') {
+-        if (panel) {
+-          setPanel(null)
+-          requestAnimationFrame(() => opener.current?.focus())
+-        } else setFocus(false)
++        if (panel) close()
++        else setFocus(false)
+         return
+       }
+       if (
++        panelRef.current?.contains(event.target as Node) ||
+         !book ||
+         !allowed ||
+         !position ||
+@@ -405,19 +421,18 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     }
+     document.addEventListener('keydown', keydown)
+     return () => document.removeEventListener('keydown', keydown)
+-  }, [panel, book, allowed, position])
++  }, [panel, book, allowed, position, close])
+   useEffect(() => {
+-    if (panel) panelRef.current?.querySelector<HTMLElement>('input,button,select')?.focus()
++    const element = panelRef.current
++    if (!panel || !element) return
++    element.scrollTop = 0
++    element.querySelector<HTMLElement>('input,button,select')?.focus({ preventScroll: true })
+   }, [panel])
+ 
+   function toggle(next: Panel, button: HTMLElement) {
+     opener.current = button
+     setPanel((current) => (current === next ? null : next))
+   }
+-  function close() {
+-    setPanel(null)
+-    requestAnimationFrame(() => opener.current?.focus())
+-  }
+   function settings(patch: Partial<ReaderPreferences>) {
+     setState((s) => ({ ...s, reader: { ...s.reader, ...patch } }))
+   }
+@@ -597,7 +612,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         </div>
+         <div className="reader-tools" role="group" aria-label="Ferramentas de leitura">
+           {book && (
+-            <>
++            <div className="reader-library-tools">
+               <Button
+                 variant="ghost"
+                 size="icon"
+@@ -646,7 +661,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               >
+                 <NotebookPen size={21} />
+               </Button>
+-            </>
++            </div>
+           )}
+           {book && <span className="reader-tools-divider reader-secondary" aria-hidden="true" />}
+           <Button
+@@ -688,34 +703,32 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               {fullscreen ? <Minimize2 size={19} /> : <Maximize2 size={19} />}
+             </Button>
+           )}
++          {(book || fullscreenAvailable) && (
++            <Button
++              variant="ghost"
++              size="icon"
++              className="reader-more-control"
++              aria-label="Mais ferramentas"
++              aria-expanded={panel === 'tools'}
++              aria-controls="reader-side-panel"
++              onClick={(e) => toggle('tools', e.currentTarget)}
++            >
++              <Ellipsis size={21} />
++            </Button>
++          )}
+         </div>
+       </header>
+-      <div className={'reader-body ' + (panel ? 'has-panel' : '')}>
++      <div className="reader-body">
++        {panel && <div className="reader-panel-scrim" aria-hidden="true" onClick={close} />}
+         {panel && (
+           <aside
+             id="reader-side-panel"
+             className="reader-panel"
+             ref={panelRef}
+-            aria-label={
+-              panel === 'appearance'
+-                ? 'Aparência do leitor'
+-                : panel === 'contents'
+-                  ? 'Sumário'
+-                  : panel === 'search'
+-                    ? 'Busca no livro'
+-                    : 'Notas e marcadores'
+-            }
++            aria-labelledby="reader-side-panel-title"
+           >
+             <div className="reader-panel-heading">
+-              <h2>
+-                {panel === 'appearance'
+-                  ? 'Aparência'
+-                  : panel === 'contents'
+-                    ? 'Sumário'
+-                    : panel === 'search'
+-                      ? 'Buscar no livro'
+-                      : 'Notas e marcadores'}
+-              </h2>
++              <h2 id="reader-side-panel-title">{panelTitles[panel]}</h2>
+               <Button variant="ghost" size="icon" aria-label="Fechar painel" onClick={close}>
+                 <X size={19} />
+               </Button>
+@@ -766,8 +779,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                     type="range"
+                     aria-label="Tamanho do texto"
+                     aria-valuetext={`${preferences.size} pixels`}
+-                    min="16"
+-                    max="26"
++                    min={readerTextSize.min}
++                    max={readerTextSize.max}
++                    step={1}
+                     value={preferences.size}
+                     onChange={(e) => settings({ size: Number(e.target.value) })}
+                   />
+@@ -783,30 +797,44 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                     <option value="2">Amplo</option>
+                   </select>
+                 </label>
+-                <fieldset>
+-                  <legend>Páginas na tela</legend>
+-                  <div className="reader-choice-row">
+-                    <Button
+-                      variant="outline"
+-                      aria-pressed={preferences.columns === 1}
+-                      onClick={() => settings({ columns: 1 })}
+-                    >
+-                      Uma
++                <p className="reader-help">
++                  No EPUB, as páginas acompanham a orientação da tela. O PDF mantém a diagramação original.
++                </p>
++              </>
++            ) : panel === 'tools' ? (
++              <div className="reader-tool-list">
++                {book && (
++                  <>
++                    <Button variant="ghost" onClick={() => setPanel('contents')}>
++                      <List size={18} /> Abrir sumário
++                    </Button>
++                    <Button variant="ghost" onClick={() => setPanel('search')}>
++                      <Search size={18} /> Buscar no livro
+                     </Button>
+                     <Button
+-                      variant="outline"
+-                      aria-pressed={preferences.columns === 2}
+-                      onClick={() => settings({ columns: 2 })}
++                      variant="ghost"
++                      aria-pressed={isBookmarked}
++                      disabled={!position || annotationBusy || annotationsLoading || !!annotationsError}
++                      onClick={() => void bookmark()}
+                     >
+-                      Duas
++                      <Bookmark size={18} fill={isBookmarked ? 'currentColor' : 'none'} />
++                      {isBookmarked ? 'Remover marcador' : 'Marcar página'}
+                     </Button>
+-                  </div>
+-                  <p className="reader-help">
+-                    Duas páginas quando houver espaço. Fonte, tamanho e espaçamento valem para EPUB.
+-                    O PDF mantém a página original.
+-                  </p>
+-                </fieldset>
+-              </>
++                    <Button variant="ghost" onClick={() => setPanel('notes')}>
++                      <NotebookPen size={18} /> Abrir notas e marcadores
++                    </Button>
++                  </>
++                )}
++                {fullscreenAvailable && (
++                  <Button variant="ghost" onClick={() => {
++                    close()
++                    void toggleFullscreen()
++                  }}>
++                    {fullscreen ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
++                    {fullscreen ? 'Sair da tela cheia' : 'Entrar em tela cheia'}
++                  </Button>
++                )}
++              </div>
+             ) : panel === 'contents' ? (
+               <nav aria-label="Capítulos">
+                 {!contents.length && (
+@@ -996,12 +1024,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+           {book ? (
+             <>
+               {loading && (
+-                <p className="p-6" role="status">
++                <p className="p-6 text-center" role="status">
+                   Obtendo o arquivo protegido…
+                 </p>
+               )}
+               {(loadError || engineError) && (
+-                <div className="p-6" role="alert">
++                <div className="p-6 text-center" role="alert">
+                   <p className="error-message">{loadError || engineError}</p>
+                   <Button
+                     variant="outline"
+@@ -1031,7 +1059,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       </div>
+       {book && (
+         <>
+-          <div className="local-file-controls" role="status" aria-live="polite">
++          <div className="local-file-controls reader-sync-status" data-state={syncStatus} role="status" aria-live="polite">
+             <span>
+               {syncStatus === 'saving'
+                 ? 'Salvando progresso…'
+diff --git a/apps/web/src/components/store-provider.tsx b/apps/web/src/components/store-provider.tsx
+index e24b34a..a5cc5c4 100644
+--- a/apps/web/src/components/store-provider.tsx
++++ b/apps/web/src/components/store-provider.tsx
+@@ -11,7 +11,7 @@ import {
+   type SetStateAction,
+   type ReactNode,
+ } from 'react'
+-import type { DemoState } from '@/lib/demo-state'
++import { readerTextSize, restoreReaderTextSize, type DemoState } from '@/lib/demo-state'
+ import type { Book, BookCategory } from '@/lib/books'
+ import { api, ApiError, listAll, payload, beginSession } from '@/lib/api-client'
+ import {
+@@ -48,7 +48,7 @@ function initial(): State {
+     reviews: {},
+     notes: [],
+     bookmarks: {},
+-    reader: { theme: 'paper', size: 18, font: 'serif', spacing: 1.75, columns: 2 },
++    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75 },
+   }
+ }
+ type Store = {
+@@ -245,9 +245,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+             ...(['paper', 'blue', 'white', 'black'].includes(local.reader?.theme)
+               ? { theme: local.reader.theme }
+               : {}),
+-            size: [16, 18, 20, 22, 24, 26].includes(local.reader?.size) ? local.reader.size : 18,
++            size: restoreReaderTextSize(local.reader?.size),
+             font: local.reader?.font === 'sans' ? 'sans' : 'serif',
+-            columns: local.reader?.columns === 1 ? 1 : 2,
+             spacing: [1.5, 1.75, 2].includes(local.reader?.spacing) ? local.reader.spacing : 1.75,
+           },
+         }))
+diff --git a/apps/web/src/lib/demo-state.ts b/apps/web/src/lib/demo-state.ts
+index 31605f4..eb79ff0 100644
+--- a/apps/web/src/lib/demo-state.ts
++++ b/apps/web/src/lib/demo-state.ts
+@@ -6,8 +6,15 @@ export type ReaderPreferences = {
+   size: number
+   font: 'serif' | 'sans'
+   spacing: number
+-  columns: 1 | 2
+ }
++export const readerTextSize = { min: 12, max: 26, default: 18 }
++
++export function restoreReaderTextSize(value: unknown) {
++  return typeof value === 'number' && Number.isFinite(value)
++    ? Math.max(readerTextSize.min, Math.min(readerTextSize.max, Math.round(value)))
++    : readerTextSize.default
++}
++
+ export type Profile = {
+   name: string
+   email: string
+@@ -71,7 +78,7 @@ export function initialState(): DemoState {
+     reviews: {},
+     notes: [],
+     bookmarks: {},
+-    reader: { theme: 'paper', size: 18, font: 'serif', spacing: 1.75, columns: 2 },
++    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75 },
+   }
+ }
+ const isRecord = (x: unknown): x is Record<string, unknown> =>
+@@ -112,10 +119,9 @@ export function restoreState(raw: string | null): DemoState {
+       theme: ['paper', 'blue', 'white', 'black'].includes(String(reader.theme))
+         ? (reader.theme as ReaderTheme)
+         : 'paper',
+-      size: typeof reader.size === 'number' ? Math.max(16, Math.min(26, reader.size)) : 18,
++      size: restoreReaderTextSize(reader.size),
+       font: reader.font === 'sans' ? 'sans' : 'serif',
+       spacing: [1.5, 1.75, 2].includes(Number(reader.spacing)) ? Number(reader.spacing) : 1.75,
+-      columns: reader.columns === 1 ? 1 : 2,
+     }
+     fresh.progress = {}
+     if (isRecord(data.progress))
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 8bd551d..9342e91 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -573,7 +573,10 @@ test('leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar',
+   )
+ })
+ 
+-async function openPagedReader(page: Page, publisherSpacing = false) {
++async function openPagedReader(
++  page: Page,
++  { publisherSpacing = false, publisherLayout = false } = {},
++) {
+   const archive = await JSZip.loadAsync(
+     await readFile(filePath.join(__dirname, 'fixtures/amostra.epub')),
+   )
+@@ -584,6 +587,13 @@ async function openPagedReader(page: Page, publisherSpacing = false) {
+   ).join('')
+   const styled = publisherSpacing ? chapter.replace('</head>', '<style>p{line-height:1.1}</style></head>') : chapter
+   archive.file('OEBPS/chapter.xhtml', styled.replace('</body>', paragraphs + '</body>'))
++  if (publisherLayout) {
++    const metadata = await archive.file('OEBPS/content.opf')!.async('string')
++    archive.file('OEBPS/content.opf', metadata.replace(
++      '</metadata>',
++      '<meta property="rendition:flow">scrolled-doc</meta><meta property="rendition:spread">none</meta></metadata>',
++    ))
++  }
+   readerEpub = await archive.generateAsync({ type: 'nodebuffer' })
+   owned = true
+   await signIn(page)
+@@ -613,7 +623,7 @@ test('setas do teclado voltam a virar páginas depois de usar o controle com o m
+ })
+ 
+ test('EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento', async ({ page }) => {
+-  await openPagedReader(page, true)
++  await openPagedReader(page, { publisherSpacing: true })
+   const next = page.getByRole('button', { name: 'Próxima página', exact: true })
+   await next.click()
+   await expect.poll(() => progressWrites).toBeGreaterThan(0)
+@@ -651,7 +661,7 @@ test('EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento', async (
+   await expect.poll(async () => (await layout()).spacing).toBe(2)
+   await spacing.selectOption('1.5')
+   await fontSize.press('Home')
+-  await expect.poll(layout).toMatchObject({ font: '16px', spacing: 1.5 })
++  await expect.poll(layout).toMatchObject({ font: '12px', spacing: 1.5 })
+   await page.keyboard.press('Escape')
+   await expect.poll(async () => (await layout()).columnMismatch).toBeLessThan(2)
+   await expect.poll(async () => (await layout()).offset).toBeLessThan(2)
+@@ -659,8 +669,102 @@ test('EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento', async (
+   expect(progressWrites).toBe(writes)
+   await next.click()
+   await expect.poll(() => progressWrites).toBeGreaterThan(writes)
++  await page.getByRole('button', { name: 'Alterar aparência' }).click()
++  await fontSize.press('ArrowRight')
++  await expect.poll(layout).toMatchObject({ font: '13px', spacing: 1.5 })
++  await page.reload()
++  await expect.poll(layout).toMatchObject({ font: '13px', spacing: 1.5 })
+ })
+ 
++for (const [device, viewport] of [
++  ['desktop', { width: 1440, height: 1000 }],
++  ['celular', { width: 390, height: 844 }],
++] as const) {
++  test(`painéis e modo foco mantêm a diagramação no ${device}`, async ({ page }) => {
++    await page.setViewportSize(viewport)
++    await openPagedReader(page, { publisherLayout: device === 'celular' })
++    const next = page.getByRole('button', { name: 'Próxima página', exact: true })
++    await next.click()
++    await expect.poll(() => progressWrites).toBeGreaterThan(0)
++    const saved = { position: savedProgress!.position, writes: progressWrites }
++
++    const layout = () => page.locator('.local-render-area').evaluate((area) => {
++      const rect = area.getBoundingClientRect()
++      const stage = area.querySelector('.epub-container')
++      const frame = stage?.querySelector('iframe')
++      const body = frame?.contentDocument?.body
++      const style = body && frame?.contentWindow?.getComputedStyle(body)
++      return {
++        x: rect.x, y: rect.y, width: rect.width, height: rect.height,
++        left: stage?.scrollLeft,
++        column: style?.columnWidth, gap: style?.columnGap,
++      }
++    })
++    const initial = await layout()
++    const label = page.locator('.reader-position > span')
++    const initialLabel = await label.textContent()
++    expect(initial.width).toBeGreaterThan(0)
++    expect(initial.height).toBeGreaterThan(0)
++    const more = page.getByRole('button', { name: 'Mais ferramentas', exact: true })
++    const mobile = device === 'celular'
++    if (mobile) {
++      expect(Math.abs(initial.width - parseFloat(initial.column ?? ''))).toBeLessThan(2)
++      expect((await page.locator('.reader-toolbar').boundingBox())!.height).toBeLessThan(50)
++      expect((await page.locator('.reader-footer').boundingBox())!.height).toBeLessThan(50)
++      expect((await more.boundingBox())!.width).toBeGreaterThanOrEqual(44)
++    }
++
++    for (const name of ['Alterar aparência', 'Abrir notas e marcadores', 'Abrir sumário', 'Buscar no livro']) {
++      const action = page.getByRole('button', { name, exact: true })
++      const inMore = mobile && name !== 'Alterar aparência'
++      if (inMore) {
++        await more.click()
++        await expect.poll(layout).toEqual(initial)
++      }
++      await action.click()
++      if (name === 'Alterar aparência') await expect(page.getByText('Páginas na tela')).toHaveCount(0)
++      const close = page.getByRole('button', { name: 'Fechar painel', exact: true })
++      await expect(close).toBeFocused()
++      await expect.poll(layout, { timeout: 3000 }).toEqual(initial)
++      await expect(label).toHaveText(initialLabel!)
++      await close.press('Escape')
++      await expect(inMore ? more : action).toBeFocused()
++      await expect.poll(layout).toEqual(initial)
++    }
++    const focus = page.getByRole('button', { name: 'Entrar no modo foco' })
++    await focus.click()
++    await expect(page.getByRole('button', { name: 'Alterar aparência' })).toBeHidden()
++    await expect.poll(layout, { timeout: 3000 }).toEqual(initial)
++    await expect(label).toHaveText(initialLabel!)
++    await page.getByRole('button', { name: 'Sair do modo foco' }).click()
++    await expect.poll(layout).toEqual(initial)
++    expect(savedProgress!.position).toBe(saved.position)
++    expect(progressWrites).toBe(saved.writes)
++
++    // A janela realmente redimensionada recompõe a leitura e mantém a âncora.
++    await page.setViewportSize(device === 'desktop'
++      ? { width: 768, height: 950 }
++      : { width: 844, height: 390 })
++    if (mobile) await page.evaluate(() => window.dispatchEvent(new Event('orientationchange')))
++    await expect.poll(async () => (await layout()).width).not.toBe(initial.width)
++    const spreadDifference = async () => {
++      const { width, column, gap } = await layout()
++      const columnWidth = parseFloat(column ?? '')
++      const spread = mobile ? 2 * (columnWidth + parseFloat(gap ?? '')) : columnWidth
++      return Math.abs(width - spread)
++    }
++    await expect.poll(spreadDifference).toBeLessThan(2)
++    expect(savedProgress!.position).toBe(saved.position)
++    expect(progressWrites).toBe(saved.writes)
++    if (mobile) {
++      await page.reload()
++      await expect.poll(spreadDifference).toBeLessThan(2)
++    }
++    await next.click()
++    await expect.poll(() => progressWrites).toBeGreaterThan(saved.writes)
++  })
++}
++
+ test('tela cheia mantém a paginação e o trecho atual ao entrar e sair', async ({ page }) => {
+   await page.setViewportSize({ width: 1080, height: 780 })
+   await openPagedReader(page)
