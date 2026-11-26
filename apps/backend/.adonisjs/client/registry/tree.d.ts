@@ -101,12 +101,17 @@ export interface ApiDefinition {
     destroy: typeof routes['categories.destroy']
   }
   bookMedia: {
+    limits: typeof routes['book_media.limits']
+    metadata: typeof routes['book_media.metadata']
     cover: typeof routes['book_media.cover']
     removeCover: typeof routes['book_media.remove_cover']
     ebook: typeof routes['book_media.ebook']
     removeEbook: typeof routes['book_media.remove_ebook']
   }
   books: {
+    restore: typeof routes['books.restore']
+    blockAccess: typeof routes['books.block_access']
+    unblockAccess: typeof routes['books.unblock_access']
     index: typeof routes['books.index']
     store: typeof routes['books.store']
     show: typeof routes['books.show']

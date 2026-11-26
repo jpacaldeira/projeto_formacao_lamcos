@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — abertura-e-leitor</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: abertura-e-leitor</h1>
+<p>Base <code>fca9d987a887</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-24T17:38:14Z">2026-11-24T17:38:14Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>4</div><div class="card"><b>Grafo base</b><br>1468 nós · 3651 relações</div><div class="card"><b>Grafo atual</b><br>1469 nós · 3654 relações</div><div class="card"><b>Delta estrutural</b><br>2 new nodes, 4 new edges, 1 node removed, 1 edge removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/globals.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/restored-storefront.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/reader.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/globals.css b/apps/web/src/app/globals.css
+index ba87c3e..572dd98 100644
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -1693,6 +1693,11 @@ img {
+   position: relative;
+   scrollbar-color: #827b85 transparent;
+ }
++.reader-shell:fullscreen .reader-document {
++  flex: 0 1 var(--reader-fullscreen-width, 100%);
++  height: min(100%, var(--reader-fullscreen-height, 100%));
++  margin: auto;
++}
+ .demo-reader-label {
+   font-size: 12px;
+   opacity: 0.75;
+@@ -2488,6 +2493,12 @@ img {
+ .catalog-page {
+   padding-top: 0;
+ }
++@media (min-width: 761px) {
++  .catalog-page:has(&gt; .home-intro) {
++    width: min(1328px, 100%);
++    padding-inline: 24px;
++  }
++}
+ .catalog-page:has(.search-grid),
+ .catalog-page:has(.catalog-intro &gt; h1) {
+   padding-top: 38px;
+@@ -2910,6 +2921,40 @@ img {
+     font-size: 18px;
+   }
+ }
++@media (max-height: 760px) {
++  .home-intro {
++    min-height: 0;
++    padding-block: clamp(16px, 4svh, 32px) clamp(12px, 3svh, 24px);
++  }
++  .home-intro h1 {
++    font-size: clamp(28px, 10svh, 78px);
++  }
++  .home-book-spread {
++    height: clamp(130px, 40svh, 270px);
++    margin-block: clamp(12px, 3.5svh, 24px) clamp(8px, 2.5svh, 18px);
++    padding-block: 0;
++  }
++  .home-book {
++    flex-basis: min(148px, 17svh);
++  }
++  .home-book-2 {
++    flex-basis: min(172px, 21svh);
++  }
++}
++@media (max-width: 760px) and (max-height: 760px) {
++  .home-intro h1 {
++    font-size: clamp(26px, 6.8svh, 52px);
++  }
++  .home-book-spread {
++    height: clamp(128px, 36svh, 245px);
++  }
++  .home-book {
++    flex-basis: min(104px, 27vw, 15.5svh);
++  }
++  .home-book-2 {
++    flex-basis: min(132px, 34vw, 18.5svh);
++  }
++}
+ @media (hover: none), (pointer: coarse) {
+   .book-card[data-quick-view] .book-reveal {
+     display: flex;
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 44f8365..58dcb7f 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -26,7 +26,7 @@
+     position: relative;
+   }
+   .storefront-restored .shelf-window {
+-    margin-inline-end: 50px;
++    margin-inline-end: 48px;
+   }
+   .storefront-restored .shelf-controls {
+     position: absolute;
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 115e1cb..5552518 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -100,6 +100,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   &gt;(&#x27;idle&#x27;)
+   const [serverPosition, setServerPosition] = useState&lt;string | null&gt;(null)
+   const shell = useRef&lt;HTMLElement&gt;(null)
++  const readingContent = useRef&lt;HTMLElement&gt;(null)
+   const opener = useRef&lt;HTMLElement | null&gt;(null)
+   const panelRef = useRef&lt;HTMLElement&gt;(null)
+   const controls = useRef&lt;DocumentControls | null&gt;(null)
+@@ -427,9 +428,24 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     close()
+   }
+   async function toggleFullscreen() {
++    const element = shell.current
++    if (!element) return
+     try {
+-      if (document.fullscreenElement === shell.current) await document.exitFullscreen()
+-      else await shell.current?.requestFullscreen()
++      if (document.fullscreenElement === element) {
++        await document.exitFullscreen()
++      } else {
++        // A mudança de área faria o EPUB recalcular as páginas ao entrar e sair.
++        const bounds = readingContent.current?.getBoundingClientRect()
++        element.style.setProperty(
++          &#x27;--reader-fullscreen-width&#x27;,
++          bounds?.width ? `${bounds.width}px` : &#x27;&#x27;,
++        )
++        element.style.setProperty(
++          &#x27;--reader-fullscreen-height&#x27;,
++          bounds?.height ? `${bounds.height}px` : &#x27;&#x27;,
++        )
++        await element.requestFullscreen()
++      }
+     } catch {
+       notify(&#x27;Não foi possível abrir a tela cheia. Você pode usar o modo foco.&#x27;)
+     }
+@@ -964,7 +980,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+             )}
+           &lt;/aside&gt;
+         )}
+-        &lt;section className=&quot;reader-document&quot; aria-label=&quot;Conteúdo da leitura&quot;&gt;
++        &lt;section
++          className=&quot;reader-document&quot;
++          aria-label=&quot;Conteúdo da leitura&quot;
++          ref={readingContent}
++          tabIndex={-1}
++        &gt;
+           {book ? (
+             &lt;&gt;
+               {loading &amp;&amp; (
+@@ -1047,6 +1068,10 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                 step=&quot;0.1&quot;
+                 value={position?.percentage ?? 0}
+                 disabled={!position || !!engineError}
++                onPointerUp={(event) =&gt; {
++                  if (event.currentTarget === document.activeElement)
++                    readingContent.current?.focus({ preventScroll: true })
++                }}
+                 onChange={(event) =&gt;
+                   void run(() =&gt; controls.current?.goToPercentage(Number(event.target.value)))
+                 }
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 9091bd6..3022a81 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -1,6 +1,7 @@
+ import { readFile, mkdir } from &#x27;node:fs/promises&#x27;
+ import filePath from &#x27;node:path&#x27;
+-import { test, expect } from &#x27;@playwright/test&#x27;
++import { test, expect, type Page } from &#x27;@playwright/test&#x27;
++import JSZip from &#x27;jszip&#x27;
+ import { createServer, type Server } from &#x27;node:http&#x27;
+ 
+ let upstream: Server
+@@ -8,6 +9,7 @@ let ownReview = false
+ let variedCatalog = false
+ let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
+ let progressWrites = 0
++let readerEpub: Buffer | undefined
+ let owned = false
+ let expireLibrary = false
+ let privateLibrary = false
+@@ -142,7 +144,7 @@ test.beforeAll(async () =&gt; {
+       if (query.get(&#x27;userId&#x27;) !== &#x27;9&#x27; || query.get(&#x27;signature&#x27;) !== &#x27;test-signature&#x27;)
+         return send(403, { message: &#x27;Assinatura inválida&#x27; })
+       res.writeHead(200, { &#x27;Content-Type&#x27;: &#x27;application/epub+zip&#x27; })
+-      res.end(await readFile(filePath.join(__dirname, &#x27;fixtures/amostra.epub&#x27;)))
++      res.end(readerEpub ?? (await readFile(filePath.join(__dirname, &#x27;fixtures/amostra.epub&#x27;))))
+       return
+     }
+     if (path === &#x27;/api/v1/library/41/progress&#x27; &amp;&amp; req.method === &#x27;PUT&#x27;) {
+@@ -167,6 +169,7 @@ test.beforeEach(() =&gt; {
+   variedCatalog = false
+   savedProgress = null
+   progressWrites = 0
++  readerEpub = undefined
+   expireLibrary = false
+   privateLibrary = false
+   order = null
+@@ -214,7 +217,7 @@ test(&#x27;catálogo e login reais no navegador sem sessão falsa no storage&#x27;, async
+   expect(await page.evaluate(() =&gt; document.cookie)).not.toContain(token)
+ })
+ 
+-async function signIn(page: import(&#x27;@playwright/test&#x27;).Page) {
++async function signIn(page: Page) {
+   await page.goto(&#x27;/entrar&#x27;)
+   await page.getByLabel(&#x27;E-mail&#x27;, { exact: true }).fill(user.email)
+   await page.getByLabel(&#x27;Senha&#x27;, { exact: true }).fill(&#x27;valid-password&#x27;)
+@@ -279,6 +282,77 @@ test(&#x27;leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar&#x27;,
+   )
+ })
+ 
++async function openPagedReader(page: Page) {
++  const archive = await JSZip.loadAsync(
++    await readFile(filePath.join(__dirname, &#x27;fixtures/amostra.epub&#x27;)),
++  )
++  const chapter = await archive.file(&#x27;OEBPS/chapter.xhtml&#x27;)!.async(&#x27;string&#x27;)
++  const paragraphs = Array.from(
++    { length: 100 },
++    (_, index) =&gt; `&lt;p&gt;Parágrafo ${index + 1}. ${&#x27;Clara leu uma página do seu caderno na varanda. &#x27;.repeat(8)}&lt;/p&gt;`,
++  ).join(&#x27;&#x27;)
++  archive.file(&#x27;OEBPS/chapter.xhtml&#x27;, chapter.replace(&#x27;&lt;/body&gt;&#x27;, paragraphs + &#x27;&lt;/body&gt;&#x27;))
++  readerEpub = await archive.generateAsync({ type: &#x27;nodebuffer&#x27; })
++  owned = true
++  await signIn(page)
++  await page.goto(&#x27;/ler/41&#x27;)
++  await expect(page.getByRole(&#x27;slider&#x27;, { name: &#x27;Posição no livro&#x27; })).toBeEnabled()
++}
++
++test(&#x27;setas do teclado voltam a virar páginas depois de usar o controle com o mouse&#x27;, async ({ page }) =&gt; {
++  await openPagedReader(page)
++  const progress = page.getByRole(&#x27;slider&#x27;, { name: &#x27;Posição no livro&#x27; })
++  const box = (await progress.boundingBox())!
++  const centerY = box.y + box.height / 2
++  await page.mouse.move(box.x + 8, centerY)
++  await page.mouse.down()
++  await page.mouse.move(box.x + box.width * 0.35, centerY, { steps: 5 })
++  await page.mouse.up()
++  await expect.poll(() =&gt; savedProgress?.percentage ?? 0).toBeGreaterThan(20)
++  const target = savedProgress!.position
++  const percentage = savedProgress!.percentage
++  await page.keyboard.press(&#x27;ArrowRight&#x27;)
++  await expect.poll(() =&gt; savedProgress?.percentage ?? 0).toBeGreaterThan(percentage)
++  await page.keyboard.press(&#x27;ArrowLeft&#x27;)
++  await expect.poll(() =&gt; savedProgress?.position).toBe(target)
++
++  await progress.press(&#x27;ArrowRight&#x27;)
++  await expect(progress).toBeFocused()
++})
++
++test(&#x27;tela cheia mantém a paginação e o trecho atual ao entrar e sair&#x27;, async ({ page }) =&gt; {
++  await page.setViewportSize({ width: 1080, height: 780 })
++  await openPagedReader(page)
++  const next = page.getByRole(&#x27;button&#x27;, { name: &#x27;Próxima página&#x27;, exact: true })
++  const area = page.locator(&#x27;.local-render-area&#x27;)
++  const label = page.locator(&#x27;.reader-position &gt; span&#x27;)
++  const size = () =&gt; area.evaluate(({ clientWidth, clientHeight }) =&gt; [clientWidth, clientHeight])
++
++  await next.click()
++  await expect.poll(() =&gt; savedProgress?.position).toMatch(/^epubcfi\(/)
++  const pageSize = await size()
++  const before = await label.textContent()
++  const writes = progressWrites
++
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Entrar em tela cheia&#x27; }).click()
++  await expect(page.getByRole(&#x27;button&#x27;, { name: &#x27;Sair da tela cheia&#x27; })).toBeVisible()
++  await page.setViewportSize({ width: 1440, height: 1000 })
++  await expect.poll(size).toEqual(pageSize)
++  await expect(label).toHaveText(before!)
++  expect(progressWrites).toBe(writes)
++
++  await next.click()
++  await expect.poll(() =&gt; progressWrites).toBeGreaterThan(writes)
++  const inFullscreen = await label.textContent()
++  const anchor = savedProgress!.position
++  await page.setViewportSize({ width: 1080, height: 780 })
++  await page.evaluate(() =&gt; document.exitFullscreen())
++  await expect(page.getByRole(&#x27;button&#x27;, { name: &#x27;Entrar em tela cheia&#x27; })).toBeVisible()
++  await expect.poll(size).toEqual(pageSize)
++  await expect(label).toHaveText(inFullscreen!)
++  expect(savedProgress?.position).toBe(anchor)
++})
++
+ test(&#x27;foto da conta aparece na avaliação própria sem duplicar a entrada pública&#x27;, async ({
+   page,
+ }) =&gt; {
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

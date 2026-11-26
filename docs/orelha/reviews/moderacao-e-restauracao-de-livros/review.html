@@ -1,0 +1,2142 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — moderacao-e-restauracao-de-livros</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: moderacao-e-restauracao-de-livros</h1>
+<p>Base <code>4db98ffe3f2e</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-26T18:43:06Z">2026-11-26T18:43:06Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/leitor-licencas/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>27</div><div class="card"><b>Grafo base</b><br>1678 nós · 4178 relações</div><div class="card"><b>Grafo atual</b><br>1695 nós · 4220 relações</div><div class="card"><b>Delta estrutural</b><br>17 new nodes, 48 new edges, 6 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/index.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/schema.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/client/registry/tree.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/.adonisjs/server/routes.d.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/books_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/library_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/book_service.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/library_service.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/transformers/book_transformer.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/validators/book.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/migrations/1795132800000_add_book_access_block.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/database/schema.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/commerce.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/api/backend/[...path]/route.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-book-editor.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-books.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-panel.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-records.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/library.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/reader.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/store-provider.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/api-data.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/books.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/05-crud-livros.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/08-pedidos-licencas-biblioteca.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/.adonisjs/client/registry/index.ts b/apps/backend/.adonisjs/client/registry/index.ts
+index 851649d..ccf31dd 100644
+--- a/apps/backend/.adonisjs/client/registry/index.ts
++++ b/apps/backend/.adonisjs/client/registry/index.ts
+@@ -392,6 +392,18 @@ const routes = {
+     tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;categories&quot;],[1,&quot;id&quot;]],
+     types: placeholder as Registry[&#x27;categories.destroy&#x27;][&#x27;types&#x27;],
+   },
++  &#x27;book_media.limits&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;],
++    pattern: &#x27;/api/v1/books/upload-limits&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;],[0,&quot;upload-limits&quot;]],
++    types: placeholder as Registry[&#x27;book_media.limits&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;book_media.metadata&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/books/ebook-metadata&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;],[0,&quot;ebook-metadata&quot;]],
++    types: placeholder as Registry[&#x27;book_media.metadata&#x27;][&#x27;types&#x27;],
++  },
+   &#x27;book_media.cover&#x27;: {
+     methods: [&quot;POST&quot;],
+     pattern: &#x27;/api/v1/books/:id/cover&#x27;,
+@@ -416,6 +428,24 @@ const routes = {
+     tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;],[1,&quot;id&quot;],[0,&quot;ebook&quot;]],
+     types: placeholder as Registry[&#x27;book_media.remove_ebook&#x27;][&#x27;types&#x27;],
+   },
++  &#x27;books.restore&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/books/:id/restore&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;],[1,&quot;id&quot;],[0,&quot;restore&quot;]],
++    types: placeholder as Registry[&#x27;books.restore&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;books.block_access&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/books/:id/block-access&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;],[1,&quot;id&quot;],[0,&quot;block-access&quot;]],
++    types: placeholder as Registry[&#x27;books.block_access&#x27;][&#x27;types&#x27;],
++  },
++  &#x27;books.unblock_access&#x27;: {
++    methods: [&quot;POST&quot;],
++    pattern: &#x27;/api/v1/books/:id/unblock-access&#x27;,
++    tokens: [[0,&quot;api&quot;],[0,&quot;v1&quot;],[0,&quot;books&quot;],[1,&quot;id&quot;],[0,&quot;unblock-access&quot;]],
++    types: placeholder as Registry[&#x27;books.unblock_access&#x27;][&#x27;types&#x27;],
++  },
+   &#x27;books.index&#x27;: {
+     methods: [&quot;GET&quot;,&quot;HEAD&quot;],
+     pattern: &#x27;/api/v1/books&#x27;,
+diff --git a/apps/backend/.adonisjs/client/registry/schema.d.ts b/apps/backend/.adonisjs/client/registry/schema.d.ts
+index 245c6eb..6422567 100644
+--- a/apps/backend/.adonisjs/client/registry/schema.d.ts
++++ b/apps/backend/.adonisjs/client/registry/schema.d.ts
+@@ -840,6 +840,32 @@ export interface Registry {
+       rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/categories_controller&#x27;).default[&#x27;destroy&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
+     }
+   }
++  &#x27;book_media.limits&#x27;: {
++    methods: [&quot;GET&quot;,&quot;HEAD&quot;]
++    pattern: &#x27;/api/v1/books/upload-limits&#x27;
++    types: {
++      body: {}
++      paramsTuple: []
++      params: {}
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/book_media_controller&#x27;).default[&#x27;limits&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/book_media_controller&#x27;).default[&#x27;limits&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/book_media_controller&#x27;).default[&#x27;limits&#x27;]&gt;&gt;&gt;
++    }
++  }
++  &#x27;book_media.metadata&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/books/ebook-metadata&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookEbookValidator)&gt;&gt;
++      paramsTuple: []
++      params: {}
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).bookEbookValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/book_media_controller&#x27;).default[&#x27;metadata&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/book_media_controller&#x27;).default[&#x27;metadata&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/book_media_controller&#x27;).default[&#x27;metadata&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++    }
++  }
+   &#x27;book_media.cover&#x27;: {
+     methods: [&quot;POST&quot;]
+     pattern: &#x27;/api/v1/books/:id/cover&#x27;
+@@ -892,6 +918,45 @@ export interface Registry {
+       rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/book_media_controller&#x27;).default[&#x27;removeEbook&#x27;]&gt;&gt;&gt;
+     }
+   }
++  &#x27;books.restore&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/books/:id/restore&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;restore&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;restore&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;restore&#x27;]&gt;&gt;&gt;
++    }
++  }
++  &#x27;books.block_access&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/books/:id/block-access&#x27;
++    types: {
++      body: ExtractBody&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).blockBookAccessValidator)&gt;&gt;
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: ExtractQuery&lt;InferInput&lt;(typeof import(&#x27;#validators/book&#x27;).blockBookAccessValidator)&gt;&gt;
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;blockAccess&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;blockAccess&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;blockAccess&#x27;]&gt;&gt;&gt; | { status: 422; response: { code: &#x27;VALIDATION_ERROR&#x27;; message: string; fields: import(&#x27;@vinejs/vine/types&#x27;).SimpleError[] } }
++    }
++  }
++  &#x27;books.unblock_access&#x27;: {
++    methods: [&quot;POST&quot;]
++    pattern: &#x27;/api/v1/books/:id/unblock-access&#x27;
++    types: {
++      body: {}
++      paramsTuple: [ParamValue]
++      params: { id: ParamValue }
++      query: {}
++      response: ExtractResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;unblockAccess&#x27;]&gt;&gt;&gt;
++      errorResponse: ExtractErrorResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;unblockAccess&#x27;]&gt;&gt;&gt;
++      rawResponse: ExtractRawResponse&lt;Awaited&lt;ReturnType&lt;import(&#x27;#controllers/books_controller&#x27;).default[&#x27;unblockAccess&#x27;]&gt;&gt;&gt;
++    }
++  }
+   &#x27;books.index&#x27;: {
+     methods: [&quot;GET&quot;,&quot;HEAD&quot;]
+     pattern: &#x27;/api/v1/books&#x27;
+diff --git a/apps/backend/.adonisjs/client/registry/tree.d.ts b/apps/backend/.adonisjs/client/registry/tree.d.ts
+index 8d753a8..6067aec 100644
+--- a/apps/backend/.adonisjs/client/registry/tree.d.ts
++++ b/apps/backend/.adonisjs/client/registry/tree.d.ts
+@@ -101,12 +101,17 @@ export interface ApiDefinition {
+     destroy: typeof routes[&#x27;categories.destroy&#x27;]
+   }
+   bookMedia: {
++    limits: typeof routes[&#x27;book_media.limits&#x27;]
++    metadata: typeof routes[&#x27;book_media.metadata&#x27;]
+     cover: typeof routes[&#x27;book_media.cover&#x27;]
+     removeCover: typeof routes[&#x27;book_media.remove_cover&#x27;]
+     ebook: typeof routes[&#x27;book_media.ebook&#x27;]
+     removeEbook: typeof routes[&#x27;book_media.remove_ebook&#x27;]
+   }
+   books: {
++    restore: typeof routes[&#x27;books.restore&#x27;]
++    blockAccess: typeof routes[&#x27;books.block_access&#x27;]
++    unblockAccess: typeof routes[&#x27;books.unblock_access&#x27;]
+     index: typeof routes[&#x27;books.index&#x27;]
+     store: typeof routes[&#x27;books.store&#x27;]
+     show: typeof routes[&#x27;books.show&#x27;]
+diff --git a/apps/backend/.adonisjs/server/routes.d.ts b/apps/backend/.adonisjs/server/routes.d.ts
+index 56fa1e4..2e766eb 100644
+--- a/apps/backend/.adonisjs/server/routes.d.ts
++++ b/apps/backend/.adonisjs/server/routes.d.ts
+@@ -68,10 +68,15 @@ export type ScannedRoutes = {
+     &#x27;categories.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.update&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.destroy&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;book_media.limits&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;book_media.metadata&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;book_media.cover&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;book_media.remove_cover&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;book_media.ebook&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;book_media.remove_ebook&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.restore&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.block_access&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.unblock_access&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;books.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+@@ -132,6 +137,7 @@ export type ScannedRoutes = {
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;categories.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;book_media.limits&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;users.index&#x27;: { paramsTuple?: []; params?: {} }
+@@ -179,6 +185,7 @@ export type ScannedRoutes = {
+     &#x27;authors.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;categories.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;categories.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;book_media.limits&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.index&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;books.show&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;users.index&#x27;: { paramsTuple?: []; params?: {} }
+@@ -201,8 +208,12 @@ export type ScannedRoutes = {
+     &#x27;authors.photo&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;authors.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;categories.store&#x27;: { paramsTuple?: []; params?: {} }
++    &#x27;book_media.metadata&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;book_media.cover&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;book_media.ebook&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.restore&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.block_access&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
++    &#x27;books.unblock_access&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+     &#x27;books.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;users.store&#x27;: { paramsTuple?: []; params?: {} }
+     &#x27;user_avatars.store&#x27;: { paramsTuple: [ParamValue]; params: {&#x27;id&#x27;: ParamValue} }
+diff --git a/apps/backend/app/controllers/books_controller.ts b/apps/backend/app/controllers/books_controller.ts
+index 2b02a1d..da8c3d9 100644
+--- a/apps/backend/app/controllers/books_controller.ts
++++ b/apps/backend/app/controllers/books_controller.ts
+@@ -1,13 +1,15 @@
+ import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
+ import Book from &#x27;#models/book&#x27;
++import { CommerceError, commerceError } from &#x27;#exceptions/commerce_error&#x27;
+ import BookService, {
+   BookPromoPriceError,
+   BookRelationsError,
+   BookPublicationError,
+   BookMediaError,
+ } from &#x27;#services/book_service&#x27;
+-import BookTransformer, { toBookResource } from &#x27;#transformers/book_transformer&#x27;
++import { AdminBookTransformer, toAdminBookResource } from &#x27;#transformers/book_transformer&#x27;
+ import {
++  blockBookAccessValidator,
+   bookIdValidator,
+   createBookValidator,
+   listBooksValidator,
+@@ -35,9 +37,11 @@ function relationForeignKeyField(error: unknown) {
+ export default class BooksController {
+   async index({ request, serialize }: HttpContext) {
+     const filters = await request.validateUsing(listBooksValidator)
+-    const { page = 1, perPage = 20, search, status, format, authorId, categoryId } = filters
++    const { page = 1, perPage = 20, search, status, format, authorId, categoryId, deleted } = filters
+ 
+-    const query = Book.query().whereNull(&#x27;deleted_at&#x27;).orderBy(&#x27;title&#x27;, &#x27;asc&#x27;).orderBy(&#x27;id&#x27;, &#x27;asc&#x27;)
++    const query = Book.query().orderBy(&#x27;title&#x27;, &#x27;asc&#x27;).orderBy(&#x27;id&#x27;, &#x27;asc&#x27;)
++    if (deleted) query.whereNotNull(&#x27;deleted_at&#x27;)
++    else query.whereNull(&#x27;deleted_at&#x27;)
+ 
+     if (search) {
+       const escaped = search.replace(/[\\%_]/g, &#x27;\\$&amp;&#x27;)
+@@ -67,6 +71,7 @@ export default class BooksController {
+     books.baseUrl(&#x27;/api/v1/books&#x27;)
+     books.queryString({
+       perPage,
++      ...(deleted ? { deleted } : {}),
+       ...(search ? { search } : {}),
+       ...(status ? { status } : {}),
+       ...(format ? { format } : {}),
+@@ -79,10 +84,10 @@ export default class BooksController {
+       books
+         .all()
+         .map((book) =&gt;
+-          toBookResource(book, relations.get(book.id) ?? { authorIds: [], categoryIds: [] })
++          toAdminBookResource(book, relations.get(book.id) ?? { authorIds: [], categoryIds: [] })
+         )
+     )
+-    return serialize(BookTransformer.paginate(resources, books.getMeta()))
++    return serialize(AdminBookTransformer.paginate(resources, books.getMeta()))
+   }
+ 
+   async store({ request, response, auth, serialize }: HttpContext) {
+@@ -92,7 +97,7 @@ export default class BooksController {
+       const relationMap = await BookService.relationIds([book.id])
+       const relations = relationMap.get(book.id)!
+       return response.created(
+-        await serialize(BookTransformer.transform(await toBookResource(book, relations)))
++        await serialize(AdminBookTransformer.transform(await toAdminBookResource(book, relations)))
+       )
+     } catch (error) {
+       return this.handleMutationError(error, response)
+@@ -106,7 +111,7 @@ export default class BooksController {
+ 
+     const relationMap = await BookService.relationIds([book.id])
+     const relations = relationMap.get(book.id)!
+-    return serialize(BookTransformer.transform(await toBookResource(book, relations)))
++    return serialize(AdminBookTransformer.transform(await toAdminBookResource(book, relations)))
+   }
+ 
+   async update({ params, request, response, auth, serialize }: HttpContext) {
+@@ -125,7 +130,7 @@ export default class BooksController {
+       if (!book) return this.notFound(response)
+       const relationMap = await BookService.relationIds([book.id])
+       const relations = relationMap.get(book.id)!
+-      return serialize(BookTransformer.transform(await toBookResource(book, relations)))
++      return serialize(AdminBookTransformer.transform(await toAdminBookResource(book, relations)))
+     } catch (error) {
+       return this.handleMutationError(error, response)
+     }
+@@ -133,12 +138,45 @@ export default class BooksController {
+ 
+   async destroy({ params, response, auth }: HttpContext) {
+     const { id } = await bookIdValidator.validate(params)
+-    const book = await BookService.softDelete(id, auth.getUserOrFail().id)
+-    if (!book) return this.notFound(response)
+-    return response.noContent()
++    try {
++      const book = await BookService.softDelete(id, auth.getUserOrFail().id)
++      if (!book) return this.notFound(response)
++      return response.noContent()
++    } catch (error) {
++      return commerceError(response, error)
++    }
++  }
++
++  async restore(ctx: HttpContext) {
++    return this.changeAvailability(ctx, { restore: true })
++  }
++
++  async blockAccess(ctx: HttpContext) {
++    const { reason } = await ctx.request.validateUsing(blockBookAccessValidator)
++    return this.changeAvailability(ctx, { reason })
++  }
++
++  async unblockAccess(ctx: HttpContext) {
++    return this.changeAvailability(ctx, { reason: null })
++  }
++
++  private async changeAvailability(
++    { params, response, auth, serialize }: HttpContext,
++    change: Parameters&lt;typeof BookService.changeAvailability&gt;[2]
++  ) {
++    const { id } = await bookIdValidator.validate(params)
++    try {
++      const book = await BookService.changeAvailability(id, auth.getUserOrFail().id, change)
++      if (!book) return this.notFound(response)
++      const relations = (await BookService.relationIds([id])).get(id)!
++      return serialize(AdminBookTransformer.transform(await toAdminBookResource(book, relations)))
++    } catch (error) {
++      return commerceError(response, error)
++    }
+   }
+ 
+   private handleMutationError(error: unknown, response: HttpContext[&#x27;response&#x27;]) {
++    if (error instanceof CommerceError) return commerceError(response, error)
+     if (error instanceof BookMediaError) {
+       return response.unprocessableEntity({ code: error.code, message: error.message })
+     }
+diff --git a/apps/backend/app/controllers/library_controller.ts b/apps/backend/app/controllers/library_controller.ts
+index 905e0ac..a5990f8 100644
+--- a/apps/backend/app/controllers/library_controller.ts
++++ b/apps/backend/app/controllers/library_controller.ts
+@@ -38,7 +38,10 @@ async function resources(licenses: License[], userId: number, includeReviews = f
+       const review = reviewsByBook.get(book.id)
+       return {
+         ...licenseResource(license),
+-        book: await toBookResource(book, relations.get(book.id)!),
++        book: {
++          ...(await toBookResource(book, relations.get(book.id)!)),
++          accessSuspended: Boolean(book.accessBlockReason),
++        },
+         progress: reading
+           ? {
+               position: reading.position,
+@@ -148,7 +151,10 @@ export default class LibraryController {
+     try {
+       access = await LibraryService.access(auth.getUserOrFail().id, bookId)
+     } catch (error) {
+-      if (error instanceof CommerceError) return this.denied(response)
++      if (error instanceof CommerceError) {
++        if (error.code === &#x27;BOOK_ACCESS_SUSPENDED&#x27;) return commerceError(response, error)
++        return this.denied(response)
++      }
+       throw error
+     }
+     const { license, book } = access
+diff --git a/apps/backend/app/services/book_service.ts b/apps/backend/app/services/book_service.ts
+index 02582b2..eea98b1 100644
+--- a/apps/backend/app/services/book_service.ts
++++ b/apps/backend/app/services/book_service.ts
+@@ -131,15 +131,25 @@ function auditValues(book: Book, relations: BookRelations): Record&lt;string, unkno
+   }
+ }
+ 
++function availabilityValues(book: Book) {
++  return {
++    status: book.status,
++    deletedAt: book.deletedAt?.toISO() ?? null,
++    accessBlockReason: book.accessBlockReason,
++  }
++}
++
+ function assertPromoPrice(price: number, promoPrice: number | null) {
+   if (promoPrice !== null &amp;&amp; promoPrice &gt;= price) throw new BookPromoPriceError()
+ }
+ 
+ function assertPublishable(
+-  book: Pick&lt;Book, &#x27;status&#x27; | &#x27;coverPath&#x27; | &#x27;ebookPath&#x27; | &#x27;format&#x27;&gt;,
++  book: Pick&lt;Book, &#x27;status&#x27; | &#x27;coverPath&#x27; | &#x27;ebookPath&#x27; | &#x27;format&#x27; | &#x27;accessBlockReason&#x27;&gt;,
+   relations: BookRelations
+ ) {
+   if (book.status !== &#x27;published&#x27;) return
++  if (book.accessBlockReason)
++    throw new CommerceError(&#x27;BOOK_ACCESS_SUSPENDED&#x27;, &#x27;Libere o acesso ao livro antes de publicar.&#x27;)
+ 
+   const missing: string[] = []
+   if (!book.coverPath?.trim()) missing.push(&#x27;cover&#x27;)
+@@ -162,6 +172,7 @@ export default class BookService {
+       assertPublishable(
+         {
+           status: bookData.status,
++          accessBlockReason: null,
+           coverPath: null,
+           ebookPath: null,
+           format: bookData.format ?? null,
+@@ -269,6 +280,17 @@ export default class BookService {
+         .first()
+       if (!book) return null
+ 
++      // Compras e cortesias também travam o livro antes de ativar uma licença.
++      const activeLicense = await License.query({ client: trx })
++        .where({ bookId: id, status: &#x27;active&#x27; })
++        .select(&#x27;id&#x27;)
++        .first()
++      if (activeLicense)
++        throw new CommerceError(
++          &#x27;BOOK_HAS_ACTIVE_LICENSES&#x27;,
++          &#x27;Este livro tem licenças ativas. Revogue as cortesias ou reembolse os pedidos antes de excluir.&#x27;
++        )
++
+       const relationMap = await loadRelationIds(trx, [book.id])
+       const relations = relationMap.get(book.id)!
+       const oldValues = auditValues(book, relations)
+@@ -286,12 +308,45 @@ export default class BookService {
+     })
+   }
+ 
++  static async changeAvailability(
++    id: number,
++    userId: number,
++    change: { restore: true } | { reason: string | null }
++  ) {
++    return db.transaction(async (trx) =&gt; {
++      const book = await Book.query({ client: trx }).where(&#x27;id&#x27;, id).forUpdate().first()
++      if (!book) return null
++
++      const oldValues = availabilityValues(book)
++      if (&#x27;restore&#x27; in change) {
++        if (!book.deletedAt)
++          throw new CommerceError(&#x27;BOOK_NOT_DELETED&#x27;, &#x27;Este livro já está na lista do catálogo.&#x27;)
++        book.merge({ deletedAt: null, status: &#x27;unavailable&#x27; })
++      } else {
++        if (book.accessBlockReason === change.reason) return book
++        book.accessBlockReason = change.reason
++        if (change.reason !== null) book.status = &#x27;unavailable&#x27;
++      }
++      await book.save()
++      await recordAudit(trx, {
++        userId,
++        action: &#x27;update&#x27;,
++        entityType: &#x27;books&#x27;,
++        entityId: id,
++        oldValues,
++        newValues: availabilityValues(book),
++      })
++      return book
++    })
++  }
++
+   static async replaceMedia(
+     id: number,
+     kind: &#x27;cover&#x27; | &#x27;ebook&#x27;,
+     key: string | null,
+     format: Book[&#x27;format&#x27;],
+-    userId: number
++    userId: number,
++    detectedPageCount?: number
+   ) {
+     return db.transaction(async (trx) =&gt; {
+       const book = await Book.query({ client: trx })
+@@ -320,6 +375,7 @@ export default class BookService {
+       else {
+         book.ebookPath = key
+         book.format = key ? format : null
++        if (key &amp;&amp; detectedPageCount !== undefined) book.pageCount = detectedPageCount
+       }
+       assertPublishable(book, relations)
+       if (previousPath === key &amp;&amp; previousFormat === book.format)
+diff --git a/apps/backend/app/services/library_service.ts b/apps/backend/app/services/library_service.ts
+index d944941..b257817 100644
+--- a/apps/backend/app/services/library_service.ts
++++ b/apps/backend/app/services/library_service.ts
+@@ -21,6 +21,8 @@ export default class LibraryService {
+       )
+     // Não filtrar status/deleted_at: a compra preserva o direito de leitura.
+     const book = await Book.findOrFail(bookId)
++    if (book.accessBlockReason)
++      throw new CommerceError(&#x27;BOOK_ACCESS_SUSPENDED&#x27;, &#x27;O acesso a este livro está suspenso.&#x27;, 403)
+     if (!book.ebookPath || !book.format || !(await drive.use(&#x27;ebooks&#x27;).exists(book.ebookPath)))
+       throw new CommerceError(&#x27;EBOOK_UNAVAILABLE&#x27;, &#x27;O arquivo do livro está indisponível.&#x27;, 404)
+     return { license, book }
+diff --git a/apps/backend/app/transformers/book_transformer.ts b/apps/backend/app/transformers/book_transformer.ts
+index 36fbb7c..d9dd539 100644
+--- a/apps/backend/app/transformers/book_transformer.ts
++++ b/apps/backend/app/transformers/book_transformer.ts
+@@ -61,6 +61,20 @@ export async function toBookResource(book: Book, relations: BookRelations): Prom
+   }
+ }
+ 
++export async function toAdminBookResource(book: Book, relations: BookRelations) {
++  return {
++    ...(await toBookResource(book, relations)),
++    ...(book.deletedAt &amp;&amp; { deletedAt: book.deletedAt.toISO() }),
++    accessBlockReason: book.accessBlockReason,
++  }
++}
++
++export class AdminBookTransformer extends BaseTransformer&lt;Awaited&lt;ReturnType&lt;typeof toAdminBookResource&gt;&gt;&gt; {
++  toObject() {
++    return this.resource
++  }
++}
++
+ export default class BookTransformer extends BaseTransformer&lt;BookResource&gt; {
+   async toObject() {
+     return this.resource
+diff --git a/apps/backend/app/validators/book.ts b/apps/backend/app/validators/book.ts
+index 625e7ed..d82d41d 100644
+--- a/apps/backend/app/validators/book.ts
++++ b/apps/backend/app/validators/book.ts
+@@ -94,12 +94,17 @@ export const listBooksValidator = vine.create({
+   page: vine.number().min(1).max(2_147_483_647).withoutDecimals().optional(),
+   perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
+   search: vine.string().trim().maxLength(255).optional(),
++  deleted: vine.boolean().optional(),
+   status: vine.enum(BOOK_STATUSES).optional(),
+   format: vine.enum(BOOK_FORMATS).optional(),
+   authorId: positiveId().optional(),
+   categoryId: positiveId().optional(),
+ })
+ 
++export const blockBookAccessValidator = vine.create({
++  reason: vine.string().trim().minLength(1).maxLength(500),
++})
++
+ export const bookIdValidator = vine.create({
+   id: positiveId(),
+ })
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index bef0093..e5c9782 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -111,9 +111,11 @@ export class AuthorSchema extends BaseModel {
+ }
+ 
+ export class BookSchema extends BaseModel {
+-  static $columns = [&#x27;averageRating&#x27;, &#x27;coverPath&#x27;, &#x27;createdAt&#x27;, &#x27;deletedAt&#x27;, &#x27;ebookPath&#x27;, &#x27;format&#x27;, &#x27;id&#x27;, &#x27;isbn&#x27;, &#x27;language&#x27;, &#x27;pageCount&#x27;, &#x27;price&#x27;, &#x27;promoPrice&#x27;, &#x27;publicationYear&#x27;, &#x27;publisher&#x27;, &#x27;status&#x27;, &#x27;subtitle&#x27;, &#x27;synopsis&#x27;, &#x27;title&#x27;, &#x27;updatedAt&#x27;] as const
++  static $columns = [&#x27;accessBlockReason&#x27;, &#x27;averageRating&#x27;, &#x27;coverPath&#x27;, &#x27;createdAt&#x27;, &#x27;deletedAt&#x27;, &#x27;ebookPath&#x27;, &#x27;format&#x27;, &#x27;id&#x27;, &#x27;isbn&#x27;, &#x27;language&#x27;, &#x27;pageCount&#x27;, &#x27;price&#x27;, &#x27;promoPrice&#x27;, &#x27;publicationYear&#x27;, &#x27;publisher&#x27;, &#x27;status&#x27;, &#x27;subtitle&#x27;, &#x27;synopsis&#x27;, &#x27;title&#x27;, &#x27;updatedAt&#x27;] as const
+   $columns = BookSchema.$columns
+   @column()
++  declare accessBlockReason: string | null
++  @column()
+   declare averageRating: string | null
+   @column()
+   declare coverPath: string | null
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 0bd3efe..9bcfeee 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -103,11 +103,17 @@ router
+         router.resource(&#x27;categories&#x27;, () =&gt; import(&#x27;#controllers/categories_controller&#x27;)).apiOnly()
+         const BookMedia = () =&gt; import(&#x27;#controllers/book_media_controller&#x27;)
+         router.get(&#x27;books/upload-limits&#x27;, [BookMedia, &#x27;limits&#x27;])
++        router.post(&#x27;books/ebook-metadata&#x27;, [BookMedia, &#x27;metadata&#x27;])
+         router.post(&#x27;books/:id/cover&#x27;, [BookMedia, &#x27;cover&#x27;])
+         router.delete(&#x27;books/:id/cover&#x27;, [BookMedia, &#x27;removeCover&#x27;])
+         router.post(&#x27;books/:id/ebook&#x27;, [BookMedia, &#x27;ebook&#x27;])
+         router.delete(&#x27;books/:id/ebook&#x27;, [BookMedia, &#x27;removeEbook&#x27;])
+-        router.resource(&#x27;books&#x27;, () =&gt; import(&#x27;#controllers/books_controller&#x27;)).apiOnly()
++        const Books = () =&gt; import(&#x27;#controllers/books_controller&#x27;)
++        const admin = middleware.role({ allow: [&#x27;admin&#x27;] })
++        router.post(&#x27;books/:id/restore&#x27;, [Books, &#x27;restore&#x27;])
++        router.post(&#x27;books/:id/block-access&#x27;, [Books, &#x27;blockAccess&#x27;]).use(admin)
++        router.post(&#x27;books/:id/unblock-access&#x27;, [Books, &#x27;unblockAccess&#x27;]).use(admin)
++        router.resource(&#x27;books&#x27;, Books).apiOnly()
+       })
+       .use(middleware.auth())
+       .use(middleware.catalog())
+diff --git a/apps/backend/tests/functional/commerce.spec.ts b/apps/backend/tests/functional/commerce.spec.ts
+index 9194092..46a964e 100644
+--- a/apps/backend/tests/functional/commerce.spec.ts
++++ b/apps/backend/tests/functional/commerce.spec.ts
+@@ -666,6 +666,14 @@ test.group(&#x27;Compra e biblioteca | API&#x27;, (group) =&gt; {
+       .json({ userId: reader.id, bookId: title.id })
+     courtesy.assertStatus(201)
+     const licenseId = entityId(courtesy)
++    const locked = await client.delete(`/api/v1/books/${title.id}`).loginAs(admin)
++    locked.assertStatus(409)
++    locked.assertBodyContains({ code: &#x27;BOOK_HAS_ACTIVE_LICENSES&#x27; })
++    const licenses = await client.get(&#x27;/api/v1/licenses&#x27;).loginAs(support)
++    licenses.assertStatus(200)
++    licenses.assertBodyContains({
++      data: [{ id: licenseId, book: { title: title.title }, account: { name: reader.fullName } }],
++    })
+     const revoked = await client.post(`/api/v1/licenses/${licenseId}/revoke`).loginAs(admin)
+     revoked.assertStatus(200)
+     const created = await client
+@@ -680,6 +688,21 @@ test.group(&#x27;Compra e biblioteca | API&#x27;, (group) =&gt; {
+       .json({ outcome: &#x27;approved&#x27; })
+     payment.assertStatus(200)
+     assert.lengthOf(await db.from(&#x27;licenses&#x27;).where(&#x27;user_id&#x27;, reader.id), 1)
++    const purchaseLocked = await client.delete(`/api/v1/books/${title.id}`).loginAs(admin)
++    purchaseLocked.assertStatus(409)
++    purchaseLocked.assertBodyContains({ code: &#x27;BOOK_HAS_ACTIVE_LICENSES&#x27; })
++    const directRevoke = await client.post(`/api/v1/licenses/${licenseId}/revoke`).loginAs(admin)
++    directRevoke.assertStatus(409)
++    directRevoke.assertBodyContains({ code: &#x27;PURCHASE_LICENSE_REQUIRES_REFUND&#x27; })
++    const staffOrder = await client.get(`/api/v1/orders/${id}`).loginAs(support)
++    staffOrder.assertStatus(200)
++    staffOrder.assertBodyContains({
++      data: { account: { name: reader.fullName }, items: [{ book: { title: title.title } }] },
++    })
++    const readerOrder = await client.get(`/api/v1/orders/${id}`).loginAs(reader)
++    readerOrder.assertStatus(200)
++    assert.notProperty(readerOrder.body().data, &#x27;account&#x27;)
++    assert.notProperty(readerOrder.body().data.items[0], &#x27;book&#x27;)
+     const denied = await client
+       .post(`/api/v1/orders/${id}/refund`)
+       .loginAs(reader)
+@@ -697,6 +720,93 @@ test.group(&#x27;Compra e biblioteca | API&#x27;, (group) =&gt; {
+     assert.equal(license.status, &#x27;revoked&#x27;)
+     const library = await client.get(&#x27;/api/v1/library&#x27;).loginAs(reader)
+     assert.isEmpty(library.body().data)
++
++    const deleted = await client.delete(`/api/v1/books/${title.id}`).loginAs(admin)
++    deleted.assertStatus(204)
++    const history = await client.get(`/api/v1/orders/${id}`).loginAs(support)
++    history.assertBodyContains({ data: { items: [{ book: { title: title.title, status: &#x27;deleted&#x27; } }] } })
++  })
++
++  test(&#x27;bloqueio de um livro pago suspende links sem apagar compra ou progresso&#x27;, async ({
++    client,
++    assert,
++  }) =&gt; {
++    const [reader, admin, editor] = await Promise.all([user(), user(&#x27;admin&#x27;), user(&#x27;editor&#x27;)])
++    const title = await book()
++    const otherTitle = await book()
++    const url = `/api/v1/books/${title.id}`
++    const accessUrl = `/api/v1/library/${title.id}/access`
++    const order = await client.post(&#x27;/api/v1/orders&#x27;).loginAs(reader).json({
++      bookIds: [title.id, otherTitle.id],
++      paymentMethod: &#x27;pix&#x27;,
++    })
++    order.assertStatus(201)
++    const orderId = entityId(order)
++    const paid = await client
++      .post(`/api/v1/orders/${orderId}/simulate-payment`)
++      .loginAs(reader)
++      .json({ outcome: &#x27;approved&#x27; })
++    paid.assertStatus(200)
++    const progress = await client.put(`/api/v1/library/${title.id}/progress`).loginAs(reader).json({
++      position: &#x27;12&#x27;, percentage: 40, lastDevice: &#x27;web&#x27;,
++    })
++    progress.assertStatus(200)
++    const signed = await client.post(accessUrl).loginAs(reader)
++    signed.assertStatus(200)
++
++    const denied = await client.post(`${url}/block-access`).loginAs(editor).json({ reason: &#x27;Revisão&#x27; })
++    denied.assertStatus(403)
++    const blank = await client.post(`${url}/block-access`).loginAs(admin).json({ reason: &#x27;   &#x27; })
++    blank.assertStatus(422)
++    const block = await client.post(`${url}/block-access`).loginAs(admin).json({ reason: &#x27;Revisão&#x27; })
++    block.assertStatus(200)
++    block.assertBodyContains({ data: { status: &#x27;unavailable&#x27;, accessBlockReason: &#x27;Revisão&#x27; } })
++    const audit = await db.from(&#x27;audit_logs&#x27;).where({ entity_type: &#x27;books&#x27;, entity_id: title.id }).first()
++    assert.equal(audit.user_id, admin.id)
++    assert.equal(audit.new_values.accessBlockReason, &#x27;Revisão&#x27;)
++
++    const catalog = await client.get(`/api/v1/catalog/books/${title.id}`)
++    catalog.assertStatus(404)
++    const library = await client.get(`/api/v1/library/${title.id}`).loginAs(reader)
++    library.assertBodyContains({
++      data: { book: { id: title.id, accessSuspended: true }, progress: { percentage: 40 } },
++    })
++    assert.notProperty(library.body().data.book, &#x27;accessBlockReason&#x27;)
++    const newAccess = await client.post(accessUrl).loginAs(reader)
++    newAccess.assertStatus(403)
++    newAccess.assertBodyContains({ code: &#x27;BOOK_ACCESS_SUSPENDED&#x27; })
++    const { data: { url: signedUrl } } = signed.body() as { data: { url: string } }
++    const previousLink = await client.get(signedUrl).loginAs(reader).header(&#x27;Range&#x27;, &#x27;bytes=0-5&#x27;)
++    previousLink.assertStatus(403)
++    previousLink.assertBodyContains({ code: &#x27;BOOK_ACCESS_SUSPENDED&#x27; })
++    const other = await client.post(`/api/v1/library/${otherTitle.id}/access`).loginAs(reader)
++    other.assertStatus(200)
++    const published = await client.patch(url).loginAs(editor).json({ status: &#x27;published&#x27; })
++    published.assertStatus(409)
++
++    // Representa uma exclusão antiga com licença ativa que antecede o bloqueio no DELETE.
++    await title.refresh()
++    await title.merge({ deletedAt: DateTime.utc() }).save()
++    const archive = await client.get(&#x27;/api/v1/books?deleted=true&#x27;).loginAs(editor)
++    archive.assertStatus(200)
++    assert.deepEqual(archive.body().data.map((entry: { id: number }) =&gt; entry.id), [title.id])
++    const restored = await client.post(`${url}/restore`).loginAs(editor)
++    restored.assertStatus(200)
++    restored.assertBodyContains({
++      data: { id: title.id, status: &#x27;unavailable&#x27;, accessBlockReason: &#x27;Revisão&#x27; },
++    })
++    const stillBlocked = await client.post(accessUrl).loginAs(reader)
++    stillBlocked.assertStatus(403)
++
++    const unblocked = await client.post(`${url}/unblock-access`).loginAs(admin)
++    unblocked.assertStatus(200)
++    unblocked.assertBodyContains({ data: { status: &#x27;unavailable&#x27;, accessBlockReason: null } })
++    const resumed = await client.post(accessUrl).loginAs(reader)
++    resumed.assertStatus(200)
++    resumed.assertBodyContains({ data: { progress: { percentage: 40 } } })
++    const orderAfter = await client.get(`/api/v1/orders/${orderId}`).loginAs(reader)
++    orderAfter.assertBodyContains({ data: { status: &#x27;paid&#x27; } })
++    assert.lengthOf(await db.from(&#x27;licenses&#x27;).where({ user_id: reader.id, status: &#x27;active&#x27; }), 2)
+   })
+ 
+   test(&#x27;acesso assinado exige token/licença, suporta Range e respeita revogação&#x27;, async ({
+@@ -750,10 +860,16 @@ test.group(&#x27;Compra e biblioteca | API&#x27;, (group) =&gt; {
+     const kept = await client.get(url).loginAs(reader)
+     kept.assertStatus(200)
+     const editor = await user(&#x27;editor&#x27;)
+-    const deleted = await client.delete(`/api/v1/books/${title.id}`).loginAs(editor)
+-    deleted.assertStatus(204)
+-    const afterDelete = await client.get(url).loginAs(reader)
+-    afterDelete.assertStatus(200)
++    const attemptedDelete = await client.delete(`/api/v1/books/${title.id}`).loginAs(editor)
++    attemptedDelete.assertStatus(409)
++    attemptedDelete.assertBodyContains({ code: &#x27;BOOK_HAS_ACTIVE_LICENSES&#x27; })
++    const afterAttempt = await client.get(url).loginAs(reader)
++    afterAttempt.assertStatus(200)
++
++    // Preserva a leitura de livros excluídos antes de existir o bloqueio.
++    await title.merge({ deletedAt: DateTime.utc() }).save()
++    const afterLegacyDelete = await client.get(url).loginAs(reader)
++    afterLegacyDelete.assertStatus(200)
+     const revoked = await client.post(`/api/v1/licenses/${entityId(grant)}/revoke`).loginAs(admin)
+     revoked.assertStatus(200)
+     const blocked = await client.get(url).loginAs(reader)
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index 816ed39..54e6588 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -8,7 +8,8 @@ const privatePaths =
+   /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
+ const catalogCollection = /^(authors|categories|books)$/
+ const catalogRecord = /^(authors|categories|books)\/[1-9]\d*$/
+-const catalogMedia = /^(books\/[1-9]\d*\/(cover|ebook)|authors\/[1-9]\d*\/photo)$/
++const catalogMedia = /^(books\/(ebook-metadata|[1-9]\d*\/(cover|ebook))|authors\/[1-9]\d*\/photo)$/
++const bookAction = /^books\/[1-9]\d*\/(restore|block-access|unblock-access)$/
+ const reviewAction = /^reviews\/[1-9]\d*\/(hide|restore)$/
+ const staffRead = /^(users|licenses|reviews|reports\/(sales(?:\.csv)?|best-sellers|reading|ratings))$/
+ const staffAction = /^(orders\/[1-9]\d*\/refund|licenses\/(courtesy|[1-9]\d*\/revoke))$/
+@@ -24,9 +25,9 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+     (catalogCollection.test(path) &amp;&amp; [&#x27;GET&#x27;, &#x27;POST&#x27;].includes(method)) ||
+     (catalogRecord.test(path) &amp;&amp; [&#x27;PATCH&#x27;, &#x27;DELETE&#x27;].includes(method)) ||
+     (/^categories\/[1-9]\d*$/.test(path) &amp;&amp; method === &#x27;GET&#x27;) ||
+-    (isCatalogMedia &amp;&amp; [&#x27;POST&#x27;, &#x27;DELETE&#x27;].includes(method)) ||
++    (isCatalogMedia &amp;&amp; (method === &#x27;POST&#x27; || (method === &#x27;DELETE&#x27; &amp;&amp; path !== &#x27;books/ebook-metadata&#x27;))) ||
+     ((staffRead.test(path) || path === &#x27;books/upload-limits&#x27;) &amp;&amp; method === &#x27;GET&#x27;) ||
+-    ((reviewAction.test(path) || staffAction.test(path) || path === &#x27;users&#x27;) &amp;&amp; method === &#x27;POST&#x27;) ||
++    ((bookAction.test(path) || reviewAction.test(path) || staffAction.test(path) || path === &#x27;users&#x27;) &amp;&amp; method === &#x27;POST&#x27;) ||
+     (/^users\/[1-9]\d*$/.test(path) &amp;&amp; method === &#x27;PATCH&#x27;)
+   if (!publicPaths.test(path) &amp;&amp; !privatePaths.test(path) &amp;&amp; !adminRequest)
+     return NextResponse.json({ message: &#x27;Rota não encontrada.&#x27; }, { status: 404 })
+diff --git a/apps/web/src/components/admin/admin-book-editor.tsx b/apps/web/src/components/admin/admin-book-editor.tsx
+index 3464fc3..91db810 100644
+--- a/apps/web/src/components/admin/admin-book-editor.tsx
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -9,6 +9,10 @@ import styles from &#x27;./admin.module.css&#x27;
+ type Option = { id: number; name: string }
+ type Media = &#x27;cover&#x27; | &#x27;ebook&#x27;
+ 
++const metadataFields = [&#x27;title&#x27;, &#x27;publisher&#x27;, &#x27;isbn&#x27;, &#x27;language&#x27;, &#x27;pageCount&#x27;, &#x27;publicationYear&#x27;] as const
++type MetadataField = (typeof metadataFields)[number]
++type EbookSuggestion = Partial&lt;Pick&lt;AdminBook, MetadataField&gt;&gt; &amp; { authors?: string[] }
++
+ function Relations({ label, endpoint, linked, ids, onChange }: {
+   label: string
+   endpoint: string
+@@ -74,10 +78,12 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   const [mediaError, setMediaError] = useState(&#x27;&#x27;)
+   const [mediaNotice, setMediaNotice] = useState(&#x27;&#x27;)
+   const [ebookLimit, setEbookLimit] = useState&lt;number&gt;()
+-  const [action, setAction] = useState&lt;&#x27;save&#x27; | &#x27;delete&#x27; | Media&gt;()
++  const [action, setAction] = useState&lt;&#x27;save&#x27; | &#x27;delete&#x27; | &#x27;inspect&#x27; | Media&gt;()
+   const [uploadProgress, setUploadProgress] = useState&lt;UploadProgress&gt;()
+   const uploadController = useRef&lt;AbortController&gt;(null)
+   const title = useRef&lt;HTMLHeadingElement&gt;(null)
++  const detailsForm = useRef&lt;HTMLFormElement&gt;(null)
++  const suggestedFields = useRef&lt;Partial&lt;Record&lt;MetadataField, string&gt;&gt;&gt;({})
+   const canPublish = !!book.coverUrl &amp;&amp; book.hasEbook &amp;&amp; !!book.format
+ 
+   const files = {
+@@ -92,7 +98,6 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   useEffect(() =&gt; () =&gt; uploadController.current?.abort(), [])
+ 
+   useEffect(() =&gt; {
+-    if (!book.id) return
+     const controller = new AbortController()
+     api&lt;{ data: { ebookMaxSizeMb: number } }&gt;(&#x27;/books/upload-limits&#x27;, { signal: controller.signal })
+       .then(({ data }) =&gt; {
+@@ -104,6 +109,48 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+     return () =&gt; controller.abort()
+   }, [book.id])
+ 
++  async function inspectFile(file: File) {
++    if (busy) return
++    setMediaError(&#x27;&#x27;)
++    setMediaNotice(&#x27;&#x27;)
++    if (ebookLimit !== undefined &amp;&amp; file.size &gt; ebookLimit * 1024 * 1024) {
++      setMediaError(&#x27;O arquivo excede o limite de &#x27; + ebookLimit + &#x27; MB.&#x27;)
++      return
++    }
++    const controller = new AbortController()
++    uploadController.current = controller
++    const form = new FormData()
++    form.append(&#x27;ebook&#x27;, file)
++    setAction(&#x27;inspect&#x27;)
++    setBusy(true)
++    try {
++      const suggestion = payload&lt;EbookSuggestion&gt;(await uploadForm(&#x27;/books/ebook-metadata&#x27;, form, {
++        signal: controller.signal,
++        onProgress: setUploadProgress,
++      }))
++      if (controller.signal.aborted) return
++      for (const name of metadataFields) {
++        const input = detailsForm.current?.elements.namedItem(name)
++        if (!(input instanceof HTMLInputElement)) continue
++        if (input.value &amp;&amp; input.value !== suggestedFields.current[name]) continue
++        input.value = String(suggestion[name] ?? &#x27;&#x27;)
++        suggestedFields.current[name] = input.value
++      }
++      const pages = suggestion.pageCount
++        ? suggestion.pageCount + (suggestion.pageCount === 1 ? &#x27; página detectada.&#x27; : &#x27; páginas detectadas.&#x27;)
++        : &#x27;O arquivo não informa o total de páginas. Preencha o campo pela edição de referência.&#x27;
++      const authors = suggestion.authors?.length ? &#x27; Autoria no arquivo: &#x27; + suggestion.authors.join(&#x27;, &#x27;) + &#x27;.&#x27; : &#x27;&#x27;
++      setMediaNotice(pages + authors)
++    } catch (cause) {
++      if (!controller.signal.aborted) setMediaError(adminError(cause, &#x27;Não foi possível ler os dados do e-book.&#x27;))
++    } finally {
++      uploadController.current = null
++      setUploadProgress(undefined)
++      setAction(undefined)
++      setBusy(false)
++    }
++  }
++
+   async function save(event: FormEvent&lt;HTMLFormElement&gt;) {
+     event.preventDefault()
+     if (busy) return
+@@ -197,9 +244,17 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+         ? await uploadForm(path, body, { signal: controller.signal, onProgress: setUploadProgress })
+         : await api(path, { method: &#x27;DELETE&#x27; })
+       if (controller?.signal.aborted) return
+-      onMedia(payload&lt;AdminBook&gt;(result))
++      const updated = payload&lt;AdminBook&gt;(result)
++      const pageCountChanged = kind === &#x27;ebook&#x27; &amp;&amp; updated.pageCount !== book.pageCount
++      if (pageCountChanged) {
++        const input = detailsForm.current?.elements.namedItem(&#x27;pageCount&#x27;)
++        if (input instanceof HTMLInputElement) input.value = String(updated.pageCount)
++      }
++      onMedia(updated)
+       form?.reset()
+-      setMediaNotice(form ? (kind === &#x27;cover&#x27; ? &#x27;Capa atualizada.&#x27; : &#x27;E-book atualizado.&#x27;) : &#x27;Arquivo removido.&#x27;)
++      setMediaNotice(form ? (kind === &#x27;cover&#x27; ? &#x27;Capa atualizada.&#x27; : pageCountChanged
++        ? &#x27;E-book atualizado. Contagem de páginas atualizada para &#x27; + updated.pageCount + &#x27;.&#x27;
++        : &#x27;E-book atualizado.&#x27;) : &#x27;Arquivo removido.&#x27;)
+     } catch (cause) {
+       if (!controller?.signal.aborted)
+         setMediaError(adminError(cause, &#x27;Não foi possível atualizar o arquivo.&#x27;))
+@@ -214,6 +269,33 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   return (
+     &lt;section className={`${styles.panel} grid max-w-4xl gap-6 p-4 sm:p-5`} aria-label={book.id ? &#x27;Editar livro&#x27; : &#x27;Novo livro&#x27;}&gt;
+       &lt;h2 ref={title} tabIndex={-1} className={styles.sectionTitle}&gt;{book.id ? `Editar ${book.title}` : &#x27;Novo livro&#x27;}&lt;/h2&gt;
++      {!book.id &amp;&amp; (
++        &lt;div className=&quot;grid gap-2 border-b border-border pb-4&quot;&gt;
++          &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++            Preencher dados pelo e-book
++            &lt;Input
++              type=&quot;file&quot;
++              accept={files.ebook.accept}
++              disabled={busy}
++              onChange={(event) =&gt; {
++                const file = event.currentTarget.files?.[0]
++                if (file) void inspectFile(file)
++                event.currentTarget.value = &#x27;&#x27;
++              }}
++            /&gt;
++          &lt;/label&gt;
++          &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;
++            Revise os campos detectados. Depois de salvar, envie o e-book na seção Arquivos.
++          &lt;/p&gt;
++          {action === &#x27;inspect&#x27; &amp;&amp; (
++            &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;
++              {uploadProgress?.phase === &#x27;processing&#x27; ? &#x27;Lendo dados do e-book…&#x27; : &#x27;Enviando arquivo para análise…&#x27;}
++            &lt;/p&gt;
++          )}
++          {mediaError &amp;&amp; &lt;p role=&quot;alert&quot; className=&quot;text-sm text-destructive&quot;&gt;{mediaError}&lt;/p&gt;}
++          {mediaNotice &amp;&amp; &lt;p role=&quot;status&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;{mediaNotice}&lt;/p&gt;}
++        &lt;/div&gt;
++      )}
+       {book.id &gt; 0 &amp;&amp; (
+         &lt;div className=&quot;grid gap-3 border-b border-border pb-5&quot;&gt;
+           &lt;h3 className={styles.sectionTitle}&gt;Arquivos&lt;/h3&gt;
+@@ -271,7 +353,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+         &lt;/div&gt;
+       )}
+ 
+-      &lt;form className=&quot;grid gap-4&quot; onSubmit={save}&gt;
++      &lt;form ref={detailsForm} className=&quot;grid gap-4&quot; onSubmit={save}&gt;
+         &lt;fieldset className=&quot;grid min-w-0 gap-4&quot; disabled={busy}&gt;
+           &lt;div className=&quot;grid gap-4 sm:grid-cols-2&quot;&gt;
+             &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;Título&lt;Input name=&quot;title&quot; maxLength={255} defaultValue={book.title} required /&gt;&lt;/label&gt;
+@@ -287,7 +369,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+               Status
+               &lt;select name=&quot;status&quot; aria-label=&quot;Status do livro&quot; defaultValue={book.status}&gt;
+                 &lt;option value=&quot;draft&quot;&gt;Rascunho&lt;/option&gt;
+-                &lt;option value=&quot;published&quot; disabled={!book.id}&gt;Publicado&lt;/option&gt;
++                &lt;option value=&quot;published&quot; disabled={!book.id || Boolean(book.accessBlockReason)}&gt;Publicado&lt;/option&gt;
+                 &lt;option value=&quot;unavailable&quot; disabled={!book.id}&gt;Indisponível&lt;/option&gt;
+               &lt;/select&gt;
+             &lt;/label&gt;
+diff --git a/apps/web/src/components/admin/admin-books.tsx b/apps/web/src/components/admin/admin-books.tsx
+index 6bc9b60..d285d3f 100644
+--- a/apps/web/src/components/admin/admin-books.tsx
++++ b/apps/web/src/components/admin/admin-books.tsx
+@@ -1,11 +1,12 @@
+-import { useRef, useState } from &#x27;react&#x27;
++import { useLayoutEffect, useRef, useState, type FormEvent } from &#x27;react&#x27;
++import { api } from &#x27;@/lib/api-client&#x27;
+ import { Pencil, Plus, Search } from &#x27;lucide-react&#x27;
+ import type { RemoteBook } from &#x27;@/lib/api-data&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+ import { Button } from &#x27;@/components/ui/button&#x27;
+ import { Input } from &#x27;@/components/ui/input&#x27;
+ import { AdminBookEditor } from &#x27;./admin-book-editor&#x27;
+-import { AdminListFeedback, AdminPagination, useAdminList } from &#x27;./admin-list&#x27;
++import { AdminListFeedback, AdminPagination, adminError, useAdminList } from &#x27;./admin-list&#x27;
+ import { RecordsTable, Status } from &#x27;./admin-records&#x27;
+ import styles from &#x27;./admin.module.css&#x27;
+ 
+@@ -17,6 +18,7 @@ export type AdminBook = Omit&lt;RemoteBook, &#x27;format&#x27; | &#x27;language&#x27; | &#x27;publisher&#x27;&gt; &amp;
+   publisher: string
+   format: &#x27;pdf&#x27; | &#x27;epub&#x27; | null
+   status: BookStatus
++  accessBlockReason?: string | null
+   authorIds: number[]
+   categoryIds: number[]
+ }
+@@ -33,23 +35,87 @@ const newBook: AdminBook = {
+   price: 0, promoPrice: null, coverUrl: null, hasEbook: false, authorIds: [], categoryIds: [],
+ }
+ 
+-export function AdminBooks({ showDrafts, busy, setBusy }: {
++type AvailabilityAction = &#x27;restore&#x27; | &#x27;block-access&#x27; | &#x27;unblock-access&#x27;
++
++const availabilityActions = {
++  restore: {
++    label: &#x27;Restaurar como indisponível&#x27;,
++    description: &#x27;O cadastro volta ao painel como indisponível. As licenças, o histórico e o estado de acesso são preservados.&#x27;,
++    done: &#x27;Livro restaurado como indisponível.&#x27;,
++  },
++  &#x27;block-access&#x27;: {
++    label: &#x27;Bloquear acesso&#x27;,
++    description: &#x27;O livro sai da loja. Quem já comprou mantém a compra e o progresso, com a leitura e o download suspensos.&#x27;,
++    done: &#x27;Acesso ao livro bloqueado.&#x27;,
++  },
++  &#x27;unblock-access&#x27;: {
++    label: &#x27;Liberar acesso&#x27;,
++    description: &#x27;Quem tem licença ativa poderá abrir e baixar o livro novamente. Para voltar a vender, publique o livro no catálogo.&#x27;,
++    done: &#x27;Acesso ao livro liberado.&#x27;,
++  },
++}
++
++export function AdminBooks({ showDrafts, mayBlockAccess, busy, setBusy }: {
+   showDrafts: boolean
++  mayBlockAccess: boolean
+   busy: boolean
+   setBusy: (value: boolean) =&gt; void
+ }) {
+   const [search, setSearch] = useState(&#x27;&#x27;)
+   const [status, setStatus] = useState(showDrafts ? &#x27;draft&#x27; : &#x27;&#x27;)
+   const [editing, setEditing] = useState&lt;AdminBook | null&gt;(null)
++  const [availability, setAvailability] = useState&lt;{ book: AdminBook; action: AvailabilityAction }&gt;()
++  const [availabilityError, setAvailabilityError] = useState(&#x27;&#x27;)
++  const availabilityDialog = useRef&lt;HTMLDialogElement&gt;(null)
++  const filterSelect = useRef&lt;HTMLSelectElement&gt;(null)
+   const [editorRevision, setEditorRevision] = useState(0)
+   const [feedback, setFeedback] = useState(&#x27;&#x27;)
+   const newButton = useRef&lt;HTMLButtonElement&gt;(null)
+   const editorTrigger = useRef&lt;HTMLButtonElement&gt;(null)
+   const filters = new URLSearchParams()
+   if (search.trim()) filters.set(&#x27;search&#x27;, search.trim())
+-  if (status) filters.set(&#x27;status&#x27;, status)
++  const deleted = status === &#x27;deleted&#x27;
++  if (deleted) filters.set(&#x27;deleted&#x27;, &#x27;true&#x27;)
++  else if (status) filters.set(&#x27;status&#x27;, status)
+   const list = useAdminList&lt;AdminBook&gt;(&#x27;/books&#x27;, filters.toString())
+ 
++  useLayoutEffect(() =&gt; {
++    if (availability &amp;&amp; !availabilityDialog.current?.open) availabilityDialog.current?.showModal()
++  }, [availability])
++
++  function openAvailability(book: AdminBook, action: AvailabilityAction) {
++    setFeedback(&#x27;&#x27;)
++    setAvailabilityError(&#x27;&#x27;)
++    setAvailability({ book, action })
++  }
++
++  async function saveAvailability(event: FormEvent&lt;HTMLFormElement&gt;) {
++    event.preventDefault()
++    if (!availability || busy) return
++    const { action, book } = availability
++    const reason = String(new FormData(event.currentTarget).get(&#x27;reason&#x27;) ?? &#x27;&#x27;).trim()
++    if (action === &#x27;block-access&#x27; &amp;&amp; !reason) {
++      setAvailabilityError(&#x27;Informe o motivo do bloqueio.&#x27;)
++      return
++    }
++    setBusy(true)
++    setAvailabilityError(&#x27;&#x27;)
++    try {
++      await api(`/books/${book.id}/${action}`, {
++        method: &#x27;POST&#x27;,
++        ...(action === &#x27;block-access&#x27; &amp;&amp; { json: { reason } }),
++      })
++      availabilityDialog.current?.close()
++      setFeedback(availabilityActions[action].done)
++      list.reload()
++      requestAnimationFrame(() =&gt; filterSelect.current?.focus())
++    } catch (cause) {
++      setAvailabilityError(adminError(cause, &#x27;Não foi possível atualizar a disponibilidade do livro.&#x27;))
++    } finally {
++      setBusy(false)
++    }
++  }
++
+   function open(book: AdminBook, trigger: HTMLButtonElement) {
+     setFeedback(&#x27;&#x27;)
+     editorTrigger.current = trigger
+@@ -74,9 +140,10 @@ export function AdminBooks({ showDrafts, busy, setBusy }: {
+             className=&quot;pl-9 text-sm&quot; value={search} maxLength={255} onChange={(event) =&gt; { list.setPage(1); setSearch(event.target.value) }} /&gt;
+         &lt;/label&gt;
+         &lt;label className={styles.select}&gt;
+-          &lt;select aria-label=&quot;Filtrar livros por status&quot; value={status} onChange={(event) =&gt; { list.setPage(1); setStatus(event.target.value) }}&gt;
++          &lt;select ref={filterSelect} aria-label=&quot;Filtrar livros por status&quot; value={status} onChange={(event) =&gt; { list.setPage(1); setStatus(event.target.value) }}&gt;
+             &lt;option value=&quot;&quot;&gt;Todos os status&lt;/option&gt;
+             {Object.entries(bookStatuses).map(([value, label]) =&gt; &lt;option key={value} value={value}&gt;{label}&lt;/option&gt;)}
++            &lt;option value=&quot;deleted&quot;&gt;Excluídos&lt;/option&gt;
+           &lt;/select&gt;
+         &lt;/label&gt;
+         &lt;Button ref={newButton} type=&quot;button&quot; className=&quot;sm:ml-auto&quot; disabled={busy || !!editing} onClick={(event) =&gt; open(newBook, event.currentTarget)}&gt;
+@@ -99,7 +166,10 @@ export function AdminBooks({ showDrafts, busy, setBusy }: {
+             list.reload()
+           }}
+           onMedia={(book) =&gt; {
+-            setEditing((current) =&gt; current &amp;&amp; { ...current, coverUrl: book.coverUrl, hasEbook: book.hasEbook, format: book.format })
++            setEditing((current) =&gt; current &amp;&amp; {
++              ...current, coverUrl: book.coverUrl, hasEbook: book.hasEbook,
++              format: book.format, pageCount: book.pageCount,
++            })
+             list.reload()
+           }}
+           onDelete={() =&gt; {
+@@ -110,6 +180,43 @@ export function AdminBooks({ showDrafts, busy, setBusy }: {
+         /&gt;
+       )}
+ 
++      {availability &amp;&amp; (
++        &lt;dialog ref={availabilityDialog} className={styles.dialog}
++          aria-labelledby=&quot;book-availability-title&quot; aria-describedby=&quot;book-availability-description&quot;
++          onCancel={(event) =&gt; { if (busy) event.preventDefault() }} onClose={() =&gt; setAvailability(undefined)}&gt;
++          &lt;form className=&quot;grid gap-3&quot; onSubmit={saveAvailability}&gt;
++            &lt;h2 id=&quot;book-availability-title&quot; className={styles.sectionTitle}&gt;
++              {availabilityActions[availability.action].label}
++            &lt;/h2&gt;
++            &lt;p className=&quot;break-words text-sm font-medium&quot;&gt;{availability.book.title}&lt;/p&gt;
++            &lt;p id=&quot;book-availability-description&quot; className=&quot;text-sm text-muted-foreground&quot;&gt;
++              {availabilityActions[availability.action].description}
++            &lt;/p&gt;
++            {availability.action === &#x27;block-access&#x27; &amp;&amp; (
++              &lt;label className=&quot;grid gap-1 text-sm&quot;&gt;
++                Motivo do bloqueio
++                &lt;textarea className=&quot;w-full rounded-md border bg-background p-2&quot; name=&quot;reason&quot;
++                  rows={3} maxLength={500} required disabled={busy} /&gt;
++              &lt;/label&gt;
++            )}
++            {availability.action === &#x27;unblock-access&#x27; &amp;&amp; (
++              &lt;p className=&quot;break-words text-sm text-muted-foreground&quot;&gt;
++                Motivo do bloqueio original — {availability.book.accessBlockReason}
++              &lt;/p&gt;
++            )}
++            {availabilityError &amp;&amp; &lt;p className=&quot;text-sm text-destructive&quot; role=&quot;alert&quot;&gt;{availabilityError}&lt;/p&gt;}
++            &lt;div className=&quot;flex flex-wrap justify-end gap-2&quot;&gt;
++              &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; disabled={busy} onClick={() =&gt; availabilityDialog.current?.close()}&gt;
++                Cancelar
++              &lt;/Button&gt;
++              &lt;Button type=&quot;submit&quot; variant={availability.action === &#x27;block-access&#x27; ? &#x27;destructive&#x27; : &#x27;default&#x27;} disabled={busy}&gt;
++                {busy ? &#x27;Aguarde…&#x27; : &#x27;Confirmar&#x27;}
++              &lt;/Button&gt;
++            &lt;/div&gt;
++          &lt;/form&gt;
++        &lt;/dialog&gt;
++      )}
++
+       &lt;AdminListFeedback {...list} /&gt;
+       {!list.loading &amp;&amp; !list.error &amp;&amp; (
+         &lt;div className={styles.panel}&gt;
+@@ -123,12 +230,29 @@ export function AdminBooks({ showDrafts, busy, setBusy }: {
+               book.authors?.map(({ name }) =&gt; name).join(&#x27;, &#x27;) || &#x27;—&#x27;,
+               book.categories?.map(({ name }) =&gt; name).join(&#x27;, &#x27;) || &#x27;—&#x27;,
+               money(Math.round((book.promoPrice ?? book.price) * 100)),
+-              &lt;Status value={bookStatuses[book.status]} /&gt;,
+-              &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; aria-label={`Editar ${book.title}`} disabled={busy || !!editing} onClick={(event) =&gt; open(book, event.currentTarget)}&gt;
+-                &lt;Pencil size={15} aria-hidden /&gt;&lt;span className=&quot;hidden sm:inline&quot;&gt;Editar&lt;/span&gt;
+-              &lt;/Button&gt;,
++              &lt;div className=&quot;flex flex-wrap gap-1&quot;&gt;
++                &lt;Status value={deleted ? &#x27;Excluído&#x27; : bookStatuses[book.status]} /&gt;
++                {book.accessBlockReason &amp;&amp; &lt;Status value=&quot;Acesso suspenso&quot; /&gt;}
++              &lt;/div&gt;,
++              &lt;div className=&quot;flex flex-wrap items-center gap-x-2 gap-y-1&quot;&gt;
++                {deleted ? (
++                  &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; disabled={busy || !!editing}
++                    onClick={() =&gt; openAvailability(book, &#x27;restore&#x27;)}&gt;Restaurar&lt;/Button&gt;
++                ) : (
++                  &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; aria-label={`Editar ${book.title}`}
++                    disabled={busy || !!editing} onClick={(event) =&gt; open(book, event.currentTarget)}&gt;
++                    &lt;Pencil size={15} aria-hidden /&gt;&lt;span className=&quot;hidden sm:inline&quot;&gt;Editar&lt;/span&gt;
++                  &lt;/Button&gt;
++                )}
++                {mayBlockAccess &amp;&amp; (
++                  &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; disabled={busy || !!editing}
++                    onClick={() =&gt; openAvailability(book, book.accessBlockReason ? &#x27;unblock-access&#x27; : &#x27;block-access&#x27;)}&gt;
++                    {book.accessBlockReason ? &#x27;Liberar acesso&#x27; : &#x27;Bloquear acesso&#x27;}
++                  &lt;/Button&gt;
++                )}
++              &lt;/div&gt;,
+             ],
+-          }))} empty=&quot;Nenhum livro encontrado.&quot; /&gt;
++          }))} empty={deleted ? &#x27;Nenhum livro excluído encontrado.&#x27; : &#x27;Nenhum livro encontrado.&#x27;} /&gt;
+         &lt;/div&gt;
+       )}
+       &lt;AdminPagination {...list} label=&quot;Paginação de livros&quot; /&gt;
+diff --git a/apps/web/src/components/admin/admin-panel.tsx b/apps/web/src/components/admin/admin-panel.tsx
+index eeea73c..224964e 100644
+--- a/apps/web/src/components/admin/admin-panel.tsx
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -1,6 +1,6 @@
+ &#x27;use client&#x27;
+ 
+-import { useEffect, useState } from &#x27;react&#x27;
++import { useEffect, useLayoutEffect, useRef, useState } from &#x27;react&#x27;
+ import { ArrowUpRight, BarChart3, BookOpen, KeyRound, LayoutDashboard, LogOut, MessageSquare, PenLine, ShoppingBag, Tags, Users } from &#x27;lucide-react&#x27;
+ import { Button } from &#x27;@/components/ui/button&#x27;
+ import { adminAccess, type AdminSection } from &#x27;@/lib/admin-access&#x27;
+@@ -32,6 +32,8 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   const sections: readonly AdminSection[] = adminAccess[user.role]
+   const [section, setSection] = useState&lt;AdminSection&gt;(sections[0])
+   const [shortcut, setShortcut] = useState(false)
++  const [orderId, setOrderId] = useState&lt;number&gt;()
++  const pageHeading = useRef&lt;HTMLHeadingElement&gt;(null)
+   const [working, setWorking] = useState(false)
+   const [signingOut, setSigningOut] = useState(false)
+   const [error, setError] = useState(&#x27;&#x27;)
+@@ -52,10 +54,15 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+     }
+   }, [])
+ 
+-  function open(next: AdminSection, filtered = false) {
++  useLayoutEffect(() =&gt; {
++    if (orderId !== undefined) pageHeading.current?.focus()
++  }, [orderId])
++
++  function open(next: AdminSection, filtered = false, order?: number) {
+     if (busy || !sections.includes(next)) return
+     setSection(next)
+     setShortcut(filtered)
++    setOrderId(order)
+   }
+ 
+   async function signOut() {
+@@ -79,14 +86,16 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+         return &lt;AdminOverview openDrafts={() =&gt; open(&#x27;livros&#x27;, true)} openPending={() =&gt; open(&#x27;pedidos&#x27;, true)}
+           openReviews={() =&gt; open(&#x27;avaliacoes&#x27;)} openOrders={() =&gt; open(&#x27;pedidos&#x27;)} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;livros&#x27;:
+-        return &lt;AdminBooks key={String(shortcut)} showDrafts={shortcut} busy={busy} setBusy={setWorking} /&gt;
++        return &lt;AdminBooks key={String(shortcut)} showDrafts={shortcut} mayBlockAccess={user.role === &#x27;admin&#x27;} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;autores&#x27;:
+       case &#x27;categorias&#x27;:
+         return &lt;AdminDirectory key={section} kind={section} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;pedidos&#x27;:
+-        return &lt;AdminOrders key={String(shortcut)} showPending={shortcut} busy={busy} setBusy={setWorking} /&gt;
++        return &lt;AdminOrders key={`${shortcut}:${orderId ?? &#x27;&#x27;}`} showPending={shortcut}
++          orderId={orderId} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;licencas&#x27;:
+-        return &lt;AdminLicenses mayGrant={user.role === &#x27;admin&#x27;} busy={busy} setBusy={setWorking} /&gt;
++        return &lt;AdminLicenses mayGrant={user.role === &#x27;admin&#x27;} busy={busy} setBusy={setWorking}
++          onOrder={(id) =&gt; open(&#x27;pedidos&#x27;, false, id)} /&gt;
+       case &#x27;usuarios&#x27;:
+         return &lt;AdminUsers currentUserId={user.id} busy={busy} setBusy={setWorking} /&gt;
+       case &#x27;avaliacoes&#x27;:
+@@ -127,7 +136,9 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+           &lt;span className=&quot;text-sm text-muted-foreground&quot;&gt;Administração da loja&lt;/span&gt;
+           &lt;a className={styles.textAction} href=&quot;/&quot;&gt;Ver loja &lt;ArrowUpRight size={15} aria-hidden /&gt;&lt;/a&gt;
+         &lt;/div&gt;
+-        {section !== &#x27;visao-geral&#x27; &amp;&amp; &lt;div className={styles.pageHeading}&gt;&lt;h1&gt;{navigation[section].name}&lt;/h1&gt;&lt;/div&gt;}
++        {section !== &#x27;visao-geral&#x27; &amp;&amp; &lt;div className={styles.pageHeading}&gt;
++          &lt;h1 ref={pageHeading} tabIndex={-1}&gt;{navigation[section].name}&lt;/h1&gt;
++        &lt;/div&gt;}
+         {content()}
+       &lt;/main&gt;
+     &lt;/div&gt;
+diff --git a/apps/web/src/components/admin/admin-records.tsx b/apps/web/src/components/admin/admin-records.tsx
+index 11a15e9..df4a6eb 100644
+--- a/apps/web/src/components/admin/admin-records.tsx
++++ b/apps/web/src/components/admin/admin-records.tsx
+@@ -41,10 +41,35 @@ export function RecordsTable({ label, columns, rows, empty }: {
+   )
+ }
+ 
++export type CommerceAccount = { name: string | null; active: boolean }
++export type CommerceBook = { title: string; status: &#x27;draft&#x27; | &#x27;published&#x27; | &#x27;unavailable&#x27; | &#x27;deleted&#x27; }
++
++export function RecordIdentity({ kind, id, name, status }: {
++  kind: &#x27;Livro&#x27; | &#x27;Conta&#x27;
++  id: number
++  name?: string | null
++  status?: string
++}) {
++  if (!status) return &lt;span&gt;{name || kind} #{id}&lt;/span&gt;
++  return (
++    &lt;details className={styles.recordIdentity}&gt;
++      &lt;summary&gt;
++        {name || (kind === &#x27;Conta&#x27; ? &#x27;Conta sem nome&#x27; : &#x27;Livro&#x27;)} &lt;span&gt;#{id}&lt;/span&gt;
++      &lt;/summary&gt;
++      &lt;p&gt;{status}&lt;/p&gt;
++    &lt;/details&gt;
++  )
++}
++
++export const commerceBookStatus: Record&lt;CommerceBook[&#x27;status&#x27;], string&gt; = {
++  draft: &#x27;Rascunho&#x27;, published: &#x27;Publicado&#x27;, unavailable: &#x27;Indisponível&#x27;, deleted: &#x27;Excluído&#x27;,
++}
++
+ const statusTones: Record&lt;string, string&gt; = {
+   Pago: styles.success, Publicado: styles.success, Ativo: styles.success, Ativa: styles.success, Visível: styles.success,
+   Pendente: styles.pending, Rascunho: styles.pending,
+   Inativo: styles.inactive, Reembolsado: styles.inactive, Revogada: styles.inactive, Oculta: styles.inactive,
++  &#x27;Acesso suspenso&#x27;: styles.pending, Excluído: styles.inactive,
+   Indisponível: styles.inactive, Recusado: styles.inactive, Cancelado: styles.inactive,
+ }
+ 
+diff --git a/apps/web/src/components/library.tsx b/apps/web/src/components/library.tsx
+index 6705aca..da9fd11 100644
+--- a/apps/web/src/components/library.tsx
++++ b/apps/web/src/components/library.tsx
+@@ -181,10 +181,12 @@ export function Library() {
+                   &lt;span style={{ width: percentage + &#x27;%&#x27; }} /&gt;
+                 &lt;/div&gt;
+                 &lt;div className=&quot;library-progress-label&quot;&gt;
+-                  &lt;span className={finished ? &#x27;is-finished&#x27; : &#x27;&#x27;}&gt;
+-                    {finished &amp;&amp; &lt;Check size={12} aria-hidden=&quot;true&quot; /&gt;}
+-                    {finished ? &#x27;Concluído&#x27; : percentage ? &#x27;Em leitura&#x27; : &#x27;Não iniciado&#x27;}
+-                  &lt;/span&gt;
++                  {book.accessSuspended ? &lt;strong&gt;Acesso suspenso&lt;/strong&gt; : (
++                    &lt;span className={finished ? &#x27;is-finished&#x27; : &#x27;&#x27;}&gt;
++                      {finished &amp;&amp; &lt;Check size={12} aria-hidden=&quot;true&quot; /&gt;}
++                      {finished ? &#x27;Concluído&#x27; : percentage ? &#x27;Em leitura&#x27; : &#x27;Não iniciado&#x27;}
++                    &lt;/span&gt;
++                  )}
+                   {percentage &gt; 0 &amp;&amp; &lt;span&gt;{percentage}%&lt;/span&gt;}
+                 &lt;/div&gt;
+               &lt;/article&gt;
+@@ -337,7 +339,7 @@ export function OwnedBook({ book }: { book: Book }) {
+   }
+ 
+   async function download() {
+-    if (downloadLock.current) return
++    if (book.accessSuspended || downloadLock.current) return
+     downloadLock.current = true
+     setDownloading(true)
+     const signal = request.current?.signal
+@@ -403,35 +405,41 @@ export function OwnedBook({ book }: { book: Book }) {
+             &lt;/div&gt;
+             &lt;p className=&quot;owned-position&quot;&gt;
+               &lt;span&gt;
+-                {percentage === 100
+-                  ? &#x27;Leitura concluída&#x27;
+-                  : percentage
+-                    ? &#x27;Continue de onde parou&#x27;
+-                    : &#x27;Pronto para começar&#x27;}
++                {book.accessSuspended
++                  ? &#x27;Acesso suspenso&#x27;
++                  : percentage === 100
++                    ? &#x27;Leitura concluída&#x27;
++                    : percentage
++                      ? &#x27;Continue de onde parou&#x27;
++                      : &#x27;Pronto para começar&#x27;}
+               &lt;/span&gt;
+               &lt;span&gt;{percentage}%&lt;/span&gt;
+             &lt;/p&gt;
+           &lt;/div&gt;
+           &lt;div className=&quot;owned-actions&quot;&gt;
+-            &lt;Button asChild&gt;
+-              &lt;Link href={&#x27;/ler/&#x27; + book.id + (percentage === 100 ? &#x27;?reiniciar=1&#x27; : &#x27;&#x27;)}&gt;
+-                &lt;BookOpen size={17} /&gt;
+-                {percentage === 100
+-                  ? &#x27;Ler novamente&#x27;
+-                  : percentage
+-                    ? &#x27;Continuar leitura&#x27;
+-                    : &#x27;Começar leitura&#x27;}
+-              &lt;/Link&gt;
+-            &lt;/Button&gt;
+-            &lt;Button
+-              variant=&quot;outline&quot;
+-              onClick={download}
+-              disabled={downloading || book.hasEbook === false}
+-              aria-busy={downloading}
+-            &gt;
+-              &lt;Download size={16} /&gt;
+-              {downloading ? &#x27;Preparando download…&#x27; : `Baixar ${book.format}`}
+-            &lt;/Button&gt;
++            {!book.accessSuspended &amp;&amp; (
++              &lt;&gt;
++                &lt;Button asChild&gt;
++                  &lt;Link href={&#x27;/ler/&#x27; + book.id + (percentage === 100 ? &#x27;?reiniciar=1&#x27; : &#x27;&#x27;)}&gt;
++                    &lt;BookOpen size={17} /&gt;
++                    {percentage === 100
++                      ? &#x27;Ler novamente&#x27;
++                      : percentage
++                        ? &#x27;Continuar leitura&#x27;
++                        : &#x27;Começar leitura&#x27;}
++                  &lt;/Link&gt;
++                &lt;/Button&gt;
++                &lt;Button
++                  variant=&quot;outline&quot;
++                  onClick={download}
++                  disabled={downloading || book.hasEbook === false}
++                  aria-busy={downloading}
++                &gt;
++                  &lt;Download size={16} /&gt;
++                  {downloading ? &#x27;Preparando download…&#x27; : `Baixar ${book.format}`}
++                &lt;/Button&gt;
++              &lt;/&gt;
++            )}
+             &lt;Button asChild variant=&quot;outline&quot;&gt;
+               &lt;a href=&quot;#sua-avaliacao&quot;&gt;
+                 &lt;Star size={16} /&gt;
+@@ -440,9 +448,11 @@ export function OwnedBook({ book }: { book: Book }) {
+             &lt;/Button&gt;
+           &lt;/div&gt;
+           &lt;p className=&quot;owned-sample-note&quot;&gt;
+-            {book.hasEbook === false
+-              ? &#x27;O arquivo desta edição está indisponível no momento.&#x27;
+-              : &#x27;Leia no navegador ou baixe o arquivo da edição disponível na sua biblioteca.&#x27;}
++            {book.accessSuspended
++              ? &#x27;A leitura e o download estão suspensos. Seu progresso continua salvo.&#x27;
++              : book.hasEbook === false
++                ? &#x27;O arquivo desta edição está indisponível no momento.&#x27;
++                : &#x27;Leia no navegador ou baixe o arquivo da edição disponível na sua biblioteca.&#x27;}
+           &lt;/p&gt;
+         &lt;/section&gt;
+       &lt;/div&gt;
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 6dc7739..67b2731 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -18,7 +18,7 @@ import {
+ } from &#x27;lucide-react&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
+ import { pdfPosition } from &#x27;@/lib/document-highlights&#x27;
+-import { readerTextSize, type ReaderPreferences, type ReaderTheme } from &#x27;@/lib/demo-state&#x27;
++import { readerSelection, readerTextSize, type ReaderPreferences, type ReaderTheme } from &#x27;@/lib/demo-state&#x27;
+ import { api, payload, listAll, getSessionGeneration } from &#x27;@/lib/api-client&#x27;
+ import { useStore } from &#x27;./store-provider&#x27;
+ import { Button } from &#x27;./ui/button&#x27;
+@@ -204,6 +204,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   )
+ 
+   function moved(next: DocumentPosition) {
++    if (!book) {
++      setPosition(next)
++      const focused = document.activeElement
++      if (focused instanceof HTMLInputElement &amp;&amp; focused.type === &#x27;file&#x27;)
++        readingContent.current?.focus({ preventScroll: true })
++      return
++    }
+     if (!bookId || userId == null || !allowed || remote?.ownerKey !== key) return
+     const previous = lastPosition.current
+     lastPosition.current = next
+@@ -290,12 +297,15 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+           cache: &#x27;no-store&#x27;,
+           signal: abort.signal,
+         })
+-        if (!response.ok)
++        if (!response.ok) {
++          const body = await response.json().catch(() =&gt; null) as { code?: string; message?: string } | null
++          if (body?.code === &#x27;BOOK_ACCESS_SUSPENDED&#x27; &amp;&amp; body.message) throw new Error(body.message)
+           throw new Error(
+             response.status === 403
+               ? &#x27;O link expirou ou a licença está indisponível. Tente abrir o livro novamente.&#x27;
+               : &#x27;Não foi possível obter o arquivo do livro. Tente novamente.&#x27;,
+           )
++        }
+         const blob = await response.blob()
+         if (!active || identity.current !== activeKey) return
+         const currentPosition = lastPosition.current
+@@ -401,7 +411,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       }
+       if (
+         panelRef.current?.contains(event.target as Node) ||
+-        !book ||
++        event.defaultPrevented ||
++        event.shiftKey ||
+         !allowed ||
+         !position ||
+         [&#x27;INPUT&#x27;, &#x27;TEXTAREA&#x27;, &#x27;SELECT&#x27;].includes((event.target as HTMLElement)?.tagName) ||
+@@ -536,7 +547,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         return
+       if (!editingNote &amp;&amp; !excerpt)
+         throw new Error(
+-          &#x27;Não há texto selecionável nesta posição. Selecione um trecho ou avance para uma página com texto.&#x27;,
++          &#x27;Selecione um trecho do texto antes de salvar um destaque.&#x27;,
+         )
+       const body = editingNote
+         ? { note }
+@@ -591,6 +602,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       style={
+         {
+           &#x27;--reader-size&#x27;: preferences.size + &#x27;px&#x27;,
++          &#x27;--reader-selection&#x27;: readerSelection[preferences.theme].background,
++          &#x27;--reader-selection-ink&#x27;: readerSelection[preferences.theme].foreground,
+           &#x27;--reader-line&#x27;: preferences.spacing,
+           &#x27;--reader-font&#x27;: preferences.font === &#x27;serif&#x27; ? &#x27;Georgia, serif&#x27; : &#x27;Arial, sans-serif&#x27;,
+         } as CSSProperties
+@@ -719,6 +732,30 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         &lt;/div&gt;
+       &lt;/header&gt;
+       &lt;div className=&quot;reader-body&quot;&gt;
++        {position &amp;&amp; !panel &amp;&amp; !engineError &amp;&amp; (
++          &lt;&gt;
++            &lt;button
++              type=&quot;button&quot;
++              className=&quot;reader-page-edge is-previous&quot;
++              tabIndex={-1}
++              aria-hidden=&quot;true&quot;
++              disabled={position.atStart}
++              onClick={() =&gt; void run(() =&gt; controls.current?.prev())}
++            &gt;
++              &lt;ChevronLeft size={15} /&gt;
++            &lt;/button&gt;
++            &lt;button
++              type=&quot;button&quot;
++              className=&quot;reader-page-edge is-next&quot;
++              tabIndex={-1}
++              aria-hidden=&quot;true&quot;
++              disabled={position.atEnd}
++              onClick={() =&gt; void run(() =&gt; controls.current?.next())}
++            &gt;
++              &lt;ChevronRight size={15} /&gt;
++            &lt;/button&gt;
++          &lt;/&gt;
++        )}
+         {panel &amp;&amp; &lt;div className=&quot;reader-panel-scrim&quot; aria-hidden=&quot;true&quot; onClick={close} /&gt;}
+         {panel &amp;&amp; (
+           &lt;aside
+@@ -797,8 +834,18 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                     &lt;option value=&quot;2&quot;&gt;Amplo&lt;/option&gt;
+                   &lt;/select&gt;
+                 &lt;/label&gt;
++                &lt;label className=&quot;field&quot;&gt;
++                  Indicador de leitura
++                  &lt;select
++                    value={preferences.progressDisplay}
++                    onChange={(event) =&gt; settings({ progressDisplay: event.target.value === &#x27;pages&#x27; ? &#x27;pages&#x27; : &#x27;percentage&#x27; })}
++                  &gt;
++                    &lt;option value=&quot;percentage&quot;&gt;Porcentagem&lt;/option&gt;
++                    &lt;option value=&quot;pages&quot;&gt;Páginas&lt;/option&gt;
++                  &lt;/select&gt;
++                &lt;/label&gt;
+                 &lt;p className=&quot;reader-help&quot;&gt;
+-                  No EPUB, as páginas acompanham a orientação da tela. O PDF mantém a diagramação original.
++                  No EPUB, o contador mostra as páginas da seção e se ajusta à tela. O PDF mantém a diagramação original.
+                 &lt;/p&gt;
+               &lt;/&gt;
+             ) : panel === &#x27;tools&#x27; ? (
+@@ -947,7 +994,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                   /&gt;
+                 &lt;/label&gt;
+                 &lt;p className=&quot;reader-help&quot;&gt;
+-                  Selecione o trecho que quer destacar. Sem seleção, o leitor usa o texto da página atual.
++                  Selecione o trecho que quer destacar. A nota é opcional.
+                 &lt;/p&gt;
+                 &lt;Button
+                   className=&quot;w-full mt-3&quot;
+@@ -1043,6 +1090,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               {remote?.ownerKey === key &amp;&amp; (
+                 &lt;LocalDocument
+                   preferences={preferences}
++                  fullscreen={fullscreen}
+                   remote={remote}
+                   highlights={highlights}
+                   controlsRef={controls}
+@@ -1053,7 +1101,17 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               )}
+             &lt;/&gt;
+           ) : (
+-            &lt;LocalDocument preferences={preferences} /&gt;
++            &lt;LocalDocument
++              preferences={preferences}
++              fullscreen={fullscreen}
++              controlsRef={controls}
++              onPosition={moved}
++              onError={setEngineError}
++              onReset={() =&gt; {
++                setPosition(null)
++                setEngineError(&#x27;&#x27;)
++              }}
++            /&gt;
+           )}
+         &lt;/section&gt;
+       &lt;/div&gt;
+@@ -1084,6 +1142,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               &lt;/Button&gt;
+             )}
+           &lt;/div&gt;
++        &lt;/&gt;
++      )}
++      {(book || position) &amp;&amp; (
+           &lt;footer className=&quot;reader-footer&quot;&gt;
+             &lt;Button
+               variant=&quot;ghost&quot;
+@@ -1113,7 +1174,11 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                 }
+               /&gt;
+             &lt;/label&gt;
+-            &lt;span className=&quot;reader-percentage&quot;&gt;{Math.round(position?.percentage ?? 0)}%&lt;/span&gt;
++            &lt;span className=&quot;reader-percentage&quot; aria-live=&quot;off&quot;&gt;
++              {preferences.progressDisplay === &#x27;pages&#x27; &amp;&amp; position?.totalPages
++                ? `${position.page}/${position.totalPages}${position.sectionPages ? &#x27; na seção&#x27; : &#x27;&#x27;}`
++                : `${Math.round(position?.percentage ?? 0)}%`}
++            &lt;/span&gt;
+             &lt;Button
+               variant=&quot;ghost&quot;
+               size=&quot;icon&quot;
+@@ -1124,7 +1189,6 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               &lt;ChevronRight size={25} /&gt;
+             &lt;/Button&gt;
+           &lt;/footer&gt;
+-        &lt;/&gt;
+       )}
+     &lt;/main&gt;
+   )
+diff --git a/apps/web/src/components/store-provider.tsx b/apps/web/src/components/store-provider.tsx
+index a5cc5c4..57760f0 100644
+--- a/apps/web/src/components/store-provider.tsx
++++ b/apps/web/src/components/store-provider.tsx
+@@ -1,4 +1,5 @@
+ &#x27;use client&#x27;
++import { usePathname } from &#x27;next/navigation&#x27;
+ import {
+   createContext,
+   useCallback,
+@@ -48,7 +49,7 @@ function initial(): State {
+     reviews: {},
+     notes: [],
+     bookmarks: {},
+-    reader: { theme: &#x27;paper&#x27;, size: readerTextSize.default, font: &#x27;serif&#x27;, spacing: 1.75 },
++    reader: { theme: &#x27;paper&#x27;, size: readerTextSize.default, font: &#x27;serif&#x27;, spacing: 1.75, progressDisplay: &#x27;percentage&#x27; },
+   }
+ }
+ type Store = {
+@@ -71,6 +72,9 @@ type Store = {
+ }
+ const Context = createContext&lt;Store | null&gt;(null)
+ export function StoreProvider({ children }: { children: ReactNode }) {
++  const path = usePathname()
++  const localReader = path === &#x27;/ler/local&#x27;
++  const previousPath = useRef(path)
+   const [state, setState] = useState(initial)
+   const [books, setBooks] = useState&lt;Book[]&gt;([])
+   const [libraryBooks, setLibraryBooks] = useState&lt;Book[]&gt;([])
+@@ -83,6 +87,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   const [notice, setNotice] = useState(&#x27;&#x27;)
+   const [error, setError] = useState(&#x27;&#x27;)
+   const generation = useRef(0)
++  const libraryRequest = useRef&lt;{ epoch: number; promise: Promise&lt;void&gt; } | null&gt;(null)
+   const current = useRef(state)
+   current.current = state
+   const notify = useCallback((text: string) =&gt; setNotice(text), [])
+@@ -110,7 +115,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+     if (!fresh.length) return
+     const byId = new Map(fresh.map((book) =&gt; [book.id, book]))
+     setBooks((current) =&gt; [...new Map([...current, ...fresh].map((book) =&gt; [book.id, book])).values()])
+-    setLibraryBooks((current) =&gt; current.map((book) =&gt; byId.get(book.id) ?? book))
++    setLibraryBooks((current) =&gt; current.map((book) =&gt; {
++      const details = byId.get(book.id)
++      return details ? { ...details, accessSuspended: book.accessSuspended } : book
++    }))
+   }, [])
+   const resetPrivate = useCallback(() =&gt; {
+     setLibraryBooks([])
+@@ -118,6 +126,56 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+     setOrdersReady(true)
+     setState((previous) =&gt; ({ ...initial(), cart: previous.cart, reader: previous.reader }))
+   }, [])
++  const refreshLibrary = useCallback((userId = current.current.userId) =&gt; {
++    if (!userId) return Promise.resolve()
++    const epoch = generation.current
++    if (libraryRequest.current?.epoch === epoch) return libraryRequest.current.promise
++    const isCurrent = () =&gt; generation.current === epoch
++    const promise = listAll&lt;RemoteLicense&gt;(&#x27;/library&#x27;)
++      .then((licenses) =&gt; {
++        if (!isCurrent()) return
++        const owned = licenses.map(({ book }) =&gt; book.id)
++        const progress: State[&#x27;progress&#x27;] = {}
++        for (const { book, progress: reading } of licenses) {
++          if (!reading) continue
++          progress[book.id] = {
++            position: reading.position,
++            page: Number(reading.position.replace(&#x27;page:&#x27;, &#x27;&#x27;)) || 0,
++            percentage: Number(reading.percentage),
++            updatedAt: Date.parse(reading.updatedAt) || 0,
++          }
++        }
++        setLibraryBooks(licenses.map(({ book }) =&gt; mapBook(book)))
++        setState((previous) =&gt; {
++          if (previous.userId !== userId) return previous
++          for (const id of owned) {
++            const cached = previous.progress[id]
++            if (cached &amp;&amp; cached.updatedAt &gt;= (progress[id]?.updatedAt ?? 0))
++              progress[id] = cached
++          }
++          return {
++            ...previous,
++            owned,
++            progress,
++            cart: previous.cart.filter((id) =&gt; !owned.includes(id)),
++          }
++        })
++      })
++      .finally(() =&gt; {
++        if (libraryRequest.current?.epoch === epoch) libraryRequest.current = null
++        if (isCurrent()) setLibraryReady(true)
++      })
++    libraryRequest.current = { epoch, promise }
++    return promise
++  }, [])
++
++  useEffect(() =&gt; {
++    const navigated = previousPath.current !== path
++    previousPath.current = path
++    if (navigated &amp;&amp; state.signedIn &amp;&amp; (path === &#x27;/biblioteca&#x27; || path.startsWith(&#x27;/biblioteca/&#x27;)))
++      void refreshLibrary().catch(() =&gt; {})
++  }, [path, refreshLibrary, state.signedIn])
++
+   const refreshAccount = useCallback(
+     async (waitForDetails = true) =&gt; {
+       const epoch = ++generation.current
+@@ -152,39 +210,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+       }))
+       setReady(true)
+ 
+-      const library = listAll&lt;RemoteLicense&gt;(&#x27;/library&#x27;)
+-        .then((licenses) =&gt; {
+-          if (!isCurrent()) return
+-          const owned = licenses.map(({ book }) =&gt; book.id)
+-          const progress: State[&#x27;progress&#x27;] = {}
+-          for (const { book, progress: reading } of licenses) {
+-            if (!reading) continue
+-            progress[book.id] = {
+-              position: reading.position,
+-              page: Number(reading.position.replace(&#x27;page:&#x27;, &#x27;&#x27;)) || 0,
+-              percentage: Number(reading.percentage),
+-              updatedAt: Date.parse(reading.updatedAt) || 0,
+-            }
+-          }
+-          setLibraryBooks(licenses.map(({ book }) =&gt; mapBook(book)))
+-          setState((previous) =&gt; {
+-            if (previous.userId !== user.id) return previous
+-            for (const id of owned) {
+-              const cached = previous.progress[id]
+-              if (cached &amp;&amp; cached.updatedAt &gt;= (progress[id]?.updatedAt ?? 0))
+-                progress[id] = cached
+-            }
+-            return {
+-              ...previous,
+-              owned,
+-              progress,
+-              cart: previous.cart.filter((id) =&gt; !owned.includes(id)),
+-            }
+-          })
+-        })
+-        .finally(() =&gt; {
+-          if (isCurrent()) setLibraryReady(true)
+-        })
++      const library = refreshLibrary(user.id)
+       const orderList = [&#x27;reader&#x27;, &#x27;admin&#x27;, &#x27;support&#x27;].includes(user.role)
+         ? listAll&lt;RemoteOrder&gt;(&#x27;/orders&#x27;)
+         : Promise.resolve([])
+@@ -206,7 +232,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+             setError(error instanceof Error ? error.message : &#x27;Não foi possível carregar a conta.&#x27;)
+         })
+     },
+-    [resetPrivate],
++    [refreshLibrary, resetPrivate],
+   )
+   const logout = useCallback(async () =&gt; {
+     ++generation.current
+@@ -248,6 +274,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+             size: restoreReaderTextSize(local.reader?.size),
+             font: local.reader?.font === &#x27;sans&#x27; ? &#x27;sans&#x27; : &#x27;serif&#x27;,
+             spacing: [1.5, 1.75, 2].includes(local.reader?.spacing) ? local.reader.spacing : 1.75,
++            progressDisplay: local.reader?.progressDisplay === &#x27;pages&#x27; ? &#x27;pages&#x27; : &#x27;percentage&#x27;,
+           },
+         }))
+       }
+@@ -327,7 +354,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   )
+   return (
+     &lt;Context.Provider value={value}&gt;
+-      {error &amp;&amp; (
++      {error &amp;&amp; !localReader &amp;&amp; (
+         &lt;div role=&quot;alert&quot; className=&quot;storage-alert&quot;&gt;
+           {error}{&#x27; &#x27;}
+           &lt;button
+diff --git a/apps/web/src/lib/api-data.ts b/apps/web/src/lib/api-data.ts
+index b2f1a25..18a94ea 100644
+--- a/apps/web/src/lib/api-data.ts
++++ b/apps/web/src/lib/api-data.ts
+@@ -13,6 +13,7 @@ export type RemoteBook = {
+   publicationYear: number
+   coverUrl: string | null
+   hasEbook: boolean
++  accessSuspended?: boolean
+   authors?: Author[]
+   categories?: BookCategory[]
+   createdAt?: string
+@@ -77,6 +78,7 @@ export function mapBook(b: RemoteBook): Book {
+     synopsis: b.synopsis,
+     coverUrl: assetUrl(b.coverUrl),
+     hasEbook: b.hasEbook,
++    accessSuspended: b.accessSuspended,
+     language: b.language,
+     publisher: b.publisher,
+     averageRating: b.averageRating,
+diff --git a/apps/web/src/lib/books.ts b/apps/web/src/lib/books.ts
+index 484b38f..0b7cc8f 100644
+--- a/apps/web/src/lib/books.ts
++++ b/apps/web/src/lib/books.ts
+@@ -4,6 +4,7 @@ export type Book = {
+   id: number
+   coverUrl?: string | null
+   hasEbook?: boolean
++  accessSuspended?: boolean
+   averageRating?: number | null
+   authorId?: number
+   authors?: { id: number; name: string }[]
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 6af368c..3e065f7 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -9,6 +9,10 @@ let upstream: Server
+ let ownReview = false
+ let variedCatalog = false
+ let publicReader = false
++let adminCommerce = false
++let archivedBook = false
++let adminBookStatus = &#x27;draft&#x27;
++let accessBlockReason: string | null = null
+ let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
+ let progressWrites = 0
+ let readerEpub: Buffer | undefined
+@@ -156,10 +160,35 @@ test.beforeAll(async () =&gt; {
+     }
+     if (req.headers.authorization !== `Bearer ${token}`)
+       return send(401, { message: &#x27;Não autenticado&#x27; })
+-    if (path === &#x27;/api/v1/books&#x27;) return list([{
+-      ...book, status: &#x27;draft&#x27;, authorIds: [7], categoryIds: [8], hasEbook: false,
+-    }])
++    const adminBook = {
++      ...book, status: adminBookStatus,
++      authorIds: [7], categoryIds: [8], hasEbook: false, accessBlockReason,
++    }
++    if (path === &#x27;/api/v1/books&#x27;) {
++      const deleted = url.searchParams.get(&#x27;deleted&#x27;) === &#x27;true&#x27;
++      if (deleted !== archivedBook) return list([])
++      const status = url.searchParams.get(&#x27;status&#x27;)
++      return list(!status || status === adminBookStatus ? [adminBook] : [])
++    }
++    if (path === &#x27;/api/v1/books/41/restore&#x27; &amp;&amp; req.method === &#x27;POST&#x27;) {
++      archivedBook = false
++      adminBookStatus = &#x27;unavailable&#x27;
++      return send(200, { data: { ...adminBook, status: &#x27;unavailable&#x27; } })
++    }
++    if (path === &#x27;/api/v1/books/41/block-access&#x27; &amp;&amp; req.method === &#x27;POST&#x27;) {
++      adminBookStatus = &#x27;unavailable&#x27;
++      accessBlockReason = JSON.parse(text).reason
++      return send(200, { data: { ...adminBook, status: &#x27;unavailable&#x27;, accessBlockReason } })
++    }
++    if (path === &#x27;/api/v1/books/41/unblock-access&#x27; &amp;&amp; req.method === &#x27;POST&#x27;) {
++      accessBlockReason = null
++      return send(200, { data: { ...adminBook, accessBlockReason } })
++    }
+     if (path === &#x27;/api/v1/books/upload-limits&#x27;) return send(200, { data: { ebookMaxSizeMb: 20 } })
++    if (path === &#x27;/api/v1/books/ebook-metadata&#x27; &amp;&amp; req.method === &#x27;POST&#x27;) {
++      if (!text.includes(&#x27;name=&quot;ebook&quot;&#x27;)) return send(422, { message: &#x27;Arquivo ausente.&#x27; })
++      return send(200, { data: { title: &#x27;O Alienista&#x27;, pageCount: 72, authors: [&#x27;Machado de Assis&#x27;] } })
++    }
+     if (path === &#x27;/api/v1/books/41/ebook&#x27; &amp;&amp; req.method === &#x27;POST&#x27;) {
+       if (!text.includes(&#x27;name=&quot;ebook&quot;&#x27;) || !text.includes(&#x27;%PDF-1.4&#x27;))
+         return send(422, { message: &#x27;O e-book é inválido.&#x27; })
+@@ -190,7 +219,7 @@ test.beforeAll(async () =&gt; {
+     if (path === &#x27;/api/v1/account/logout&#x27;) return send(200, { message: &#x27;ok&#x27; })
+     if (path === &#x27;/api/v1/library&#x27;) {
+       const entry = {
+-        book,
++        book: { ...book, accessSuspended: Boolean(accessBlockReason) },
+         progress: savedProgress,
+         ...(new URL(req.url!, &#x27;http://api&#x27;).searchParams.has(&#x27;includeReviews&#x27;) &amp;&amp; {
+           review: ownReview ? { id: 301, rating: 5, comment: &#x27;Minha avaliação&#x27; } : null,
+@@ -230,7 +259,28 @@ test.beforeAll(async () =&gt; {
+       order = { ...order, status: owned ? &#x27;paid&#x27; : &#x27;refused&#x27; }
+       return send(200, { data: order })
+     }
++    if (adminCommerce) {
++      const account = { name: &#x27;Cliente do pedido&#x27;, active: true }
++      const reference = { title: book.title, status: &#x27;published&#x27; }
++      const purchase = {
++        id: 91, orderNumber: &#x27;ORD-TESTE-91&#x27;, userId: 52, account,
++        status: &#x27;paid&#x27;, totalAmount: 19.9, payments: [1990], paymentMethod: &#x27;pix&#x27;,
++        createdAt: &#x27;2026-11-20T12:00:00Z&#x27;,
++        items: [{ bookId: book.id, book: reference, unitPrice: 19.9 }],
++      }
++      if (path === &#x27;/api/v1/licenses&#x27;) return list([{
++        id: 78, userId: 52, account, bookId: book.id, book: reference,
++        origin: &#x27;purchase&#x27;, status: &#x27;active&#x27;, orderId: 91, grantedAt: purchase.createdAt,
++      }])
++      if (path === &#x27;/api/v1/orders/91&#x27;) return send(200, { data: purchase })
++      if (path === &#x27;/api/v1/orders/91/refund&#x27; &amp;&amp; req.method === &#x27;POST&#x27;) return send(200, {
++        data: { ...purchase, status: &#x27;refunded&#x27;, refundReason: JSON.parse(text).reason },
++      })
++      if (path === &#x27;/api/v1/orders&#x27;) return list([purchase])
++    }
+     if (path === &#x27;/api/v1/orders&#x27;) return list(order ? [order] : [])
++    if (path === &#x27;/api/v1/library/41/access&#x27; &amp;&amp; accessBlockReason)
++      return send(403, { code: &#x27;BOOK_ACCESS_SUSPENDED&#x27;, message: &#x27;O acesso a este livro está suspenso.&#x27; })
+     if (path === &#x27;/api/v1/library/41/access&#x27;)
+       return send(200, {
+         data: {
+@@ -265,6 +315,9 @@ test.beforeAll(async () =&gt; {
+     if (path === &#x27;/api/v1/library/41/annotations&#x27;) {
+       if (req.method === &#x27;POST&#x27;) {
+         const item = { ...JSON.parse(text), id: 81 }
++        if (storedAnnotations.some((mark) =&gt; mark.startPosition === item.startPosition &amp;&amp;
++          mark.endPosition === item.endPosition &amp;&amp; mark.type === &#x27;highlight&#x27;))
++          return send(409, { message: &#x27;Este trecho já está destacado.&#x27; })
+         storedAnnotations.push(item)
+         return send(201, { data: item })
+       }
+@@ -286,6 +339,10 @@ test.beforeEach(() =&gt; {
+   ownReview = false
+   variedCatalog = false
+   publicReader = false
++  adminCommerce = false
++  archivedBook = false
++  adminBookStatus = &#x27;draft&#x27;
++  accessBlockReason = null
+   savedProgress = null
+   progressWrites = 0
+   readerEpub = undefined
+@@ -491,6 +548,25 @@ test(&#x27;perfil público usa o layout do Meu perfil e exibe só os dados públicos&#x27;
+   await expect(main.getByText(&#x27;Uma avaliação pública.&#x27;)).toHaveCount(0)
+ })
+ 
++test(&#x27;análise de e-book preenche páginas no rascunho e preserva título editado&#x27;, async ({ page }) =&gt; {
++  user.role = &#x27;editor&#x27;
++  const login = await page.request.post(&#x27;/api/backend/auth/login&#x27;, {
++    headers: { &#x27;X-Orelha-Request&#x27;: &#x27;1&#x27; },
++    data: { email: user.email, password: &#x27;valid-password&#x27; },
++  })
++  expect(login.ok()).toBeTruthy()
++  await page.goto(&#x27;/admin&#x27;)
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Novo livro&#x27; }).click()
++  const form = page.getByRole(&#x27;region&#x27;, { name: &#x27;Novo livro&#x27; })
++  await form.getByLabel(&#x27;Título&#x27;, { exact: true }).fill(&#x27;Meu título&#x27;)
++  await form.getByLabel(&#x27;Preencher dados pelo e-book&#x27;).setInputFiles({
++    name: &#x27;alienista.pdf&#x27;, mimeType: &#x27;application/pdf&#x27;, buffer: Buffer.from(&#x27;%PDF-1.4&#x27;),
++  })
++  await expect(form.getByLabel(&#x27;Número de páginas&#x27;)).toHaveValue(&#x27;72&#x27;)
++  await expect(form.getByLabel(&#x27;Título&#x27;, { exact: true })).toHaveValue(&#x27;Meu título&#x27;)
++  await expect(form.getByRole(&#x27;status&#x27;).filter({ hasText: &#x27;Machado de Assis&#x27; })).toBeVisible()
++})
++
+ test(&#x27;progresso do upload mostra envio, processamento e resultado do servidor&#x27;, async ({ page }) =&gt; {
+   user.role = &#x27;editor&#x27;
+   const login = await page.request.post(&#x27;/api/backend/auth/login&#x27;, {
+@@ -549,6 +625,12 @@ for (const format of [&#x27;epub&#x27;, &#x27;pdf&#x27;] as const) {
+     const text = format === &#x27;epub&#x27;
+       ? page.frameLocator(&#x27;.local-render-area iframe&#x27;).getByRole(&#x27;heading&#x27;, { name: &#x27;O jardim de teste&#x27; })
+       : page.locator(&#x27;.pdf-text-layer span&#x27;).getByText(&#x27;Amostra local Orelha&#x27;, { exact: true })
++    await page.getByRole(&#x27;button&#x27;, { name: &#x27;Abrir notas e marcadores&#x27; }).click()
++    await page.getByRole(&#x27;button&#x27;, { name: &#x27;Salvar destaque&#x27;, exact: true }).click()
++    await expect(page.getByText(&#x27;Selecione um trecho do texto antes de salvar um destaque.&#x27;)).toBeVisible()
++    expect(storedAnnotations).toHaveLength(0)
++    await page.getByRole(&#x27;button&#x27;, { name: &#x27;Fechar painel&#x27; }).click()
++
+     const selected = await text.evaluate((node) =&gt; {
+       const doc = node.ownerDocument
+       const selection = doc.getSelection()!
+@@ -565,6 +647,9 @@ for (const format of [&#x27;epub&#x27;, &#x27;pdf&#x27;] as const) {
+     await expect.poll(() =&gt; storedAnnotations[0]?.highlightedText).toBe(selected)
+     const saved = storedAnnotations[0]
+     expect(saved).toMatchObject({ type: &#x27;highlight&#x27;, note: null })
++    await page.getByRole(&#x27;button&#x27;, { name: &#x27;Salvar destaque&#x27;, exact: true }).click()
++    await expect(page.getByText(&#x27;Este trecho já está destacado.&#x27;)).toBeVisible()
++    expect(storedAnnotations).toHaveLength(1)
+     const legacy = { ...saved, id: 82, note: &#x27;Nota antiga&#x27; }
+     if (format === &#x27;pdf&#x27;) {
+       expect(saved.startPosition).toBe(&#x27;page:1:text:0&#x27;)
+@@ -598,6 +683,107 @@ for (const format of [&#x27;epub&#x27;, &#x27;pdf&#x27;] as const) {
+   })
+ }
+ 
++test(&#x27;licença de compra identifica conta e livro e abre o pedido para reembolso&#x27;, async ({ page }) =&gt; {
++  user.role = &#x27;admin&#x27;
++  adminCommerce = true
++  const login = await page.request.post(&#x27;/api/backend/auth/login&#x27;, {
++    headers: { &#x27;X-Orelha-Request&#x27;: &#x27;1&#x27; },
++    data: { email: user.email, password: &#x27;valid-password&#x27; },
++  })
++  expect(login.ok()).toBeTruthy()
++  await page.goto(&#x27;/admin&#x27;)
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Licenças&#x27;, exact: true }).click()
++  const row = page.getByRole(&#x27;row&#x27;).filter({ hasText: &#x27;Cliente do pedido&#x27; })
++  await expect(row.getByText(&#x27;Livro do banco&#x27;)).toBeVisible()
++  await row.getByText(&#x27;#52&#x27;, { exact: true }).click()
++  await expect(row.getByText(&#x27;Conta ativa&#x27;)).toBeVisible()
++  await row.getByRole(&#x27;button&#x27;, { name: &#x27;Ver pedido&#x27; }).click()
++  const detail = page.getByRole(&#x27;dialog&#x27;, { name: &#x27;ORD-TESTE-91&#x27; })
++  await expect(detail.getByText(&#x27;Cliente do pedido&#x27;)).toBeVisible()
++  await expect(detail.getByText(&#x27;Livro do banco&#x27;)).toBeVisible()
++  await detail.getByRole(&#x27;button&#x27;, { name: &#x27;Reembolsar pedido&#x27; }).click()
++  await detail.getByLabel(&#x27;Motivo do reembolso&#x27;).fill(&#x27;Teste de reembolso&#x27;)
++  await detail.getByRole(&#x27;button&#x27;, { name: &#x27;Confirmar reembolso&#x27; }).click()
++  await expect(detail.getByText(&#x27;Pedido reembolsado.&#x27;)).toBeVisible()
++  await detail.getByRole(&#x27;button&#x27;, { name: &#x27;Fechar&#x27; }).click()
++  await expect(page.getByRole(&#x27;heading&#x27;, { name: &#x27;Pedidos&#x27;, exact: true })).toBeFocused()
++})
++
++test(&#x27;admin bloqueia livro excluído, restaura o cadastro e libera o acesso&#x27;, async ({ page }) =&gt; {
++  user.role = &#x27;admin&#x27;
++  archivedBook = true
++  const login = await page.request.post(&#x27;/api/backend/auth/login&#x27;, {
++    headers: { &#x27;X-Orelha-Request&#x27;: &#x27;1&#x27; },
++    data: { email: user.email, password: &#x27;valid-password&#x27; },
++  })
++  expect(login.ok()).toBeTruthy()
++  await page.goto(&#x27;/admin&#x27;)
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Livros&#x27;, exact: true }).click()
++  const filter = page.getByLabel(&#x27;Filtrar livros por status&#x27;)
++  await filter.selectOption(&#x27;deleted&#x27;)
++  const record = page.getByRole(&#x27;row&#x27;).filter({ hasText: book.title })
++  await expect(record.getByText(&#x27;Excluído&#x27;, { exact: true })).toBeVisible()
++  await record.getByRole(&#x27;button&#x27;, { name: &#x27;Bloquear acesso&#x27; }).click()
++  const actions = page.getByRole(&#x27;dialog&#x27;)
++  await actions.getByLabel(&#x27;Motivo do bloqueio&#x27;).fill(&#x27;Direitos da edição em revisão&#x27;)
++  await actions.getByRole(&#x27;button&#x27;, { name: &#x27;Confirmar&#x27; }).click()
++  await expect(record.getByText(&#x27;Acesso suspenso&#x27;)).toBeVisible()
++
++  await record.getByRole(&#x27;button&#x27;, { name: &#x27;Restaurar&#x27;, exact: true }).click()
++  await expect(actions.getByRole(&#x27;heading&#x27;, { name: &#x27;Restaurar como indisponível&#x27; })).toBeVisible()
++  await actions.getByRole(&#x27;button&#x27;, { name: &#x27;Confirmar&#x27; }).click()
++  await expect(page.getByText(&#x27;Nenhum livro excluído encontrado.&#x27;)).toBeVisible()
++  await filter.selectOption(&#x27;unavailable&#x27;)
++  await expect(record.getByText(&#x27;Acesso suspenso&#x27;)).toBeVisible()
++  await record.getByRole(&#x27;button&#x27;, { name: &#x27;Liberar acesso&#x27; }).click()
++  await expect(actions.getByText(&#x27;Direitos da edição em revisão&#x27;, { exact: false })).toBeVisible()
++  await actions.getByRole(&#x27;button&#x27;, { name: &#x27;Confirmar&#x27; }).click()
++  await expect(record.getByText(&#x27;Acesso suspenso&#x27;)).toHaveCount(0)
++  await expect(record.getByText(&#x27;Indisponível&#x27;, { exact: true })).toBeVisible()
++})
++
++test(&#x27;biblioteca no celular preserva progresso e reflete a liberação ao navegar&#x27;, async ({ page }) =&gt; {
++  await page.setViewportSize({ width: 390, height: 844 })
++  owned = true
++  accessBlockReason = &#x27;Motivo interno&#x27;
++  savedProgress = { position: &#x27;12&#x27;, percentage: 40, updatedAt: new Date().toISOString() }
++  await signIn(page)
++  await expect(page.getByText(&#x27;Acesso suspenso&#x27;, { exact: true })).toBeVisible()
++  const detail = page.getByRole(&#x27;link&#x27;, { name: `Ver meu livro: ${book.title}` })
++  const refreshed = page.waitForResponse((response) =&gt; response.url().includes(&#x27;/api/backend/library?page=&#x27;))
++  await detail.click()
++  await refreshed
++  await expect(page.getByRole(&#x27;progressbar&#x27;, { name: &#x27;Seu progresso no livro&#x27; })).toHaveAttribute(&#x27;aria-valuenow&#x27;, &#x27;40&#x27;)
++  await expect(page.getByRole(&#x27;button&#x27;, { name: /Baixar EPUB/ })).toHaveCount(0)
++  await expect(page.getByRole(&#x27;link&#x27;, { name: &#x27;Continuar leitura&#x27; })).toHaveCount(0)
++  await expect(page.getByText(&#x27;Motivo interno&#x27;)).toHaveCount(0)
++
++  accessBlockReason = null
++  await page.getByRole(&#x27;link&#x27;, { name: &#x27;Meus livros&#x27;, exact: true }).first().click()
++  await detail.click()
++  await expect(page.getByRole(&#x27;link&#x27;, { name: &#x27;Continuar leitura&#x27; })).toBeVisible()
++  await expect(page.getByRole(&#x27;button&#x27;, { name: &#x27;Baixar EPUB&#x27; })).toBeVisible()
++})
++
++test(&#x27;configurações posicionam o cabeçalho do e-mail e preservam a posição da pergunta&#x27;, async ({ page }) =&gt; {
++  await signIn(page)
++  await page.goto(&#x27;/configuracoes&#x27;)
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Conta&#x27;, exact: true }).click()
++  const email = page.getByRole(&#x27;heading&#x27;, { name: &#x27;E-mail do perfil&#x27;, exact: true })
++  const form = email.locator(&#x27;..&#x27;)
++  expect((await email.boundingBox())!.y).toBeLessThan((await form.getByLabel(&#x27;Senha atual&#x27;).boundingBox())!.y)
++
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Suporte&#x27;, exact: true }).click()
++  const question = page.locator(&#x27;summary&#x27;).filter({ hasText: &#x27;Como funciona o pagamento desta versão?&#x27; })
++  await question.scrollIntoViewIfNeeded()
++  const before = await question.boundingBox()
++  await question.click()
++  await expect(question.locator(&#x27;..&#x27;)).toHaveAttribute(&#x27;open&#x27;, &#x27;&#x27;)
++  const after = await question.boundingBox()
++  expect(after!.x).toBe(before!.x)
++  expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1)
++})
++
+ test(&#x27;compra usa preço e parcelas da API e libera licença retornada&#x27;, async ({ page }) =&gt; {
+   await signIn(page)
+   await page.goto(&#x27;/livros/41&#x27;)
+diff --git a/docs/05-crud-livros.md b/docs/05-crud-livros.md
+index ced0dac..ccebbb3 100644
+--- a/docs/05-crud-livros.md
++++ b/docs/05-crud-livros.md
+@@ -29,7 +29,14 @@ Todas exigem token Bearer de `admin` ou `editor`.
+ | POST | `/api/v1/books` | Cria livro, 201 |
+ | GET | `/api/v1/books/:id` | Consulta livro, 200 ou 404 |
+ | PATCH/PUT | `/api/v1/books/:id` | Atualização parcial, 200 ou 404 |
+-| DELETE | `/api/v1/books/:id` | Exclusão lógica, 204 ou 404 |
++| DELETE | `/api/v1/books/:id` | Exclusão lógica, 204, 404 ou 409 se houver licença ativa |
++| POST | `/api/v1/books/:id/restore` | Restaura como indisponível, 200, 404 ou 409 se já restaurado |
++| POST | `/api/v1/books/:id/block-access` | Admin suspende leitura e download com `reason` obrigatório (até 500 caracteres) |
++| POST | `/api/v1/books/:id/unblock-access` | Admin libera a leitura de quem tem licença ativa |
++
++O painel pode consultar `POST /api/v1/books/ebook-metadata` com o campo multipart `ebook`. A rota usa o mesmo limite e as mesmas permissões de upload de e-books. A análise preenche os campos vazios do rascunho quando o arquivo informa título, idioma, editora, ano ou ISBN válido. O autor aparece como sugestão para a equipe vincular ao catálogo.
++
++A API também atualiza a contagem no envio do e-book quando é possível detectá-la. Ela conta as páginas do PDF e usa a contagem declarada, a paginação da edição ou o layout fixo do EPUB. Em EPUB fluido sem paginação declarada, a equipe pode informar o total da edição de referência.
+ 
+ Na criação, são obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price` e `status`. Os demais campos graváveis são `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds` e `categoryIds`.
+ 
+@@ -37,7 +44,7 @@ Na criação, são obrigatórios `title`, `synopsis`, `language`, `pageCount`, `
+ 
+ `authorIds` e `categoryIds` são opcionais no cadastro. No PATCH, omitir uma lista preserva seus vínculos; enviar uma lista substitui o conjunto; `[]` limpa. IDs inexistentes e listas inválidas retornam 422. Objetos extras como `id`, `averageRating`, `deletedAt`, `coverPath` e `ebookPath` são descartados.
+ 
+-A listagem aceita `page`, `perPage` (máximo 100), `search` (título/subtítulo/ISBN), `status`, `format`, `authorId` e `categoryId`. Ordena por título e ID; inclui IDs dos vínculos e metadados de paginação.
++A listagem aceita `page`, `perPage` (máximo 100), `search` (título/subtítulo/ISBN), `status`, `format`, `authorId`, `categoryId` e `deleted`. Por padrão, omite os excluídos. Ordena por título e ID; inclui IDs dos vínculos e metadados de paginação.
+ 
+ ## Publicação e arquivos
+ 
+@@ -47,7 +54,9 @@ O upload de capa/e-book está disponível nos endpoints documentados em `07-uplo
+ 
+ ## Exclusão e auditoria
+ 
+-DELETE preenche `deleted_at`; as demais rotas passam a responder como se o livro não existisse. A linha, o ISBN e as pivôs são preservados. Assim, o ISBN continua reservado e os vínculos continuam impedindo a exclusão de autores e categorias. Restauração e remoção física não fazem parte desta etapa.
++DELETE retorna `409 BOOK_HAS_ACTIVE_LICENSES` enquanto houver licença ativa. Depois da revogação da cortesia ou do reembolso do pedido, a exclusão preenche `deleted_at`; o livro sai da listagem padrão, do catálogo público e das rotas normais de edição. A linha, o ISBN e as pivôs são preservados. Assim, o ISBN continua reservado e os vínculos continuam impedindo a exclusão de autores e categorias. No painel, o filtro **Excluídos** usa `GET /api/v1/books?deleted=true`. Restaurar reaproveita o ID e os vínculos, limpa a data de exclusão e deixa o livro **Indisponível**. O bloqueio de acesso existente continua ativo.
++
++**Bloquear acesso** retira a edição da venda e suspende a entrega do e-book a todos os leitores. Admin pode bloquear ou liberar também um cadastro excluído. O motivo fica restrito ao catálogo administrativo e à auditoria. Liberar o acesso mantém o status atual, e publicar um livro ainda bloqueado retorna `409 BOOK_ACCESS_SUSPENDED`.
+ 
+ Create/update/delete gravam ator, ação, livro e estados dos vínculos na mesma transação. Se a auditoria falhar, todas as mudanças são revertidas. Um PATCH vazio retorna 422; ISBN repetido retorna 409.
+ 
+diff --git a/docs/08-pedidos-licencas-biblioteca.md b/docs/08-pedidos-licencas-biblioteca.md
+index c3aa4e7..af5bb05 100644
+--- a/docs/08-pedidos-licencas-biblioteca.md
++++ b/docs/08-pedidos-licencas-biblioteca.md
+@@ -125,7 +125,9 @@ estado atual. `Range: bytes=0-99`, intervalos abertos e sufixos são suportados;
+ intervalo inválido/múltiplo recebe416. Resposta usa `private, no-store`, `nosniff` e
+ Content-Disposition attachment. Nenhuma rota pública do Drive foi ativada.
+ 
+-Compradores continuam lendo livros indisponíveis ou excluídos logicamente.
++Compradores continuam lendo livros indisponíveis. A exclusão lógica de um livro com licença ativa retorna `409 BOOK_HAS_ACTIVE_LICENSES`. Se um livro já estava excluído com licença ativa antes da regra, a biblioteca continua respeitando a licença. O bloqueio administrativo vale também para esses cadastros.
++
++Durante um bloqueio, a biblioteca mantém a edição com `book.accessSuspended: true`, a licença e o progresso. A API responde `403 BOOK_ACCESS_SUSPENDED` ao criar um link ou usar um link assinado válido, inclusive em requisições Range. Bloquear e liberar preservam o pagamento. Os arquivos já baixados permanecem no dispositivo.
+ Arquivo removido fisicamente fica indisponível até reposição; manter os arquivos
+ de livros vendidos é responsabilidade da gestão do catálogo/armazenamento.
+ Revogação impede novos downloads; não apaga cópias já obtidas, conforme o escopo
+--- /dev/null
++++ b/apps/backend/database/migrations/1795132800000_add_book_access_block.ts
+@@ -0,0 +1,21 @@
++import { BaseSchema } from &#x27;@adonisjs/lucid/schema&#x27;
++
++export default class extends BaseSchema {
++  async up() {
++    this.schema.alterTable(&#x27;books&#x27;, (table) =&gt; {
++      table.text(&#x27;access_block_reason&#x27;).nullable()
++      table.check(
++        &quot;access_block_reason IS NULL OR status &lt;&gt; &#x27;published&#x27;&quot;,
++        [],
++        &#x27;books_blocked_access_publication_check&#x27;
++      )
++    })
++  }
++
++  async down() {
++    this.schema.alterTable(&#x27;books&#x27;, (table) =&gt; {
++      table.dropChecks([&#x27;books_blocked_access_publication_check&#x27;])
++      table.dropColumn(&#x27;access_block_reason&#x27;)
++    })
++  }
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

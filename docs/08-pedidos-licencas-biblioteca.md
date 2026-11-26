@@ -125,7 +125,9 @@ estado atual. `Range: bytes=0-99`, intervalos abertos e sufixos são suportados;
 intervalo inválido/múltiplo recebe416. Resposta usa `private, no-store`, `nosniff` e
 Content-Disposition attachment. Nenhuma rota pública do Drive foi ativada.
 
-Compradores continuam lendo livros indisponíveis ou excluídos logicamente.
+Compradores continuam lendo livros indisponíveis. A exclusão lógica de um livro com licença ativa retorna `409 BOOK_HAS_ACTIVE_LICENSES`. Se um livro já estava excluído com licença ativa antes da regra, a biblioteca continua respeitando a licença. O bloqueio administrativo vale também para esses cadastros.
+
+Durante um bloqueio, a biblioteca mantém a edição com `book.accessSuspended: true`, a licença e o progresso. A API responde `403 BOOK_ACCESS_SUSPENDED` ao criar um link ou usar um link assinado válido, inclusive em requisições Range. Bloquear e liberar preservam o pagamento. Os arquivos já baixados permanecem no dispositivo.
 Arquivo removido fisicamente fica indisponível até reposição; manter os arquivos
 de livros vendidos é responsabilidade da gestão do catálogo/armazenamento.
 Revogação impede novos downloads; não apaga cópias já obtidas, conforme o escopo

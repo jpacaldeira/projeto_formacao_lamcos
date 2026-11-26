@@ -68,6 +68,26 @@ function values(input: Infer<typeof createAnnotationValidator>) {
   return data
 }
 
+async function assertUniqueHighlight(
+  trx: TransactionClientContract,
+  userId: number,
+  bookId: number,
+  data: ReturnType<typeof values>,
+  excludeId?: number
+) {
+  if (data.type !== 'highlight' || !data.endPosition) return
+  const query = Annotation.query({ client: trx }).where({
+    userId,
+    bookId,
+    type: 'highlight',
+    startPosition: data.startPosition,
+    endPosition: data.endPosition,
+  })
+  if (excludeId !== undefined) query.whereNot('id', excludeId)
+  if (await query.first())
+    throw new CommerceError('HIGHLIGHT_ALREADY_EXISTS', 'Este trecho já está destacado.', 409)
+}
+
 export default class AnnotationService {
   static async index(
     userId: number,
@@ -97,9 +117,11 @@ export default class AnnotationService {
     bookId: number,
     input: Infer<typeof createAnnotationValidator>
   ) {
-    return withAccess(userId, bookId, true, async (trx) =>
-      Annotation.create({ ...values(input), userId, bookId }, { client: trx })
-    )
+    return withAccess(userId, bookId, true, async (trx) => {
+      const data = values(input)
+      await assertUniqueHighlight(trx, userId, bookId, data)
+      return Annotation.create({ ...data, userId, bookId }, { client: trx })
+    })
   }
 
   static async update(
@@ -124,7 +146,14 @@ export default class AnnotationService {
         note: annotation.note,
         ...input,
       })
-      annotation.merge({ ...values(merged), updatedAt: DateTime.utc() })
+      const data = values(merged)
+      if (
+        data.type !== annotation.type ||
+        data.startPosition !== annotation.startPosition ||
+        data.endPosition !== annotation.endPosition
+      )
+        await assertUniqueHighlight(trx, userId, bookId, data, id)
+      annotation.merge({ ...data, updatedAt: DateTime.utc() })
       await annotation.save()
       return annotation
     })

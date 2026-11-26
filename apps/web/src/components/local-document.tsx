@@ -1,12 +1,11 @@
 'use client'
 import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
-import type { ReaderPreferences } from '@/lib/demo-state'
+import { readerSelection, type ReaderPreferences } from '@/lib/demo-state'
 import {
   epubHighlightRange, pdfExcerpt, pdfHighlightRange, pdfPosition,
   type DocumentExcerpt, type DocumentHighlight,
 } from '@/lib/document-highlights'
-import { Button } from './ui/button'
-import { ChevronLeft, ChevronRight, FileUp } from 'lucide-react'
+import { FileUp } from 'lucide-react'
 
 type Local = { file: File; kind: 'epub' | 'pdf' }
 export type RemoteDocument = { file: File; initialPosition?: string }
@@ -19,6 +18,8 @@ export type DocumentPosition = {
   position: string
   percentage: number
   page: number
+  totalPages?: number
+  sectionPages?: boolean
   label: string
   atStart: boolean
   atEnd: boolean
@@ -35,12 +36,14 @@ export type DocumentControls = {
 }
 type Props = {
   preferences: ReaderPreferences
+  fullscreen?: boolean
   remote?: RemoteDocument
   controlsRef?: Ref<DocumentControls>
   highlights?: readonly DocumentHighlight[]
   onPosition?(position: DocumentPosition): void
   onContents?(contents: DocumentEntry[]): void
   onError?(message: string): void
+  onReset?(): void
 }
 type EpubLocation = import('epubjs/types/rendition').Location
 type PdfMark = { key: string; left: number; top: number; width: number; height: number; color: string }
@@ -48,7 +51,7 @@ const noHighlights: readonly DocumentHighlight[] = []
 
 type ReadingViewport = { width: number; height: number; columns: 1 | 2 }
 type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing'> & ReadingViewport
-const minSpreadWidth = 480
+const minSpreadWidth = 600
 
 function measureReadingViewport(surface: HTMLElement, previous?: EpubLayout | null): ReadingViewport {
   const reader = surface.closest('.reader-shell')
@@ -71,6 +74,8 @@ function epubColors(view: import('epubjs').Rendition, theme: ReaderPreferences['
   }[theme]
   view.themes.override('background-color', background, true)
   view.themes.override('color', foreground, true)
+  view.themes.override('--orelha-selection', readerSelection[theme].background)
+  view.themes.override('--orelha-selection-ink', readerSelection[theme].foreground)
 }
 
 function epubTypography(view: import('epubjs').Rendition, layout: EpubLayout) {
@@ -81,12 +86,14 @@ function epubTypography(view: import('epubjs').Rendition, layout: EpubLayout) {
 
 export function LocalDocument({
   preferences,
+  fullscreen = false,
   remote,
   controlsRef,
   highlights = noHighlights,
   onPosition,
   onContents,
   onError,
+  onReset,
 }: Props) {
   const [localDoc, setLocalDoc] = useState<Local | null>(null)
   const doc = useMemo<Local | null>(
@@ -103,7 +110,7 @@ export function LocalDocument({
   const [loading, setLoading] = useState(false)
   const [page, setPage] = useState(1)
   const [total, setTotal] = useState(1)
-  const [label, setLabel] = useState('')
+
   const [epubReady, setEpubReady] = useState(false)
   const [{ width, height, columns }, setViewport] = useState<ReadingViewport>({ width: 0, height: 0, columns: 1 })
   const epubQueue = useRef(Promise.resolve())
@@ -126,6 +133,8 @@ export function LocalDocument({
   const currentPage = useRef(1)
   const initialPdf = useRef(true)
   const displayedPdfPage = useRef<number | null>(null)
+  const pdfWasFullscreen = useRef(false)
+  const normalPdfScroll = useRef<{ page: number; fraction: number } | null>(null)
   const selectedCfi = useRef<string | null>(null)
   const callbacks = useRef({ onPosition, onContents, onError })
   callbacks.current = { onPosition, onContents, onError }
@@ -222,50 +231,17 @@ export function LocalDocument({
       async excerpt() {
         if (pdf.current) {
           const n = currentPage.current
-          if (selectedPdf.current && pdfPosition(selectedPdf.current.startPosition)?.page === n)
-            return selectedPdf.current
-          if (displayedPdfPage.current !== n)
-            throw new Error('Aguarde a página terminar de carregar.')
-          const opened = pdf.current
-          const content = await (await opened.getPage(n)).getTextContent()
-          if (opened !== pdf.current || currentPage.current !== n)
-            throw new Error('A página mudou. Selecione o trecho novamente.')
-          const text = content.items
-            .map((item) => ('str' in item ? item.str : ''))
-            .join(' ')
-            .trim()
-            .slice(0, 10000)
-          return text
-            ? {
-                startPosition: `page:${n}`,
-                endPosition: `page:${n}`,
-                highlightedText: text,
-              }
+          return selectedPdf.current && pdfPosition(selectedPdf.current.startPosition)?.page === n
+            ? selectedPdf.current
             : null
         }
-        const view = rendition.current
         const book = epub.current
-        if (!view || !book) return null
-        if (selectedCfi.current) {
-          const cfi = selectedCfi.current
-          const text = (await book.getRange(cfi)).toString().trim().slice(0, 10000)
-          return text ? { startPosition: cfi, endPosition: cfi, highlightedText: text } : null
-        }
-        const location = view.location
-        if (!location?.start?.cfi || !location.end?.cfi) return null
-        const start = await book.getRange(location.start.cfi)
-        const end = await book.getRange(location.end.cfi)
-        if (start.startContainer.ownerDocument !== end.endContainer.ownerDocument) return null
-        const range = start.cloneRange()
-        range.setEnd(end.endContainer, end.endOffset)
+        const cfi = selectedCfi.current
+        if (!book || !cfi) return null
+        const range = await book.getRange(cfi)
+        if (epub.current !== book || selectedCfi.current !== cfi || range.collapsed) return null
         const text = range.toString().trim().slice(0, 10000)
-        return text
-          ? {
-              startPosition: location.start.cfi,
-              endPosition: location.end.cfi,
-              highlightedText: text,
-            }
-          : null
+        return text ? { startPosition: cfi, endPosition: cfi, highlightedText: text } : null
       },
     }),
     [],
@@ -304,12 +280,14 @@ export function LocalDocument({
     epubNeedsDisplay.current = false
     epubPosition.current = null
     appliedLayout.current = null
-    setLabel('')
+
     selectedCfi.current = null
     selectedPdf.current = null
     epubHighlights.current.clear()
     setRenderedText(null)
     displayedPdfPage.current = null
+    pdfWasFullscreen.current = false
+    normalPdfScroll.current = null
     initialPdf.current = true
     callbacks.current.onContents?.([])
     function failed(message: string) {
@@ -360,6 +338,10 @@ export function LocalDocument({
           })
           rendition.current = view
           view.themes.register('default', {
+            '::selection': {
+              'background-color': 'var(--orelha-selection) !important',
+              'color': 'var(--orelha-selection-ink) !important',
+            },
             'body, p, li, blockquote, dd, dt': {
               'font-size': 'var(--orelha-font-size) !important',
               'font-family': 'var(--orelha-font-family) !important',
@@ -383,7 +365,7 @@ export function LocalDocument({
             const text = section
               ? `Seção: página ${section.page} de ${section.total}`
               : 'Arquivo EPUB'
-            setLabel(text)
+
             const last = epubPosition.current
             const firstVisible = location.start.cfi
             const resume = initial && remote?.initialPosition?.startsWith('epubcfi(')
@@ -399,6 +381,8 @@ export function LocalDocument({
               position: anchor,
               percentage,
               page: section?.page ?? 1,
+              totalPages: section?.total,
+              sectionPages: true,
               label: text,
               atStart: location.atStart,
               atEnd: location.atEnd,
@@ -432,15 +416,26 @@ export function LocalDocument({
             document.addEventListener('selectionchange', () => {
               if (!active) return
               const selection = contents.window.getSelection()
-              if (selection && selection.rangeCount && !selection.isCollapsed)
-                selectedCfi.current = contents.cfiFromRange(selection.getRangeAt(0))
+              if (selection?.rangeCount && !selection.isCollapsed) {
+                selectedCfi.current = selection.toString().trim()
+                  ? contents.cfiFromRange(selection.getRangeAt(0))
+                  : null
+              } else if (document.hasFocus()) {
+                selectedCfi.current = null
+              }
             })
             document.addEventListener('pointerdown', () => {
               if (active) selectedCfi.current = null
             })
           })
           view.on('keydown', (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+              selectedCfi.current = null
+              ;(event.target as Node | null)?.ownerDocument?.getSelection()?.removeAllRanges()
+            }
             if (
+              event.defaultPrevented ||
+              event.shiftKey ||
               event.altKey ||
               event.ctrlKey ||
               event.metaKey ||
@@ -642,8 +637,9 @@ export function LocalDocument({
     if (!renderedText || !pdfText.current) return
     const layer = pdfText.current
     function saveSelection() {
-      const excerpt = pdfExcerpt(layer, renderedText!.page, document.getSelection())
-      if (excerpt) selectedPdf.current = excerpt
+      const selection = document.getSelection()
+      if (selection?.anchorNode && layer.contains(selection.anchorNode))
+        selectedPdf.current = pdfExcerpt(layer, renderedText!.page, selection)
     }
     document.addEventListener('selectionchange', saveSelection)
     return () => document.removeEventListener('selectionchange', saveSelection)
@@ -661,9 +657,19 @@ export function LocalDocument({
         const p = await pdf.current!.getPage(page)
         if (!active || !canvas.current || !area.current) return
         const natural = p.getViewport({ scale: 1 })
-        const scale = Math.max(0.1, Math.min(2, (area.current.clientWidth - 32) / natural.width))
+        const surface = area.current
+        const padding = window.getComputedStyle(surface)
+        const availableWidth = surface.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight)
+        const availableHeight = surface.clientHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom)
+        const fitHeight = fullscreen || window.matchMedia('(orientation: landscape) and (max-height: 560px)').matches
+        const scale = Math.max(0.05, Math.min(2, availableWidth / natural.width,
+          fitHeight ? availableHeight / natural.height : Infinity))
         const viewport = p.getViewport({ scale })
         const element = canvas.current
+        if (fullscreen && !pdfWasFullscreen.current && displayedPdfPage.current === page) {
+          normalPdfScroll.current = { page, fraction: surface.scrollTop / Math.max(1, element.clientHeight) }
+        }
+        pdfWasFullscreen.current = fullscreen
         element.width = viewport.width * devicePixelRatio
         element.height = viewport.height * devicePixelRatio
         element.style.width = viewport.width + 'px'
@@ -692,13 +698,21 @@ export function LocalDocument({
             layer.replaceChildren()
           }
         }
+        if (displayedPdfPage.current !== page) {
+          surface.scrollTop = 0
+          normalPdfScroll.current = null
+        } else if (!fullscreen && normalPdfScroll.current?.page === page) {
+          surface.scrollTop = normalPdfScroll.current.fraction * element.clientHeight
+          normalPdfScroll.current = null
+        }
         displayedPdfPage.current = page
         const text = `Página ${page} de ${total}`
-        setLabel(text)
+
         callbacks.current.onPosition?.({
           position: `page:${page}`,
           percentage: total > 1 ? Math.round(((page - 1) / (total - 1)) * 10000) / 100 : 100,
           page,
+          totalPages: total,
           label: text,
           atStart: page === 1,
           atEnd: page === total,
@@ -719,7 +733,7 @@ export function LocalDocument({
       render?.cancel()
       textLayer?.cancel()
     }
-  }, [doc, page, total, loading, width])
+  }, [doc, page, total, loading, width, height, fullscreen])
 
   return (
     <div className="local-document">
@@ -748,6 +762,7 @@ export function LocalDocument({
                   setError('Escolha um arquivo EPUB ou PDF.')
                   return
                 }
+                onReset?.()
                 setLocalDoc({ file, kind })
               }}
             />
@@ -784,55 +799,20 @@ export function LocalDocument({
               <div className="pdf-page">
                 <canvas ref={canvas} aria-label={'Página ' + page + ' do PDF'} />
                 {remote && (
-                  <>
-                    <div className="pdf-highlight-layer" aria-hidden="true">
-                      {pdfMarks.map(({ key, color, ...rect }) => (
-                        <span key={key} style={{ ...rect, backgroundColor: color }} />
-                      ))}
-                    </div>
-                    <div
-                      className="pdf-text-layer"
-                      ref={pdfText}
-                      onPointerDown={() => { selectedPdf.current = null }}
-                    />
-                  </>
+                  <div className="pdf-highlight-layer" aria-hidden="true">
+                    {pdfMarks.map(({ key, color, ...rect }) => (
+                      <span key={key} style={{ ...rect, backgroundColor: color }} />
+                    ))}
+                  </div>
                 )}
+                <div
+                  className="pdf-text-layer"
+                  ref={pdfText}
+                  onPointerDown={() => { selectedPdf.current = null }}
+                />
               </div>
             )}
           </div>
-          {!remote && (
-            <div className="local-file-controls">
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Página anterior do arquivo"
-                disabled={loading || !!error || (doc.kind === 'pdf' && page === 1)}
-                onClick={() =>
-                  doc.kind === 'epub'
-                    ? void queueEpub((view) => view.prev())
-                        .catch(() => setError('Não foi possível voltar a leitura.'))
-                    : setPage((p) => Math.max(1, p - 1))
-                }
-              >
-                <ChevronLeft />
-              </Button>
-              <span>{doc.kind === 'pdf' ? `Página ${page} de ${total}` : label}</span>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label="Próxima página do arquivo"
-                disabled={loading || !!error || (doc.kind === 'pdf' && page === total)}
-                onClick={() =>
-                  doc.kind === 'epub'
-                    ? void queueEpub((view) => view.next())
-                        .catch(() => setError('Não foi possível avançar a leitura.'))
-                    : setPage((p) => Math.min(total, p + 1))
-                }
-              >
-                <ChevronRight />
-              </Button>
-            </div>
-          )}
           {doc.kind === 'pdf' && (
             <p className="local-pdf-note">
               O PDF mantém as cores e a tipografia originais. O tema altera a moldura do leitor.

@@ -392,6 +392,18 @@ const routes = {
     tokens: [[0,"api"],[0,"v1"],[0,"categories"],[1,"id"]],
     types: placeholder as Registry['categories.destroy']['types'],
   },
+  'book_media.limits': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/books/upload-limits',
+    tokens: [[0,"api"],[0,"v1"],[0,"books"],[0,"upload-limits"]],
+    types: placeholder as Registry['book_media.limits']['types'],
+  },
+  'book_media.metadata': {
+    methods: ["POST"],
+    pattern: '/api/v1/books/ebook-metadata',
+    tokens: [[0,"api"],[0,"v1"],[0,"books"],[0,"ebook-metadata"]],
+    types: placeholder as Registry['book_media.metadata']['types'],
+  },
   'book_media.cover': {
     methods: ["POST"],
     pattern: '/api/v1/books/:id/cover',
@@ -415,6 +427,24 @@ const routes = {
     pattern: '/api/v1/books/:id/ebook',
     tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"],[0,"ebook"]],
     types: placeholder as Registry['book_media.remove_ebook']['types'],
+  },
+  'books.restore': {
+    methods: ["POST"],
+    pattern: '/api/v1/books/:id/restore',
+    tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"],[0,"restore"]],
+    types: placeholder as Registry['books.restore']['types'],
+  },
+  'books.block_access': {
+    methods: ["POST"],
+    pattern: '/api/v1/books/:id/block-access',
+    tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"],[0,"block-access"]],
+    types: placeholder as Registry['books.block_access']['types'],
+  },
+  'books.unblock_access': {
+    methods: ["POST"],
+    pattern: '/api/v1/books/:id/unblock-access',
+    tokens: [[0,"api"],[0,"v1"],[0,"books"],[1,"id"],[0,"unblock-access"]],
+    types: placeholder as Registry['books.unblock_access']['types'],
   },
   'books.index': {
     methods: ["GET","HEAD"],

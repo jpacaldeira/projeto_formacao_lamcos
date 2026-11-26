@@ -41,10 +41,35 @@ export function RecordsTable({ label, columns, rows, empty }: {
   )
 }
 
+export type CommerceAccount = { name: string | null; active: boolean }
+export type CommerceBook = { title: string; status: 'draft' | 'published' | 'unavailable' | 'deleted' }
+
+export function RecordIdentity({ kind, id, name, status }: {
+  kind: 'Livro' | 'Conta'
+  id: number
+  name?: string | null
+  status?: string
+}) {
+  if (!status) return <span>{name || kind} #{id}</span>
+  return (
+    <details className={styles.recordIdentity}>
+      <summary>
+        {name || (kind === 'Conta' ? 'Conta sem nome' : 'Livro')} <span>#{id}</span>
+      </summary>
+      <p>{status}</p>
+    </details>
+  )
+}
+
+export const commerceBookStatus: Record<CommerceBook['status'], string> = {
+  draft: 'Rascunho', published: 'Publicado', unavailable: 'Indisponível', deleted: 'Excluído',
+}
+
 const statusTones: Record<string, string> = {
   Pago: styles.success, Publicado: styles.success, Ativo: styles.success, Ativa: styles.success, Visível: styles.success,
   Pendente: styles.pending, Rascunho: styles.pending,
   Inativo: styles.inactive, Reembolsado: styles.inactive, Revogada: styles.inactive, Oculta: styles.inactive,
+  'Acesso suspenso': styles.pending, Excluído: styles.inactive,
   Indisponível: styles.inactive, Recusado: styles.inactive, Cancelado: styles.inactive,
 }
 

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { AdminListFeedback, AdminPagination, adminError, useAdminList } from './admin-list'
 import { AdminPicker, type SelectedRecord } from './admin-picker'
-import { RecordsTable, Status } from './admin-records'
+import { RecordsTable, Status, RecordIdentity, commerceBookStatus, type CommerceAccount, type CommerceBook } from './admin-records'
 import styles from './admin.module.css'
 
 const roleLabels = {
@@ -188,11 +188,16 @@ type License = {
   orderId: number | null
   status: 'active' | 'revoked'
   grantedAt: string
+  account?: CommerceAccount | null
+  book?: CommerceBook | null
 }
 type PublishedBook = { id: number; title: string }
 const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
 
-export function AdminLicenses({ mayGrant, busy, setBusy }: MutationProps & { mayGrant: boolean }) {
+export function AdminLicenses({ mayGrant, busy, setBusy, onOrder }: MutationProps & {
+  mayGrant: boolean
+  onOrder: (id: number) => void
+}) {
   const [filter, setFilter] = useState('')
   const [creating, setCreating] = useState(false)
   const [person, setPerson] = useState<SelectedRecord | null>(null)
@@ -263,22 +268,27 @@ export function AdminLicenses({ mayGrant, busy, setBusy }: MutationProps & { may
         <div className={styles.panel}>
           <RecordsTable label="Licenças" columns={[
             { label: 'Livro' }, { label: 'Conta' }, { label: 'Origem', optional: true },
-            { label: 'Concedida em', optional: true }, { label: 'Status' }, ...(mayGrant ? [{ label: 'Ações', hidden: true }] : []),
+            { label: 'Concedida em', optional: true }, { label: 'Status' }, { label: 'Ações', hidden: true },
           ]} rows={list.rows.map((license) => ({
             id: license.id,
             cells: [
-              `#${license.bookId}`, `#${license.userId}`,
+              <RecordIdentity kind="Livro" id={license.bookId} name={license.book?.title}
+                status={license.book ? commerceBookStatus[license.book.status] : undefined} />,
+              <RecordIdentity kind="Conta" id={license.userId} name={license.account?.name}
+                status={license.account ? (license.account.active ? 'Conta ativa' : 'Conta inativa') : undefined} />,
               license.origin === 'purchase' ? `Pedido #${license.orderId}` : 'Cortesia',
               date.format(new Date(license.grantedAt)),
               <Status value={license.status === 'active' ? 'Ativa' : 'Revogada'} />,
-              ...(mayGrant ? [
-                license.origin === 'courtesy' && license.status === 'active' ? (
-                  <Button type="button" variant="destructive" size="sm" disabled={busy || creating} onClick={() => {
-                    if (window.confirm('Revogar esta cortesia? O leitor perderá o acesso ao livro.'))
-                      void change(`/licenses/${license.id}/revoke`, 'Cortesia revogada.')
-                  }}>Revogar</Button>
-                ) : null,
-              ] : []),
+              license.origin === 'purchase' && license.orderId !== null ? (
+                <Button type="button" variant="outline" size="sm" disabled={busy || creating} onClick={() => {
+                  if (license.orderId !== null) onOrder(license.orderId)
+                }}>Ver pedido</Button>
+              ) : mayGrant && license.origin === 'courtesy' && license.status === 'active' ? (
+                <Button type="button" variant="destructive" size="sm" disabled={busy || creating} onClick={() => {
+                  if (window.confirm('Revogar esta cortesia? O leitor perderá o acesso ao livro.'))
+                    void change(`/licenses/${license.id}/revoke`, 'Cortesia revogada.')
+                }}>Revogar cortesia</Button>
+              ) : null,
             ],
           }))} empty="Nenhuma licença encontrada." />
         </div>

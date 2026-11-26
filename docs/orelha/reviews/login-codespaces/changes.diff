@@ -1,0 +1,97 @@
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index e68219f..cc3943a 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -15,8 +15,16 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+   if (!publicPaths.test(path) && !privatePaths.test(path))
+     return NextResponse.json({ message: 'Rota não encontrada.' }, { status: 404 })
+   const mutation = !['GET', 'HEAD'].includes(request.method)
++  let fromCodespace = false
+   if (mutation) {
+     const origin = request.headers.get('origin')
++    const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, PORT } =
++      process.env
++    // The tunnel can present an internal Host to Next while the browser uses the HTTPS URL.
++    if (CODESPACES === 'true' && CODESPACE_NAME && GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN) {
++      const codespaceHost = `${CODESPACE_NAME}-${PORT ?? '3000'}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`
++      fromCodespace = origin === `https://${codespaceHost}`
++    }
+     const host =
+       request.headers.get('x-forwarded-host')?.split(',')[0].trim() ??
+       request.headers.get('host') ??
+@@ -28,7 +36,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+         new URL(origin).host === host &&
+         ['http:', 'https:'].includes(new URL(origin).protocol)
+     } catch {}
+-    if (!valid || request.headers.get('sec-fetch-site') === 'cross-site')
++    if ((!valid && !fromCodespace) || request.headers.get('sec-fetch-site') === 'cross-site')
+       return NextResponse.json({ message: 'Origem da solicitação inválida.' }, { status: 403 })
+   }
+   const token = request.cookies.get(cookieName)?.value
+@@ -86,6 +94,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+         httpOnly: true,
+         sameSite: 'lax',
+         secure:
++          fromCodespace ||
+           request.nextUrl.protocol === 'https:' ||
+           request.headers.get('x-forwarded-proto') === 'https',
+         path: '/',
+--- /dev/null
++++ b/apps/web/tests/proxy-origin.spec.ts
+@@ -0,0 +1,56 @@
++import { expect, test } from '@playwright/test'
++import { NextRequest } from 'next/server'
++import { POST } from '../src/app/api/backend/[...path]/route'
++
++const origin = 'https://orelha-teste-3000.app.github.dev'
++const path = '/api/backend/auth/login'
++const local = 'http://localhost:3000'
++
++test('login aceita a URL do Codespace atual e rejeita requisições de outros sites', async () => {
++  const env = {
++    CODESPACES: 'true',
++    CODESPACE_NAME: 'orelha-teste',
++    GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: 'app.github.dev',
++    PORT: '3000',
++    API_BASE_URL: 'http://127.0.0.1:3333',
++  }
++  const previousEnv = Object.keys(env).map((key) => [key, process.env[key]] as const)
++  const originalFetch = globalThis.fetch
++  const forwarded: string[] = []
++  Object.assign(process.env, env)
++  globalThis.fetch = async (target) => {
++    forwarded.push(String(target))
++    return Response.json({ data: { token: 'fixture-only', user: { id: 1 } } })
++  }
++  const login = (requestOrigin: string | null, site: string, forwardedHost = 'localhost:3000') => {
++    const headers = new Headers({
++      host: 'localhost:3000',
++      'x-forwarded-host': forwardedHost,
++      'x-forwarded-proto': 'http',
++      'sec-fetch-site': site,
++    })
++    if (requestOrigin !== null) headers.set('origin', requestOrigin)
++    return POST(new NextRequest(local + path, { method: 'POST', headers, body: '{}' }), {
++      params: Promise.resolve({ path: ['auth', 'login'] }),
++    })
++  }
++  try {
++    expect((await login(local, 'same-origin')).status).toBe(200)
++    const response = await login(origin, 'same-origin')
++    expect(response.status).toBe(200)
++    expect(response.cookies.get('orelha_access')).toMatchObject({ httpOnly: true, secure: true })
++    expect(await response.json()).toEqual({ data: { user: { id: 1 } } })
++
++    expect((await login('https://outro-3000.app.github.dev', 'same-site')).status).toBe(403)
++    expect((await login(origin, 'cross-site')).status).toBe(403)
++    expect((await login(origin.replace('https:', 'http:'), 'same-origin')).status).toBe(403)
++    expect((await login(null, 'same-origin')).status).toBe(403)
++    expect(forwarded).toEqual(Array(2).fill('http://127.0.0.1:3333/api/v1/auth/login'))
++  } finally {
++    globalThis.fetch = originalFetch
++    for (const [key, value] of previousEnv) {
++      if (value === undefined) delete process.env[key]
++      else process.env[key] = value
++    }
++  }
++})

@@ -18,7 +18,7 @@ import {
 } from 'lucide-react'
 import type { Book } from '@/lib/books'
 import { pdfPosition } from '@/lib/document-highlights'
-import { readerTextSize, type ReaderPreferences, type ReaderTheme } from '@/lib/demo-state'
+import { readerSelection, readerTextSize, type ReaderPreferences, type ReaderTheme } from '@/lib/demo-state'
 import { api, payload, listAll, getSessionGeneration } from '@/lib/api-client'
 import { useStore } from './store-provider'
 import { Button } from './ui/button'
@@ -204,6 +204,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   )
 
   function moved(next: DocumentPosition) {
+    if (!book) {
+      setPosition(next)
+      const focused = document.activeElement
+      if (focused instanceof HTMLInputElement && focused.type === 'file')
+        readingContent.current?.focus({ preventScroll: true })
+      return
+    }
     if (!bookId || userId == null || !allowed || remote?.ownerKey !== key) return
     const previous = lastPosition.current
     lastPosition.current = next
@@ -290,12 +297,15 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
           cache: 'no-store',
           signal: abort.signal,
         })
-        if (!response.ok)
+        if (!response.ok) {
+          const body = await response.json().catch(() => null) as { code?: string; message?: string } | null
+          if (body?.code === 'BOOK_ACCESS_SUSPENDED' && body.message) throw new Error(body.message)
           throw new Error(
             response.status === 403
               ? 'O link expirou ou a licença está indisponível. Tente abrir o livro novamente.'
               : 'Não foi possível obter o arquivo do livro. Tente novamente.',
           )
+        }
         const blob = await response.blob()
         if (!active || identity.current !== activeKey) return
         const currentPosition = lastPosition.current
@@ -401,7 +411,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       }
       if (
         panelRef.current?.contains(event.target as Node) ||
-        !book ||
+        event.defaultPrevented ||
+        event.shiftKey ||
         !allowed ||
         !position ||
         ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement)?.tagName) ||
@@ -536,7 +547,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
         return
       if (!editingNote && !excerpt)
         throw new Error(
-          'Não há texto selecionável nesta posição. Selecione um trecho ou avance para uma página com texto.',
+          'Selecione um trecho do texto antes de salvar um destaque.',
         )
       const body = editingNote
         ? { note }
@@ -591,6 +602,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       style={
         {
           '--reader-size': preferences.size + 'px',
+          '--reader-selection': readerSelection[preferences.theme].background,
+          '--reader-selection-ink': readerSelection[preferences.theme].foreground,
           '--reader-line': preferences.spacing,
           '--reader-font': preferences.font === 'serif' ? 'Georgia, serif' : 'Arial, sans-serif',
         } as CSSProperties
@@ -719,6 +732,30 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
         </div>
       </header>
       <div className="reader-body">
+        {position && !panel && !engineError && (
+          <>
+            <button
+              type="button"
+              className="reader-page-edge is-previous"
+              tabIndex={-1}
+              aria-hidden="true"
+              disabled={position.atStart}
+              onClick={() => void run(() => controls.current?.prev())}
+            >
+              <ChevronLeft size={15} />
+            </button>
+            <button
+              type="button"
+              className="reader-page-edge is-next"
+              tabIndex={-1}
+              aria-hidden="true"
+              disabled={position.atEnd}
+              onClick={() => void run(() => controls.current?.next())}
+            >
+              <ChevronRight size={15} />
+            </button>
+          </>
+        )}
         {panel && <div className="reader-panel-scrim" aria-hidden="true" onClick={close} />}
         {panel && (
           <aside
@@ -797,8 +834,18 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                     <option value="2">Amplo</option>
                   </select>
                 </label>
+                <label className="field">
+                  Indicador de leitura
+                  <select
+                    value={preferences.progressDisplay}
+                    onChange={(event) => settings({ progressDisplay: event.target.value === 'pages' ? 'pages' : 'percentage' })}
+                  >
+                    <option value="percentage">Porcentagem</option>
+                    <option value="pages">Páginas</option>
+                  </select>
+                </label>
                 <p className="reader-help">
-                  No EPUB, as páginas acompanham a orientação da tela. O PDF mantém a diagramação original.
+                  No EPUB, o contador mostra as páginas da seção e se ajusta à tela. O PDF mantém a diagramação original.
                 </p>
               </>
             ) : panel === 'tools' ? (
@@ -947,7 +994,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                   />
                 </label>
                 <p className="reader-help">
-                  Selecione o trecho que quer destacar. Sem seleção, o leitor usa o texto da página atual.
+                  Selecione o trecho que quer destacar. A nota é opcional.
                 </p>
                 <Button
                   className="w-full mt-3"
@@ -1043,6 +1090,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
               {remote?.ownerKey === key && (
                 <LocalDocument
                   preferences={preferences}
+                  fullscreen={fullscreen}
                   remote={remote}
                   highlights={highlights}
                   controlsRef={controls}
@@ -1053,7 +1101,17 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
               )}
             </>
           ) : (
-            <LocalDocument preferences={preferences} />
+            <LocalDocument
+              preferences={preferences}
+              fullscreen={fullscreen}
+              controlsRef={controls}
+              onPosition={moved}
+              onError={setEngineError}
+              onReset={() => {
+                setPosition(null)
+                setEngineError('')
+              }}
+            />
           )}
         </section>
       </div>
@@ -1084,6 +1142,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
               </Button>
             )}
           </div>
+        </>
+      )}
+      {(book || position) && (
           <footer className="reader-footer">
             <Button
               variant="ghost"
@@ -1113,7 +1174,11 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                 }
               />
             </label>
-            <span className="reader-percentage">{Math.round(position?.percentage ?? 0)}%</span>
+            <span className="reader-percentage" aria-live="off">
+              {preferences.progressDisplay === 'pages' && position?.totalPages
+                ? `${position.page}/${position.totalPages}${position.sectionPages ? ' na seção' : ''}`
+                : `${Math.round(position?.percentage ?? 0)}%`}
+            </span>
             <Button
               variant="ghost"
               size="icon"
@@ -1124,7 +1189,6 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
               <ChevronRight size={25} />
             </Button>
           </footer>
-        </>
       )}
     </main>
   )

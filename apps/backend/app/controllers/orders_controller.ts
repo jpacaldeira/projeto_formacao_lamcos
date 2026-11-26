@@ -27,7 +27,7 @@ export default class OrdersController {
       ...(actor.role !== 'reader' && filters.userId ? { userId: filters.userId } : {}),
     })
     return serialize(
-      OrderTransformer.paginate(await orderResources(orders.all()), orders.getMeta())
+      OrderTransformer.paginate(await orderResources(orders.all(), actor.role !== 'reader'), orders.getMeta())
     )
   }
   async show({ params, auth, response, serialize }: HttpContext) {
@@ -38,7 +38,7 @@ export default class OrdersController {
     const order = await query.first()
     if (!order)
       return response.notFound({ code: 'ORDER_NOT_FOUND', message: 'Pedido não encontrado.' })
-    const resources = await orderResources([order])
+    const resources = await orderResources([order], actor.role !== 'reader')
     return serialize(OrderTransformer.transform(resources[0]))
   }
   async store({ request, auth, response, serialize }: HttpContext) {
@@ -84,7 +84,7 @@ export default class OrdersController {
     }
   }
   private async resource(ctx: HttpContext, order: Order) {
-    const resources = await orderResources([order])
+    const resources = await orderResources([order], ctx.auth.getUserOrFail().role !== 'reader')
     return ctx.serialize(OrderTransformer.transform(resources[0]))
   }
 }

@@ -1,0 +1,339 @@
+diff --git a/apps/web/src/app/globals.css b/apps/web/src/app/globals.css
+index 572dd98..864117a 100644
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -2504,8 +2504,9 @@ img {
+   padding-top: 38px;
+ }
+ .home-intro {
+-  min-height: min(740px, calc(100svh - 128px));
+-  padding: 64px 0 44px;
++  min-height: calc(100svh - 96px);
++  padding-block: clamp(14px, 3svh, 36px);
++  gap: clamp(8px, 1.6svh, 18px);
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+@@ -2532,8 +2533,7 @@ img {
+   justify-content: center;
+   width: min(720px, 100%);
+   height: 310px;
+-  margin: 34px 0 20px;
+-  padding: 20px 28px;
++  padding-inline: 28px;
+   isolation: isolate;
+ }
+ .home-book {
+@@ -2628,15 +2628,10 @@ img {
+ .shelf-window:after {
+   content: none;
+ }
+-@property --book-left-fade {
++@property --book-edge-visibility {
+   syntax: '<number>';
+   inherits: false;
+-  initial-value: 0;
+-}
+-@property --book-right-fade {
+-  syntax: '<number>';
+-  inherits: false;
+-  initial-value: 0;
++  initial-value: 1;
+ }
+ .shelf-track {
+   gap: 24px;
+@@ -2677,27 +2672,27 @@ img {
+   z-index: 71;
+ }
+ .shelf-track .book-cover {
+-  --book-left-fade: var(--shelf-left-fade, 0);
+-  --book-right-fade: var(--shelf-right-fade, 0);
++  --book-edge-visibility: 1;
++  --book-left-fade: calc(var(--shelf-left-fade, 0) * var(--book-edge-visibility));
++  --book-right-fade: calc(var(--shelf-right-fade, 0) * var(--book-edge-visibility));
++  --fade-width: var(--shelf-fade-width, 200px);
++  --fade-left: var(--book-mask-left, -300px);
++  --fade-right: var(--book-mask-right, 2000px);
+   mask-image: linear-gradient(
+     90deg,
+-    rgb(0 0 0 / calc(1 - var(--book-left-fade))) var(--book-mask-left, -300px),
+-    #000 calc(var(--book-mask-left, -300px) + var(--shelf-fade-width, 200px)),
+-    #000 calc(var(--book-mask-right, 2000px) - var(--shelf-fade-width, 200px)),
+-    rgb(0 0 0 / calc(1 - var(--book-right-fade))) var(--book-mask-right, 2000px)
++    rgb(0 0 0 / calc(1 - var(--book-left-fade))) var(--fade-left),
++    rgb(0 0 0 / calc(1 - var(--book-left-fade) * 0.66)) calc(var(--fade-left) + var(--fade-width) * 0.36),
++    #000 calc(var(--fade-left) + var(--fade-width)),
++    #000 calc(var(--fade-right) - var(--fade-width)),
++    rgb(0 0 0 / calc(1 - var(--book-right-fade) * 0.66)) calc(var(--fade-right) - var(--fade-width) * 0.36),
++    rgb(0 0 0 / calc(1 - var(--book-right-fade))) var(--fade-right)
+   );
+-  filter: blur(calc((1 - var(--book-focus, 1)) * 2px))
+-    saturate(calc(0.4 + var(--book-focus, 1) * 0.6));
+-  transition:
+-    --book-left-fade 300ms cubic-bezier(0.16, 1, 0.3, 1),
+-    --book-right-fade 300ms cubic-bezier(0.16, 1, 0.3, 1),
+-    filter 260ms cubic-bezier(0.16, 1, 0.3, 1);
++  filter: saturate(calc(1 - (1 - var(--book-focus, 1)) * 0.32 * var(--book-edge-visibility)));
++  transition: --book-edge-visibility 220ms cubic-bezier(0.16, 1, 0.3, 1);
+ }
+ .book-card[data-open]:not([data-closing]) .book-cover,
+ .book-card:focus-within .book-cover {
+-  --book-left-fade: 0;
+-  --book-right-fade: 0;
+-  filter: none;
++  --book-edge-visibility: 0;
+ }
+ .book-reveal {
+   clip-path: none;
+@@ -2805,8 +2800,7 @@ img {
+     gap: 10px;
+   }
+   .home-intro {
+-    min-height: 610px;
+-    padding: 44px 0 32px;
++    min-height: calc(100svh - 156px);
+   }
+   .home-intro h1 {
+     font-size: 57px;
+@@ -2818,8 +2812,7 @@ img {
+   .home-book-spread {
+     width: 100%;
+     height: 270px;
+-    margin-top: 24px;
+-    padding: 16px 10px;
++    padding-inline: 10px;
+   }
+   .home-book {
+     flex-basis: 118px;
+@@ -2866,16 +2859,11 @@ img {
+   }
+ }
+ @media (max-width: 460px) {
+-  .home-intro {
+-    min-height: 575px;
+-    padding-top: 42px;
+-  }
+   .home-intro h1 {
+     font-size: 52px;
+   }
+   .home-book-spread {
+     height: 245px;
+-    margin-top: 22px;
+     padding-inline: 0;
+   }
+   .home-book {
+@@ -2922,37 +2910,31 @@ img {
+   }
+ }
+ @media (max-height: 760px) {
+-  .home-intro {
+-    min-height: 0;
+-    padding-block: clamp(16px, 4svh, 32px) clamp(12px, 3svh, 24px);
+-  }
+   .home-intro h1 {
+-    font-size: clamp(28px, 10svh, 78px);
++    font-size: clamp(32px, 11svh, 78px);
+   }
+   .home-book-spread {
+-    height: clamp(130px, 40svh, 270px);
+-    margin-block: clamp(12px, 3.5svh, 24px) clamp(8px, 2.5svh, 18px);
+-    padding-block: 0;
++    height: clamp(195px, 46svh, 300px);
+   }
+   .home-book {
+-    flex-basis: min(148px, 17svh);
++    flex-basis: min(148px, 24svh);
+   }
+   .home-book-2 {
+-    flex-basis: min(172px, 21svh);
++    flex-basis: min(172px, 28svh);
+   }
+ }
+ @media (max-width: 760px) and (max-height: 760px) {
+   .home-intro h1 {
+-    font-size: clamp(26px, 6.8svh, 52px);
++    font-size: clamp(28px, 6.6svh, 52px);
+   }
+   .home-book-spread {
+-    height: clamp(128px, 36svh, 245px);
++    height: clamp(150px, 37svh, 250px);
+   }
+   .home-book {
+-    flex-basis: min(104px, 27vw, 15.5svh);
++    flex-basis: min(104px, 29vw, 17.8svh);
+   }
+   .home-book-2 {
+-    flex-basis: min(132px, 34vw, 18.5svh);
++    flex-basis: min(132px, 37.5vw, 21.4svh);
+   }
+ }
+ @media (hover: none), (pointer: coarse) {
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 58dcb7f..5c60d4b 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -16,10 +16,16 @@
+   margin-top: 10px;
+ }
+ /* The reserve lets the preview overlap the next title while leaving its covers clear. */
++.storefront-restored .shelf {
++  --shelf-card-inset: 12px;
++}
++.storefront-restored .shelf .section-heading {
++  padding-inline-start: var(--shelf-card-inset);
++}
+ .storefront-restored .shelf-track {
+-  padding: 12px 12px 144px;
++  padding: 12px var(--shelf-card-inset) 144px;
+   margin-bottom: -94px;
+-  scroll-padding-inline: 12px;
++  scroll-padding-inline: var(--shelf-card-inset);
+ }
+ @media (hover: hover) and (pointer: fine) {
+   .storefront-restored .shelf {
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index f90b5f9..3251ff3 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -13,6 +13,11 @@ import { HomeIntro } from './home-intro'
+ import { Button } from './ui/button'
+ import { useStore } from './store-provider'
+ 
++function edgeFade(distance: number, fadeDistance: number) {
++  const ratio = Math.min(1, distance / fadeDistance)
++  return ratio * ratio * (3 - 2 * ratio)
++}
++
+ function Shelf({ title, list }: { title: string; list: Book[] }) {
+   const track = useRef<HTMLDivElement>(null)
+   const [edges, setEdges] = useState({ left: false, right: false })
+@@ -22,15 +27,16 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
+     let frame = 0
+     function measure() {
+       const bounds = element!.getBoundingClientRect()
+-      const left = element!.scrollLeft > parseFloat(getComputedStyle(element!).paddingLeft) + 2
+-      const right =
+-        element!.scrollLeft + element!.clientWidth <
+-        element!.scrollWidth - parseFloat(getComputedStyle(element!).paddingRight) - 2
++      const maxScroll = Math.max(0, element!.scrollWidth - element!.clientWidth)
++      const scrollLeft = Math.max(0, Math.min(element!.scrollLeft, maxScroll))
++      const remaining = maxScroll - scrollLeft
++      const left = scrollLeft > 2
++      const right = remaining > 2
+       const bookWidth = element!.firstElementChild?.getBoundingClientRect().width ?? 170
+-      const fadeWidth = Math.min(bookWidth * 1.35, bounds.width * 0.34)
+-      element!.style.setProperty('--shelf-fade-width', `${fadeWidth}px`)
+-      element!.style.setProperty('--shelf-left-fade', left ? '1' : '0')
+-      element!.style.setProperty('--shelf-right-fade', right ? '1' : '0')
++      const fadeWidth = Math.max(1, Math.min(bookWidth * 1.55, bounds.width * 0.38))
++      const fadeDistance = Math.max(1, fadeWidth * 0.7)
++      const leftFade = edgeFade(scrollLeft, fadeDistance)
++      const rightFade = edgeFade(remaining, fadeDistance)
+       const measurements = Array.from(element!.children).map((child) => {
+         const rect = child.getBoundingClientRect()
+         const visible = Math.max(
+@@ -38,14 +44,9 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
+           Math.min(rect.right, bounds.right) - Math.max(rect.left, bounds.left),
+         )
+         const center = rect.left + rect.width / 2
+-        const focus = Math.max(
+-          0,
+-          Math.min(
+-            1,
+-            left ? (center - bounds.left) / fadeWidth : 1,
+-            right ? (bounds.right - center) / fadeWidth : 1,
+-          ),
+-        )
++        const leftShade = leftFade * Math.max(0, 1 - (center - bounds.left) / fadeWidth)
++        const rightShade = rightFade * Math.max(0, 1 - (bounds.right - center) / fadeWidth)
++        const focus = 1 - Math.min(1, Math.max(leftShade, rightShade))
+         return {
+           child: child as HTMLElement,
+           presence: Math.min(1, visible / rect.width),
+@@ -54,6 +55,9 @@ function Shelf({ title, list }: { title: string; list: Book[] }) {
+           maskRight: bounds.right - rect.left,
+         }
+       })
++      element!.style.setProperty('--shelf-fade-width', `${fadeWidth}px`)
++      element!.style.setProperty('--shelf-left-fade', leftFade.toFixed(4))
++      element!.style.setProperty('--shelf-right-fade', rightFade.toFixed(4))
+       for (const { child, presence, focus, maskLeft, maskRight } of measurements) {
+         child.style.setProperty('--book-presence', presence.toFixed(3))
+         child.style.setProperty('--book-focus', focus.toFixed(3))
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 3022a81..f320f3b 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -544,6 +544,72 @@ test('login mostra as três capas completas em telas baixas e no celular', async
+   }
+ })
+ 
++test('abertura mantém capas grandes e termina antes do catálogo', async ({ page }, info) => {
++  variedCatalog = true
++  await page.emulateMedia({ reducedMotion: 'reduce' })
++  for (const [width, height, coverWidth] of [[1273, 620, 165], [900, 520, 140], [390, 650, 125], [320, 568, 115]]) {
++    await page.setViewportSize({ width, height })
++    await page.goto('/')
++    const cover = page.locator('.home-book-2 .book-cover')
++    await expect(cover).toBeVisible()
++    const link = page.getByRole('link', { name: 'Encontre sua próxima leitura' })
++    const heading = page.getByRole('heading', { name: 'Explore o catálogo' })
++    expect((await cover.boundingBox())!.width).toBeGreaterThanOrEqual(coverWidth)
++    expect((await link.boundingBox())!.y + (await link.boundingBox())!.height).toBeLessThanOrEqual(height)
++    expect((await heading.boundingBox())!.y).toBeGreaterThanOrEqual(height)
++    expect(await page.evaluate(() => scrollY === 0 && document.documentElement.scrollWidth <= innerWidth)).toBe(true)
++    if (width === 1273 || width === 390)
++      await page.screenshot({ path: info.outputPath(`abertura-${width}.png`) })
++  }
++})
++
++test('degradê das capas diminui em etapas nos dois extremos e o título alinha com a primeira capa', async ({ page }, info) => {
++  variedCatalog = true
++  await page.setViewportSize({ width: 1273, height: 620 })
++  await page.goto('/')
++  const shelf = page.getByRole('region', { name: 'Entre uma leitura e outra' })
++  const track = shelf.locator('.shelf-track')
++  const title = shelf.locator('.shelf-title')
++  const first = shelf.locator('.book-cover').first()
++  await expect(first).toBeVisible()
++  expect((await title.boundingBox())!.x).toBeCloseTo((await first.boundingBox())!.x, 0)
++  await expect(title).toHaveCSS('mask-image', 'none')
++  await shelf.evaluate(el => window.scrollBy({
++    top: el.getBoundingClientRect().top - 153, behavior: 'instant',
++  }))
++
++  const states = await track.evaluate(async (el) => {
++    const rail = el as HTMLElement
++    const originalSnapType = rail.style.scrollSnapType
++    rail.style.scrollSnapType = 'none'
++    const limit = rail.scrollWidth - rail.clientWidth
++    const values = []
++    for (const left of [0, 35, 80, limit - 80, limit - 35, limit]) {
++      rail.scrollTo({ left, behavior: 'instant' })
++      await new Promise(requestAnimationFrame)
++      await new Promise(requestAnimationFrame)
++      values.push({
++        left: Number(rail.style.getPropertyValue('--shelf-left-fade')),
++        right: Number(rail.style.getPropertyValue('--shelf-right-fade')),
++      })
++    }
++    rail.style.scrollSnapType = originalSnapType
++    return values
++  })
++  expect(states[0].left).toBe(0)
++  expect(states[1].left).toBeGreaterThan(0)
++  expect(states[2].left).toBeGreaterThan(states[1].left)
++  expect(states[3].right).toBeGreaterThan(states[4].right)
++  expect(states[4].right).toBeGreaterThan(0)
++  expect(states[5].right).toBe(0)
++  await expect(shelf.getByRole('button', { name: 'Avançar em Entre uma leitura e outra' })).toBeDisabled()
++  await expect(shelf.getByRole('button', { name: 'Voltar em Entre uma leitura e outra' })).toBeEnabled()
++  await page.screenshot({ path: info.outputPath('carrossel-fim.png') })
++  await shelf.getByRole('button', { name: 'Voltar em Entre uma leitura e outra' }).click()
++  await expect(shelf.getByRole('button', { name: 'Avançar em Entre uma leitura e outra' })).toBeEnabled()
++  await page.screenshot({ path: info.outputPath('carrossel-em-movimento.png'), animations: 'disabled' })
++})
++
+ test('leque mantém a ordem e as setas ficam fora da expansão do cartão anterior', async ({
+   page,
+ }) => {

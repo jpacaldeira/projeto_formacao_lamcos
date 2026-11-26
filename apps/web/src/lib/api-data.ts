@@ -13,6 +13,7 @@ export type RemoteBook = {
   publicationYear: number
   coverUrl: string | null
   hasEbook: boolean
+  accessSuspended?: boolean
   authors?: Author[]
   categories?: BookCategory[]
   createdAt?: string
@@ -77,6 +78,7 @@ export function mapBook(b: RemoteBook): Book {
     synopsis: b.synopsis,
     coverUrl: assetUrl(b.coverUrl),
     hasEbook: b.hasEbook,
+    accessSuspended: b.accessSuspended,
     language: b.language,
     publisher: b.publisher,
     averageRating: b.averageRating,

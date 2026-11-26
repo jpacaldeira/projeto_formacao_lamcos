@@ -131,15 +131,25 @@ function auditValues(book: Book, relations: BookRelations): Record<string, unkno
   }
 }
 
+function availabilityValues(book: Book) {
+  return {
+    status: book.status,
+    deletedAt: book.deletedAt?.toISO() ?? null,
+    accessBlockReason: book.accessBlockReason,
+  }
+}
+
 function assertPromoPrice(price: number, promoPrice: number | null) {
   if (promoPrice !== null && promoPrice >= price) throw new BookPromoPriceError()
 }
 
 function assertPublishable(
-  book: Pick<Book, 'status' | 'coverPath' | 'ebookPath' | 'format'>,
+  book: Pick<Book, 'status' | 'coverPath' | 'ebookPath' | 'format' | 'accessBlockReason'>,
   relations: BookRelations
 ) {
   if (book.status !== 'published') return
+  if (book.accessBlockReason)
+    throw new CommerceError('BOOK_ACCESS_SUSPENDED', 'Libere o acesso ao livro antes de publicar.')
 
   const missing: string[] = []
   if (!book.coverPath?.trim()) missing.push('cover')
@@ -162,6 +172,7 @@ export default class BookService {
       assertPublishable(
         {
           status: bookData.status,
+          accessBlockReason: null,
           coverPath: null,
           ebookPath: null,
           format: bookData.format ?? null,
@@ -269,6 +280,17 @@ export default class BookService {
         .first()
       if (!book) return null
 
+      // Compras e cortesias também travam o livro antes de ativar uma licença.
+      const activeLicense = await License.query({ client: trx })
+        .where({ bookId: id, status: 'active' })
+        .select('id')
+        .first()
+      if (activeLicense)
+        throw new CommerceError(
+          'BOOK_HAS_ACTIVE_LICENSES',
+          'Este livro tem licenças ativas. Revogue as cortesias ou reembolse os pedidos antes de excluir.'
+        )
+
       const relationMap = await loadRelationIds(trx, [book.id])
       const relations = relationMap.get(book.id)!
       const oldValues = auditValues(book, relations)
@@ -286,12 +308,45 @@ export default class BookService {
     })
   }
 
+  static async changeAvailability(
+    id: number,
+    userId: number,
+    change: { restore: true } | { reason: string | null }
+  ) {
+    return db.transaction(async (trx) => {
+      const book = await Book.query({ client: trx }).where('id', id).forUpdate().first()
+      if (!book) return null
+
+      const oldValues = availabilityValues(book)
+      if ('restore' in change) {
+        if (!book.deletedAt)
+          throw new CommerceError('BOOK_NOT_DELETED', 'Este livro já está na lista do catálogo.')
+        book.merge({ deletedAt: null, status: 'unavailable' })
+      } else {
+        if (book.accessBlockReason === change.reason) return book
+        book.accessBlockReason = change.reason
+        if (change.reason !== null) book.status = 'unavailable'
+      }
+      await book.save()
+      await recordAudit(trx, {
+        userId,
+        action: 'update',
+        entityType: 'books',
+        entityId: id,
+        oldValues,
+        newValues: availabilityValues(book),
+      })
+      return book
+    })
+  }
+
   static async replaceMedia(
     id: number,
     kind: 'cover' | 'ebook',
     key: string | null,
     format: Book['format'],
-    userId: number
+    userId: number,
+    detectedPageCount?: number
   ) {
     return db.transaction(async (trx) => {
       const book = await Book.query({ client: trx })
@@ -320,6 +375,7 @@ export default class BookService {
       else {
         book.ebookPath = key
         book.format = key ? format : null
+        if (key && detectedPageCount !== undefined) book.pageCount = detectedPageCount
       }
       assertPublishable(book, relations)
       if (previousPath === key && previousFormat === book.format)

@@ -1,0 +1,37 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_tests_proxy_origin_spec",
+      "label": "proxy-origin.spec.ts"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_tests_proxy_origin_spec",
+      "target": "apps_web_src_app_api_backend_path_route_forward",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_proxy_origin_spec",
+      "target": "apps_web_src_app_api_backend_path_route",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_proxy_origin_spec",
+      "target": "ref_next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_proxy_origin_spec",
+      "target": "ref_playwright_test",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "1 new node, 4 new edges"
+}

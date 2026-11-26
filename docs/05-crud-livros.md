@@ -29,7 +29,14 @@ Todas exigem token Bearer de `admin` ou `editor`.
 | POST | `/api/v1/books` | Cria livro, 201 |
 | GET | `/api/v1/books/:id` | Consulta livro, 200 ou 404 |
 | PATCH/PUT | `/api/v1/books/:id` | Atualização parcial, 200 ou 404 |
-| DELETE | `/api/v1/books/:id` | Exclusão lógica, 204 ou 404 |
+| DELETE | `/api/v1/books/:id` | Exclusão lógica, 204, 404 ou 409 se houver licença ativa |
+| POST | `/api/v1/books/:id/restore` | Restaura como indisponível, 200, 404 ou 409 se já restaurado |
+| POST | `/api/v1/books/:id/block-access` | Admin suspende leitura e download com `reason` obrigatório (até 500 caracteres) |
+| POST | `/api/v1/books/:id/unblock-access` | Admin libera a leitura de quem tem licença ativa |
+
+O painel pode consultar `POST /api/v1/books/ebook-metadata` com o campo multipart `ebook`. A rota usa o mesmo limite e as mesmas permissões de upload de e-books. A análise preenche os campos vazios do rascunho quando o arquivo informa título, idioma, editora, ano ou ISBN válido. O autor aparece como sugestão para a equipe vincular ao catálogo.
+
+A API também atualiza a contagem no envio do e-book quando é possível detectá-la. Ela conta as páginas do PDF e usa a contagem declarada, a paginação da edição ou o layout fixo do EPUB. Em EPUB fluido sem paginação declarada, a equipe pode informar o total da edição de referência.
 
 Na criação, são obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price` e `status`. Os demais campos graváveis são `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds` e `categoryIds`.
 
@@ -37,7 +44,7 @@ Na criação, são obrigatórios `title`, `synopsis`, `language`, `pageCount`, `
 
 `authorIds` e `categoryIds` são opcionais no cadastro. No PATCH, omitir uma lista preserva seus vínculos; enviar uma lista substitui o conjunto; `[]` limpa. IDs inexistentes e listas inválidas retornam 422. Objetos extras como `id`, `averageRating`, `deletedAt`, `coverPath` e `ebookPath` são descartados.
 
-A listagem aceita `page`, `perPage` (máximo 100), `search` (título/subtítulo/ISBN), `status`, `format`, `authorId` e `categoryId`. Ordena por título e ID; inclui IDs dos vínculos e metadados de paginação.
+A listagem aceita `page`, `perPage` (máximo 100), `search` (título/subtítulo/ISBN), `status`, `format`, `authorId`, `categoryId` e `deleted`. Por padrão, omite os excluídos. Ordena por título e ID; inclui IDs dos vínculos e metadados de paginação.
 
 ## Publicação e arquivos
 
@@ -47,7 +54,9 @@ O upload de capa/e-book está disponível nos endpoints documentados em `07-uplo
 
 ## Exclusão e auditoria
 
-DELETE preenche `deleted_at`; as demais rotas passam a responder como se o livro não existisse. A linha, o ISBN e as pivôs são preservados. Assim, o ISBN continua reservado e os vínculos continuam impedindo a exclusão de autores e categorias. Restauração e remoção física não fazem parte desta etapa.
+DELETE retorna `409 BOOK_HAS_ACTIVE_LICENSES` enquanto houver licença ativa. Depois da revogação da cortesia ou do reembolso do pedido, a exclusão preenche `deleted_at`; o livro sai da listagem padrão, do catálogo público e das rotas normais de edição. A linha, o ISBN e as pivôs são preservados. Assim, o ISBN continua reservado e os vínculos continuam impedindo a exclusão de autores e categorias. No painel, o filtro **Excluídos** usa `GET /api/v1/books?deleted=true`. Restaurar reaproveita o ID e os vínculos, limpa a data de exclusão e deixa o livro **Indisponível**. O bloqueio de acesso existente continua ativo.
+
+**Bloquear acesso** retira a edição da venda e suspende a entrega do e-book a todos os leitores. Admin pode bloquear ou liberar também um cadastro excluído. O motivo fica restrito ao catálogo administrativo e à auditoria. Liberar o acesso mantém o status atual, e publicar um livro ainda bloqueado retorna `409 BOOK_ACCESS_SUSPENDED`.
 
 Create/update/delete gravam ator, ação, livro e estados dos vínculos na mesma transação. Se a auditoria falhar, todas as mudanças são revertidas. Um PATCH vazio retorna 422; ISBN repetido retorna 409.
 

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
 import { test } from '@japa/runner'
 import { truncateDatabase } from '../helpers/database.js'
 import drive from '@adonisjs/drive/services/main'
@@ -56,6 +57,51 @@ async function fixtures(role: User['role'] = 'editor') {
 
 test.group('Arquivos de livros | API', (group) => {
   group.each.setup(() => truncateDatabase())
+
+  test('inspeciona o PDF e grava a contagem real no envio do e-book', async ({
+    client,
+    assert,
+  }) => {
+    using disk = drive.fake('ebooks')
+    const { user, book, url } = await fixtures()
+    const file = await readFile(
+      new URL('../../database/fixtures/public-domain/orelha-dp-alienista.pdf', import.meta.url)
+    )
+    const request = () =>
+      client
+        .post('/api/v1/books/ebook-metadata')
+        .file('ebook', file, { filename: 'alienista.pdf', contentType: 'application/pdf' })
+    await expectStatus(request(), 401)
+    const result = await request().loginAs(user)
+    result.assertStatus(200)
+    result.assertBodyContains({ data: { format: 'pdf', pageCount: 72, title: 'O Alienista' } })
+    assert.deepEqual(await diskKeys(disk), [])
+    const uploaded = await client
+      .post(`${url}/ebook`)
+      .loginAs(user)
+      .file('ebook', file, { filename: 'alienista.pdf', contentType: 'application/pdf' })
+    uploaded.assertStatus(200)
+    uploaded.assertBodyContains({ data: { pageCount: 72, hasEbook: true } })
+    await book.refresh()
+    assert.equal(book.pageCount, 72)
+  })
+
+  test('identifica EPUB fluido sem inventar a quantidade de páginas', async ({
+    client,
+    assert,
+  }) => {
+    const { user } = await fixtures()
+    const file = await readFile(
+      new URL('../../database/fixtures/public-domain/orelha-dp-falencia.epub', import.meta.url)
+    )
+    const result = await client
+      .post('/api/v1/books/ebook-metadata')
+      .loginAs(user)
+      .file('ebook', file, { filename: 'falencia.epub', contentType: 'application/epub+zip' })
+    result.assertStatus(200)
+    result.assertBodyContains({ data: { format: 'epub', title: 'A Falência' } })
+    assert.notProperty(result.body().data, 'pageCount')
+  })
 
   test('aceita EPUB e limpa formato pré-selecionado ao remover sem arquivo', async ({
     client,

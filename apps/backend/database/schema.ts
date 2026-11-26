@@ -111,8 +111,10 @@ export class AuthorSchema extends BaseModel {
 }
 
 export class BookSchema extends BaseModel {
-  static $columns = ['averageRating', 'coverPath', 'createdAt', 'deletedAt', 'ebookPath', 'format', 'id', 'isbn', 'language', 'pageCount', 'price', 'promoPrice', 'publicationYear', 'publisher', 'status', 'subtitle', 'synopsis', 'title', 'updatedAt'] as const
+  static $columns = ['accessBlockReason', 'averageRating', 'coverPath', 'createdAt', 'deletedAt', 'ebookPath', 'format', 'id', 'isbn', 'language', 'pageCount', 'price', 'promoPrice', 'publicationYear', 'publisher', 'status', 'subtitle', 'synopsis', 'title', 'updatedAt'] as const
   $columns = BookSchema.$columns
+  @column()
+  declare accessBlockReason: string | null
   @column()
   declare averageRating: string | null
   @column()

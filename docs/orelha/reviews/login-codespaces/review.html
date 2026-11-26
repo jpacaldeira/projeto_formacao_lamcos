@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — login-codespaces</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: login-codespaces</h1>
+<p>Base <code>ab86b529aef3</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-18T23:14:15Z">2026-11-18T23:14:15Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/avatar-abertura/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>2</div><div class="card"><b>Grafo base</b><br>1272 nós · 2968 relações</div><div class="card"><b>Grafo atual</b><br>1273 nós · 2972 relações</div><div class="card"><b>Delta estrutural</b><br>1 new node, 4 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/api/backend/[...path]/route.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/web/tests/proxy-origin.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index e68219f..cc3943a 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -15,8 +15,16 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+   if (!publicPaths.test(path) &amp;&amp; !privatePaths.test(path))
+     return NextResponse.json({ message: &#x27;Rota não encontrada.&#x27; }, { status: 404 })
+   const mutation = ![&#x27;GET&#x27;, &#x27;HEAD&#x27;].includes(request.method)
++  let fromCodespace = false
+   if (mutation) {
+     const origin = request.headers.get(&#x27;origin&#x27;)
++    const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, PORT } =
++      process.env
++    // The tunnel can present an internal Host to Next while the browser uses the HTTPS URL.
++    if (CODESPACES === &#x27;true&#x27; &amp;&amp; CODESPACE_NAME &amp;&amp; GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN) {
++      const codespaceHost = `${CODESPACE_NAME}-${PORT ?? &#x27;3000&#x27;}.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}`
++      fromCodespace = origin === `https://${codespaceHost}`
++    }
+     const host =
+       request.headers.get(&#x27;x-forwarded-host&#x27;)?.split(&#x27;,&#x27;)[0].trim() ??
+       request.headers.get(&#x27;host&#x27;) ??
+@@ -28,7 +36,7 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+         new URL(origin).host === host &amp;&amp;
+         [&#x27;http:&#x27;, &#x27;https:&#x27;].includes(new URL(origin).protocol)
+     } catch {}
+-    if (!valid || request.headers.get(&#x27;sec-fetch-site&#x27;) === &#x27;cross-site&#x27;)
++    if ((!valid &amp;&amp; !fromCodespace) || request.headers.get(&#x27;sec-fetch-site&#x27;) === &#x27;cross-site&#x27;)
+       return NextResponse.json({ message: &#x27;Origem da solicitação inválida.&#x27; }, { status: 403 })
+   }
+   const token = request.cookies.get(cookieName)?.value
+@@ -86,6 +94,7 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+         httpOnly: true,
+         sameSite: &#x27;lax&#x27;,
+         secure:
++          fromCodespace ||
+           request.nextUrl.protocol === &#x27;https:&#x27; ||
+           request.headers.get(&#x27;x-forwarded-proto&#x27;) === &#x27;https&#x27;,
+         path: &#x27;/&#x27;,
+--- /dev/null
++++ b/apps/web/tests/proxy-origin.spec.ts
+@@ -0,0 +1,56 @@
++import { expect, test } from &#x27;@playwright/test&#x27;
++import { NextRequest } from &#x27;next/server&#x27;
++import { POST } from &#x27;../src/app/api/backend/[...path]/route&#x27;
++
++const origin = &#x27;https://orelha-teste-3000.app.github.dev&#x27;
++const path = &#x27;/api/backend/auth/login&#x27;
++const local = &#x27;http://localhost:3000&#x27;
++
++test(&#x27;login aceita a URL do Codespace atual e rejeita requisições de outros sites&#x27;, async () =&gt; {
++  const env = {
++    CODESPACES: &#x27;true&#x27;,
++    CODESPACE_NAME: &#x27;orelha-teste&#x27;,
++    GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN: &#x27;app.github.dev&#x27;,
++    PORT: &#x27;3000&#x27;,
++    API_BASE_URL: &#x27;http://127.0.0.1:3333&#x27;,
++  }
++  const previousEnv = Object.keys(env).map((key) =&gt; [key, process.env[key]] as const)
++  const originalFetch = globalThis.fetch
++  const forwarded: string[] = []
++  Object.assign(process.env, env)
++  globalThis.fetch = async (target) =&gt; {
++    forwarded.push(String(target))
++    return Response.json({ data: { token: &#x27;fixture-only&#x27;, user: { id: 1 } } })
++  }
++  const login = (requestOrigin: string | null, site: string, forwardedHost = &#x27;localhost:3000&#x27;) =&gt; {
++    const headers = new Headers({
++      host: &#x27;localhost:3000&#x27;,
++      &#x27;x-forwarded-host&#x27;: forwardedHost,
++      &#x27;x-forwarded-proto&#x27;: &#x27;http&#x27;,
++      &#x27;sec-fetch-site&#x27;: site,
++    })
++    if (requestOrigin !== null) headers.set(&#x27;origin&#x27;, requestOrigin)
++    return POST(new NextRequest(local + path, { method: &#x27;POST&#x27;, headers, body: &#x27;{}&#x27; }), {
++      params: Promise.resolve({ path: [&#x27;auth&#x27;, &#x27;login&#x27;] }),
++    })
++  }
++  try {
++    expect((await login(local, &#x27;same-origin&#x27;)).status).toBe(200)
++    const response = await login(origin, &#x27;same-origin&#x27;)
++    expect(response.status).toBe(200)
++    expect(response.cookies.get(&#x27;orelha_access&#x27;)).toMatchObject({ httpOnly: true, secure: true })
++    expect(await response.json()).toEqual({ data: { user: { id: 1 } } })
++
++    expect((await login(&#x27;https://outro-3000.app.github.dev&#x27;, &#x27;same-site&#x27;)).status).toBe(403)
++    expect((await login(origin, &#x27;cross-site&#x27;)).status).toBe(403)
++    expect((await login(origin.replace(&#x27;https:&#x27;, &#x27;http:&#x27;), &#x27;same-origin&#x27;)).status).toBe(403)
++    expect((await login(null, &#x27;same-origin&#x27;)).status).toBe(403)
++    expect(forwarded).toEqual(Array(2).fill(&#x27;http://127.0.0.1:3333/api/v1/auth/login&#x27;))
++  } finally {
++    globalThis.fetch = originalFetch
++    for (const [key, value] of previousEnv) {
++      if (value === undefined) delete process.env[key]
++      else process.env[key] = value
++    }
++  }
++})
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

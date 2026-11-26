@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { open } from 'node:fs/promises'
+import { open, rm } from 'node:fs/promises'
 import { extname } from 'node:path'
 import type { MultipartFile } from '@adonisjs/core/bodyparser'
 import type { HttpContext } from '@adonisjs/core/http'
@@ -7,6 +7,7 @@ import drive from '@adonisjs/drive/services/main'
 import { ebookMaxSizeMb } from '#config/uploads'
 import { CommerceError, commerceError } from '#exceptions/commerce_error'
 import Book from '#models/book'
+import { inspectEbook } from '#services/ebook_metadata'
 import BookService, { BookPublicationError } from '#services/book_service'
 import BookTransformer, { toBookResource } from '#transformers/book_transformer'
 import { bookIdValidator, bookCoverValidator, bookEbookValidator } from '#validators/book'
@@ -63,6 +64,23 @@ export default class BookMediaController {
     return { data: { ebookMaxSizeMb } }
   }
 
+  async metadata(ctx: HttpContext) {
+    const files = Object.values(ctx.request.allFiles()).flat()
+    try {
+      const { ebook } = await ctx.request.validateUsing(bookEbookValidator)
+      const format = await fileExtension(ebook, 'ebook')
+      if (!ebook.tmpPath || (format !== 'epub' && format !== 'pdf')) return this.invalidFile(ctx)
+      return { data: await inspectEbook(ebook.tmpPath, format) }
+    } finally {
+      for (const file of files) {
+        if (!file.tmpPath) continue
+        await rm(file.tmpPath, { force: true }).catch((error: unknown) => {
+          ctx.logger.warn({ err: error }, 'Falha ao remover o arquivo temporário da análise.')
+        })
+      }
+    }
+  }
+
   cover(ctx: HttpContext) {
     return this.upload(ctx, 'cover')
   }
@@ -89,11 +107,9 @@ export default class BookMediaController {
       file = data.ebook
     }
     const extension = await fileExtension(file, kind)
-    if (!extension)
-      return ctx.response.unprocessableEntity({
-        code: 'INVALID_BOOK_FILE',
-        message: 'O conteúdo do arquivo não corresponde a um dos formatos permitidos.',
-      })
+    if (!extension || !file.tmpPath) return this.invalidFile(ctx)
+    const format = extension === 'pdf' || extension === 'epub' ? extension : null
+    const metadata = format ? await inspectEbook(file.tmpPath, format) : null
     const key = `${randomUUID()}.${extension}`
     let result
     try {
@@ -102,8 +118,9 @@ export default class BookMediaController {
         id,
         kind,
         key,
-        extension === 'pdf' || extension === 'epub' ? extension : null,
-        ctx.auth.getUserOrFail().id
+        format,
+        ctx.auth.getUserOrFail().id,
+        metadata?.pageCount
       )
     } catch (error) {
       await this.cleanup(kind, key, ctx.logger)
@@ -151,6 +168,13 @@ export default class BookMediaController {
         fields: error.missingFields.map((field) => ({ field, rule: 'requiredForPublication' })),
       })
     throw error
+  }
+
+  private invalidFile(ctx: HttpContext) {
+    return ctx.response.unprocessableEntity({
+      code: 'INVALID_BOOK_FILE',
+      message: 'O conteúdo do arquivo não corresponde a um dos formatos permitidos.',
+    })
   }
 
   private notFound(ctx: HttpContext) {

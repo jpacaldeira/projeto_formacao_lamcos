@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import License from '#models/license'
 import CommerceService from '#services/commerce_service'
+import { commerceReferences } from '#services/commerce_references'
 import LicenseTransformer, { licenseResource } from '#transformers/license_transformer'
 import { commerceIdValidator, courtesyValidator, listLicensesValidator } from '#validators/commerce'
 import { commerceError } from '#exceptions/commerce_error'
@@ -20,8 +21,13 @@ export default class LicensesController {
       ...(filters.bookId ? { bookId: filters.bookId } : {}),
       ...(filters.status ? { status: filters.status } : {}),
     })
+    const rows = licenses.all()
+    const references = await commerceReferences(
+      rows.map((row) => row.userId),
+      rows.map((row) => row.bookId)
+    )
     return serialize(
-      LicenseTransformer.paginate(licenses.all().map(licenseResource), licenses.getMeta())
+      LicenseTransformer.paginate(rows.map((row) => licenseResource(row, references)), licenses.getMeta())
     )
   }
   async courtesy({ request, response, auth, serialize }: HttpContext) {

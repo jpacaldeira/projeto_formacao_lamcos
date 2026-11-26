@@ -1,0 +1,119 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_limits",
+      "label": ".limits()"
+    },
+    {
+      "id": "apps_backend_config_uploads",
+      "label": "uploads.ts"
+    },
+    {
+      "id": "apps_backend_config_uploads_ebookmaxsizemb",
+      "label": "ebookMaxSizeMb"
+    },
+    {
+      "id": "apps_backend_config_uploads_multipartmaxsize",
+      "label": "multipartMaxSize"
+    },
+    {
+      "id": "apps_backend_config_uploads_multipartmaxsizemb",
+      "label": "multipartMaxSizeMb"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_files",
+      "label": "files"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_backend_config_uploads",
+      "target": "apps_backend_config_uploads_ebookmaxsizemb",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_uploads",
+      "target": "apps_backend_config_uploads_multipartmaxsize",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_uploads",
+      "target": "apps_backend_config_uploads_multipartmaxsizemb",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_config_uploads_ebookmaxsizemb",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_config_uploads_ebookmaxsizemb",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_bodyparser",
+      "target": "apps_backend_config_uploads_multipartmaxsize",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_config_uploads_ebookmaxsizemb",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_config_uploads",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_config_uploads",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_bodyparser",
+      "target": "apps_backend_config_uploads",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_uploads",
+      "target": "apps_backend_start_env",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_config_uploads",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_limits",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_files",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "5 new nodes, 13 new edges, 1 node removed, 1 edge removed"
+}

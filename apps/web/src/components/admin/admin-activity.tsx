@@ -1,13 +1,18 @@
-import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
 import { api, payload } from '@/lib/api-client'
 import type { RemoteOrder, RemoteReview } from '@/lib/api-data'
 import { money } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { AdminListFeedback, AdminPagination, adminError, useAdminList } from './admin-list'
-import { RecordsTable, Status } from './admin-records'
+import { RecordsTable, Status, RecordIdentity, commerceBookStatus, type CommerceAccount, type CommerceBook } from './admin-records'
 import styles from './admin.module.css'
 
-type AdminOrder = RemoteOrder & { userId: number; refundReason: string | null }
+type AdminOrder = Omit<RemoteOrder, 'items'> & {
+  userId: number
+  account?: CommerceAccount | null
+  refundReason: string | null
+  items: (RemoteOrder['items'][number] & { book?: CommerceBook | null })[]
+}
 type AdminReview = RemoteReview & {
   bookId: number
   userId: number
@@ -24,15 +29,18 @@ const orderTotal = (order: AdminOrder) => money(Math.round(order.totalAmount * 1
 
 type MutationProps = { busy: boolean; setBusy: (value: boolean) => void }
 
-export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: MutationProps & {
+export function AdminOrders({ recent, showPending, orderId, busy, setBusy, onChange }: MutationProps & {
   recent?: () => void
   showPending?: boolean
+  orderId?: number
   onChange?: () => void
 }) {
   const [filter, setFilter] = useState(showPending ? 'pending' : '')
   const filters = filter ? new URLSearchParams({ status: filter }).toString() : ''
   const list = useAdminList<AdminOrder>('/orders', filters, recent ? 3 : 20)
   const [detail, setDetail] = useState<AdminOrder>()
+  const [opening, setOpening] = useState(orderId !== undefined)
+  const [openError, setOpenError] = useState('')
   const [refunding, setRefunding] = useState(false)
   const [error, setError] = useState('')
   const [feedback, setFeedback] = useState('')
@@ -41,6 +49,22 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
   useLayoutEffect(() => {
     if (detail && !dialog.current?.open) dialog.current?.showModal()
   }, [detail])
+
+  useEffect(() => {
+    if (orderId === undefined) return
+    const controller = new AbortController()
+    api('/orders/' + orderId, { signal: controller.signal })
+      .then((result) => {
+        if (!controller.signal.aborted) setDetail(payload<AdminOrder>(result))
+      })
+      .catch((cause: unknown) => {
+        if (!controller.signal.aborted) setOpenError(adminError(cause, 'Não foi possível abrir o pedido.'))
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setOpening(false)
+      })
+    return () => controller.abort()
+  }, [orderId])
 
   function openOrder(order: AdminOrder) {
     setRefunding(false)
@@ -91,6 +115,8 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
           </select>
         </label>
       )}
+      {opening && <p role="status" className="text-sm text-muted-foreground">Abrindo pedido…</p>}
+      {openError && <p role="alert" className="text-sm text-destructive">{openError}</p>}
       <section className={styles.panel} aria-label={recent ? 'Pedidos recentes' : 'Lista de pedidos'}>
         {recent && (
           <div className={styles.tableHeading}>
@@ -101,13 +127,16 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
         {(list.loading || list.error) && <div className="p-4"><AdminListFeedback {...list} /></div>}
         {!list.loading && !list.error && (
           <RecordsTable label={recent ? 'Pedidos recentes' : 'Pedidos'} columns={[
-            { label: 'Pedido' }, { label: 'Conta', optional: true }, { label: 'Data', optional: true },
+            { label: 'Pedido' }, { label: 'Conta', optional: Boolean(recent) }, { label: 'Data', optional: true },
             { label: 'Total', numeric: true }, { label: 'Status' },
           ]} rows={list.rows.map((order) => ({
             id: order.id,
             cells: [
-              <button className={styles.textAction} type="button" onClick={() => openOrder(order)}>{order.orderNumber}</button>,
-              `#${order.userId}`, orderDate(order), orderTotal(order), <Status value={orderStatuses[order.status] ?? order.status} />,
+              <button className={styles.textAction} type="button" disabled={opening || busy} onClick={() => openOrder(order)}>{order.orderNumber}</button>,
+              recent ? order.account?.name || `#${order.userId}` :
+                <RecordIdentity kind="Conta" id={order.userId} name={order.account?.name}
+                  status={order.account ? (order.account.active ? 'Conta ativa' : 'Conta inativa') : undefined} />,
+              orderDate(order), orderTotal(order), <Status value={orderStatuses[order.status] ?? order.status} />,
             ],
           }))} empty="Nenhum pedido encontrado." />
         )}
@@ -122,7 +151,10 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
         {detail && (
           <>
             <dl className={styles.fields}>
-              <div><dt>Conta</dt><dd>#{detail.userId}</dd></div>
+              <div><dt>Conta</dt><dd>
+                <RecordIdentity kind="Conta" id={detail.userId} name={detail.account?.name}
+                  status={detail.account ? (detail.account.active ? 'Conta ativa' : 'Conta inativa') : undefined} />
+              </dd></div>
               <div><dt>Data</dt><dd>{orderDate(detail)}</dd></div>
               <div><dt>Status</dt><dd>{orderStatuses[detail.status] ?? detail.status}</dd></div>
               <div><dt>Total</dt><dd>{orderTotal(detail)}</dd></div>
@@ -132,7 +164,13 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
             {detail.payments.length > 1 && <p className="my-2 text-sm">Parcelas: {detail.payments.map(money).join(' + ')}</p>}
             <h3 className={`${styles.sectionTitle} mt-3`}>Livros do pedido</h3>
             <ul className="mt-2 grid gap-1 text-sm">
-              {detail.items.map(({ bookId, unitPrice }) => <li key={bookId}>Livro #{bookId} · {money(Math.round(unitPrice * 100))}</li>)}
+              {detail.items.map(({ bookId, unitPrice, book }) => (
+                <li key={bookId} className="flex items-start justify-between gap-2">
+                  <RecordIdentity kind="Livro" id={bookId} name={book?.title}
+                    status={book ? commerceBookStatus[book.status] : undefined} />
+                  <span className="shrink-0">{money(Math.round(unitPrice * 100))}</span>
+                </li>
+              ))}
             </ul>
             {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
             {feedback && <p role="status" className="mt-3 text-sm text-muted-foreground">{feedback}</p>}

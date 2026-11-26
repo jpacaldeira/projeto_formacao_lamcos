@@ -181,10 +181,12 @@ export function Library() {
                   <span style={{ width: percentage + '%' }} />
                 </div>
                 <div className="library-progress-label">
-                  <span className={finished ? 'is-finished' : ''}>
-                    {finished && <Check size={12} aria-hidden="true" />}
-                    {finished ? 'Concluído' : percentage ? 'Em leitura' : 'Não iniciado'}
-                  </span>
+                  {book.accessSuspended ? <strong>Acesso suspenso</strong> : (
+                    <span className={finished ? 'is-finished' : ''}>
+                      {finished && <Check size={12} aria-hidden="true" />}
+                      {finished ? 'Concluído' : percentage ? 'Em leitura' : 'Não iniciado'}
+                    </span>
+                  )}
                   {percentage > 0 && <span>{percentage}%</span>}
                 </div>
               </article>
@@ -337,7 +339,7 @@ export function OwnedBook({ book }: { book: Book }) {
   }
 
   async function download() {
-    if (downloadLock.current) return
+    if (book.accessSuspended || downloadLock.current) return
     downloadLock.current = true
     setDownloading(true)
     const signal = request.current?.signal
@@ -403,35 +405,41 @@ export function OwnedBook({ book }: { book: Book }) {
             </div>
             <p className="owned-position">
               <span>
-                {percentage === 100
-                  ? 'Leitura concluída'
-                  : percentage
-                    ? 'Continue de onde parou'
-                    : 'Pronto para começar'}
+                {book.accessSuspended
+                  ? 'Acesso suspenso'
+                  : percentage === 100
+                    ? 'Leitura concluída'
+                    : percentage
+                      ? 'Continue de onde parou'
+                      : 'Pronto para começar'}
               </span>
               <span>{percentage}%</span>
             </p>
           </div>
           <div className="owned-actions">
-            <Button asChild>
-              <Link href={'/ler/' + book.id + (percentage === 100 ? '?reiniciar=1' : '')}>
-                <BookOpen size={17} />
-                {percentage === 100
-                  ? 'Ler novamente'
-                  : percentage
-                    ? 'Continuar leitura'
-                    : 'Começar leitura'}
-              </Link>
-            </Button>
-            <Button
-              variant="outline"
-              onClick={download}
-              disabled={downloading || book.hasEbook === false}
-              aria-busy={downloading}
-            >
-              <Download size={16} />
-              {downloading ? 'Preparando download…' : `Baixar ${book.format}`}
-            </Button>
+            {!book.accessSuspended && (
+              <>
+                <Button asChild>
+                  <Link href={'/ler/' + book.id + (percentage === 100 ? '?reiniciar=1' : '')}>
+                    <BookOpen size={17} />
+                    {percentage === 100
+                      ? 'Ler novamente'
+                      : percentage
+                        ? 'Continuar leitura'
+                        : 'Começar leitura'}
+                  </Link>
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={download}
+                  disabled={downloading || book.hasEbook === false}
+                  aria-busy={downloading}
+                >
+                  <Download size={16} />
+                  {downloading ? 'Preparando download…' : `Baixar ${book.format}`}
+                </Button>
+              </>
+            )}
             <Button asChild variant="outline">
               <a href="#sua-avaliacao">
                 <Star size={16} />
@@ -440,9 +448,11 @@ export function OwnedBook({ book }: { book: Book }) {
             </Button>
           </div>
           <p className="owned-sample-note">
-            {book.hasEbook === false
-              ? 'O arquivo desta edição está indisponível no momento.'
-              : 'Leia no navegador ou baixe o arquivo da edição disponível na sua biblioteca.'}
+            {book.accessSuspended
+              ? 'A leitura e o download estão suspensos. Seu progresso continua salvo.'
+              : book.hasEbook === false
+                ? 'O arquivo desta edição está indisponível no momento.'
+                : 'Leia no navegador ou baixe o arquivo da edição disponível na sua biblioteca.'}
           </p>
         </section>
       </div>

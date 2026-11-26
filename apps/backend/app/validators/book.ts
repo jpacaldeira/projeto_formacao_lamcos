@@ -94,10 +94,15 @@ export const listBooksValidator = vine.create({
   page: vine.number().min(1).max(2_147_483_647).withoutDecimals().optional(),
   perPage: vine.number().min(1).max(100).withoutDecimals().optional(),
   search: vine.string().trim().maxLength(255).optional(),
+  deleted: vine.boolean().optional(),
   status: vine.enum(BOOK_STATUSES).optional(),
   format: vine.enum(BOOK_FORMATS).optional(),
   authorId: positiveId().optional(),
   categoryId: positiveId().optional(),
+})
+
+export const blockBookAccessValidator = vine.create({
+  reason: vine.string().trim().minLength(1).maxLength(500),
 })
 
 export const bookIdValidator = vine.create({

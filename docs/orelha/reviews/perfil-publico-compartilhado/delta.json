@@ -1,0 +1,355 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_public_profile_result",
+      "label": "Result"
+    },
+    {
+      "id": "apps_web_src_components_reader_profile_layout",
+      "label": "reader-profile-layout.tsx"
+    },
+    {
+      "id": "apps_web_src_components_reader_profile_layout_favoriteauthor",
+      "label": "FavoriteAuthor"
+    },
+    {
+      "id": "apps_web_src_components_reader_profile_layout_monthyear",
+      "label": "monthYear"
+    },
+    {
+      "id": "apps_web_src_components_reader_profile_layout_portrait",
+      "label": "Portrait()"
+    },
+    {
+      "id": "apps_web_src_components_reader_profile_layout_profilelayoutprops",
+      "label": "ProfileLayoutProps"
+    },
+    {
+      "id": "apps_web_src_components_reader_profile_layout_profilereview",
+      "label": "ProfileReview"
+    },
+    {
+      "id": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "label": "ReaderProfileLayout()"
+    },
+    {
+      "id": "apps_web_src_components_reader_profile_layout_reviewrow",
+      "label": "ReviewRow()"
+    },
+    {
+      "id": "apps_web_src_components_reader_profile_layout_userinitials",
+      "label": "UserInitials()"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_account_userinitials",
+      "label": "UserInitials()"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_account_profile",
+      "target": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account_profile",
+      "target": "apps_web_src_lib_api_client_asseturl",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account_settings",
+      "target": "apps_web_src_components_reader_profile_layout_userinitials",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile_publicprofile",
+      "target": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile_publicprofile",
+      "target": "apps_web_src_components_store_provider_usestore",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile_publicprofile",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout_portrait",
+      "target": "apps_web_src_components_reader_profile_layout_userinitials",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "target": "apps_web_src_components_reader_profile_layout_portrait",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "target": "apps_web_src_components_reader_profile_layout_reviewrow",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout_reviewrow",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_components_public_profile_result",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_reader_profile_layout_favoriteauthor",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_reader_profile_layout_monthyear",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_reader_profile_layout_portrait",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_reader_profile_layout_profilelayoutprops",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_reader_profile_layout_profilereview",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_reader_profile_layout_reviewrow",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_reader_profile_layout_userinitials",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_components_reader_profile_layout_userinitials",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_lib_api_client_asseturl",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_components_reader_profile_layout_readerprofilelayout",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_components_store_provider_usestore",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_lib_api_client_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_lib_books_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_components_reader_profile_layout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_components_reader_profile_layout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_components_store_provider",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_components_ui_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "ref_lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_book_cover",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_components_ui_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "apps_web_src_lib_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "ref_lucide_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "ref_next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_profile_layout",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_account_profile",
+      "target": "apps_web_src_components_account_userinitials",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account_profile",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account_profile",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account_settings",
+      "target": "apps_web_src_components_account_userinitials",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile_publicprofile",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_components_account_userinitials",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_public_profile",
+      "target": "apps_web_src_components_book_cover",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "10 new nodes, 42 new edges, 1 node removed, 8 edges removed"
+}

@@ -1,0 +1,238 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_services_commerce_references",
+      "label": "commerce_references.ts"
+    },
+    {
+      "id": "apps_backend_app_services_commerce_references_commercereferences",
+      "label": "commerceReferences()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_records_commerceaccount",
+      "label": "CommerceAccount"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_records_commercebook",
+      "label": "CommerceBook"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_records_commercebookstatus",
+      "label": "commerceBookStatus"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_records_recordidentity",
+      "label": "RecordIdentity()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_destroy",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_licenses_controller_licensescontroller_index",
+      "target": "apps_backend_app_services_commerce_references_commercereferences",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_licenses_controller_licensescontroller_index",
+      "target": "apps_backend_app_transformers_license_transformer_licenseresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_softdelete",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_order_transformer_orderresources",
+      "target": "apps_backend_app_services_commerce_references_commercereferences",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity_adminorders",
+      "target": "apps_web_src_components_admin_admin_records_recordidentity",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_people_adminlicenses",
+      "target": "apps_web_src_components_admin_admin_records_recordidentity",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_commerce_references",
+      "target": "apps_backend_app_services_commerce_references_commercereferences",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_admin_records_commerceaccount",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_admin_records_commercebook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_admin_records_commercebookstatus",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_records",
+      "target": "apps_web_src_components_admin_admin_records_recordidentity",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_licenses_controller",
+      "target": "apps_backend_app_services_commerce_references_commercereferences",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_commerce_references",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_commerce_references",
+      "target": "apps_backend_app_models_user_user",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_license_transformer",
+      "target": "apps_backend_app_services_commerce_references_commercereferences",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_order_transformer",
+      "target": "apps_backend_app_services_commerce_references_commercereferences",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_records_commerceaccount",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_records_commercebook",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_records_commercebookstatus",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_activity",
+      "target": "apps_web_src_components_admin_admin_records_recordidentity",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_people",
+      "target": "apps_web_src_components_admin_admin_records_commerceaccount",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_people",
+      "target": "apps_web_src_components_admin_admin_records_commercebook",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_people",
+      "target": "apps_web_src_components_admin_admin_records_commercebookstatus",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_people",
+      "target": "apps_web_src_components_admin_admin_records_recordidentity",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_exceptions_commerce_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_licenses_controller",
+      "target": "apps_backend_app_services_commerce_references",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_commerce_references",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_commerce_references",
+      "target": "apps_backend_app_models_user",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_license_transformer",
+      "target": "apps_backend_app_services_commerce_references",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_order_transformer",
+      "target": "apps_backend_app_services_commerce_references",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_backend_app_controllers_licenses_controller_licensescontroller_index",
+      "target": "apps_backend_app_transformers_license_transformer_licenseresource",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "summary": "6 new nodes, 33 new edges, 1 edge removed"
+}

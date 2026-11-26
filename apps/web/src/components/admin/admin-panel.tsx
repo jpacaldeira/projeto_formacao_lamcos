@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ArrowUpRight, BarChart3, BookOpen, KeyRound, LayoutDashboard, LogOut, MessageSquare, PenLine, ShoppingBag, Tags, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { adminAccess, type AdminSection } from '@/lib/admin-access'
@@ -32,6 +32,8 @@ export function AdminPanel({ user }: { user: StaffUser }) {
   const sections: readonly AdminSection[] = adminAccess[user.role]
   const [section, setSection] = useState<AdminSection>(sections[0])
   const [shortcut, setShortcut] = useState(false)
+  const [orderId, setOrderId] = useState<number>()
+  const pageHeading = useRef<HTMLHeadingElement>(null)
   const [working, setWorking] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
@@ -52,10 +54,15 @@ export function AdminPanel({ user }: { user: StaffUser }) {
     }
   }, [])
 
-  function open(next: AdminSection, filtered = false) {
+  useLayoutEffect(() => {
+    if (orderId !== undefined) pageHeading.current?.focus()
+  }, [orderId])
+
+  function open(next: AdminSection, filtered = false, order?: number) {
     if (busy || !sections.includes(next)) return
     setSection(next)
     setShortcut(filtered)
+    setOrderId(order)
   }
 
   async function signOut() {
@@ -79,14 +86,16 @@ export function AdminPanel({ user }: { user: StaffUser }) {
         return <AdminOverview openDrafts={() => open('livros', true)} openPending={() => open('pedidos', true)}
           openReviews={() => open('avaliacoes')} openOrders={() => open('pedidos')} busy={busy} setBusy={setWorking} />
       case 'livros':
-        return <AdminBooks key={String(shortcut)} showDrafts={shortcut} busy={busy} setBusy={setWorking} />
+        return <AdminBooks key={String(shortcut)} showDrafts={shortcut} mayBlockAccess={user.role === 'admin'} busy={busy} setBusy={setWorking} />
       case 'autores':
       case 'categorias':
         return <AdminDirectory key={section} kind={section} busy={busy} setBusy={setWorking} />
       case 'pedidos':
-        return <AdminOrders key={String(shortcut)} showPending={shortcut} busy={busy} setBusy={setWorking} />
+        return <AdminOrders key={`${shortcut}:${orderId ?? ''}`} showPending={shortcut}
+          orderId={orderId} busy={busy} setBusy={setWorking} />
       case 'licencas':
-        return <AdminLicenses mayGrant={user.role === 'admin'} busy={busy} setBusy={setWorking} />
+        return <AdminLicenses mayGrant={user.role === 'admin'} busy={busy} setBusy={setWorking}
+          onOrder={(id) => open('pedidos', false, id)} />
       case 'usuarios':
         return <AdminUsers currentUserId={user.id} busy={busy} setBusy={setWorking} />
       case 'avaliacoes':
@@ -127,7 +136,9 @@ export function AdminPanel({ user }: { user: StaffUser }) {
           <span className="text-sm text-muted-foreground">Administração da loja</span>
           <a className={styles.textAction} href="/">Ver loja <ArrowUpRight size={15} aria-hidden /></a>
         </div>
-        {section !== 'visao-geral' && <div className={styles.pageHeading}><h1>{navigation[section].name}</h1></div>}
+        {section !== 'visao-geral' && <div className={styles.pageHeading}>
+          <h1 ref={pageHeading} tabIndex={-1}>{navigation[section].name}</h1>
+        </div>}
         {content()}
       </main>
     </div>

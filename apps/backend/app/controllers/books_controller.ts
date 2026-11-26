@@ -1,13 +1,15 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import Book from '#models/book'
+import { CommerceError, commerceError } from '#exceptions/commerce_error'
 import BookService, {
   BookPromoPriceError,
   BookRelationsError,
   BookPublicationError,
   BookMediaError,
 } from '#services/book_service'
-import BookTransformer, { toBookResource } from '#transformers/book_transformer'
+import { AdminBookTransformer, toAdminBookResource } from '#transformers/book_transformer'
 import {
+  blockBookAccessValidator,
   bookIdValidator,
   createBookValidator,
   listBooksValidator,
@@ -35,9 +37,11 @@ function relationForeignKeyField(error: unknown) {
 export default class BooksController {
   async index({ request, serialize }: HttpContext) {
     const filters = await request.validateUsing(listBooksValidator)
-    const { page = 1, perPage = 20, search, status, format, authorId, categoryId } = filters
+    const { page = 1, perPage = 20, search, status, format, authorId, categoryId, deleted } = filters
 
-    const query = Book.query().whereNull('deleted_at').orderBy('title', 'asc').orderBy('id', 'asc')
+    const query = Book.query().orderBy('title', 'asc').orderBy('id', 'asc')
+    if (deleted) query.whereNotNull('deleted_at')
+    else query.whereNull('deleted_at')
 
     if (search) {
       const escaped = search.replace(/[\\%_]/g, '\\$&')
@@ -67,6 +71,7 @@ export default class BooksController {
     books.baseUrl('/api/v1/books')
     books.queryString({
       perPage,
+      ...(deleted ? { deleted } : {}),
       ...(search ? { search } : {}),
       ...(status ? { status } : {}),
       ...(format ? { format } : {}),
@@ -79,10 +84,10 @@ export default class BooksController {
       books
         .all()
         .map((book) =>
-          toBookResource(book, relations.get(book.id) ?? { authorIds: [], categoryIds: [] })
+          toAdminBookResource(book, relations.get(book.id) ?? { authorIds: [], categoryIds: [] })
         )
     )
-    return serialize(BookTransformer.paginate(resources, books.getMeta()))
+    return serialize(AdminBookTransformer.paginate(resources, books.getMeta()))
   }
 
   async store({ request, response, auth, serialize }: HttpContext) {
@@ -92,7 +97,7 @@ export default class BooksController {
       const relationMap = await BookService.relationIds([book.id])
       const relations = relationMap.get(book.id)!
       return response.created(
-        await serialize(BookTransformer.transform(await toBookResource(book, relations)))
+        await serialize(AdminBookTransformer.transform(await toAdminBookResource(book, relations)))
       )
     } catch (error) {
       return this.handleMutationError(error, response)
@@ -106,7 +111,7 @@ export default class BooksController {
 
     const relationMap = await BookService.relationIds([book.id])
     const relations = relationMap.get(book.id)!
-    return serialize(BookTransformer.transform(await toBookResource(book, relations)))
+    return serialize(AdminBookTransformer.transform(await toAdminBookResource(book, relations)))
   }
 
   async update({ params, request, response, auth, serialize }: HttpContext) {
@@ -125,7 +130,7 @@ export default class BooksController {
       if (!book) return this.notFound(response)
       const relationMap = await BookService.relationIds([book.id])
       const relations = relationMap.get(book.id)!
-      return serialize(BookTransformer.transform(await toBookResource(book, relations)))
+      return serialize(AdminBookTransformer.transform(await toAdminBookResource(book, relations)))
     } catch (error) {
       return this.handleMutationError(error, response)
     }
@@ -133,12 +138,45 @@ export default class BooksController {
 
   async destroy({ params, response, auth }: HttpContext) {
     const { id } = await bookIdValidator.validate(params)
-    const book = await BookService.softDelete(id, auth.getUserOrFail().id)
-    if (!book) return this.notFound(response)
-    return response.noContent()
+    try {
+      const book = await BookService.softDelete(id, auth.getUserOrFail().id)
+      if (!book) return this.notFound(response)
+      return response.noContent()
+    } catch (error) {
+      return commerceError(response, error)
+    }
+  }
+
+  async restore(ctx: HttpContext) {
+    return this.changeAvailability(ctx, { restore: true })
+  }
+
+  async blockAccess(ctx: HttpContext) {
+    const { reason } = await ctx.request.validateUsing(blockBookAccessValidator)
+    return this.changeAvailability(ctx, { reason })
+  }
+
+  async unblockAccess(ctx: HttpContext) {
+    return this.changeAvailability(ctx, { reason: null })
+  }
+
+  private async changeAvailability(
+    { params, response, auth, serialize }: HttpContext,
+    change: Parameters<typeof BookService.changeAvailability>[2]
+  ) {
+    const { id } = await bookIdValidator.validate(params)
+    try {
+      const book = await BookService.changeAvailability(id, auth.getUserOrFail().id, change)
+      if (!book) return this.notFound(response)
+      const relations = (await BookService.relationIds([id])).get(id)!
+      return serialize(AdminBookTransformer.transform(await toAdminBookResource(book, relations)))
+    } catch (error) {
+      return commerceError(response, error)
+    }
   }
 
   private handleMutationError(error: unknown, response: HttpContext['response']) {
+    if (error instanceof CommerceError) return commerceError(response, error)
     if (error instanceof BookMediaError) {
       return response.unprocessableEntity({ code: error.code, message: error.message })
     }

@@ -1,0 +1,53 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_account_authcovers",
+      "label": "authCovers"
+    },
+    {
+      "id": "apps_web_src_components_account_authcovertitles",
+      "label": "authCoverTitles"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_account_profile",
+      "target": "apps_web_src_lib_books_bookbyid",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account_settings",
+      "target": "apps_web_src_lib_books_bookbyid",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_components_account_authcovers",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_components_account_authcovertitles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_lib_books_books",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_lib_books",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "2 new nodes, 6 new edges"
+}

@@ -1,0 +1,117 @@
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index cc3943a..4b15c46 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -15,9 +15,16 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+   if (!publicPaths.test(path) && !privatePaths.test(path))
+     return NextResponse.json({ message: 'Rota não encontrada.' }, { status: 404 })
+   const mutation = !['GET', 'HEAD'].includes(request.method)
+-  let fromCodespace = false
++  const origin = request.headers.get('origin')
+   if (mutation) {
+-    const origin = request.headers.get('origin')
++    const fetchSite = request.headers.get('sec-fetch-site')
++    if (fetchSite === 'cross-site' || fetchSite === 'same-site')
++      return NextResponse.json({ message: 'Origem da solicitação inválida.' }, { status: 403 })
++    // A different site needs CORS permission to send this header. This route grants none.
++    const webRequest =
++      request.headers.get('x-orelha-request') === '1' &&
++      (fetchSite === null || fetchSite === 'same-origin')
++    let fromCodespace = false
+     const { CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, PORT } =
+       process.env
+     // The tunnel can present an internal Host to Next while the browser uses the HTTPS URL.
+@@ -36,7 +43,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+         new URL(origin).host === host &&
+         ['http:', 'https:'].includes(new URL(origin).protocol)
+     } catch {}
+-    if ((!valid && !fromCodespace) || request.headers.get('sec-fetch-site') === 'cross-site')
++    if (!webRequest && !valid && !fromCodespace)
+       return NextResponse.json({ message: 'Origem da solicitação inválida.' }, { status: 403 })
+   }
+   const token = request.cookies.get(cookieName)?.value
+@@ -94,7 +101,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+         httpOnly: true,
+         sameSite: 'lax',
+         secure:
+-          fromCodespace ||
++          origin?.startsWith('https://') === true ||
+           request.nextUrl.protocol === 'https:' ||
+           request.headers.get('x-forwarded-proto') === 'https',
+         path: '/',
+diff --git a/apps/web/src/lib/api-client.ts b/apps/web/src/lib/api-client.ts
+index 8098d23..65078c6 100644
+--- a/apps/web/src/lib/api-client.ts
++++ b/apps/web/src/lib/api-client.ts
+@@ -24,6 +24,8 @@ export async function api<T = unknown>(
+   const generation = sessionGeneration
+   const { json, ...init } = options
+   const headers = new Headers(init.headers)
++  const method = init.method?.toUpperCase() ?? 'GET'
++  if (method !== 'GET' && method !== 'HEAD') headers.set('X-Orelha-Request', '1')
+   if (json !== undefined) headers.set('Content-Type', 'application/json')
+   let response: Response
+   try {
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index c1697ca..3c9327a 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -343,3 +343,24 @@ test('abertura varia o catálogo por visita e mantém escolha ao navegar', async
+   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+   await page.screenshot({ path: '.impeccable/avatar-abertura/mobile-home.png' })
+ })
++
++test('login pelo formulário funciona quando o túnel reescreve o host', async ({ page }) => {
++  await page.route('**/api/backend/auth/login', async (route) => {
++    await route.continue({
++      headers: {
++        ...(await route.request().allHeaders()),
++        'x-forwarded-host': 'next-interno:3000',
++      },
++    })
++  })
++  await page.goto('/entrar')
++  await page.getByLabel('E-mail', { exact: true }).fill(user.email)
++  await page.getByLabel('Senha', { exact: true }).fill('valid-password')
++  const response = page.waitForResponse((res) => res.url().endsWith('/api/backend/auth/login'))
++  await page.getByRole('button', { name: 'Entrar', exact: true }).click()
++  const login = await response
++  expect(login.status(), await login.text()).toBe(200)
++  await expect(page).toHaveURL(/biblioteca/)
++  await page.reload()
++  await expect(page.getByRole('heading', { name: /Meus livros/ })).toBeVisible()
++})
+diff --git a/apps/web/tests/proxy-origin.spec.ts b/apps/web/tests/proxy-origin.spec.ts
+index 083081a..4d26aad 100644
+--- a/apps/web/tests/proxy-origin.spec.ts
++++ b/apps/web/tests/proxy-origin.spec.ts
+@@ -22,14 +22,15 @@ test('login aceita a URL do Codespace atual e rejeita requisições de outros si
+     forwarded.push(String(target))
+     return Response.json({ data: { token: 'fixture-only', user: { id: 1 } } })
+   }
+-  const login = (requestOrigin: string | null, site: string, forwardedHost = 'localhost:3000') => {
++  const login = (requestOrigin: string | null, site: string, webRequest = false) => {
+     const headers = new Headers({
+       host: 'localhost:3000',
+-      'x-forwarded-host': forwardedHost,
++      'x-forwarded-host': 'localhost:3000',
+       'x-forwarded-proto': 'http',
+       'sec-fetch-site': site,
+     })
+     if (requestOrigin !== null) headers.set('origin', requestOrigin)
++    if (webRequest) headers.set('x-orelha-request', '1')
+     return POST(new NextRequest(local + path, { method: 'POST', headers, body: '{}' }), {
+       params: Promise.resolve({ path: ['auth', 'login'] }),
+     })
+@@ -45,7 +46,10 @@ test('login aceita a URL do Codespace atual e rejeita requisições de outros si
+     expect((await login(origin, 'cross-site')).status).toBe(403)
+     expect((await login(origin.replace('https:', 'http:'), 'same-origin')).status).toBe(403)
+     expect((await login(null, 'same-origin')).status).toBe(403)
+-    expect(forwarded).toEqual(Array(2).fill('http://127.0.0.1:3333/api/v1/auth/login'))
++    expect((await login('https://outro-3000.app.github.dev', 'same-site', true)).status).toBe(403)
++    expect((await login('https://outro.example', 'cross-site', true)).status).toBe(403)
++    expect((await login('https://web.example', 'same-origin', true)).status).toBe(200)
++    expect(forwarded).toEqual(Array(3).fill('http://127.0.0.1:3333/api/v1/auth/login'))
+   } finally {
+     globalThis.fetch = originalFetch
+     for (const [key, value] of previousEnv) {

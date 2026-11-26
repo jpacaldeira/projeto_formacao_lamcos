@@ -197,6 +197,24 @@
   font-size: 14px;
 }
 .textAction:hover { text-decoration: underline; }
+.recordIdentity summary {
+  list-style: none;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.recordIdentity summary::-webkit-details-marker { display: none; }
+.recordIdentity summary span {
+  color: var(--primary);
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  white-space: nowrap;
+}
+.recordIdentity p {
+  margin: 3px 0 0;
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
 .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
 .status::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
 .success { color: var(--admin-success); }

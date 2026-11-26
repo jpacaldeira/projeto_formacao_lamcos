@@ -68,10 +68,15 @@ export type ScannedRoutes = {
     'categories.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.update': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.destroy': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.limits': { paramsTuple?: []; params?: {} }
+    'book_media.metadata': { paramsTuple?: []; params?: {} }
     'book_media.cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'book_media.remove_cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'book_media.ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'book_media.remove_ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'books.restore': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'books.block_access': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'books.unblock_access': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'books.index': { paramsTuple?: []; params?: {} }
     'books.store': { paramsTuple?: []; params?: {} }
     'books.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
@@ -132,6 +137,7 @@ export type ScannedRoutes = {
     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.index': { paramsTuple?: []; params?: {} }
     'categories.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.limits': { paramsTuple?: []; params?: {} }
     'books.index': { paramsTuple?: []; params?: {} }
     'books.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'users.index': { paramsTuple?: []; params?: {} }
@@ -179,6 +185,7 @@ export type ScannedRoutes = {
     'authors.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'categories.index': { paramsTuple?: []; params?: {} }
     'categories.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'book_media.limits': { paramsTuple?: []; params?: {} }
     'books.index': { paramsTuple?: []; params?: {} }
     'books.show': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'users.index': { paramsTuple?: []; params?: {} }
@@ -201,8 +208,12 @@ export type ScannedRoutes = {
     'authors.photo': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'authors.store': { paramsTuple?: []; params?: {} }
     'categories.store': { paramsTuple?: []; params?: {} }
+    'book_media.metadata': { paramsTuple?: []; params?: {} }
     'book_media.cover': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'book_media.ebook': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'books.restore': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'books.block_access': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
+    'books.unblock_access': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }
     'books.store': { paramsTuple?: []; params?: {} }
     'users.store': { paramsTuple?: []; params?: {} }
     'user_avatars.store': { paramsTuple: [ParamValue]; params: {'id': ParamValue} }

@@ -61,6 +61,20 @@ export async function toBookResource(book: Book, relations: BookRelations): Prom
   }
 }
 
+export async function toAdminBookResource(book: Book, relations: BookRelations) {
+  return {
+    ...(await toBookResource(book, relations)),
+    ...(book.deletedAt && { deletedAt: book.deletedAt.toISO() }),
+    accessBlockReason: book.accessBlockReason,
+  }
+}
+
+export class AdminBookTransformer extends BaseTransformer<Awaited<ReturnType<typeof toAdminBookResource>>> {
+  toObject() {
+    return this.resource
+  }
+}
+
 export default class BookTransformer extends BaseTransformer<BookResource> {
   async toObject() {
     return this.resource

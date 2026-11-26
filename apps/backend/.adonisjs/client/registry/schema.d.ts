@@ -840,6 +840,32 @@ export interface Registry {
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/categories_controller').default['destroy']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
     }
   }
+  'book_media.limits': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/books/upload-limits'
+    types: {
+      body: {}
+      paramsTuple: []
+      params: {}
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['limits']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['limits']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['limits']>>>
+    }
+  }
+  'book_media.metadata': {
+    methods: ["POST"]
+    pattern: '/api/v1/books/ebook-metadata'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/book').bookEbookValidator)>>
+      paramsTuple: []
+      params: {}
+      query: ExtractQuery<InferInput<(typeof import('#validators/book').bookEbookValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['metadata']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['metadata']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['metadata']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
   'book_media.cover': {
     methods: ["POST"]
     pattern: '/api/v1/books/:id/cover'
@@ -890,6 +916,45 @@ export interface Registry {
       response: ExtractResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['removeEbook']>>>
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['removeEbook']>>>
       rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/book_media_controller').default['removeEbook']>>>
+    }
+  }
+  'books.restore': {
+    methods: ["POST"]
+    pattern: '/api/v1/books/:id/restore'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/books_controller').default['restore']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/books_controller').default['restore']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/books_controller').default['restore']>>>
+    }
+  }
+  'books.block_access': {
+    methods: ["POST"]
+    pattern: '/api/v1/books/:id/block-access'
+    types: {
+      body: ExtractBody<InferInput<(typeof import('#validators/book').blockBookAccessValidator)>>
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: ExtractQuery<InferInput<(typeof import('#validators/book').blockBookAccessValidator)>>
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/books_controller').default['blockAccess']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/books_controller').default['blockAccess']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/books_controller').default['blockAccess']>>> | { status: 422; response: { code: 'VALIDATION_ERROR'; message: string; fields: import('@vinejs/vine/types').SimpleError[] } }
+    }
+  }
+  'books.unblock_access': {
+    methods: ["POST"]
+    pattern: '/api/v1/books/:id/unblock-access'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { id: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/books_controller').default['unblockAccess']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/books_controller').default['unblockAccess']>>>
+      rawResponse: ExtractRawResponse<Awaited<ReturnType<import('#controllers/books_controller').default['unblockAccess']>>>
     }
   }
   'books.index': {

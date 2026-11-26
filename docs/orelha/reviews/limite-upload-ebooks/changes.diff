@@ -1,0 +1,342 @@
+diff --git a/apps/backend/app/controllers/book_media_controller.ts b/apps/backend/app/controllers/book_media_controller.ts
+index c761168..6637a42 100644
+--- a/apps/backend/app/controllers/book_media_controller.ts
++++ b/apps/backend/app/controllers/book_media_controller.ts
+@@ -4,6 +4,7 @@ import { extname } from 'node:path'
+ import type { MultipartFile } from '@adonisjs/core/bodyparser'
+ import type { HttpContext } from '@adonisjs/core/http'
+ import drive from '@adonisjs/drive/services/main'
++import { ebookMaxSizeMb } from '#config/uploads'
+ import Book from '#models/book'
+ import BookService, { BookPublicationError } from '#services/book_service'
+ import BookTransformer, { toBookResource } from '#transformers/book_transformer'
+@@ -57,6 +58,10 @@ async function fileExtension(file: MultipartFile, kind: MediaKind) {
+ }
+ 
+ export default class BookMediaController {
++  limits() {
++    return { data: { ebookMaxSizeMb } }
++  }
++
+   cover(ctx: HttpContext) {
+     return this.upload(ctx, 'cover')
+   }
+diff --git a/apps/backend/app/validators/book.ts b/apps/backend/app/validators/book.ts
+index e0612b3..625e7ed 100644
+--- a/apps/backend/app/validators/book.ts
++++ b/apps/backend/app/validators/book.ts
+@@ -1,4 +1,5 @@
+ import vine from '@vinejs/vine'
++import { ebookMaxSizeMb } from '#config/uploads'
+ 
+ export const BOOK_FORMATS = ['epub', 'pdf'] as const
+ export const BOOK_STATUSES = ['draft', 'published', 'unavailable'] as const
+@@ -8,7 +9,7 @@ export const bookCoverValidator = vine.create({
+ })
+ 
+ export const bookEbookValidator = vine.create({
+-  ebook: vine.file({ size: '20mb', extnames: ['pdf', 'epub'] }),
++  ebook: vine.file({ size: `${ebookMaxSizeMb}mb`, extnames: ['pdf', 'epub'] }),
+ })
+ 
+ const title = () => vine.string().trim().minLength(1).maxLength(255)
+diff --git a/apps/backend/config/bodyparser.ts b/apps/backend/config/bodyparser.ts
+index c75f941..734a9d9 100644
+--- a/apps/backend/config/bodyparser.ts
++++ b/apps/backend/config/bodyparser.ts
+@@ -1,4 +1,5 @@
+ import { defineConfig } from '@adonisjs/core/bodyparser'
++import { multipartMaxSize } from '#config/uploads'
+ 
+ const bodyParserConfig = defineConfig({
+   /**
+@@ -66,7 +67,7 @@ const bodyParserConfig = defineConfig({
+     /**
+      * Maximum accepted payload size for multipart requests.
+      */
+-    limit: '25mb',
++    limit: multipartMaxSize,
+ 
+     /**
+      * Content types handled by the multipart parser.
+diff --git a/apps/backend/public/painel/app.js b/apps/backend/public/painel/app.js
+index df18870..eba270b 100644
+--- a/apps/backend/public/painel/app.js
++++ b/apps/backend/public/painel/app.js
+@@ -37,6 +37,7 @@ const definitions = {
+ }
+ const statuses = { draft: 'Rascunho', published: 'Publicado', unavailable: 'Indisponível' }
+ const state = {
++  ebookLimit: undefined,
+   token: null,
+   role: null,
+   section: 'books',
+@@ -581,8 +582,13 @@ async function openMedia(id) {
+   state.busy = true
+   message('#list-error')
+   try {
+-    const { data } = await api(`books/${id}`)
++    const [{ data }, { data: limits }] = await Promise.all([
++      api(`books/${id}`),
++      api('books/upload-limits'),
++    ])
+     if (!state.token) return
++    state.ebookLimit = limits.ebookMaxSizeMb
++    $('#ebook-limit').textContent = `, até ${state.ebookLimit} MB`
+     renderMedia(data)
+     message('#media-error')
+     message('#media-notice')
+@@ -598,8 +604,9 @@ async function changeMedia(kind, form = null) {
+   if (state.busy) return
+   const file = form?.querySelector('input[type="file"]').files[0]
+   if (form && !file) return
+-  if (file && file.size > (kind === 'cover' ? 2 : 20) * 1024 * 1024) {
+-    message('#media-error', `O arquivo excede o limite de ${kind === 'cover' ? 2 : 20} MB.`)
++  const limit = kind === 'cover' ? 2 : state.ebookLimit
++  if (file && file.size > limit * 1024 * 1024) {
++    message('#media-error', `O arquivo excede o limite de ${limit} MB.`)
+     return
+   }
+   state.busy = true
+diff --git a/apps/backend/public/painel/index.html b/apps/backend/public/painel/index.html
+index 5f1f204..dacc35f 100644
+--- a/apps/backend/public/painel/index.html
++++ b/apps/backend/public/painel/index.html
+@@ -175,7 +175,7 @@
+         <p id="ebook-status" class="muted"></p>
+         <form id="ebook-form">
+           <label
+-            >Selecionar e-book · PDF ou EPUB, até 20 MB<input
++            >Selecionar e-book · PDF ou EPUB<span id="ebook-limit"></span><input
+               type="file"
+               name="ebook"
+               accept=".pdf,.epub"
+diff --git a/apps/backend/start/env.ts b/apps/backend/start/env.ts
+index 79618bb..4ac7c45 100644
+--- a/apps/backend/start/env.ts
++++ b/apps/backend/start/env.ts
+@@ -22,6 +22,7 @@ export default await Env.create(new URL('../', import.meta.url), {
+   APP_NAME: Env.schema.string(),
+   APP_KEY: Env.schema.secret(),
+   APP_URL: Env.schema.string({ format: 'url', tld: false }),
++  EBOOK_MAX_SIZE_MB: Env.schema.number.optional(),
+ 
+   // PostgreSQL
+   DB_HOST: Env.schema.string({ format: 'host' }),
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index cf5b702..0e7689f 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -102,6 +102,7 @@ router
+         router.resource('authors', controllers.Authors).apiOnly()
+         router.resource('categories', () => import('#controllers/categories_controller')).apiOnly()
+         const BookMedia = () => import('#controllers/book_media_controller')
++        router.get('books/upload-limits', [BookMedia, 'limits'])
+         router.post('books/:id/cover', [BookMedia, 'cover'])
+         router.delete('books/:id/cover', [BookMedia, 'removeCover'])
+         router.post('books/:id/ebook', [BookMedia, 'ebook'])
+diff --git a/apps/backend/tests/functional/book_media.spec.ts b/apps/backend/tests/functional/book_media.spec.ts
+index 1d68853..261b4ce 100644
+--- a/apps/backend/tests/functional/book_media.spec.ts
++++ b/apps/backend/tests/functional/book_media.spec.ts
+@@ -3,6 +3,7 @@ import { test } from '@japa/runner'
+ import { truncateDatabase } from '../helpers/database.js'
+ import drive from '@adonisjs/drive/services/main'
+ import db from '@adonisjs/lucid/services/db'
++import { ebookMaxSizeMb } from '#config/uploads'
+ import User from '#models/user'
+ import Book from '#models/book'
+ import Author from '#models/author'
+@@ -76,6 +77,26 @@ test.group('Arquivos de livros | API', (group) => {
+     disk.assertExists(book.ebookPath!)
+   })
+ 
++  test('expõe o limite para editores e aceita um PDF exatamente no tamanho configurado', async ({
++    client,
++  }) => {
++    using disk = drive.fake('ebooks')
++    const { user, book, url } = await fixtures()
++    await expectStatus(client.get('/api/v1/books/upload-limits'), 401)
++    const limits = await client.get('/api/v1/books/upload-limits').loginAs(user)
++    limits.assertStatus(200)
++    limits.assertBodyContains({ data: { ebookMaxSizeMb } })
++
++    const file = Buffer.alloc(ebookMaxSizeMb * 1024 * 1024, 0x20)
++    pdf.copy(file)
++    await expectStatus(
++      client.post(`${url}/ebook`).loginAs(user).file('ebook', file, { filename: 'livro.pdf' }),
++      200
++    )
++    await book.refresh()
++    disk.assertExists(book.ebookPath!)
++  })
++
+   test('capa enviada é pública e entregue com tipo de imagem', async ({ client, assert }) => {
+     const { user, book, url } = await fixtures()
+     const disk = drive.use('bookCovers')
+@@ -185,7 +206,7 @@ test.group('Arquivos de livros | API', (group) => {
+       ['cover', Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)]), 'grande.png'],
+       ['ebook', Buffer.from('nao e pdf'), 'falso.pdf'],
+       ['ebook', Buffer.from('PK arquivo invalido'), 'falso.epub'],
+-      ['ebook', Buffer.concat([pdf, Buffer.alloc(20 * 1024 * 1024)]), 'grande.pdf'],
++      ['ebook', Buffer.concat([pdf, Buffer.alloc(ebookMaxSizeMb * 1024 * 1024)]), 'grande.pdf'],
+     ] as const) {
+       const response = await client
+         .post(`${url}/${kind}`)
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index 391d728..d657f5b 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -25,7 +25,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+     (catalogRecord.test(path) && ['PATCH', 'DELETE'].includes(method)) ||
+     (/^categories\/[1-9]\d*$/.test(path) && method === 'GET') ||
+     (isCatalogMedia && ['POST', 'DELETE'].includes(method)) ||
+-    (staffRead.test(path) && method === 'GET') ||
++    ((staffRead.test(path) || path === 'books/upload-limits') && method === 'GET') ||
+     ((reviewAction.test(path) || staffAction.test(path) || path === 'users') && method === 'POST') ||
+     (/^users\/[1-9]\d*$/.test(path) && method === 'PATCH')
+   if (!publicPaths.test(path) && !privatePaths.test(path) && !adminRequest)
+diff --git a/apps/web/src/components/admin/admin-book-editor.tsx b/apps/web/src/components/admin/admin-book-editor.tsx
+index a935074..ff6e733 100644
+--- a/apps/web/src/components/admin/admin-book-editor.tsx
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -1,4 +1,4 @@
+-import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
++import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+ import { api, assetUrl, payload } from '@/lib/api-client'
+ import { Button } from '@/components/ui/button'
+ import { Input } from '@/components/ui/input'
+@@ -59,11 +59,6 @@ function Relations({ label, endpoint, linked, ids, onChange }: {
+   )
+ }
+ 
+-const files = {
+-  cover: { label: 'Capa', accept: '.jpg,.jpeg,.png,.webp', limit: 2, hint: 'JPG, PNG ou WebP até 2 MB.' },
+-  ebook: { label: 'E-book', accept: '.pdf,.epub', limit: 20, hint: 'EPUB ou PDF até 20 MB.' },
+-} as const
+-
+ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, onDelete }: {
+   book: AdminBook
+   busy: boolean
+@@ -78,12 +73,34 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   const [error, setError] = useState('')
+   const [mediaError, setMediaError] = useState('')
+   const [mediaNotice, setMediaNotice] = useState('')
++  const [ebookLimit, setEbookLimit] = useState<number>()
+   const [action, setAction] = useState<'save' | 'delete' | Media>()
+   const title = useRef<HTMLHeadingElement>(null)
+   const canPublish = !!book.coverUrl && book.hasEbook && !!book.format
+ 
++  const files = {
++    cover: { label: 'Capa', accept: '.jpg,.jpeg,.png,.webp', limit: 2, hint: 'JPG, PNG ou WebP até 2 MB.' },
++    ebook: {
++      label: 'E-book', accept: '.pdf,.epub', limit: ebookLimit,
++      hint: ebookLimit === undefined ? 'EPUB ou PDF.' : `EPUB ou PDF até ${ebookLimit} MB.`,
++    },
++  }
++
+   useLayoutEffect(() => title.current?.focus(), [])
+ 
++  useEffect(() => {
++    if (!book.id) return
++    const controller = new AbortController()
++    api<{ data: { ebookMaxSizeMb: number } }>('/books/upload-limits', { signal: controller.signal })
++      .then(({ data }) => {
++        if (!controller.signal.aborted) setEbookLimit(data.ebookMaxSizeMb)
++      })
++      .catch(() => {
++        // A API ainda valida o upload se a consulta ao limite falhar.
++      })
++    return () => controller.abort()
++  }, [book.id])
++
+   async function save(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault()
+     if (busy) return
+@@ -146,14 +163,18 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+ 
+   async function updateMedia(kind: Media, form?: HTMLFormElement) {
+     if (busy) return
+-    const { label, limit } = files[kind]
++    const { limit } = files[kind]
+     setMediaNotice('')
+     setMediaError('')
+     const body = form ? new FormData(form) : undefined
+     if (body) {
+       const file = body.get(kind)
+-      if (!(file instanceof File) || file.size === 0 || file.size > limit * 1024 * 1024) {
+-        setMediaError(`Selecione um arquivo válido de até ${limit} MB.`)
++      if (!(file instanceof File) || file.size === 0) {
++        setMediaError('Selecione um arquivo válido.')
++        return
++      }
++      if (limit !== undefined && file.size > limit * 1024 * 1024) {
++        setMediaError(`O arquivo excede o limite de ${limit} MB.`)
+         return
+       }
+     } else {
+diff --git a/docs/07-upload-livros.md b/docs/07-upload-livros.md
+index 50a59bd..54a9629 100644
+--- a/docs/07-upload-livros.md
++++ b/docs/07-upload-livros.md
+@@ -10,10 +10,13 @@ Não é necessário executar novas migrations nesta etapa.
+ | Arquivo | Campo multipart | Tipos | Limite |
+ |---|---|---|---|
+ | Capa | `cover` | JPG/JPEG, PNG, WebP | 2 MB |
+-| E-book | `ebook` | PDF, EPUB | 20 MB |
++| E-book | `ebook` | PDF, EPUB | `EBOOK_MAX_SIZE_MB` (padrão de 20 MB) |
+ 
+-O multipart aceita até 25 MB no total, para comportar os arquivos e seus metadados.
+-Cada endpoint recebe um arquivo. O servidor valida tamanho/extensão via VineJS e
++Defina `EBOOK_MAX_SIZE_MB` no `.env` de `apps/backend` com um número inteiro positivo
++em MB e reinicie a API. Os painéis consultam esse valor ao abrir o formulário.
++O limite total do multipart é de pelo menos 25 MB e acompanha o limite do e-book,
++com 5 MB de margem para a requisição. Cada formulário envia um arquivo por vez.
++O servidor valida tamanho/extensão via VineJS e
+ confere a assinatura binária e a extensão original. Para EPUB, exige ZIP com entrada
+ inicial `mimetype`, sem compressão/extra, contendo `application/epub+zip`.
+ Isso identifica o formato; não é uma validação completa do documento nem antivírus.
+@@ -25,12 +28,13 @@ Todos os endpoints abaixo exigem Bearer token de administrador/editor:
+ 
+ | Método | Rota | Efeito |
+ |---|---|---|
++| GET | `/api/v1/books/upload-limits` | Retorna `data.ebookMaxSizeMb` |
+ | POST | `/api/v1/books/:id/cover` | Envia/substitui a capa |
+ | DELETE | `/api/v1/books/:id/cover` | Remove a capa |
+ | POST | `/api/v1/books/:id/ebook` | Envia/substitui o e-book e define o formato |
+ | DELETE | `/api/v1/books/:id/ebook` | Remove o e-book e limpa o formato |
+ 
+-Sucesso retorna 200 com o livro atualizado em `data`. A representação de livros
++As operações de envio e remoção retornam 200 com o livro atualizado em `data`. A representação de livros
+ agora inclui `coverUrl` (ou null) e `hasEbook`. Nunca inclui `coverPath`, `ebookPath`
+ ou URL de download do e-book. Arquivo ausente/inválido/grande retorna 422; o limite
+ multipart total pode retornar 413; livro inexistente/excluído retorna 404.
+diff --git a/docs/16-fechamento-painel.md b/docs/16-fechamento-painel.md
+index 86be800..c2c2135 100644
+--- a/docs/16-fechamento-painel.md
++++ b/docs/16-fechamento-painel.md
+@@ -28,5 +28,5 @@ A receita bruta soma os preços congelados dos itens de pedidos pagos e reembols
+ 
+ ## Próxima etapa do backend
+ 
+-- Configurar S3 ou MinIO por ambiente, preservar acesso privado a e-books e validar a leitura assinada e por intervalos de bytes. O Drive atualmente usa disco local, e o limite de 20 MB para e-books está fixo no validador. O descritivo pede limite configurável.
++- Configurar S3 ou MinIO por ambiente, preservar acesso privado a e-books e validar a leitura assinada e por intervalos de bytes. O Drive atualmente usa disco local. O limite de e-books é configurado por `EBOOK_MAX_SIZE_MB`, com padrão de 20 MB.
+ - Consolidar os contratos da API e as instruções de instalação e execução. O descritivo aceita README ou documentação OpenAPI. A aplicação Expo é uma entrega própria e a pasta `apps/mobile` ainda é um marcador.
+--- /dev/null
++++ b/apps/backend/config/uploads.ts
+@@ -0,0 +1,15 @@
++import env from '#start/env'
++
++export const ebookMaxSizeMb = env.get('EBOOK_MAX_SIZE_MB') ?? 20
++
++// Preserve room for multipart metadata and the existing ceiling for other uploads.
++const multipartMaxSizeMb = Math.max(25, ebookMaxSizeMb + 5)
++export const multipartMaxSize = multipartMaxSizeMb * 1024 * 1024
++
++if (
++  ebookMaxSizeMb < 1 ||
++  !Number.isSafeInteger(ebookMaxSizeMb) ||
++  !Number.isSafeInteger(multipartMaxSize)
++) {
++  throw new Error('EBOOK_MAX_SIZE_MB deve ser um número inteiro positivo em MB.')
++}

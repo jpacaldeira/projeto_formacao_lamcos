@@ -1,0 +1,53 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_tests_api_integration_spec_openpagedreader",
+      "label": "openPagedReader()"
+    },
+    {
+      "id": "ref_jszip",
+      "label": "ref_jszip"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "playwright_test",
+      "label": "@playwright/test"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_web_tests_api_integration_spec",
+      "target": "apps_web_tests_api_integration_spec_openpagedreader",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_api_integration_spec_openpagedreader",
+      "target": "apps_web_tests_api_integration_spec_signin",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_api_integration_spec",
+      "target": "apps_web_tests_api_integration_spec_openpagedreader",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_tests_api_integration_spec",
+      "target": "ref_jszip",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_tests_api_integration_spec",
+      "target": "playwright_test",
+      "relation": "dynamic_import",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "2 new nodes, 4 new edges, 1 node removed, 1 edge removed"
+}

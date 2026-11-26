@@ -9,6 +9,10 @@ let upstream: Server
 let ownReview = false
 let variedCatalog = false
 let publicReader = false
+let adminCommerce = false
+let archivedBook = false
+let adminBookStatus = 'draft'
+let accessBlockReason: string | null = null
 let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
 let progressWrites = 0
 let readerEpub: Buffer | undefined
@@ -156,10 +160,35 @@ test.beforeAll(async () => {
     }
     if (req.headers.authorization !== `Bearer ${token}`)
       return send(401, { message: 'Não autenticado' })
-    if (path === '/api/v1/books') return list([{
-      ...book, status: 'draft', authorIds: [7], categoryIds: [8], hasEbook: false,
-    }])
+    const adminBook = {
+      ...book, status: adminBookStatus,
+      authorIds: [7], categoryIds: [8], hasEbook: false, accessBlockReason,
+    }
+    if (path === '/api/v1/books') {
+      const deleted = url.searchParams.get('deleted') === 'true'
+      if (deleted !== archivedBook) return list([])
+      const status = url.searchParams.get('status')
+      return list(!status || status === adminBookStatus ? [adminBook] : [])
+    }
+    if (path === '/api/v1/books/41/restore' && req.method === 'POST') {
+      archivedBook = false
+      adminBookStatus = 'unavailable'
+      return send(200, { data: { ...adminBook, status: 'unavailable' } })
+    }
+    if (path === '/api/v1/books/41/block-access' && req.method === 'POST') {
+      adminBookStatus = 'unavailable'
+      accessBlockReason = JSON.parse(text).reason
+      return send(200, { data: { ...adminBook, status: 'unavailable', accessBlockReason } })
+    }
+    if (path === '/api/v1/books/41/unblock-access' && req.method === 'POST') {
+      accessBlockReason = null
+      return send(200, { data: { ...adminBook, accessBlockReason } })
+    }
     if (path === '/api/v1/books/upload-limits') return send(200, { data: { ebookMaxSizeMb: 20 } })
+    if (path === '/api/v1/books/ebook-metadata' && req.method === 'POST') {
+      if (!text.includes('name="ebook"')) return send(422, { message: 'Arquivo ausente.' })
+      return send(200, { data: { title: 'O Alienista', pageCount: 72, authors: ['Machado de Assis'] } })
+    }
     if (path === '/api/v1/books/41/ebook' && req.method === 'POST') {
       if (!text.includes('name="ebook"') || !text.includes('%PDF-1.4'))
         return send(422, { message: 'O e-book é inválido.' })
@@ -190,7 +219,7 @@ test.beforeAll(async () => {
     if (path === '/api/v1/account/logout') return send(200, { message: 'ok' })
     if (path === '/api/v1/library') {
       const entry = {
-        book,
+        book: { ...book, accessSuspended: Boolean(accessBlockReason) },
         progress: savedProgress,
         ...(new URL(req.url!, 'http://api').searchParams.has('includeReviews') && {
           review: ownReview ? { id: 301, rating: 5, comment: 'Minha avaliação' } : null,
@@ -230,7 +259,28 @@ test.beforeAll(async () => {
       order = { ...order, status: owned ? 'paid' : 'refused' }
       return send(200, { data: order })
     }
+    if (adminCommerce) {
+      const account = { name: 'Cliente do pedido', active: true }
+      const reference = { title: book.title, status: 'published' }
+      const purchase = {
+        id: 91, orderNumber: 'ORD-TESTE-91', userId: 52, account,
+        status: 'paid', totalAmount: 19.9, payments: [1990], paymentMethod: 'pix',
+        createdAt: '2026-11-20T12:00:00Z',
+        items: [{ bookId: book.id, book: reference, unitPrice: 19.9 }],
+      }
+      if (path === '/api/v1/licenses') return list([{
+        id: 78, userId: 52, account, bookId: book.id, book: reference,
+        origin: 'purchase', status: 'active', orderId: 91, grantedAt: purchase.createdAt,
+      }])
+      if (path === '/api/v1/orders/91') return send(200, { data: purchase })
+      if (path === '/api/v1/orders/91/refund' && req.method === 'POST') return send(200, {
+        data: { ...purchase, status: 'refunded', refundReason: JSON.parse(text).reason },
+      })
+      if (path === '/api/v1/orders') return list([purchase])
+    }
     if (path === '/api/v1/orders') return list(order ? [order] : [])
+    if (path === '/api/v1/library/41/access' && accessBlockReason)
+      return send(403, { code: 'BOOK_ACCESS_SUSPENDED', message: 'O acesso a este livro está suspenso.' })
     if (path === '/api/v1/library/41/access')
       return send(200, {
         data: {
@@ -265,6 +315,9 @@ test.beforeAll(async () => {
     if (path === '/api/v1/library/41/annotations') {
       if (req.method === 'POST') {
         const item = { ...JSON.parse(text), id: 81 }
+        if (storedAnnotations.some((mark) => mark.startPosition === item.startPosition &&
+          mark.endPosition === item.endPosition && mark.type === 'highlight'))
+          return send(409, { message: 'Este trecho já está destacado.' })
         storedAnnotations.push(item)
         return send(201, { data: item })
       }
@@ -286,6 +339,10 @@ test.beforeEach(() => {
   ownReview = false
   variedCatalog = false
   publicReader = false
+  adminCommerce = false
+  archivedBook = false
+  adminBookStatus = 'draft'
+  accessBlockReason = null
   savedProgress = null
   progressWrites = 0
   readerEpub = undefined
@@ -491,6 +548,25 @@ test('perfil público usa o layout do Meu perfil e exibe só os dados públicos'
   await expect(main.getByText('Uma avaliação pública.')).toHaveCount(0)
 })
 
+test('análise de e-book preenche páginas no rascunho e preserva título editado', async ({ page }) => {
+  user.role = 'editor'
+  const login = await page.request.post('/api/backend/auth/login', {
+    headers: { 'X-Orelha-Request': '1' },
+    data: { email: user.email, password: 'valid-password' },
+  })
+  expect(login.ok()).toBeTruthy()
+  await page.goto('/admin')
+  await page.getByRole('button', { name: 'Novo livro' }).click()
+  const form = page.getByRole('region', { name: 'Novo livro' })
+  await form.getByLabel('Título', { exact: true }).fill('Meu título')
+  await form.getByLabel('Preencher dados pelo e-book').setInputFiles({
+    name: 'alienista.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4'),
+  })
+  await expect(form.getByLabel('Número de páginas')).toHaveValue('72')
+  await expect(form.getByLabel('Título', { exact: true })).toHaveValue('Meu título')
+  await expect(form.getByRole('status').filter({ hasText: 'Machado de Assis' })).toBeVisible()
+})
+
 test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {
   user.role = 'editor'
   const login = await page.request.post('/api/backend/auth/login', {
@@ -549,6 +625,12 @@ for (const format of ['epub', 'pdf'] as const) {
     const text = format === 'epub'
       ? page.frameLocator('.local-render-area iframe').getByRole('heading', { name: 'O jardim de teste' })
       : page.locator('.pdf-text-layer span').getByText('Amostra local Orelha', { exact: true })
+    await page.getByRole('button', { name: 'Abrir notas e marcadores' }).click()
+    await page.getByRole('button', { name: 'Salvar destaque', exact: true }).click()
+    await expect(page.getByText('Selecione um trecho do texto antes de salvar um destaque.')).toBeVisible()
+    expect(storedAnnotations).toHaveLength(0)
+    await page.getByRole('button', { name: 'Fechar painel' }).click()
+
     const selected = await text.evaluate((node) => {
       const doc = node.ownerDocument
       const selection = doc.getSelection()!
@@ -565,6 +647,9 @@ for (const format of ['epub', 'pdf'] as const) {
     await expect.poll(() => storedAnnotations[0]?.highlightedText).toBe(selected)
     const saved = storedAnnotations[0]
     expect(saved).toMatchObject({ type: 'highlight', note: null })
+    await page.getByRole('button', { name: 'Salvar destaque', exact: true }).click()
+    await expect(page.getByText('Este trecho já está destacado.')).toBeVisible()
+    expect(storedAnnotations).toHaveLength(1)
     const legacy = { ...saved, id: 82, note: 'Nota antiga' }
     if (format === 'pdf') {
       expect(saved.startPosition).toBe('page:1:text:0')
@@ -597,6 +682,107 @@ for (const format of ['epub', 'pdf'] as const) {
     await expect(marks.first()).toBeVisible()
   })
 }
+
+test('licença de compra identifica conta e livro e abre o pedido para reembolso', async ({ page }) => {
+  user.role = 'admin'
+  adminCommerce = true
+  const login = await page.request.post('/api/backend/auth/login', {
+    headers: { 'X-Orelha-Request': '1' },
+    data: { email: user.email, password: 'valid-password' },
+  })
+  expect(login.ok()).toBeTruthy()
+  await page.goto('/admin')
+  await page.getByRole('button', { name: 'Licenças', exact: true }).click()
+  const row = page.getByRole('row').filter({ hasText: 'Cliente do pedido' })
+  await expect(row.getByText('Livro do banco')).toBeVisible()
+  await row.getByText('#52', { exact: true }).click()
+  await expect(row.getByText('Conta ativa')).toBeVisible()
+  await row.getByRole('button', { name: 'Ver pedido' }).click()
+  const detail = page.getByRole('dialog', { name: 'ORD-TESTE-91' })
+  await expect(detail.getByText('Cliente do pedido')).toBeVisible()
+  await expect(detail.getByText('Livro do banco')).toBeVisible()
+  await detail.getByRole('button', { name: 'Reembolsar pedido' }).click()
+  await detail.getByLabel('Motivo do reembolso').fill('Teste de reembolso')
+  await detail.getByRole('button', { name: 'Confirmar reembolso' }).click()
+  await expect(detail.getByText('Pedido reembolsado.')).toBeVisible()
+  await detail.getByRole('button', { name: 'Fechar' }).click()
+  await expect(page.getByRole('heading', { name: 'Pedidos', exact: true })).toBeFocused()
+})
+
+test('admin bloqueia livro excluído, restaura o cadastro e libera o acesso', async ({ page }) => {
+  user.role = 'admin'
+  archivedBook = true
+  const login = await page.request.post('/api/backend/auth/login', {
+    headers: { 'X-Orelha-Request': '1' },
+    data: { email: user.email, password: 'valid-password' },
+  })
+  expect(login.ok()).toBeTruthy()
+  await page.goto('/admin')
+  await page.getByRole('button', { name: 'Livros', exact: true }).click()
+  const filter = page.getByLabel('Filtrar livros por status')
+  await filter.selectOption('deleted')
+  const record = page.getByRole('row').filter({ hasText: book.title })
+  await expect(record.getByText('Excluído', { exact: true })).toBeVisible()
+  await record.getByRole('button', { name: 'Bloquear acesso' }).click()
+  const actions = page.getByRole('dialog')
+  await actions.getByLabel('Motivo do bloqueio').fill('Direitos da edição em revisão')
+  await actions.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(record.getByText('Acesso suspenso')).toBeVisible()
+
+  await record.getByRole('button', { name: 'Restaurar', exact: true }).click()
+  await expect(actions.getByRole('heading', { name: 'Restaurar como indisponível' })).toBeVisible()
+  await actions.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(page.getByText('Nenhum livro excluído encontrado.')).toBeVisible()
+  await filter.selectOption('unavailable')
+  await expect(record.getByText('Acesso suspenso')).toBeVisible()
+  await record.getByRole('button', { name: 'Liberar acesso' }).click()
+  await expect(actions.getByText('Direitos da edição em revisão', { exact: false })).toBeVisible()
+  await actions.getByRole('button', { name: 'Confirmar' }).click()
+  await expect(record.getByText('Acesso suspenso')).toHaveCount(0)
+  await expect(record.getByText('Indisponível', { exact: true })).toBeVisible()
+})
+
+test('biblioteca no celular preserva progresso e reflete a liberação ao navegar', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  owned = true
+  accessBlockReason = 'Motivo interno'
+  savedProgress = { position: '12', percentage: 40, updatedAt: new Date().toISOString() }
+  await signIn(page)
+  await expect(page.getByText('Acesso suspenso', { exact: true })).toBeVisible()
+  const detail = page.getByRole('link', { name: `Ver meu livro: ${book.title}` })
+  const refreshed = page.waitForResponse((response) => response.url().includes('/api/backend/library?page='))
+  await detail.click()
+  await refreshed
+  await expect(page.getByRole('progressbar', { name: 'Seu progresso no livro' })).toHaveAttribute('aria-valuenow', '40')
+  await expect(page.getByRole('button', { name: /Baixar EPUB/ })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Continuar leitura' })).toHaveCount(0)
+  await expect(page.getByText('Motivo interno')).toHaveCount(0)
+
+  accessBlockReason = null
+  await page.getByRole('link', { name: 'Meus livros', exact: true }).first().click()
+  await detail.click()
+  await expect(page.getByRole('link', { name: 'Continuar leitura' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Baixar EPUB' })).toBeVisible()
+})
+
+test('configurações posicionam o cabeçalho do e-mail e preservam a posição da pergunta', async ({ page }) => {
+  await signIn(page)
+  await page.goto('/configuracoes')
+  await page.getByRole('button', { name: 'Conta', exact: true }).click()
+  const email = page.getByRole('heading', { name: 'E-mail do perfil', exact: true })
+  const form = email.locator('..')
+  expect((await email.boundingBox())!.y).toBeLessThan((await form.getByLabel('Senha atual').boundingBox())!.y)
+
+  await page.getByRole('button', { name: 'Suporte', exact: true }).click()
+  const question = page.locator('summary').filter({ hasText: 'Como funciona o pagamento desta versão?' })
+  await question.scrollIntoViewIfNeeded()
+  const before = await question.boundingBox()
+  await question.click()
+  await expect(question.locator('..')).toHaveAttribute('open', '')
+  const after = await question.boundingBox()
+  expect(after!.x).toBe(before!.x)
+  expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1)
+})
 
 test('compra usa preço e parcelas da API e libera licença retornada', async ({ page }) => {
   await signIn(page)

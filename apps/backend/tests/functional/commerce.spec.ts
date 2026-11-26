@@ -666,6 +666,14 @@ test.group('Compra e biblioteca | API', (group) => {
       .json({ userId: reader.id, bookId: title.id })
     courtesy.assertStatus(201)
     const licenseId = entityId(courtesy)
+    const locked = await client.delete(`/api/v1/books/${title.id}`).loginAs(admin)
+    locked.assertStatus(409)
+    locked.assertBodyContains({ code: 'BOOK_HAS_ACTIVE_LICENSES' })
+    const licenses = await client.get('/api/v1/licenses').loginAs(support)
+    licenses.assertStatus(200)
+    licenses.assertBodyContains({
+      data: [{ id: licenseId, book: { title: title.title }, account: { name: reader.fullName } }],
+    })
     const revoked = await client.post(`/api/v1/licenses/${licenseId}/revoke`).loginAs(admin)
     revoked.assertStatus(200)
     const created = await client
@@ -680,6 +688,21 @@ test.group('Compra e biblioteca | API', (group) => {
       .json({ outcome: 'approved' })
     payment.assertStatus(200)
     assert.lengthOf(await db.from('licenses').where('user_id', reader.id), 1)
+    const purchaseLocked = await client.delete(`/api/v1/books/${title.id}`).loginAs(admin)
+    purchaseLocked.assertStatus(409)
+    purchaseLocked.assertBodyContains({ code: 'BOOK_HAS_ACTIVE_LICENSES' })
+    const directRevoke = await client.post(`/api/v1/licenses/${licenseId}/revoke`).loginAs(admin)
+    directRevoke.assertStatus(409)
+    directRevoke.assertBodyContains({ code: 'PURCHASE_LICENSE_REQUIRES_REFUND' })
+    const staffOrder = await client.get(`/api/v1/orders/${id}`).loginAs(support)
+    staffOrder.assertStatus(200)
+    staffOrder.assertBodyContains({
+      data: { account: { name: reader.fullName }, items: [{ book: { title: title.title } }] },
+    })
+    const readerOrder = await client.get(`/api/v1/orders/${id}`).loginAs(reader)
+    readerOrder.assertStatus(200)
+    assert.notProperty(readerOrder.body().data, 'account')
+    assert.notProperty(readerOrder.body().data.items[0], 'book')
     const denied = await client
       .post(`/api/v1/orders/${id}/refund`)
       .loginAs(reader)
@@ -697,6 +720,93 @@ test.group('Compra e biblioteca | API', (group) => {
     assert.equal(license.status, 'revoked')
     const library = await client.get('/api/v1/library').loginAs(reader)
     assert.isEmpty(library.body().data)
+
+    const deleted = await client.delete(`/api/v1/books/${title.id}`).loginAs(admin)
+    deleted.assertStatus(204)
+    const history = await client.get(`/api/v1/orders/${id}`).loginAs(support)
+    history.assertBodyContains({ data: { items: [{ book: { title: title.title, status: 'deleted' } }] } })
+  })
+
+  test('bloqueio de um livro pago suspende links sem apagar compra ou progresso', async ({
+    client,
+    assert,
+  }) => {
+    const [reader, admin, editor] = await Promise.all([user(), user('admin'), user('editor')])
+    const title = await book()
+    const otherTitle = await book()
+    const url = `/api/v1/books/${title.id}`
+    const accessUrl = `/api/v1/library/${title.id}/access`
+    const order = await client.post('/api/v1/orders').loginAs(reader).json({
+      bookIds: [title.id, otherTitle.id],
+      paymentMethod: 'pix',
+    })
+    order.assertStatus(201)
+    const orderId = entityId(order)
+    const paid = await client
+      .post(`/api/v1/orders/${orderId}/simulate-payment`)
+      .loginAs(reader)
+      .json({ outcome: 'approved' })
+    paid.assertStatus(200)
+    const progress = await client.put(`/api/v1/library/${title.id}/progress`).loginAs(reader).json({
+      position: '12', percentage: 40, lastDevice: 'web',
+    })
+    progress.assertStatus(200)
+    const signed = await client.post(accessUrl).loginAs(reader)
+    signed.assertStatus(200)
+
+    const denied = await client.post(`${url}/block-access`).loginAs(editor).json({ reason: 'Revisão' })
+    denied.assertStatus(403)
+    const blank = await client.post(`${url}/block-access`).loginAs(admin).json({ reason: '   ' })
+    blank.assertStatus(422)
+    const block = await client.post(`${url}/block-access`).loginAs(admin).json({ reason: 'Revisão' })
+    block.assertStatus(200)
+    block.assertBodyContains({ data: { status: 'unavailable', accessBlockReason: 'Revisão' } })
+    const audit = await db.from('audit_logs').where({ entity_type: 'books', entity_id: title.id }).first()
+    assert.equal(audit.user_id, admin.id)
+    assert.equal(audit.new_values.accessBlockReason, 'Revisão')
+
+    const catalog = await client.get(`/api/v1/catalog/books/${title.id}`)
+    catalog.assertStatus(404)
+    const library = await client.get(`/api/v1/library/${title.id}`).loginAs(reader)
+    library.assertBodyContains({
+      data: { book: { id: title.id, accessSuspended: true }, progress: { percentage: 40 } },
+    })
+    assert.notProperty(library.body().data.book, 'accessBlockReason')
+    const newAccess = await client.post(accessUrl).loginAs(reader)
+    newAccess.assertStatus(403)
+    newAccess.assertBodyContains({ code: 'BOOK_ACCESS_SUSPENDED' })
+    const { data: { url: signedUrl } } = signed.body() as { data: { url: string } }
+    const previousLink = await client.get(signedUrl).loginAs(reader).header('Range', 'bytes=0-5')
+    previousLink.assertStatus(403)
+    previousLink.assertBodyContains({ code: 'BOOK_ACCESS_SUSPENDED' })
+    const other = await client.post(`/api/v1/library/${otherTitle.id}/access`).loginAs(reader)
+    other.assertStatus(200)
+    const published = await client.patch(url).loginAs(editor).json({ status: 'published' })
+    published.assertStatus(409)
+
+    // Representa uma exclusão antiga com licença ativa que antecede o bloqueio no DELETE.
+    await title.refresh()
+    await title.merge({ deletedAt: DateTime.utc() }).save()
+    const archive = await client.get('/api/v1/books?deleted=true').loginAs(editor)
+    archive.assertStatus(200)
+    assert.deepEqual(archive.body().data.map((entry: { id: number }) => entry.id), [title.id])
+    const restored = await client.post(`${url}/restore`).loginAs(editor)
+    restored.assertStatus(200)
+    restored.assertBodyContains({
+      data: { id: title.id, status: 'unavailable', accessBlockReason: 'Revisão' },
+    })
+    const stillBlocked = await client.post(accessUrl).loginAs(reader)
+    stillBlocked.assertStatus(403)
+
+    const unblocked = await client.post(`${url}/unblock-access`).loginAs(admin)
+    unblocked.assertStatus(200)
+    unblocked.assertBodyContains({ data: { status: 'unavailable', accessBlockReason: null } })
+    const resumed = await client.post(accessUrl).loginAs(reader)
+    resumed.assertStatus(200)
+    resumed.assertBodyContains({ data: { progress: { percentage: 40 } } })
+    const orderAfter = await client.get(`/api/v1/orders/${orderId}`).loginAs(reader)
+    orderAfter.assertBodyContains({ data: { status: 'paid' } })
+    assert.lengthOf(await db.from('licenses').where({ user_id: reader.id, status: 'active' }), 2)
   })
 
   test('acesso assinado exige token/licença, suporta Range e respeita revogação', async ({
@@ -750,10 +860,16 @@ test.group('Compra e biblioteca | API', (group) => {
     const kept = await client.get(url).loginAs(reader)
     kept.assertStatus(200)
     const editor = await user('editor')
-    const deleted = await client.delete(`/api/v1/books/${title.id}`).loginAs(editor)
-    deleted.assertStatus(204)
-    const afterDelete = await client.get(url).loginAs(reader)
-    afterDelete.assertStatus(200)
+    const attemptedDelete = await client.delete(`/api/v1/books/${title.id}`).loginAs(editor)
+    attemptedDelete.assertStatus(409)
+    attemptedDelete.assertBodyContains({ code: 'BOOK_HAS_ACTIVE_LICENSES' })
+    const afterAttempt = await client.get(url).loginAs(reader)
+    afterAttempt.assertStatus(200)
+
+    // Preserva a leitura de livros excluídos antes de existir o bloqueio.
+    await title.merge({ deletedAt: DateTime.utc() }).save()
+    const afterLegacyDelete = await client.get(url).loginAs(reader)
+    afterLegacyDelete.assertStatus(200)
     const revoked = await client.post(`/api/v1/licenses/${entityId(grant)}/revoke`).loginAs(admin)
     revoked.assertStatus(200)
     const blocked = await client.get(url).loginAs(reader)

@@ -1,0 +1,1578 @@
+diff --git a/apps/backend/app/controllers/books_controller.ts b/apps/backend/app/controllers/books_controller.ts
+index 2b02a1d..4b7ff39 100644
+--- a/apps/backend/app/controllers/books_controller.ts
++++ b/apps/backend/app/controllers/books_controller.ts
+@@ -1,5 +1,6 @@
+ import type { HttpContext } from '@adonisjs/core/http'
+ import Book from '#models/book'
++import { commerceError } from '#exceptions/commerce_error'
+ import BookService, {
+   BookPromoPriceError,
+   BookRelationsError,
+@@ -133,9 +134,13 @@ export default class BooksController {
+ 
+   async destroy({ params, response, auth }: HttpContext) {
+     const { id } = await bookIdValidator.validate(params)
+-    const book = await BookService.softDelete(id, auth.getUserOrFail().id)
+-    if (!book) return this.notFound(response)
+-    return response.noContent()
++    try {
++      const book = await BookService.softDelete(id, auth.getUserOrFail().id)
++      if (!book) return this.notFound(response)
++      return response.noContent()
++    } catch (error) {
++      return commerceError(response, error)
++    }
+   }
+ 
+   private handleMutationError(error: unknown, response: HttpContext['response']) {
+diff --git a/apps/backend/app/controllers/licenses_controller.ts b/apps/backend/app/controllers/licenses_controller.ts
+index 17dc7ed..9c68d9d 100644
+--- a/apps/backend/app/controllers/licenses_controller.ts
++++ b/apps/backend/app/controllers/licenses_controller.ts
+@@ -1,6 +1,7 @@
+ import type { HttpContext } from '@adonisjs/core/http'
+ import License from '#models/license'
+ import CommerceService from '#services/commerce_service'
++import { commerceReferences } from '#services/commerce_references'
+ import LicenseTransformer, { licenseResource } from '#transformers/license_transformer'
+ import { commerceIdValidator, courtesyValidator, listLicensesValidator } from '#validators/commerce'
+ import { commerceError } from '#exceptions/commerce_error'
+@@ -20,8 +21,13 @@ export default class LicensesController {
+       ...(filters.bookId ? { bookId: filters.bookId } : {}),
+       ...(filters.status ? { status: filters.status } : {}),
+     })
++    const rows = licenses.all()
++    const references = await commerceReferences(
++      rows.map((row) => row.userId),
++      rows.map((row) => row.bookId)
++    )
+     return serialize(
+-      LicenseTransformer.paginate(licenses.all().map(licenseResource), licenses.getMeta())
++      LicenseTransformer.paginate(rows.map((row) => licenseResource(row, references)), licenses.getMeta())
+     )
+   }
+   async courtesy({ request, response, auth, serialize }: HttpContext) {
+diff --git a/apps/backend/app/controllers/orders_controller.ts b/apps/backend/app/controllers/orders_controller.ts
+index e300b9e..3c3de0b 100644
+--- a/apps/backend/app/controllers/orders_controller.ts
++++ b/apps/backend/app/controllers/orders_controller.ts
+@@ -27,7 +27,7 @@ export default class OrdersController {
+       ...(actor.role !== 'reader' && filters.userId ? { userId: filters.userId } : {}),
+     })
+     return serialize(
+-      OrderTransformer.paginate(await orderResources(orders.all()), orders.getMeta())
++      OrderTransformer.paginate(await orderResources(orders.all(), actor.role !== 'reader'), orders.getMeta())
+     )
+   }
+   async show({ params, auth, response, serialize }: HttpContext) {
+@@ -38,7 +38,7 @@ export default class OrdersController {
+     const order = await query.first()
+     if (!order)
+       return response.notFound({ code: 'ORDER_NOT_FOUND', message: 'Pedido não encontrado.' })
+-    const resources = await orderResources([order])
++    const resources = await orderResources([order], actor.role !== 'reader')
+     return serialize(OrderTransformer.transform(resources[0]))
+   }
+   async store({ request, auth, response, serialize }: HttpContext) {
+@@ -84,7 +84,7 @@ export default class OrdersController {
+     }
+   }
+   private async resource(ctx: HttpContext, order: Order) {
+-    const resources = await orderResources([order])
++    const resources = await orderResources([order], ctx.auth.getUserOrFail().role !== 'reader')
+     return ctx.serialize(OrderTransformer.transform(resources[0]))
+   }
+ }
+diff --git a/apps/backend/app/services/book_service.ts b/apps/backend/app/services/book_service.ts
+index 02582b2..c68daf7 100644
+--- a/apps/backend/app/services/book_service.ts
++++ b/apps/backend/app/services/book_service.ts
+@@ -269,6 +269,17 @@ export default class BookService {
+         .first()
+       if (!book) return null
+ 
++      // Compras e cortesias também travam o livro antes de ativar uma licença.
++      const activeLicense = await License.query({ client: trx })
++        .where({ bookId: id, status: 'active' })
++        .select('id')
++        .first()
++      if (activeLicense)
++        throw new CommerceError(
++          'BOOK_HAS_ACTIVE_LICENSES',
++          'Este livro tem licenças ativas. Revogue as cortesias ou reembolse os pedidos antes de excluir.'
++        )
++
+       const relationMap = await loadRelationIds(trx, [book.id])
+       const relations = relationMap.get(book.id)!
+       const oldValues = auditValues(book, relations)
+@@ -291,7 +302,8 @@ export default class BookService {
+     kind: 'cover' | 'ebook',
+     key: string | null,
+     format: Book['format'],
+-    userId: number
++    userId: number,
++    detectedPageCount?: number
+   ) {
+     return db.transaction(async (trx) => {
+       const book = await Book.query({ client: trx })
+@@ -320,6 +332,7 @@ export default class BookService {
+       else {
+         book.ebookPath = key
+         book.format = key ? format : null
++        if (key && detectedPageCount !== undefined) book.pageCount = detectedPageCount
+       }
+       assertPublishable(book, relations)
+       if (previousPath === key && previousFormat === book.format)
+diff --git a/apps/backend/app/transformers/license_transformer.ts b/apps/backend/app/transformers/license_transformer.ts
+index e5272ca..23fea89 100644
+--- a/apps/backend/app/transformers/license_transformer.ts
++++ b/apps/backend/app/transformers/license_transformer.ts
+@@ -1,7 +1,8 @@
+ import { BaseTransformer } from '@adonisjs/core/transformers'
+ import type License from '#models/license'
++import type { commerceReferences } from '#services/commerce_references'
+ 
+-export function licenseResource(license: License) {
++export function licenseResource(license: License, references?: Awaited<ReturnType<typeof commerceReferences>>) {
+   return {
+     id: license.id,
+     userId: license.userId,
+@@ -11,6 +12,10 @@ export function licenseResource(license: License) {
+     status: license.status,
+     grantedAt: license.grantedAt.toISO(),
+     revokedAt: license.revokedAt?.toISO() ?? null,
++    ...(references && {
++      account: references.accounts.get(license.userId) ?? null,
++      book: references.books.get(license.bookId) ?? null,
++    }),
+   }
+ }
+ export default class LicenseTransformer extends BaseTransformer<
+diff --git a/apps/backend/app/transformers/order_transformer.ts b/apps/backend/app/transformers/order_transformer.ts
+index 8bd7bfd..5cec002 100644
+--- a/apps/backend/app/transformers/order_transformer.ts
++++ b/apps/backend/app/transformers/order_transformer.ts
+@@ -1,6 +1,7 @@
+ import { BaseTransformer } from '@adonisjs/core/transformers'
+ import type Order from '#models/order'
+ import OrderItem from '#models/order_item'
++import { commerceReferences } from '#services/commerce_references'
+ 
+ /** Parcelas em centavos; o resto fica nas primeiras parcelas, sem perder um centavo. */
+ export function paymentAmounts(totalAmount: string, installments: number): number[] {
+@@ -11,7 +12,7 @@ export function paymentAmounts(totalAmount: string, installments: number): numbe
+   return Array.from({ length: count }, (_, index) => base + (index < total % count ? 1 : 0))
+ }
+ 
+-export async function orderResources(orders: Order[]) {
++export async function orderResources(orders: Order[], includeReferences = false) {
+   const items = orders.length
+     ? await OrderItem.query()
+         .whereIn(
+@@ -20,10 +21,14 @@ export async function orderResources(orders: Order[]) {
+         )
+         .orderBy('id')
+     : []
++  const references = includeReferences
++    ? await commerceReferences(orders.map((order) => order.userId), items.map((item) => item.bookId))
++    : undefined
+   return orders.map((order) => ({
+     id: order.id,
+     orderNumber: order.orderNumber,
+     userId: order.userId,
++    ...(references && { account: references.accounts.get(order.userId) ?? null }),
+     status: order.status,
+     paymentMethod: order.paymentMethod,
+     paymentInstallments: order.paymentInstallments ?? 1,
+@@ -34,7 +39,12 @@ export async function orderResources(orders: Order[]) {
+     updatedAt: order.updatedAt.toISO(),
+     items: items
+       .filter((item) => item.orderId === order.id)
+-      .map((item) => ({ id: item.id, bookId: item.bookId, unitPrice: Number(item.unitPrice) })),
++      .map((item) => ({
++        id: item.id,
++        bookId: item.bookId,
++        unitPrice: Number(item.unitPrice),
++        ...(references && { book: references.books.get(item.bookId) ?? null }),
++      })),
+   }))
+ }
+ type OrderResource = Awaited<ReturnType<typeof orderResources>>[number]
+diff --git a/apps/backend/tests/functional/commerce.spec.ts b/apps/backend/tests/functional/commerce.spec.ts
+index 9194092..0869c68 100644
+--- a/apps/backend/tests/functional/commerce.spec.ts
++++ b/apps/backend/tests/functional/commerce.spec.ts
+@@ -666,6 +666,14 @@ test.group('Compra e biblioteca | API', (group) => {
+       .json({ userId: reader.id, bookId: title.id })
+     courtesy.assertStatus(201)
+     const licenseId = entityId(courtesy)
++    const locked = await client.delete(`/api/v1/books/${title.id}`).loginAs(admin)
++    locked.assertStatus(409)
++    locked.assertBodyContains({ code: 'BOOK_HAS_ACTIVE_LICENSES' })
++    const licenses = await client.get('/api/v1/licenses').loginAs(support)
++    licenses.assertStatus(200)
++    licenses.assertBodyContains({
++      data: [{ id: licenseId, book: { title: title.title }, account: { name: reader.fullName } }],
++    })
+     const revoked = await client.post(`/api/v1/licenses/${licenseId}/revoke`).loginAs(admin)
+     revoked.assertStatus(200)
+     const created = await client
+@@ -680,6 +688,21 @@ test.group('Compra e biblioteca | API', (group) => {
+       .json({ outcome: 'approved' })
+     payment.assertStatus(200)
+     assert.lengthOf(await db.from('licenses').where('user_id', reader.id), 1)
++    const purchaseLocked = await client.delete(`/api/v1/books/${title.id}`).loginAs(admin)
++    purchaseLocked.assertStatus(409)
++    purchaseLocked.assertBodyContains({ code: 'BOOK_HAS_ACTIVE_LICENSES' })
++    const directRevoke = await client.post(`/api/v1/licenses/${licenseId}/revoke`).loginAs(admin)
++    directRevoke.assertStatus(409)
++    directRevoke.assertBodyContains({ code: 'PURCHASE_LICENSE_REQUIRES_REFUND' })
++    const staffOrder = await client.get(`/api/v1/orders/${id}`).loginAs(support)
++    staffOrder.assertStatus(200)
++    staffOrder.assertBodyContains({
++      data: { account: { name: reader.fullName }, items: [{ book: { title: title.title } }] },
++    })
++    const readerOrder = await client.get(`/api/v1/orders/${id}`).loginAs(reader)
++    readerOrder.assertStatus(200)
++    assert.notProperty(readerOrder.body().data, 'account')
++    assert.notProperty(readerOrder.body().data.items[0], 'book')
+     const denied = await client
+       .post(`/api/v1/orders/${id}/refund`)
+       .loginAs(reader)
+@@ -697,6 +720,11 @@ test.group('Compra e biblioteca | API', (group) => {
+     assert.equal(license.status, 'revoked')
+     const library = await client.get('/api/v1/library').loginAs(reader)
+     assert.isEmpty(library.body().data)
++
++    const deleted = await client.delete(`/api/v1/books/${title.id}`).loginAs(admin)
++    deleted.assertStatus(204)
++    const history = await client.get(`/api/v1/orders/${id}`).loginAs(support)
++    history.assertBodyContains({ data: { items: [{ book: { title: title.title, status: 'deleted' } }] } })
+   })
+ 
+   test('acesso assinado exige token/licença, suporta Range e respeita revogação', async ({
+@@ -750,10 +778,16 @@ test.group('Compra e biblioteca | API', (group) => {
+     const kept = await client.get(url).loginAs(reader)
+     kept.assertStatus(200)
+     const editor = await user('editor')
+-    const deleted = await client.delete(`/api/v1/books/${title.id}`).loginAs(editor)
+-    deleted.assertStatus(204)
+-    const afterDelete = await client.get(url).loginAs(reader)
+-    afterDelete.assertStatus(200)
++    const attemptedDelete = await client.delete(`/api/v1/books/${title.id}`).loginAs(editor)
++    attemptedDelete.assertStatus(409)
++    attemptedDelete.assertBodyContains({ code: 'BOOK_HAS_ACTIVE_LICENSES' })
++    const afterAttempt = await client.get(url).loginAs(reader)
++    afterAttempt.assertStatus(200)
++
++    // Preserva a leitura de livros excluídos antes de existir o bloqueio.
++    await title.merge({ deletedAt: DateTime.utc() }).save()
++    const afterLegacyDelete = await client.get(url).loginAs(reader)
++    afterLegacyDelete.assertStatus(200)
+     const revoked = await client.post(`/api/v1/licenses/${entityId(grant)}/revoke`).loginAs(admin)
+     revoked.assertStatus(200)
+     const blocked = await client.get(url).loginAs(reader)
+diff --git a/apps/web/src/app/restored-reading.css b/apps/web/src/app/restored-reading.css
+index 6fee415..ca5a1d7 100644
+--- a/apps/web/src/app/restored-reading.css
++++ b/apps/web/src/app/restored-reading.css
+@@ -533,8 +533,8 @@
+   color-scheme: dark;
+ }
+ .restored-reader ::selection {
+-  background: var(--reader-highlight);
+-  color: var(--reader-highlight-ink);
++  background: var(--reader-selection);
++  color: var(--reader-selection-ink);
+ }
+ .restored-reader :is(input, textarea) {
+   caret-color: var(--reader-ink);
+@@ -796,12 +796,22 @@
+   font-size: 12px;
+ }
+ .restored-reader .reader-document {
++  min-height: 0;
+   max-width: var(--reader-page-max);
+   margin-inline: auto;
+   background: var(--reader-bg);
+   color: var(--reader-ink);
+   scrollbar-color: var(--reader-muted) var(--reader-bg);
+ }
++.restored-reader:fullscreen .reader-document {
++  flex: none;
++  width: min(100%, var(--reader-fullscreen-width, var(--reader-page-max)));
++  height: min(100%, var(--reader-fullscreen-height, 100%));
++  margin: auto;
++}
++.restored-reader .reader-page-edge {
++  display: none;
++}
+ .restored-reader .demo-reader-label {
+   margin-top: 16px;
+   color: var(--reader-muted);
+@@ -1173,6 +1183,31 @@
+   background: #111;
+   color: #e8e8e8;
+ }
++@media (hover: none) and (pointer: coarse) {
++  .restored-reader .reader-body {
++    --reader-edge-width: 27px;
++    padding-inline: calc(var(--reader-edge-width) + env(safe-area-inset-left))
++      calc(var(--reader-edge-width) + env(safe-area-inset-right));
++  }
++  .restored-reader .reader-page-edge {
++    position: absolute;
++    inset-block: 14%;
++    width: var(--reader-edge-width);
++    display: grid;
++    place-items: center;
++    color: var(--reader-muted);
++    touch-action: manipulation;
++  }
++  .restored-reader .reader-page-edge.is-previous { left: env(safe-area-inset-left); }
++  .restored-reader .reader-page-edge.is-next { right: env(safe-area-inset-right); }
++  .restored-reader .reader-page-edge:disabled {
++    visibility: hidden;
++    pointer-events: none;
++  }
++  .restored-reader .local-render-area.is-pdf {
++    padding-inline: 4px;
++  }
++}
+ @media (orientation: portrait) {
+   .restored-reader {
+     --reader-page-max: 800px;
+@@ -1300,6 +1335,32 @@
+   }
+ }
+ 
++@media (orientation: landscape) and (max-height: 560px) {
++  .restored-reader .reader-panel-scrim {
++    display: block;
++    position: absolute;
++    z-index: 1;
++    inset: 0;
++    background: #17192326;
++  }
++  .restored-reader .reader-panel {
++    inset-block: 0;
++    inset-inline: 0 auto;
++    width: min(320px, 52%);
++    max-height: none;
++    padding: 14px max(16px, env(safe-area-inset-right)) 16px max(16px, env(safe-area-inset-left));
++    border-radius: 0;
++    border-top: 0;
++    border-right: 1px solid var(--reader-border);
++  }
++  .restored-reader .reader-panel-heading {
++    margin-bottom: 14px;
++  }
++  .restored-reader .local-pdf-note {
++    display: none;
++  }
++}
++
+ .pdf-page {
+   position: relative;
+   width: max-content;
+@@ -1356,6 +1417,7 @@
+ .pdf-text-layer[data-main-rotation='270'] {
+   transform: rotate(270deg) translateX(-100%);
+ }
+-.pdf-text-layer ::selection {
+-  background: rgb(100 136 203 / 0.4);
++.restored-reader .pdf-text-layer ::selection {
++  background: color-mix(in srgb, var(--reader-selection) 50%, transparent);
++  color: transparent;
+ }
+diff --git a/apps/web/src/components/admin/admin-activity.tsx b/apps/web/src/components/admin/admin-activity.tsx
+index a753429..061f563 100644
+--- a/apps/web/src/components/admin/admin-activity.tsx
++++ b/apps/web/src/components/admin/admin-activity.tsx
+@@ -1,13 +1,18 @@
+-import { useLayoutEffect, useRef, useState, type FormEvent } from 'react'
++import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from 'react'
+ import { api, payload } from '@/lib/api-client'
+ import type { RemoteOrder, RemoteReview } from '@/lib/api-data'
+ import { money } from '@/lib/utils'
+ import { Button } from '@/components/ui/button'
+ import { AdminListFeedback, AdminPagination, adminError, useAdminList } from './admin-list'
+-import { RecordsTable, Status } from './admin-records'
++import { RecordsTable, Status, RecordIdentity, commerceBookStatus, type CommerceAccount, type CommerceBook } from './admin-records'
+ import styles from './admin.module.css'
+ 
+-type AdminOrder = RemoteOrder & { userId: number; refundReason: string | null }
++type AdminOrder = Omit<RemoteOrder, 'items'> & {
++  userId: number
++  account?: CommerceAccount | null
++  refundReason: string | null
++  items: (RemoteOrder['items'][number] & { book?: CommerceBook | null })[]
++}
+ type AdminReview = RemoteReview & {
+   bookId: number
+   userId: number
+@@ -24,15 +29,18 @@ const orderTotal = (order: AdminOrder) => money(Math.round(order.totalAmount * 1
+ 
+ type MutationProps = { busy: boolean; setBusy: (value: boolean) => void }
+ 
+-export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: MutationProps & {
++export function AdminOrders({ recent, showPending, orderId, busy, setBusy, onChange }: MutationProps & {
+   recent?: () => void
+   showPending?: boolean
++  orderId?: number
+   onChange?: () => void
+ }) {
+   const [filter, setFilter] = useState(showPending ? 'pending' : '')
+   const filters = filter ? new URLSearchParams({ status: filter }).toString() : ''
+   const list = useAdminList<AdminOrder>('/orders', filters, recent ? 3 : 20)
+   const [detail, setDetail] = useState<AdminOrder>()
++  const [opening, setOpening] = useState(orderId !== undefined)
++  const [openError, setOpenError] = useState('')
+   const [refunding, setRefunding] = useState(false)
+   const [error, setError] = useState('')
+   const [feedback, setFeedback] = useState('')
+@@ -42,6 +50,22 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
+     if (detail && !dialog.current?.open) dialog.current?.showModal()
+   }, [detail])
+ 
++  useEffect(() => {
++    if (orderId === undefined) return
++    const controller = new AbortController()
++    api('/orders/' + orderId, { signal: controller.signal })
++      .then((result) => {
++        if (!controller.signal.aborted) setDetail(payload<AdminOrder>(result))
++      })
++      .catch((cause: unknown) => {
++        if (!controller.signal.aborted) setOpenError(adminError(cause, 'Não foi possível abrir o pedido.'))
++      })
++      .finally(() => {
++        if (!controller.signal.aborted) setOpening(false)
++      })
++    return () => controller.abort()
++  }, [orderId])
++
+   function openOrder(order: AdminOrder) {
+     setRefunding(false)
+     setError('')
+@@ -91,6 +115,8 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
+           </select>
+         </label>
+       )}
++      {opening && <p role="status" className="text-sm text-muted-foreground">Abrindo pedido…</p>}
++      {openError && <p role="alert" className="text-sm text-destructive">{openError}</p>}
+       <section className={styles.panel} aria-label={recent ? 'Pedidos recentes' : 'Lista de pedidos'}>
+         {recent && (
+           <div className={styles.tableHeading}>
+@@ -101,13 +127,16 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
+         {(list.loading || list.error) && <div className="p-4"><AdminListFeedback {...list} /></div>}
+         {!list.loading && !list.error && (
+           <RecordsTable label={recent ? 'Pedidos recentes' : 'Pedidos'} columns={[
+-            { label: 'Pedido' }, { label: 'Conta', optional: true }, { label: 'Data', optional: true },
++            { label: 'Pedido' }, { label: 'Conta', optional: Boolean(recent) }, { label: 'Data', optional: true },
+             { label: 'Total', numeric: true }, { label: 'Status' },
+           ]} rows={list.rows.map((order) => ({
+             id: order.id,
+             cells: [
+-              <button className={styles.textAction} type="button" onClick={() => openOrder(order)}>{order.orderNumber}</button>,
+-              `#${order.userId}`, orderDate(order), orderTotal(order), <Status value={orderStatuses[order.status] ?? order.status} />,
++              <button className={styles.textAction} type="button" disabled={opening || busy} onClick={() => openOrder(order)}>{order.orderNumber}</button>,
++              recent ? order.account?.name || `#${order.userId}` :
++                <RecordIdentity kind="Conta" id={order.userId} name={order.account?.name}
++                  status={order.account ? (order.account.active ? 'Conta ativa' : 'Conta inativa') : undefined} />,
++              orderDate(order), orderTotal(order), <Status value={orderStatuses[order.status] ?? order.status} />,
+             ],
+           }))} empty="Nenhum pedido encontrado." />
+         )}
+@@ -122,7 +151,10 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
+         {detail && (
+           <>
+             <dl className={styles.fields}>
+-              <div><dt>Conta</dt><dd>#{detail.userId}</dd></div>
++              <div><dt>Conta</dt><dd>
++                <RecordIdentity kind="Conta" id={detail.userId} name={detail.account?.name}
++                  status={detail.account ? (detail.account.active ? 'Conta ativa' : 'Conta inativa') : undefined} />
++              </dd></div>
+               <div><dt>Data</dt><dd>{orderDate(detail)}</dd></div>
+               <div><dt>Status</dt><dd>{orderStatuses[detail.status] ?? detail.status}</dd></div>
+               <div><dt>Total</dt><dd>{orderTotal(detail)}</dd></div>
+@@ -132,7 +164,13 @@ export function AdminOrders({ recent, showPending, busy, setBusy, onChange }: Mu
+             {detail.payments.length > 1 && <p className="my-2 text-sm">Parcelas: {detail.payments.map(money).join(' + ')}</p>}
+             <h3 className={`${styles.sectionTitle} mt-3`}>Livros do pedido</h3>
+             <ul className="mt-2 grid gap-1 text-sm">
+-              {detail.items.map(({ bookId, unitPrice }) => <li key={bookId}>Livro #{bookId} · {money(Math.round(unitPrice * 100))}</li>)}
++              {detail.items.map(({ bookId, unitPrice, book }) => (
++                <li key={bookId} className="flex items-start justify-between gap-2">
++                  <RecordIdentity kind="Livro" id={bookId} name={book?.title}
++                    status={book ? commerceBookStatus[book.status] : undefined} />
++                  <span className="shrink-0">{money(Math.round(unitPrice * 100))}</span>
++                </li>
++              ))}
+             </ul>
+             {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
+             {feedback && <p role="status" className="mt-3 text-sm text-muted-foreground">{feedback}</p>}
+diff --git a/apps/web/src/components/admin/admin-panel.tsx b/apps/web/src/components/admin/admin-panel.tsx
+index eeea73c..eaf2619 100644
+--- a/apps/web/src/components/admin/admin-panel.tsx
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -1,6 +1,6 @@
+ 'use client'
+ 
+-import { useEffect, useState } from 'react'
++import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+ import { ArrowUpRight, BarChart3, BookOpen, KeyRound, LayoutDashboard, LogOut, MessageSquare, PenLine, ShoppingBag, Tags, Users } from 'lucide-react'
+ import { Button } from '@/components/ui/button'
+ import { adminAccess, type AdminSection } from '@/lib/admin-access'
+@@ -32,6 +32,8 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   const sections: readonly AdminSection[] = adminAccess[user.role]
+   const [section, setSection] = useState<AdminSection>(sections[0])
+   const [shortcut, setShortcut] = useState(false)
++  const [orderId, setOrderId] = useState<number>()
++  const pageHeading = useRef<HTMLHeadingElement>(null)
+   const [working, setWorking] = useState(false)
+   const [signingOut, setSigningOut] = useState(false)
+   const [error, setError] = useState('')
+@@ -52,10 +54,15 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+     }
+   }, [])
+ 
+-  function open(next: AdminSection, filtered = false) {
++  useLayoutEffect(() => {
++    if (orderId !== undefined) pageHeading.current?.focus()
++  }, [orderId])
++
++  function open(next: AdminSection, filtered = false, order?: number) {
+     if (busy || !sections.includes(next)) return
+     setSection(next)
+     setShortcut(filtered)
++    setOrderId(order)
+   }
+ 
+   async function signOut() {
+@@ -84,9 +91,11 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+       case 'categorias':
+         return <AdminDirectory key={section} kind={section} busy={busy} setBusy={setWorking} />
+       case 'pedidos':
+-        return <AdminOrders key={String(shortcut)} showPending={shortcut} busy={busy} setBusy={setWorking} />
++        return <AdminOrders key={`${shortcut}:${orderId ?? ''}`} showPending={shortcut}
++          orderId={orderId} busy={busy} setBusy={setWorking} />
+       case 'licencas':
+-        return <AdminLicenses mayGrant={user.role === 'admin'} busy={busy} setBusy={setWorking} />
++        return <AdminLicenses mayGrant={user.role === 'admin'} busy={busy} setBusy={setWorking}
++          onOrder={(id) => open('pedidos', false, id)} />
+       case 'usuarios':
+         return <AdminUsers currentUserId={user.id} busy={busy} setBusy={setWorking} />
+       case 'avaliacoes':
+@@ -127,7 +136,9 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+           <span className="text-sm text-muted-foreground">Administração da loja</span>
+           <a className={styles.textAction} href="/">Ver loja <ArrowUpRight size={15} aria-hidden /></a>
+         </div>
+-        {section !== 'visao-geral' && <div className={styles.pageHeading}><h1>{navigation[section].name}</h1></div>}
++        {section !== 'visao-geral' && <div className={styles.pageHeading}>
++          <h1 ref={pageHeading} tabIndex={-1}>{navigation[section].name}</h1>
++        </div>}
+         {content()}
+       </main>
+     </div>
+diff --git a/apps/web/src/components/admin/admin-people.tsx b/apps/web/src/components/admin/admin-people.tsx
+index 14eb14c..dd7a7fe 100644
+--- a/apps/web/src/components/admin/admin-people.tsx
++++ b/apps/web/src/components/admin/admin-people.tsx
+@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
+ import { Input } from '@/components/ui/input'
+ import { AdminListFeedback, AdminPagination, adminError, useAdminList } from './admin-list'
+ import { AdminPicker, type SelectedRecord } from './admin-picker'
+-import { RecordsTable, Status } from './admin-records'
++import { RecordsTable, Status, RecordIdentity, commerceBookStatus, type CommerceAccount, type CommerceBook } from './admin-records'
+ import styles from './admin.module.css'
+ 
+ const roleLabels = {
+@@ -188,11 +188,16 @@ type License = {
+   orderId: number | null
+   status: 'active' | 'revoked'
+   grantedAt: string
++  account?: CommerceAccount | null
++  book?: CommerceBook | null
+ }
+ type PublishedBook = { id: number; title: string }
+ const date = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short' })
+ 
+-export function AdminLicenses({ mayGrant, busy, setBusy }: MutationProps & { mayGrant: boolean }) {
++export function AdminLicenses({ mayGrant, busy, setBusy, onOrder }: MutationProps & {
++  mayGrant: boolean
++  onOrder: (id: number) => void
++}) {
+   const [filter, setFilter] = useState('')
+   const [creating, setCreating] = useState(false)
+   const [person, setPerson] = useState<SelectedRecord | null>(null)
+@@ -263,22 +268,27 @@ export function AdminLicenses({ mayGrant, busy, setBusy }: MutationProps & { may
+         <div className={styles.panel}>
+           <RecordsTable label="Licenças" columns={[
+             { label: 'Livro' }, { label: 'Conta' }, { label: 'Origem', optional: true },
+-            { label: 'Concedida em', optional: true }, { label: 'Status' }, ...(mayGrant ? [{ label: 'Ações', hidden: true }] : []),
++            { label: 'Concedida em', optional: true }, { label: 'Status' }, { label: 'Ações', hidden: true },
+           ]} rows={list.rows.map((license) => ({
+             id: license.id,
+             cells: [
+-              `#${license.bookId}`, `#${license.userId}`,
++              <RecordIdentity kind="Livro" id={license.bookId} name={license.book?.title}
++                status={license.book ? commerceBookStatus[license.book.status] : undefined} />,
++              <RecordIdentity kind="Conta" id={license.userId} name={license.account?.name}
++                status={license.account ? (license.account.active ? 'Conta ativa' : 'Conta inativa') : undefined} />,
+               license.origin === 'purchase' ? `Pedido #${license.orderId}` : 'Cortesia',
+               date.format(new Date(license.grantedAt)),
+               <Status value={license.status === 'active' ? 'Ativa' : 'Revogada'} />,
+-              ...(mayGrant ? [
+-                license.origin === 'courtesy' && license.status === 'active' ? (
+-                  <Button type="button" variant="destructive" size="sm" disabled={busy || creating} onClick={() => {
+-                    if (window.confirm('Revogar esta cortesia? O leitor perderá o acesso ao livro.'))
+-                      void change(`/licenses/${license.id}/revoke`, 'Cortesia revogada.')
+-                  }}>Revogar</Button>
+-                ) : null,
+-              ] : []),
++              license.origin === 'purchase' && license.orderId !== null ? (
++                <Button type="button" variant="outline" size="sm" disabled={busy || creating} onClick={() => {
++                  if (license.orderId !== null) onOrder(license.orderId)
++                }}>Ver pedido</Button>
++              ) : mayGrant && license.origin === 'courtesy' && license.status === 'active' ? (
++                <Button type="button" variant="destructive" size="sm" disabled={busy || creating} onClick={() => {
++                  if (window.confirm('Revogar esta cortesia? O leitor perderá o acesso ao livro.'))
++                    void change(`/licenses/${license.id}/revoke`, 'Cortesia revogada.')
++                }}>Revogar cortesia</Button>
++              ) : null,
+             ],
+           }))} empty="Nenhuma licença encontrada." />
+         </div>
+diff --git a/apps/web/src/components/admin/admin-records.tsx b/apps/web/src/components/admin/admin-records.tsx
+index 11a15e9..d44677b 100644
+--- a/apps/web/src/components/admin/admin-records.tsx
++++ b/apps/web/src/components/admin/admin-records.tsx
+@@ -41,6 +41,30 @@ export function RecordsTable({ label, columns, rows, empty }: {
+   )
+ }
+ 
++export type CommerceAccount = { name: string | null; active: boolean }
++export type CommerceBook = { title: string; status: 'draft' | 'published' | 'unavailable' | 'deleted' }
++
++export function RecordIdentity({ kind, id, name, status }: {
++  kind: 'Livro' | 'Conta'
++  id: number
++  name?: string | null
++  status?: string
++}) {
++  if (!status) return <span>{name || kind} #{id}</span>
++  return (
++    <details className={styles.recordIdentity}>
++      <summary>
++        {name || (kind === 'Conta' ? 'Conta sem nome' : 'Livro')} <span>#{id}</span>
++      </summary>
++      <p>{status}</p>
++    </details>
++  )
++}
++
++export const commerceBookStatus: Record<CommerceBook['status'], string> = {
++  draft: 'Rascunho', published: 'Publicado', unavailable: 'Indisponível', deleted: 'Excluído',
++}
++
+ const statusTones: Record<string, string> = {
+   Pago: styles.success, Publicado: styles.success, Ativo: styles.success, Ativa: styles.success, Visível: styles.success,
+   Pendente: styles.pending, Rascunho: styles.pending,
+diff --git a/apps/web/src/components/admin/admin.module.css b/apps/web/src/components/admin/admin.module.css
+index dea3f52..7354955 100644
+--- a/apps/web/src/components/admin/admin.module.css
++++ b/apps/web/src/components/admin/admin.module.css
+@@ -197,6 +197,24 @@
+   font-size: 14px;
+ }
+ .textAction:hover { text-decoration: underline; }
++.recordIdentity summary {
++  list-style: none;
++  cursor: pointer;
++  overflow-wrap: anywhere;
++}
++.recordIdentity summary::-webkit-details-marker { display: none; }
++.recordIdentity summary span {
++  color: var(--primary);
++  font-size: 12px;
++  text-decoration: underline;
++  text-underline-offset: 2px;
++  white-space: nowrap;
++}
++.recordIdentity p {
++  margin: 3px 0 0;
++  color: var(--muted-foreground);
++  font-size: 12px;
++}
+ .status { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+ .status::before { content: ''; width: 6px; height: 6px; flex: none; border-radius: 50%; background: currentColor; }
+ .success { color: var(--admin-success); }
+diff --git a/apps/web/src/components/local-document.tsx b/apps/web/src/components/local-document.tsx
+index d4c0cd9..c9e81d0 100644
+--- a/apps/web/src/components/local-document.tsx
++++ b/apps/web/src/components/local-document.tsx
+@@ -1,12 +1,11 @@
+ 'use client'
+ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
+-import type { ReaderPreferences } from '@/lib/demo-state'
++import { readerSelection, type ReaderPreferences } from '@/lib/demo-state'
+ import {
+   epubHighlightRange, pdfExcerpt, pdfHighlightRange, pdfPosition,
+   type DocumentExcerpt, type DocumentHighlight,
+ } from '@/lib/document-highlights'
+-import { Button } from './ui/button'
+-import { ChevronLeft, ChevronRight, FileUp } from 'lucide-react'
++import { FileUp } from 'lucide-react'
+ 
+ type Local = { file: File; kind: 'epub' | 'pdf' }
+ export type RemoteDocument = { file: File; initialPosition?: string }
+@@ -19,6 +18,8 @@ export type DocumentPosition = {
+   position: string
+   percentage: number
+   page: number
++  totalPages?: number
++  sectionPages?: boolean
+   label: string
+   atStart: boolean
+   atEnd: boolean
+@@ -35,12 +36,14 @@ export type DocumentControls = {
+ }
+ type Props = {
+   preferences: ReaderPreferences
++  fullscreen?: boolean
+   remote?: RemoteDocument
+   controlsRef?: Ref<DocumentControls>
+   highlights?: readonly DocumentHighlight[]
+   onPosition?(position: DocumentPosition): void
+   onContents?(contents: DocumentEntry[]): void
+   onError?(message: string): void
++  onReset?(): void
+ }
+ type EpubLocation = import('epubjs/types/rendition').Location
+ type PdfMark = { key: string; left: number; top: number; width: number; height: number; color: string }
+@@ -48,7 +51,7 @@ const noHighlights: readonly DocumentHighlight[] = []
+ 
+ type ReadingViewport = { width: number; height: number; columns: 1 | 2 }
+ type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing'> & ReadingViewport
+-const minSpreadWidth = 480
++const minSpreadWidth = 600
+ 
+ function measureReadingViewport(surface: HTMLElement, previous?: EpubLayout | null): ReadingViewport {
+   const reader = surface.closest('.reader-shell')
+@@ -71,6 +74,8 @@ function epubColors(view: import('epubjs').Rendition, theme: ReaderPreferences['
+   }[theme]
+   view.themes.override('background-color', background, true)
+   view.themes.override('color', foreground, true)
++  view.themes.override('--orelha-selection', readerSelection[theme].background)
++  view.themes.override('--orelha-selection-ink', readerSelection[theme].foreground)
+ }
+ 
+ function epubTypography(view: import('epubjs').Rendition, layout: EpubLayout) {
+@@ -81,12 +86,14 @@ function epubTypography(view: import('epubjs').Rendition, layout: EpubLayout) {
+ 
+ export function LocalDocument({
+   preferences,
++  fullscreen = false,
+   remote,
+   controlsRef,
+   highlights = noHighlights,
+   onPosition,
+   onContents,
+   onError,
++  onReset,
+ }: Props) {
+   const [localDoc, setLocalDoc] = useState<Local | null>(null)
+   const doc = useMemo<Local | null>(
+@@ -103,7 +110,7 @@ export function LocalDocument({
+   const [loading, setLoading] = useState(false)
+   const [page, setPage] = useState(1)
+   const [total, setTotal] = useState(1)
+-  const [label, setLabel] = useState('')
++
+   const [epubReady, setEpubReady] = useState(false)
+   const [{ width, height, columns }, setViewport] = useState<ReadingViewport>({ width: 0, height: 0, columns: 1 })
+   const epubQueue = useRef(Promise.resolve())
+@@ -126,6 +133,8 @@ export function LocalDocument({
+   const currentPage = useRef(1)
+   const initialPdf = useRef(true)
+   const displayedPdfPage = useRef<number | null>(null)
++  const pdfWasFullscreen = useRef(false)
++  const normalPdfScroll = useRef<{ page: number; fraction: number } | null>(null)
+   const selectedCfi = useRef<string | null>(null)
+   const callbacks = useRef({ onPosition, onContents, onError })
+   callbacks.current = { onPosition, onContents, onError }
+@@ -222,50 +231,17 @@ export function LocalDocument({
+       async excerpt() {
+         if (pdf.current) {
+           const n = currentPage.current
+-          if (selectedPdf.current && pdfPosition(selectedPdf.current.startPosition)?.page === n)
+-            return selectedPdf.current
+-          if (displayedPdfPage.current !== n)
+-            throw new Error('Aguarde a página terminar de carregar.')
+-          const opened = pdf.current
+-          const content = await (await opened.getPage(n)).getTextContent()
+-          if (opened !== pdf.current || currentPage.current !== n)
+-            throw new Error('A página mudou. Selecione o trecho novamente.')
+-          const text = content.items
+-            .map((item) => ('str' in item ? item.str : ''))
+-            .join(' ')
+-            .trim()
+-            .slice(0, 10000)
+-          return text
+-            ? {
+-                startPosition: `page:${n}`,
+-                endPosition: `page:${n}`,
+-                highlightedText: text,
+-              }
++          return selectedPdf.current && pdfPosition(selectedPdf.current.startPosition)?.page === n
++            ? selectedPdf.current
+             : null
+         }
+-        const view = rendition.current
+         const book = epub.current
+-        if (!view || !book) return null
+-        if (selectedCfi.current) {
+-          const cfi = selectedCfi.current
+-          const text = (await book.getRange(cfi)).toString().trim().slice(0, 10000)
+-          return text ? { startPosition: cfi, endPosition: cfi, highlightedText: text } : null
+-        }
+-        const location = view.location
+-        if (!location?.start?.cfi || !location.end?.cfi) return null
+-        const start = await book.getRange(location.start.cfi)
+-        const end = await book.getRange(location.end.cfi)
+-        if (start.startContainer.ownerDocument !== end.endContainer.ownerDocument) return null
+-        const range = start.cloneRange()
+-        range.setEnd(end.endContainer, end.endOffset)
++        const cfi = selectedCfi.current
++        if (!book || !cfi) return null
++        const range = await book.getRange(cfi)
++        if (epub.current !== book || selectedCfi.current !== cfi || range.collapsed) return null
+         const text = range.toString().trim().slice(0, 10000)
+-        return text
+-          ? {
+-              startPosition: location.start.cfi,
+-              endPosition: location.end.cfi,
+-              highlightedText: text,
+-            }
+-          : null
++        return text ? { startPosition: cfi, endPosition: cfi, highlightedText: text } : null
+       },
+     }),
+     [],
+@@ -304,12 +280,14 @@ export function LocalDocument({
+     epubNeedsDisplay.current = false
+     epubPosition.current = null
+     appliedLayout.current = null
+-    setLabel('')
++
+     selectedCfi.current = null
+     selectedPdf.current = null
+     epubHighlights.current.clear()
+     setRenderedText(null)
+     displayedPdfPage.current = null
++    pdfWasFullscreen.current = false
++    normalPdfScroll.current = null
+     initialPdf.current = true
+     callbacks.current.onContents?.([])
+     function failed(message: string) {
+@@ -360,6 +338,10 @@ export function LocalDocument({
+           })
+           rendition.current = view
+           view.themes.register('default', {
++            '::selection': {
++              'background-color': 'var(--orelha-selection) !important',
++              'color': 'var(--orelha-selection-ink) !important',
++            },
+             'body, p, li, blockquote, dd, dt': {
+               'font-size': 'var(--orelha-font-size) !important',
+               'font-family': 'var(--orelha-font-family) !important',
+@@ -383,7 +365,7 @@ export function LocalDocument({
+             const text = section
+               ? `Seção: página ${section.page} de ${section.total}`
+               : 'Arquivo EPUB'
+-            setLabel(text)
++
+             const last = epubPosition.current
+             const firstVisible = location.start.cfi
+             const resume = initial && remote?.initialPosition?.startsWith('epubcfi(')
+@@ -399,6 +381,8 @@ export function LocalDocument({
+               position: anchor,
+               percentage,
+               page: section?.page ?? 1,
++              totalPages: section?.total,
++              sectionPages: true,
+               label: text,
+               atStart: location.atStart,
+               atEnd: location.atEnd,
+@@ -432,15 +416,26 @@ export function LocalDocument({
+             document.addEventListener('selectionchange', () => {
+               if (!active) return
+               const selection = contents.window.getSelection()
+-              if (selection && selection.rangeCount && !selection.isCollapsed)
+-                selectedCfi.current = contents.cfiFromRange(selection.getRangeAt(0))
++              if (selection?.rangeCount && !selection.isCollapsed) {
++                selectedCfi.current = selection.toString().trim()
++                  ? contents.cfiFromRange(selection.getRangeAt(0))
++                  : null
++              } else if (document.hasFocus()) {
++                selectedCfi.current = null
++              }
+             })
+             document.addEventListener('pointerdown', () => {
+               if (active) selectedCfi.current = null
+             })
+           })
+           view.on('keydown', (event: KeyboardEvent) => {
++            if (event.key === 'Escape') {
++              selectedCfi.current = null
++              ;(event.target as Node | null)?.ownerDocument?.getSelection()?.removeAllRanges()
++            }
+             if (
++              event.defaultPrevented ||
++              event.shiftKey ||
+               event.altKey ||
+               event.ctrlKey ||
+               event.metaKey ||
+@@ -642,8 +637,9 @@ export function LocalDocument({
+     if (!renderedText || !pdfText.current) return
+     const layer = pdfText.current
+     function saveSelection() {
+-      const excerpt = pdfExcerpt(layer, renderedText!.page, document.getSelection())
+-      if (excerpt) selectedPdf.current = excerpt
++      const selection = document.getSelection()
++      if (selection?.anchorNode && layer.contains(selection.anchorNode))
++        selectedPdf.current = pdfExcerpt(layer, renderedText!.page, selection)
+     }
+     document.addEventListener('selectionchange', saveSelection)
+     return () => document.removeEventListener('selectionchange', saveSelection)
+@@ -661,9 +657,19 @@ export function LocalDocument({
+         const p = await pdf.current!.getPage(page)
+         if (!active || !canvas.current || !area.current) return
+         const natural = p.getViewport({ scale: 1 })
+-        const scale = Math.max(0.1, Math.min(2, (area.current.clientWidth - 32) / natural.width))
++        const surface = area.current
++        const padding = window.getComputedStyle(surface)
++        const availableWidth = surface.clientWidth - parseFloat(padding.paddingLeft) - parseFloat(padding.paddingRight)
++        const availableHeight = surface.clientHeight - parseFloat(padding.paddingTop) - parseFloat(padding.paddingBottom)
++        const fitHeight = fullscreen || window.matchMedia('(orientation: landscape) and (max-height: 560px)').matches
++        const scale = Math.max(0.05, Math.min(2, availableWidth / natural.width,
++          fitHeight ? availableHeight / natural.height : Infinity))
+         const viewport = p.getViewport({ scale })
+         const element = canvas.current
++        if (fullscreen && !pdfWasFullscreen.current && displayedPdfPage.current === page) {
++          normalPdfScroll.current = { page, fraction: surface.scrollTop / Math.max(1, element.clientHeight) }
++        }
++        pdfWasFullscreen.current = fullscreen
+         element.width = viewport.width * devicePixelRatio
+         element.height = viewport.height * devicePixelRatio
+         element.style.width = viewport.width + 'px'
+@@ -692,13 +698,21 @@ export function LocalDocument({
+             layer.replaceChildren()
+           }
+         }
++        if (displayedPdfPage.current !== page) {
++          surface.scrollTop = 0
++          normalPdfScroll.current = null
++        } else if (!fullscreen && normalPdfScroll.current?.page === page) {
++          surface.scrollTop = normalPdfScroll.current.fraction * element.clientHeight
++          normalPdfScroll.current = null
++        }
+         displayedPdfPage.current = page
+         const text = `Página ${page} de ${total}`
+-        setLabel(text)
++
+         callbacks.current.onPosition?.({
+           position: `page:${page}`,
+           percentage: total > 1 ? Math.round(((page - 1) / (total - 1)) * 10000) / 100 : 100,
+           page,
++          totalPages: total,
+           label: text,
+           atStart: page === 1,
+           atEnd: page === total,
+@@ -719,7 +733,7 @@ export function LocalDocument({
+       render?.cancel()
+       textLayer?.cancel()
+     }
+-  }, [doc, page, total, loading, width])
++  }, [doc, page, total, loading, width, height, fullscreen])
+ 
+   return (
+     <div className="local-document">
+@@ -748,6 +762,7 @@ export function LocalDocument({
+                   setError('Escolha um arquivo EPUB ou PDF.')
+                   return
+                 }
++                onReset?.()
+                 setLocalDoc({ file, kind })
+               }}
+             />
+@@ -784,55 +799,20 @@ export function LocalDocument({
+               <div className="pdf-page">
+                 <canvas ref={canvas} aria-label={'Página ' + page + ' do PDF'} />
+                 {remote && (
+-                  <>
+-                    <div className="pdf-highlight-layer" aria-hidden="true">
+-                      {pdfMarks.map(({ key, color, ...rect }) => (
+-                        <span key={key} style={{ ...rect, backgroundColor: color }} />
+-                      ))}
+-                    </div>
+-                    <div
+-                      className="pdf-text-layer"
+-                      ref={pdfText}
+-                      onPointerDown={() => { selectedPdf.current = null }}
+-                    />
+-                  </>
++                  <div className="pdf-highlight-layer" aria-hidden="true">
++                    {pdfMarks.map(({ key, color, ...rect }) => (
++                      <span key={key} style={{ ...rect, backgroundColor: color }} />
++                    ))}
++                  </div>
+                 )}
++                <div
++                  className="pdf-text-layer"
++                  ref={pdfText}
++                  onPointerDown={() => { selectedPdf.current = null }}
++                />
+               </div>
+             )}
+           </div>
+-          {!remote && (
+-            <div className="local-file-controls">
+-              <Button
+-                variant="ghost"
+-                size="icon"
+-                aria-label="Página anterior do arquivo"
+-                disabled={loading || !!error || (doc.kind === 'pdf' && page === 1)}
+-                onClick={() =>
+-                  doc.kind === 'epub'
+-                    ? void queueEpub((view) => view.prev())
+-                        .catch(() => setError('Não foi possível voltar a leitura.'))
+-                    : setPage((p) => Math.max(1, p - 1))
+-                }
+-              >
+-                <ChevronLeft />
+-              </Button>
+-              <span>{doc.kind === 'pdf' ? `Página ${page} de ${total}` : label}</span>
+-              <Button
+-                variant="ghost"
+-                size="icon"
+-                aria-label="Próxima página do arquivo"
+-                disabled={loading || !!error || (doc.kind === 'pdf' && page === total)}
+-                onClick={() =>
+-                  doc.kind === 'epub'
+-                    ? void queueEpub((view) => view.next())
+-                        .catch(() => setError('Não foi possível avançar a leitura.'))
+-                    : setPage((p) => Math.min(total, p + 1))
+-                }
+-              >
+-                <ChevronRight />
+-              </Button>
+-            </div>
+-          )}
+           {doc.kind === 'pdf' && (
+             <p className="local-pdf-note">
+               O PDF mantém as cores e a tipografia originais. O tema altera a moldura do leitor.
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 6dc7739..d240fa8 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -18,7 +18,7 @@ import {
+ } from 'lucide-react'
+ import type { Book } from '@/lib/books'
+ import { pdfPosition } from '@/lib/document-highlights'
+-import { readerTextSize, type ReaderPreferences, type ReaderTheme } from '@/lib/demo-state'
++import { readerSelection, readerTextSize, type ReaderPreferences, type ReaderTheme } from '@/lib/demo-state'
+ import { api, payload, listAll, getSessionGeneration } from '@/lib/api-client'
+ import { useStore } from './store-provider'
+ import { Button } from './ui/button'
+@@ -204,6 +204,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   )
+ 
+   function moved(next: DocumentPosition) {
++    if (!book) {
++      setPosition(next)
++      const focused = document.activeElement
++      if (focused instanceof HTMLInputElement && focused.type === 'file')
++        readingContent.current?.focus({ preventScroll: true })
++      return
++    }
+     if (!bookId || userId == null || !allowed || remote?.ownerKey !== key) return
+     const previous = lastPosition.current
+     lastPosition.current = next
+@@ -401,7 +408,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       }
+       if (
+         panelRef.current?.contains(event.target as Node) ||
+-        !book ||
++        event.defaultPrevented ||
++        event.shiftKey ||
+         !allowed ||
+         !position ||
+         ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement)?.tagName) ||
+@@ -536,7 +544,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         return
+       if (!editingNote && !excerpt)
+         throw new Error(
+-          'Não há texto selecionável nesta posição. Selecione um trecho ou avance para uma página com texto.',
++          'Selecione um trecho do texto antes de salvar um destaque.',
+         )
+       const body = editingNote
+         ? { note }
+@@ -591,6 +599,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       style={
+         {
+           '--reader-size': preferences.size + 'px',
++          '--reader-selection': readerSelection[preferences.theme].background,
++          '--reader-selection-ink': readerSelection[preferences.theme].foreground,
+           '--reader-line': preferences.spacing,
+           '--reader-font': preferences.font === 'serif' ? 'Georgia, serif' : 'Arial, sans-serif',
+         } as CSSProperties
+@@ -719,6 +729,30 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         </div>
+       </header>
+       <div className="reader-body">
++        {position && !panel && !engineError && (
++          <>
++            <button
++              type="button"
++              className="reader-page-edge is-previous"
++              tabIndex={-1}
++              aria-hidden="true"
++              disabled={position.atStart}
++              onClick={() => void run(() => controls.current?.prev())}
++            >
++              <ChevronLeft size={15} />
++            </button>
++            <button
++              type="button"
++              className="reader-page-edge is-next"
++              tabIndex={-1}
++              aria-hidden="true"
++              disabled={position.atEnd}
++              onClick={() => void run(() => controls.current?.next())}
++            >
++              <ChevronRight size={15} />
++            </button>
++          </>
++        )}
+         {panel && <div className="reader-panel-scrim" aria-hidden="true" onClick={close} />}
+         {panel && (
+           <aside
+@@ -797,8 +831,18 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                     <option value="2">Amplo</option>
+                   </select>
+                 </label>
++                <label className="field">
++                  Indicador de leitura
++                  <select
++                    value={preferences.progressDisplay}
++                    onChange={(event) => settings({ progressDisplay: event.target.value === 'pages' ? 'pages' : 'percentage' })}
++                  >
++                    <option value="percentage">Porcentagem</option>
++                    <option value="pages">Páginas</option>
++                  </select>
++                </label>
+                 <p className="reader-help">
+-                  No EPUB, as páginas acompanham a orientação da tela. O PDF mantém a diagramação original.
++                  No EPUB, o contador mostra as páginas da seção e se ajusta à tela. O PDF mantém a diagramação original.
+                 </p>
+               </>
+             ) : panel === 'tools' ? (
+@@ -947,7 +991,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                   />
+                 </label>
+                 <p className="reader-help">
+-                  Selecione o trecho que quer destacar. Sem seleção, o leitor usa o texto da página atual.
++                  Selecione o trecho que quer destacar. A nota é opcional.
+                 </p>
+                 <Button
+                   className="w-full mt-3"
+@@ -1043,6 +1087,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               {remote?.ownerKey === key && (
+                 <LocalDocument
+                   preferences={preferences}
++                  fullscreen={fullscreen}
+                   remote={remote}
+                   highlights={highlights}
+                   controlsRef={controls}
+@@ -1053,7 +1098,17 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               )}
+             </>
+           ) : (
+-            <LocalDocument preferences={preferences} />
++            <LocalDocument
++              preferences={preferences}
++              fullscreen={fullscreen}
++              controlsRef={controls}
++              onPosition={moved}
++              onError={setEngineError}
++              onReset={() => {
++                setPosition(null)
++                setEngineError('')
++              }}
++            />
+           )}
+         </section>
+       </div>
+@@ -1084,6 +1139,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               </Button>
+             )}
+           </div>
++        </>
++      )}
++      {(book || position) && (
+           <footer className="reader-footer">
+             <Button
+               variant="ghost"
+@@ -1113,7 +1171,11 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                 }
+               />
+             </label>
+-            <span className="reader-percentage">{Math.round(position?.percentage ?? 0)}%</span>
++            <span className="reader-percentage" aria-live="off">
++              {preferences.progressDisplay === 'pages' && position?.totalPages
++                ? `${position.page}/${position.totalPages}${position.sectionPages ? ' na seção' : ''}`
++                : `${Math.round(position?.percentage ?? 0)}%`}
++            </span>
+             <Button
+               variant="ghost"
+               size="icon"
+@@ -1124,7 +1186,6 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               <ChevronRight size={25} />
+             </Button>
+           </footer>
+-        </>
+       )}
+     </main>
+   )
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 6af368c..3516984 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -9,6 +9,7 @@ let upstream: Server
+ let ownReview = false
+ let variedCatalog = false
+ let publicReader = false
++let adminCommerce = false
+ let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
+ let progressWrites = 0
+ let readerEpub: Buffer | undefined
+@@ -160,6 +161,10 @@ test.beforeAll(async () => {
+       ...book, status: 'draft', authorIds: [7], categoryIds: [8], hasEbook: false,
+     }])
+     if (path === '/api/v1/books/upload-limits') return send(200, { data: { ebookMaxSizeMb: 20 } })
++    if (path === '/api/v1/books/ebook-metadata' && req.method === 'POST') {
++      if (!text.includes('name="ebook"')) return send(422, { message: 'Arquivo ausente.' })
++      return send(200, { data: { title: 'O Alienista', pageCount: 72, authors: ['Machado de Assis'] } })
++    }
+     if (path === '/api/v1/books/41/ebook' && req.method === 'POST') {
+       if (!text.includes('name="ebook"') || !text.includes('%PDF-1.4'))
+         return send(422, { message: 'O e-book é inválido.' })
+@@ -230,6 +235,25 @@ test.beforeAll(async () => {
+       order = { ...order, status: owned ? 'paid' : 'refused' }
+       return send(200, { data: order })
+     }
++    if (adminCommerce) {
++      const account = { name: 'Cliente do pedido', active: true }
++      const reference = { title: book.title, status: 'published' }
++      const purchase = {
++        id: 91, orderNumber: 'ORD-TESTE-91', userId: 52, account,
++        status: 'paid', totalAmount: 19.9, payments: [1990], paymentMethod: 'pix',
++        createdAt: '2026-11-20T12:00:00Z',
++        items: [{ bookId: book.id, book: reference, unitPrice: 19.9 }],
++      }
++      if (path === '/api/v1/licenses') return list([{
++        id: 78, userId: 52, account, bookId: book.id, book: reference,
++        origin: 'purchase', status: 'active', orderId: 91, grantedAt: purchase.createdAt,
++      }])
++      if (path === '/api/v1/orders/91') return send(200, { data: purchase })
++      if (path === '/api/v1/orders/91/refund' && req.method === 'POST') return send(200, {
++        data: { ...purchase, status: 'refunded', refundReason: JSON.parse(text).reason },
++      })
++      if (path === '/api/v1/orders') return list([purchase])
++    }
+     if (path === '/api/v1/orders') return list(order ? [order] : [])
+     if (path === '/api/v1/library/41/access')
+       return send(200, {
+@@ -265,6 +289,9 @@ test.beforeAll(async () => {
+     if (path === '/api/v1/library/41/annotations') {
+       if (req.method === 'POST') {
+         const item = { ...JSON.parse(text), id: 81 }
++        if (storedAnnotations.some((mark) => mark.startPosition === item.startPosition &&
++          mark.endPosition === item.endPosition && mark.type === 'highlight'))
++          return send(409, { message: 'Este trecho já está destacado.' })
+         storedAnnotations.push(item)
+         return send(201, { data: item })
+       }
+@@ -286,6 +313,7 @@ test.beforeEach(() => {
+   ownReview = false
+   variedCatalog = false
+   publicReader = false
++  adminCommerce = false
+   savedProgress = null
+   progressWrites = 0
+   readerEpub = undefined
+@@ -491,6 +519,25 @@ test('perfil público usa o layout do Meu perfil e exibe só os dados públicos'
+   await expect(main.getByText('Uma avaliação pública.')).toHaveCount(0)
+ })
+ 
++test('análise de e-book preenche páginas no rascunho e preserva título editado', async ({ page }) => {
++  user.role = 'editor'
++  const login = await page.request.post('/api/backend/auth/login', {
++    headers: { 'X-Orelha-Request': '1' },
++    data: { email: user.email, password: 'valid-password' },
++  })
++  expect(login.ok()).toBeTruthy()
++  await page.goto('/admin')
++  await page.getByRole('button', { name: 'Novo livro' }).click()
++  const form = page.getByRole('region', { name: 'Novo livro' })
++  await form.getByLabel('Título', { exact: true }).fill('Meu título')
++  await form.getByLabel('Preencher dados pelo e-book').setInputFiles({
++    name: 'alienista.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4'),
++  })
++  await expect(form.getByLabel('Número de páginas')).toHaveValue('72')
++  await expect(form.getByLabel('Título', { exact: true })).toHaveValue('Meu título')
++  await expect(form.getByRole('status').filter({ hasText: 'Machado de Assis' })).toBeVisible()
++})
++
+ test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {
+   user.role = 'editor'
+   const login = await page.request.post('/api/backend/auth/login', {
+@@ -549,6 +596,12 @@ for (const format of ['epub', 'pdf'] as const) {
+     const text = format === 'epub'
+       ? page.frameLocator('.local-render-area iframe').getByRole('heading', { name: 'O jardim de teste' })
+       : page.locator('.pdf-text-layer span').getByText('Amostra local Orelha', { exact: true })
++    await page.getByRole('button', { name: 'Abrir notas e marcadores' }).click()
++    await page.getByRole('button', { name: 'Salvar destaque', exact: true }).click()
++    await expect(page.getByText('Selecione um trecho do texto antes de salvar um destaque.')).toBeVisible()
++    expect(storedAnnotations).toHaveLength(0)
++    await page.getByRole('button', { name: 'Fechar painel' }).click()
++
+     const selected = await text.evaluate((node) => {
+       const doc = node.ownerDocument
+       const selection = doc.getSelection()!
+@@ -565,6 +618,9 @@ for (const format of ['epub', 'pdf'] as const) {
+     await expect.poll(() => storedAnnotations[0]?.highlightedText).toBe(selected)
+     const saved = storedAnnotations[0]
+     expect(saved).toMatchObject({ type: 'highlight', note: null })
++    await page.getByRole('button', { name: 'Salvar destaque', exact: true }).click()
++    await expect(page.getByText('Este trecho já está destacado.')).toBeVisible()
++    expect(storedAnnotations).toHaveLength(1)
+     const legacy = { ...saved, id: 82, note: 'Nota antiga' }
+     if (format === 'pdf') {
+       expect(saved.startPosition).toBe('page:1:text:0')
+@@ -598,6 +654,51 @@ for (const format of ['epub', 'pdf'] as const) {
+   })
+ }
+ 
++test('licença de compra identifica conta e livro e abre o pedido para reembolso', async ({ page }) => {
++  user.role = 'admin'
++  adminCommerce = true
++  const login = await page.request.post('/api/backend/auth/login', {
++    headers: { 'X-Orelha-Request': '1' },
++    data: { email: user.email, password: 'valid-password' },
++  })
++  expect(login.ok()).toBeTruthy()
++  await page.goto('/admin')
++  await page.getByRole('button', { name: 'Licenças', exact: true }).click()
++  const row = page.getByRole('row').filter({ hasText: 'Cliente do pedido' })
++  await expect(row.getByText('Livro do banco')).toBeVisible()
++  await row.getByText('#52', { exact: true }).click()
++  await expect(row.getByText('Conta ativa')).toBeVisible()
++  await row.getByRole('button', { name: 'Ver pedido' }).click()
++  const detail = page.getByRole('dialog', { name: 'ORD-TESTE-91' })
++  await expect(detail.getByText('Cliente do pedido')).toBeVisible()
++  await expect(detail.getByText('Livro do banco')).toBeVisible()
++  await detail.getByRole('button', { name: 'Reembolsar pedido' }).click()
++  await detail.getByLabel('Motivo do reembolso').fill('Teste de reembolso')
++  await detail.getByRole('button', { name: 'Confirmar reembolso' }).click()
++  await expect(detail.getByText('Pedido reembolsado.')).toBeVisible()
++  await detail.getByRole('button', { name: 'Fechar' }).click()
++  await expect(page.getByRole('heading', { name: 'Pedidos', exact: true })).toBeFocused()
++})
++
++test('configurações posicionam o cabeçalho do e-mail e preservam a posição da pergunta', async ({ page }) => {
++  await signIn(page)
++  await page.goto('/configuracoes')
++  await page.getByRole('button', { name: 'Conta', exact: true }).click()
++  const email = page.getByRole('heading', { name: 'E-mail do perfil', exact: true })
++  const form = email.locator('..')
++  expect((await email.boundingBox())!.y).toBeLessThan((await form.getByLabel('Senha atual').boundingBox())!.y)
++
++  await page.getByRole('button', { name: 'Suporte', exact: true }).click()
++  const question = page.locator('summary').filter({ hasText: 'Como funciona o pagamento desta versão?' })
++  await question.scrollIntoViewIfNeeded()
++  const before = await question.boundingBox()
++  await question.click()
++  await expect(question.locator('..')).toHaveAttribute('open', '')
++  const after = await question.boundingBox()
++  expect(after!.x).toBe(before!.x)
++  expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1)
++})
++
+ test('compra usa preço e parcelas da API e libera licença retornada', async ({ page }) => {
+   await signIn(page)
+   await page.goto('/livros/41')
+diff --git a/apps/web/tests/local-reader.spec.ts b/apps/web/tests/local-reader.spec.ts
+index 96dca09..b086af8 100644
+--- a/apps/web/tests/local-reader.spec.ts
++++ b/apps/web/tests/local-reader.spec.ts
+@@ -5,17 +5,78 @@ test.beforeEach(async ({ page }) => {
+ })
+ test('PDF local renderiza e acompanha largura menor', async ({ page }) => {
+   await page.locator('input[type=file]').setInputFiles(path.join(__dirname, 'fixtures/amostra.pdf'))
+-  await expect(page.locator('canvas')).toBeVisible()
++  await expect(page.locator('.pdf-page > canvas')).toBeVisible()
+   await expect
+-    .poll(() => page.locator('canvas').evaluate((c) => (c as HTMLCanvasElement).width))
++    .poll(() => page.locator('.pdf-page > canvas').evaluate((c) => (c as HTMLCanvasElement).width))
+     .toBeGreaterThan(0)
+   await expect(page.getByText('Página 1 de 1', { exact: true })).toBeVisible()
+   await page.setViewportSize({ width: 390, height: 900 })
+   await expect
+-    .poll(() => page.locator('canvas').evaluate((c) => c.getBoundingClientRect().width))
++    .poll(() => page.locator('.pdf-page > canvas').evaluate((c) => c.getBoundingClientRect().width))
+     .toBeLessThan(390)
+   await expect(page.locator('main').getByRole('alert')).toHaveCount(0)
+ })
++test('PDF local navega por teclado e troca o indicador entre porcentagem e páginas', async ({ page }) => {
++  await page.setViewportSize({ width: 390, height: 844 })
++  await page.locator('input[type=file]').setInputFiles(
++    path.join(__dirname, '../../backend/database/fixtures/public-domain/orelha-dp-alienista.pdf'),
++  )
++  await expect(page.locator('.reader-percentage')).toHaveText('0%')
++  await expect(page.locator('.storage-alert')).toHaveCount(0)
++  await page.getByRole('button', { name: 'Próxima página', exact: true }).click()
++  await expect(page.getByLabel('Página 2 do PDF')).toBeVisible()
++  await expect(page.locator('.reader-percentage')).not.toHaveText('0%')
++  await page.keyboard.press('ArrowRight')
++  await expect(page.getByLabel('Página 3 do PDF')).toBeVisible()
++  await page.keyboard.press('ArrowLeft')
++  await expect(page.getByLabel('Página 2 do PDF')).toBeVisible()
++  await page.getByRole('button', { name: 'Alterar aparência' }).click()
++  await page.getByLabel('Indicador de leitura').selectOption('pages')
++  await page.getByRole('button', { name: 'Fechar painel' }).click()
++  await expect(page.locator('.reader-percentage')).toHaveText('2/72')
++  await expect(page.getByRole('button', { name: 'Marcar página' })).toHaveCount(0)
++})
++
++test('PDF volta ao trecho rolado ao sair da tela cheia', async ({ page }) => {
++  await page.setViewportSize({ width: 1024, height: 650 })
++  await page.locator('input[type=file]').setInputFiles(
++    path.join(__dirname, '../../backend/database/fixtures/public-domain/orelha-dp-alienista.pdf'),
++  )
++  await expect(page.locator('.reader-percentage')).toHaveText('0%')
++  const area = page.locator('.local-render-area')
++  await area.evaluate((element) => { element.scrollTop = 150 })
++  await expect.poll(() => area.evaluate((element) => element.scrollTop)).toBe(150)
++  await page.getByRole('button', { name: 'Entrar em tela cheia', exact: true }).click()
++  await expect.poll(() => area.evaluate((element) => element.scrollHeight - element.clientHeight))
++    .toBeLessThanOrEqual(2)
++  await page.getByRole('button', { name: 'Sair da tela cheia', exact: true }).click()
++  await expect.poll(() => area.evaluate((element) => element.scrollTop)).toBeGreaterThanOrEqual(149)
++  await expect(page.getByLabel('Página 1 do PDF')).toBeVisible()
++})
++
++test.describe('leitor de arquivos no toque', () => {
++  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } })
++
++  test('bordas viram páginas no toque e PDF cabe com o celular deitado', async ({ page }) => {
++    await page.locator('input[type=file]').setInputFiles(
++      path.join(__dirname, '../../backend/database/fixtures/public-domain/orelha-dp-alienista.pdf'),
++    )
++    const next = page.locator('.reader-page-edge.is-next')
++    const previous = page.locator('.reader-page-edge.is-previous')
++    await next.tap()
++    await expect(page.getByLabel('Página 2 do PDF')).toBeVisible()
++    await expect(page.locator('.reader-percentage')).not.toHaveText('0%')
++    await page.setViewportSize({ width: 844, height: 390 })
++    const area = page.locator('.local-render-area')
++    await expect.poll(() => area.evaluate((element) => element.scrollHeight - element.clientHeight))
++      .toBeLessThanOrEqual(2)
++    await expect(page.getByLabel('Página 2 do PDF')).toBeVisible()
++    await previous.tap()
++    await expect(page.getByLabel('Página 1 do PDF')).toBeVisible()
++    await expect(page.locator('.reader-percentage')).toHaveText('0%')
++  })
++})
++
+ test('EPUB local mostra texto com scripts desabilitados e tema alterável', async ({ page }) => {
+   await page.evaluate(() => {
+     ;(window as unknown as { unsafeScript: boolean }).unsafeScript = false
+@@ -40,6 +101,9 @@ test('EPUB local mostra texto com scripts desabilitados e tema alterável', asyn
+   await page.getByRole('button', { name: /Orelha$/ }).click()
+   await page.keyboard.press('Escape')
+   await expect(frame.locator('body')).toHaveCSS('background-color', 'rgb(27, 27, 40)')
++  const selection = await frame.getByRole('heading', { name: 'O jardim de teste' })
++    .evaluate((node) => node.ownerDocument.defaultView!.getComputedStyle(node, '::selection').backgroundColor)
++  expect(selection).toBe('rgb(166, 151, 191)')
+ })
+ test('EPUB inválido sai do carregamento e permite tentar outro arquivo', async ({ page }) => {
+   await page
+diff --git a/docs/05-crud-livros.md b/docs/05-crud-livros.md
+index ced0dac..5d4e113 100644
+--- a/docs/05-crud-livros.md
++++ b/docs/05-crud-livros.md
+@@ -29,7 +29,11 @@ Todas exigem token Bearer de `admin` ou `editor`.
+ | POST | `/api/v1/books` | Cria livro, 201 |
+ | GET | `/api/v1/books/:id` | Consulta livro, 200 ou 404 |
+ | PATCH/PUT | `/api/v1/books/:id` | Atualização parcial, 200 ou 404 |
+-| DELETE | `/api/v1/books/:id` | Exclusão lógica, 204 ou 404 |
++| DELETE | `/api/v1/books/:id` | Exclusão lógica, 204, 404 ou 409 se houver licença ativa |
++
++O painel pode consultar `POST /api/v1/books/ebook-metadata` com o campo multipart `ebook`. A rota usa o mesmo limite e as mesmas permissões de upload de e-books. A análise preenche os campos vazios do rascunho quando o arquivo informa título, idioma, editora, ano ou ISBN válido. O autor aparece como sugestão para a equipe vincular ao catálogo.
++
++A API também atualiza a contagem no envio do e-book quando é possível detectá-la. Ela conta as páginas do PDF e usa a contagem declarada, a paginação da edição ou o layout fixo do EPUB. Em EPUB fluido sem paginação declarada, a equipe pode informar o total da edição de referência.
+ 
+ Na criação, são obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price` e `status`. Os demais campos graváveis são `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds` e `categoryIds`.
+ 
+@@ -47,7 +51,7 @@ O upload de capa/e-book está disponível nos endpoints documentados em `07-uplo
+ 
+ ## Exclusão e auditoria
+ 
+-DELETE preenche `deleted_at`; as demais rotas passam a responder como se o livro não existisse. A linha, o ISBN e as pivôs são preservados. Assim, o ISBN continua reservado e os vínculos continuam impedindo a exclusão de autores e categorias. Restauração e remoção física não fazem parte desta etapa.
++DELETE retorna `409 BOOK_HAS_ACTIVE_LICENSES` enquanto houver licença ativa. Depois da revogação da cortesia ou do reembolso do pedido, a exclusão preenche `deleted_at`; as demais rotas passam a responder como se o livro não existisse. A linha, o ISBN e as pivôs são preservados. Assim, o ISBN continua reservado e os vínculos continuam impedindo a exclusão de autores e categorias. Restauração e remoção física não fazem parte desta etapa.
+ 
+ Create/update/delete gravam ator, ação, livro e estados dos vínculos na mesma transação. Se a auditoria falhar, todas as mudanças são revertidas. Um PATCH vazio retorna 422; ISBN repetido retorna 409.
+ 
+diff --git a/docs/08-pedidos-licencas-biblioteca.md b/docs/08-pedidos-licencas-biblioteca.md
+index c3aa4e7..9879fa6 100644
+--- a/docs/08-pedidos-licencas-biblioteca.md
++++ b/docs/08-pedidos-licencas-biblioteca.md
+@@ -125,7 +125,7 @@ estado atual. `Range: bytes=0-99`, intervalos abertos e sufixos são suportados;
+ intervalo inválido/múltiplo recebe416. Resposta usa `private, no-store`, `nosniff` e
+ Content-Disposition attachment. Nenhuma rota pública do Drive foi ativada.
+ 
+-Compradores continuam lendo livros indisponíveis ou excluídos logicamente.
++Compradores continuam lendo livros indisponíveis. A exclusão lógica de um livro com licença ativa retorna `409 BOOK_HAS_ACTIVE_LICENSES`. Se um livro já estava excluído com licença ativa antes da regra, a biblioteca continua respeitando a licença.
+ Arquivo removido fisicamente fica indisponível até reposição; manter os arquivos
+ de livros vendidos é responsabilidade da gestão do catálogo/armazenamento.
+ Revogação impede novos downloads; não apaga cópias já obtidas, conforme o escopo
+--- /dev/null
++++ b/apps/backend/app/services/commerce_references.ts
+@@ -0,0 +1,25 @@
++import Book from '#models/book'
++import User from '#models/user'
++
++export async function commerceReferences(userIds: number[], bookIds: number[]) {
++  const [users, books] = await Promise.all([
++    userIds.length
++      ? User.query()
++          .whereIn('id', [...new Set(userIds)])
++          .select('id', 'full_name', 'is_active')
++      : [],
++    bookIds.length
++      ? Book.query()
++          .whereIn('id', [...new Set(bookIds)])
++          .select('id', 'title', 'status', 'deleted_at')
++      : [],
++  ])
++  return {
++    accounts: new Map(users.map((user) => [
++      user.id, { name: user.fullName, active: user.isActive },
++    ])),
++    books: new Map(books.map((book) => [
++      book.id, { title: book.title, status: book.deletedAt ? 'deleted' as const : book.status },
++    ])),
++  }
++}

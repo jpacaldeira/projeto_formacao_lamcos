@@ -1,0 +1,215 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_database_seeders_development_catalog_seeder",
+      "label": "development_catalog_seeder.ts"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_catalog_seeder_demobook",
+      "label": "DemoBook"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder",
+      "label": "DevelopmentCatalogSeeder"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder_run",
+      "label": ".run()"
+    },
+    {
+      "id": "apps_backend_database_seeders_development_catalog_seeder_fixture",
+      "label": "fixture"
+    },
+    {
+      "id": "apps_web_src_lib_api_data_remotelicense",
+      "label": "RemoteLicense"
+    },
+    {
+      "id": "apps_web_src_lib_api_data_remoteprogress",
+      "label": "RemoteProgress"
+    },
+    {
+      "id": "apps_web_src_lib_api_data_remotereview",
+      "label": "RemoteReview"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder_run",
+      "target": "apps_backend_app_services_category_slug_slugifycategoryname",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_demobook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_fixture",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_api_data",
+      "target": "apps_web_src_lib_api_data_remotelicense",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_api_data",
+      "target": "apps_web_src_lib_api_data_remoteprogress",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_api_data",
+      "target": "apps_web_src_lib_api_data_remotereview",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_library_controller",
+      "target": "apps_backend_app_models_reading_progress_readingprogress",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_library_controller",
+      "target": "apps_backend_app_models_review_review",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_app_models_author_author",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_app_models_book_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_app_models_category_category",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_app_services_category_slug_slugifycategoryname",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_lib_api_client_listall",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_lib_api_data_remotelicense",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_api_data_remotereview",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_store_provider",
+      "target": "apps_web_src_lib_api_data_remotelicense",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_library_controller",
+      "target": "apps_backend_app_models_reading_progress",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_library_controller",
+      "target": "apps_backend_app_models_review",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_app_models_author",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_app_models_book",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_app_models_category",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "apps_backend_app_services_category_slug",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "ref_adonisjs_drive",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_account",
+      "target": "apps_web_src_lib_api_data",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_catalog",
+      "target": "apps_web_src_lib_api_data",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder",
+      "target": "apps_backend_database_seeders_development_catalog_seeder_developmentcatalogseeder_run",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "8 new nodes, 29 new edges"
+}

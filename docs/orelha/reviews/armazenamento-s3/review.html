@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — armazenamento-s3</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: armazenamento-s3</h1>
+<p>Base <code>88ce6ce3c661</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-24T16:49:22Z">2026-11-24T16:49:22Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>12</div><div class="card"><b>Grafo base</b><br>1457 nós · 3628 relações</div><div class="card"><b>Grafo atual</b><br>1468 nós · 3651 relações</div><div class="card"><b>Delta estrutural</b><br>12 new nodes, 24 new edges, 1 node removed, 1 edge removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/app/controllers/authors_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/book_media_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/user_avatars_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/config/drive.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/package.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/env.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/api-client.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/04-crud-autores.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/07-upload-livros.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/16-fechamento-painel.md</code></td></tr>
+<tr><td>adicionado</td><td><code>docs/18-armazenamento.md</code></td></tr>
+<tr><td>modificado</td><td><code>README.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/README.md b/README.md
+index c3d62bf..568c77b 100644
+--- a/README.md
++++ b/README.md
+@@ -68,7 +68,7 @@ Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o ca
+ 
+ Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
+ 
+-O catálogo inclui autores, categorias e livros. Consulte `docs/05-crud-livros.md` para as regras de publicação. Capas são públicas e os e-books ficam em um disco privado. Em desenvolvimento, os seeders preenchem contas, catálogo, obras de domínio público, pedidos e avaliações. Veja os acessos e as fontes no [guia dos dados de demonstração](docs/17-seeders-demonstracao.md). O Compose oferece PostgreSQL e os uploads usam o Drive local.
++O catálogo inclui autores, categorias e livros. Consulte `docs/05-crud-livros.md` para as regras de publicação. Capas são públicas e os e-books ficam em um disco privado. Em desenvolvimento, os seeders preenchem contas, catálogo, obras de domínio público, pedidos e avaliações. Veja os acessos e as fontes no [guia dos dados de demonstração](docs/17-seeders-demonstracao.md). O Compose oferece PostgreSQL. Os uploads ficam em disco local por padrão. Para usar AWS S3 ou MinIO, veja o [guia de armazenamento](docs/18-armazenamento.md).
+ 
+ A loja, a biblioteca, o leitor e o painel `/admin` rodam no Next.js. O painel usa as permissões da API e inclui gestão de contas, pedidos, licenças, moderação, indicadores e relatórios com CSV. O passo a passo para iniciar a web está em [apps/web/README.md](apps/web/README.md). O painel de teste do backend continua disponível em `/painel`.
+ 
+diff --git a/apps/backend/app/controllers/authors_controller.ts b/apps/backend/app/controllers/authors_controller.ts
+index 4dbe545..a3529e9 100644
+--- a/apps/backend/app/controllers/authors_controller.ts
++++ b/apps/backend/app/controllers/authors_controller.ts
+@@ -105,7 +105,7 @@ export default class AuthorsController {
+     let result: Awaited&lt;ReturnType&lt;typeof AuthorService.updatePhoto&gt;&gt;
+ 
+     try {
+-      await photo.moveToDisk(key, &#x27;authors&#x27;)
++      await photo.moveToDisk(key, &#x27;authors&#x27;, { contentLength: photo.size })
+       result = await AuthorService.updatePhoto(id, key, auth.getUserOrFail().id)
+     } catch (error) {
+       await this.deletePhoto(key, logger)
+diff --git a/apps/backend/app/controllers/book_media_controller.ts b/apps/backend/app/controllers/book_media_controller.ts
+index c761168..5bd9026 100644
+--- a/apps/backend/app/controllers/book_media_controller.ts
++++ b/apps/backend/app/controllers/book_media_controller.ts
+@@ -4,6 +4,7 @@ import { extname } from &#x27;node:path&#x27;
+ import type { MultipartFile } from &#x27;@adonisjs/core/bodyparser&#x27;
+ import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
++import { ebookMaxSizeMb } from &#x27;#config/uploads&#x27;
+ import Book from &#x27;#models/book&#x27;
+ import BookService, { BookPublicationError } from &#x27;#services/book_service&#x27;
+ import BookTransformer, { toBookResource } from &#x27;#transformers/book_transformer&#x27;
+@@ -57,6 +58,10 @@ async function fileExtension(file: MultipartFile, kind: MediaKind) {
+ }
+ 
+ export default class BookMediaController {
++  limits() {
++    return { data: { ebookMaxSizeMb } }
++  }
++
+   cover(ctx: HttpContext) {
+     return this.upload(ctx, &#x27;cover&#x27;)
+   }
+@@ -91,7 +96,7 @@ export default class BookMediaController {
+     const key = `${randomUUID()}.${extension}`
+     let result
+     try {
+-      await file.moveToDisk(key, disks[kind])
++      await file.moveToDisk(key, disks[kind], { contentLength: file.size })
+       result = await BookService.replaceMedia(
+         id,
+         kind,
+diff --git a/apps/backend/app/controllers/user_avatars_controller.ts b/apps/backend/app/controllers/user_avatars_controller.ts
+index ecd99c7..e267331 100644
+--- a/apps/backend/app/controllers/user_avatars_controller.ts
++++ b/apps/backend/app/controllers/user_avatars_controller.ts
+@@ -89,7 +89,7 @@ export default class UserAvatarsController {
+     const key = `${randomUUID()}.${ext}`
+     let result
+     try {
+-      await avatar.moveToDisk(key, &#x27;avatars&#x27;)
++      await avatar.moveToDisk(key, &#x27;avatars&#x27;, { contentLength: avatar.size })
+       result = await UserService.setAvatar(actorId, id, key)
+     } catch (error) {
+       await this.cleanup(key, logger)
+diff --git a/apps/backend/config/drive.ts b/apps/backend/config/drive.ts
+index fad5215..96b37d5 100644
+--- a/apps/backend/config/drive.ts
++++ b/apps/backend/config/drive.ts
+@@ -1,34 +1,83 @@
+ import app from &#x27;@adonisjs/core/services/app&#x27;
++import { S3Client } from &#x27;@aws-sdk/client-s3&#x27;
++import env from &#x27;#start/env&#x27;
+ import { defineConfig, services } from &#x27;@adonisjs/drive&#x27;
+-import type { InferDriveDisks } from &#x27;@adonisjs/drive/types&#x27;
++import type { DriverFactory, InferDriveDisks } from &#x27;@adonisjs/drive/types&#x27;
+ 
+-const driveConfig = defineConfig({
+-  default: &#x27;authors&#x27;,
+-  services: {
+-    // Este disco público guarda somente fotos de autores, nunca e-books.
+-    authors: services.fs({
+-      location: app.makePath(&#x27;storage/authors&#x27;),
+-      serveFiles: true,
+-      routeBasePath: &#x27;/uploads/authors&#x27;,
+-      visibility: &#x27;public&#x27;,
+-    }),
+-    bookCovers: services.fs({
+-      location: app.makePath(&#x27;storage/book-covers&#x27;),
+-      serveFiles: true,
+-      routeBasePath: &#x27;/uploads/book-covers&#x27;,
+-      visibility: &#x27;public&#x27;,
+-    }),
+-    avatars: services.fs({
+-      location: app.makePath(&#x27;storage/avatars&#x27;),
+-      serveFiles: false,
+-      visibility: &#x27;private&#x27;,
+-    }),
+-    ebooks: services.fs({
+-      location: app.makePath(&#x27;storage/ebooks&#x27;),
+-      serveFiles: false,
+-      visibility: &#x27;private&#x27;,
++const localDisks = {
++  // Este disco público guarda somente fotos de autores, nunca e-books.
++  authors: services.fs({
++    location: app.makePath(&#x27;storage/authors&#x27;),
++    serveFiles: true,
++    routeBasePath: &#x27;/uploads/authors&#x27;,
++    visibility: &#x27;public&#x27;,
++  }),
++  bookCovers: services.fs({
++    location: app.makePath(&#x27;storage/book-covers&#x27;),
++    serveFiles: true,
++    routeBasePath: &#x27;/uploads/book-covers&#x27;,
++    visibility: &#x27;public&#x27;,
++  }),
++  avatars: services.fs({
++    location: app.makePath(&#x27;storage/avatars&#x27;),
++    serveFiles: false,
++    visibility: &#x27;private&#x27;,
++  }),
++  ebooks: services.fs({
++    location: app.makePath(&#x27;storage/ebooks&#x27;),
++    serveFiles: false,
++    visibility: &#x27;private&#x27;,
++  }),
++}
++
++function s3Disks() {
++  const region = env.get(&#x27;AWS_REGION&#x27;)
++  const publicBucket = env.get(&#x27;S3_PUBLIC_BUCKET&#x27;)
++  const privateBucket = env.get(&#x27;S3_PRIVATE_BUCKET&#x27;)
++  if (!region || !publicBucket || !privateBucket) {
++    throw new Error(&#x27;DRIVE_DRIVER=s3 exige AWS_REGION, S3_PUBLIC_BUCKET e S3_PRIVATE_BUCKET.&#x27;)
++  }
++  if (publicBucket === privateBucket) {
++    throw new Error(&#x27;S3_PUBLIC_BUCKET e S3_PRIVATE_BUCKET devem ser diferentes.&#x27;)
++  }
++
++  const endpoint = env.get(&#x27;S3_ENDPOINT&#x27;)
++  const publicUrl = env.get(&#x27;S3_PUBLIC_URL&#x27;)
++  const client = new S3Client({
++    region,
++    ...(endpoint &amp;&amp; {
++      endpoint,
++      forcePathStyle: true,
++      requestChecksumCalculation: &#x27;WHEN_REQUIRED&#x27;,
+     }),
+-  },
++  })
++  // O acesso anônimo ao bucket público é definido pela política do provedor.
++  const publicStorage = services.s3({
++    client,
++    bucket: publicBucket,
++    visibility: &#x27;public&#x27;,
++    supportsACL: false,
++    cdnUrl: publicUrl ? `${publicUrl.replace(/\/+$/, &#x27;&#x27;)}/` : undefined,
++  })
++  const privateStorage = services.s3({
++    client,
++    bucket: privateBucket,
++    visibility: &#x27;private&#x27;,
++    supportsACL: false,
++  })
++  return {
++    authors: publicStorage,
++    bookCovers: publicStorage,
++    avatars: privateStorage,
++    ebooks: privateStorage,
++  }
++}
++
++type StorageDisks = Record&lt;keyof typeof localDisks, DriverFactory&gt;
++
++const driveConfig = defineConfig&lt;StorageDisks&gt;({
++  default: &#x27;authors&#x27;,
++  services: env.get(&#x27;DRIVE_DRIVER&#x27;) === &#x27;s3&#x27; ? s3Disks() : localDisks,
+ })
+ 
+ export default driveConfig
+diff --git a/apps/backend/package.json b/apps/backend/package.json
+index bd02223..566b720 100644
+--- a/apps/backend/package.json
++++ b/apps/backend/package.json
+@@ -64,6 +64,8 @@
+     &quot;@adonisjs/lucid&quot;: &quot;^22.4.2&quot;,
+     &quot;@adonisjs/session&quot;: &quot;^8.1.0&quot;,
+     &quot;@adonisjs/shield&quot;: &quot;^9.0.0&quot;,
++    &quot;@aws-sdk/client-s3&quot;: &quot;^3.1176.0&quot;,
++    &quot;@aws-sdk/s3-request-presigner&quot;: &quot;^3.1176.0&quot;,
+     &quot;@japa/api-client&quot;: &quot;^3.2.1&quot;,
+     &quot;@tuyau/core&quot;: &quot;^1.2.2&quot;,
+     &quot;@vinejs/vine&quot;: &quot;^4.4.0&quot;,
+diff --git a/apps/backend/start/env.ts b/apps/backend/start/env.ts
+index 79618bb..f6db125 100644
+--- a/apps/backend/start/env.ts
++++ b/apps/backend/start/env.ts
+@@ -22,6 +22,15 @@ export default await Env.create(new URL(&#x27;../&#x27;, import.meta.url), {
+   APP_NAME: Env.schema.string(),
+   APP_KEY: Env.schema.secret(),
+   APP_URL: Env.schema.string({ format: &#x27;url&#x27;, tld: false }),
++  EBOOK_MAX_SIZE_MB: Env.schema.number.optional(),
++
++  // Drive (S3 e serviços compatíveis)
++  DRIVE_DRIVER: Env.schema.enum.optional([&#x27;fs&#x27;, &#x27;s3&#x27;] as const),
++  AWS_REGION: Env.schema.string.optional(),
++  S3_PUBLIC_BUCKET: Env.schema.string.optional(),
++  S3_PRIVATE_BUCKET: Env.schema.string.optional(),
++  S3_ENDPOINT: Env.schema.string.optional({ format: &#x27;url&#x27;, tld: false }),
++  S3_PUBLIC_URL: Env.schema.string.optional({ format: &#x27;url&#x27;, tld: false }),
+ 
+   // PostgreSQL
+   DB_HOST: Env.schema.string({ format: &#x27;host&#x27; }),
+diff --git a/apps/web/src/lib/api-client.ts b/apps/web/src/lib/api-client.ts
+index 3db3100..a21cb53 100644
+--- a/apps/web/src/lib/api-client.ts
++++ b/apps/web/src/lib/api-client.ts
+@@ -82,7 +82,7 @@ export function assetUrl(raw?: string | null): string {
+   if (raw.startsWith(&#x27;/api/v1/&#x27;)) return &#x27;/api/backend/&#x27; + raw.slice(8)
+   try {
+     const url = new URL(raw, &#x27;http://backend&#x27;)
+-    if (/^\/uploads\/(authors|book-covers)\/[\w.-]+$/.test(url.pathname))
++    if (raw.startsWith(&#x27;/uploads/&#x27;) &amp;&amp; /^\/uploads\/(authors|book-covers)\/[\w.-]+$/.test(url.pathname))
+       return &#x27;/api/backend/media/&#x27; + url.pathname.slice(9) + url.search
+   } catch {}
+   return /^https?:\/\//.test(raw) ? raw : &#x27;&#x27;
+diff --git a/docs/04-crud-autores.md b/docs/04-crud-autores.md
+index fe10387..acad7af 100644
+--- a/docs/04-crud-autores.md
++++ b/docs/04-crud-autores.md
+@@ -94,7 +94,7 @@ Nomes iguais são permitidos. Cadastro e edição retornam uma lista `warnings`;
+ 
+ São aceitos JPG, JPEG, PNG e WebP de até 2 MB, com validação do conteúdo do arquivo. O servidor gera um nome aleatório e guarda somente a chave em `photo_path`. A resposta expõe `photoUrl`.
+ 
+-O Drive usa `storage/authors`, ignorado pelo Git, e serve somente essas imagens em `/uploads/authors`. E-books não devem ser guardados nesse disco público. Na futura implantação em produção, o disco de fotos pode ser trocado por armazenamento em nuvem.
++No modo local, o Drive grava as fotos em `storage/authors` e as serve em `/uploads/authors`. No modo S3/MinIO, ele grava no bucket público de mídia. Veja o [guia de armazenamento](18-armazenamento.md).
+ 
+ Exemplo no terminal do Codespaces, ajustando token, ID e caminho da foto:
+ 
+diff --git a/docs/07-upload-livros.md b/docs/07-upload-livros.md
+index 50a59bd..154af60 100644
+--- a/docs/07-upload-livros.md
++++ b/docs/07-upload-livros.md
+@@ -10,10 +10,13 @@ Não é necessário executar novas migrations nesta etapa.
+ | Arquivo | Campo multipart | Tipos | Limite |
+ |---|---|---|---|
+ | Capa | `cover` | JPG/JPEG, PNG, WebP | 2 MB |
+-| E-book | `ebook` | PDF, EPUB | 20 MB |
++| E-book | `ebook` | PDF, EPUB | `EBOOK_MAX_SIZE_MB` (padrão de 20 MB) |
+ 
+-O multipart aceita até 25 MB no total, para comportar os arquivos e seus metadados.
+-Cada endpoint recebe um arquivo. O servidor valida tamanho/extensão via VineJS e
++Defina `EBOOK_MAX_SIZE_MB` no `.env` de `apps/backend` com um número inteiro positivo
++em MB e reinicie a API. Os painéis consultam esse valor ao abrir o formulário.
++O limite total do multipart é de pelo menos 25 MB e acompanha o limite do e-book,
++com 5 MB de margem para a requisição. Cada formulário envia um arquivo por vez.
++O servidor valida tamanho/extensão via VineJS e
+ confere a assinatura binária e a extensão original. Para EPUB, exige ZIP com entrada
+ inicial `mimetype`, sem compressão/extra, contendo `application/epub+zip`.
+ Isso identifica o formato; não é uma validação completa do documento nem antivírus.
+@@ -25,12 +28,13 @@ Todos os endpoints abaixo exigem Bearer token de administrador/editor:
+ 
+ | Método | Rota | Efeito |
+ |---|---|---|
++| GET | `/api/v1/books/upload-limits` | Retorna `data.ebookMaxSizeMb` |
+ | POST | `/api/v1/books/:id/cover` | Envia/substitui a capa |
+ | DELETE | `/api/v1/books/:id/cover` | Remove a capa |
+ | POST | `/api/v1/books/:id/ebook` | Envia/substitui o e-book e define o formato |
+ | DELETE | `/api/v1/books/:id/ebook` | Remove o e-book e limpa o formato |
+ 
+-Sucesso retorna 200 com o livro atualizado em `data`. A representação de livros
++As operações de envio e remoção retornam 200 com o livro atualizado em `data`. A representação de livros
+ agora inclui `coverUrl` (ou null) e `hasEbook`. Nunca inclui `coverPath`, `ebookPath`
+ ou URL de download do e-book. Arquivo ausente/inválido/grande retorna 422; o limite
+ multipart total pode retornar 413; livro inexistente/excluído retorna 404.
+@@ -53,10 +57,8 @@ O navegador define o boundary multipart, sem `Content-Type` manual no JavaScript
+ 
+ ## Armazenamento e consistência
+ 
+-- Drive `bookCovers`: `storage/book-covers`, com URL pública `/uploads/book-covers`.
+-- Drive `ebooks`: `storage/ebooks`, privado e sem rota pública do Drive. A API de
+-  biblioteca oferece acesso com token/licença e URL assinada, conforme
+-  `08-pedidos-licencas-biblioteca.md`; o painel administrativo não tem download.
++- Drive `bookCovers`: no modo local, `storage/book-covers` com URLs em `/uploads/book-covers`. Em S3/MinIO, as capas usam o bucket público.
++- Drive `ebooks`: `storage/ebooks` no modo local ou bucket privado no modo S3/MinIO. A API de biblioteca oferece acesso com token, licença e URL assinada, conforme [o guia da biblioteca](08-pedidos-licencas-biblioteca.md). Veja [como configurar o Drive](18-armazenamento.md).
+ - Nomes gerados com UUID e extensão validada; nomes/caminhos fornecidos pelo cliente
+   não são usados como destino. As pastas `storage` ficam fora do Git.
+ - Livro e auditoria são alterados na mesma transação, com lock de linha. Em falha,
+diff --git a/docs/16-fechamento-painel.md b/docs/16-fechamento-painel.md
+index 86be800..df0ac0b 100644
+--- a/docs/16-fechamento-painel.md
++++ b/docs/16-fechamento-painel.md
+@@ -26,7 +26,7 @@ As datas são inclusivas, no formato `AAAA-MM-DD`, e os dias seguem o horário d
+ 
+ A receita bruta soma os preços congelados dos itens de pedidos pagos e reembolsados. O ticket médio bruto divide essa receita pela quantidade de pedidos pagos e reembolsados. A visão geral desconta os reembolsos para mostrar a receita líquida.
+ 
+-## Próxima etapa do backend
++Os uploads aceitam disco local, AWS S3 ou MinIO conforme o [guia de armazenamento](18-armazenamento.md). O limite de e-books é configurado por `EBOOK_MAX_SIZE_MB`, com padrão de 20 MB.
+ 
+-- Configurar S3 ou MinIO por ambiente, preservar acesso privado a e-books e validar a leitura assinada e por intervalos de bytes. O Drive atualmente usa disco local, e o limite de 20 MB para e-books está fixo no validador. O descritivo pede limite configurável.
++## Próxima etapa do backend
+ - Consolidar os contratos da API e as instruções de instalação e execução. O descritivo aceita README ou documentação OpenAPI. A aplicação Expo é uma entrega própria e a pasta `apps/mobile` ainda é um marcador.
+--- /dev/null
++++ b/docs/18-armazenamento.md
+@@ -0,0 +1,61 @@
++# Armazenamento de arquivos
++
++Configure o Drive no ambiente do backend, em `apps/backend/.env`. Reinicie a API
++depois de mudar o driver.
++
++| Ambiente | Driver | Endereço do serviço |
++|---|---|---|
++| Desenvolvimento local | `DRIVE_DRIVER=fs` (padrão) | Pastas `apps/backend/storage/` |
++| AWS | `DRIVE_DRIVER=s3` | Endpoint padrão do S3 |
++| MinIO | `DRIVE_DRIVER=s3` | Informe `S3_ENDPOINT` |
++
++## S3 e MinIO
++
++Provisione dois buckets distintos. O backend precisa listar os buckets e ler,
++gravar e excluir objetos em ambos. Use uma identidade própria da aplicação.
++
++| Bucket | Conteúdo | Acesso externo |
++|---|---|---|
++| `S3_PUBLIC_BUCKET` | Capas e fotos de autores | Somente leitura de objetos |
++| `S3_PRIVATE_BUCKET` | E-books e avatares | Acesso privado |
++
++No S3, mantenha as ACLs desativadas e controle o acesso pela política do bucket.
++Permita `s3:GetObject` público somente nos objetos do bucket público. Mantenha o
++bloqueio de acesso público no bucket privado. No MinIO, aplique o mesmo modelo
++com leitura anônima restrita ao bucket público. O URL público precisa ser
++acessível pelo navegador. Prefira nomes de buckets sem pontos ao usar o URL
++padrão HTTPS da AWS.
++
++```dotenv
++DRIVE_DRIVER=s3
++AWS_REGION=us-east-1
++S3_PUBLIC_BUCKET=orelha-publico
++S3_PRIVATE_BUCKET=orelha-privado
++```
++
++Na AWS, use uma credencial da cadeia padrão do SDK, como a função IAM da
++aplicação. No MinIO, informe a região do servidor (normalmente `us-east-1`),
++o endpoint interno, `AWS_ACCESS_KEY_ID` e `AWS_SECRET_ACCESS_KEY`. O uso do
++endpoint ativa o estilo de URL com o bucket no caminho.
++
++```dotenv
++S3_ENDPOINT=http://127.0.0.1:9000
++```
++
++Em produção, sirva a mídia pública via HTTPS. Se o endpoint MinIO for interno
++ou houver CDN, defina `S3_PUBLIC_URL` com a URL base **do bucket público**, por
++exemplo `https://arquivos.exemplo.com/orelha-publico/`. Esse valor só altera as
++URLs entregues ao navegador. As operações de upload e leitura continuam usando
++o endpoint configurado no SDK.
++
++## Leitura e migração
++
++Os e-books são transmitidos pela API com assinatura, token e licença ativa.
++O servidor lê apenas o intervalo solicitado quando recebe um cabeçalho
++`Range`. Os avatares também passam pela API, que aplica as regras de perfil.
++
++Se já houver arquivos no disco local, copie o conteúdo de `storage/authors` e
++`storage/book-covers` para a raiz do bucket público. Copie o de
++`storage/avatars` e `storage/ebooks` para a raiz do bucket privado. Preserve os
++nomes dos objetos e confira os arquivos antes de trocar o driver, pois o banco
++grava essas chaves. A configuração usa os buckets existentes.
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

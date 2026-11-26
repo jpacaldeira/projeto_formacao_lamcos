@@ -1,0 +1,402 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_blockaccess",
+      "label": ".blockAccess()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "label": ".changeAvailability()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_restore",
+      "label": ".restore()"
+    },
+    {
+      "id": "apps_backend_app_controllers_books_controller_bookscontroller_unblockaccess",
+      "label": ".unblockAccess()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_availabilityvalues",
+      "label": "availabilityValues()"
+    },
+    {
+      "id": "apps_backend_app_services_book_service_bookservice_changeavailability",
+      "label": ".changeAvailability()"
+    },
+    {
+      "id": "apps_backend_app_transformers_book_transformer_adminbooktransformer",
+      "label": "AdminBookTransformer"
+    },
+    {
+      "id": "apps_backend_app_transformers_book_transformer_adminbooktransformer_toobject",
+      "label": ".toObject()"
+    },
+    {
+      "id": "apps_backend_app_transformers_book_transformer_toadminbookresource",
+      "label": "toAdminBookResource()"
+    },
+    {
+      "id": "apps_backend_app_validators_book_blockbookaccessvalidator",
+      "label": "blockBookAccessValidator"
+    },
+    {
+      "id": "apps_backend_database_migrations_1795132800000_add_book_access_block",
+      "label": "1795132800000_add_book_access_block.ts"
+    },
+    {
+      "id": "apps_backend_database_migrations_1795132800000_add_book_access_block_down",
+      "label": "down()"
+    },
+    {
+      "id": "apps_backend_database_migrations_1795132800000_add_book_access_block_up",
+      "label": "up()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_adminbooks_openavailability",
+      "label": "openAvailability()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_adminbooks_saveavailability",
+      "label": "saveAvailability()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_availabilityaction",
+      "label": "AvailabilityAction"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_books_availabilityactions",
+      "label": "availabilityActions"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_blockaccess",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_notfound",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "target": "apps_backend_app_services_book_service_bookservice_changeavailability",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "target": "apps_backend_app_services_book_service_bookservice_relationids",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "target": "apps_backend_app_transformers_book_transformer_toadminbookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_handlemutationerror",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_index",
+      "target": "apps_backend_app_transformers_book_transformer_toadminbookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_restore",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_show",
+      "target": "apps_backend_app_transformers_book_transformer_toadminbookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_store",
+      "target": "apps_backend_app_transformers_book_transformer_toadminbookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_unblockaccess",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_update",
+      "target": "apps_backend_app_transformers_book_transformer_toadminbookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_library_controller_librarycontroller_file",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror_7dda09e43b1d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_assertpublishable",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_changeavailability",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_changeavailability",
+      "target": "apps_backend_app_services_audit_service_recordaudit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice_changeavailability",
+      "target": "apps_backend_app_services_book_service_availabilityvalues",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer_toadminbookresource",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_books_adminbooks_openavailability",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks_saveavailability",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks_saveavailability",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service",
+      "target": "apps_backend_app_services_book_service_availabilityvalues",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "apps_backend_app_transformers_book_transformer_adminbooktransformer",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer",
+      "target": "apps_backend_app_transformers_book_transformer_toadminbookresource",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_app_validators_book_blockbookaccessvalidator",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1795132800000_add_book_access_block",
+      "target": "apps_backend_database_migrations_1795132800000_add_book_access_block_down",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1795132800000_add_book_access_block",
+      "target": "apps_backend_database_migrations_1795132800000_add_book_access_block_up",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_books_availabilityaction",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_books_availabilityactions",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_books_adminbooks_openavailability",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books_adminbooks",
+      "target": "apps_web_src_components_admin_admin_books_adminbooks_saveavailability",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_transformers_book_transformer_adminbooktransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_transformers_book_transformer_toadminbookresource",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_validators_book_blockbookaccessvalidator",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_lib_api_client_api",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_database_migrations_1795132800000_add_book_access_block",
+      "target": "ref_adonisjs_lucid",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_books",
+      "target": "apps_web_src_lib_api_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_blockaccess",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_restore",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller",
+      "target": "apps_backend_app_controllers_books_controller_bookscontroller_unblockaccess",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_book_service_bookservice",
+      "target": "apps_backend_app_services_book_service_bookservice_changeavailability",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_transformers_book_transformer_adminbooktransformer",
+      "target": "apps_backend_app_transformers_book_transformer_adminbooktransformer_toobject",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_changeavailability",
+      "target": "apps_backend_app_services_book_service_bookservice",
+      "relation": "references",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_index",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_show",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_store",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller_bookscontroller_update",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_transformers_book_transformer_booktransformer",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_books_controller",
+      "target": "apps_backend_app_transformers_book_transformer_tobookresource",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "17 new nodes, 48 new edges, 6 edges removed"
+}

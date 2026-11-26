@@ -1,0 +1,213 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_limits",
+      "label": ".limits()"
+    },
+    {
+      "id": "apps_backend_config_drive_localdisks",
+      "label": "localDisks"
+    },
+    {
+      "id": "apps_backend_config_drive_s3disks",
+      "label": "s3Disks()"
+    },
+    {
+      "id": "apps_backend_config_drive_storagedisks",
+      "label": "StorageDisks"
+    },
+    {
+      "id": "apps_backend_config_uploads",
+      "label": "uploads.ts"
+    },
+    {
+      "id": "apps_backend_config_uploads_ebookmaxsizemb",
+      "label": "ebookMaxSizeMb"
+    },
+    {
+      "id": "apps_backend_config_uploads_multipartmaxsize",
+      "label": "multipartMaxSize"
+    },
+    {
+      "id": "apps_backend_config_uploads_multipartmaxsizemb",
+      "label": "multipartMaxSizeMb"
+    },
+    {
+      "id": "apps_backend_package_dependencies_aws_sdk_client_s3",
+      "label": "@aws-sdk/client-s3@^3.1176.0"
+    },
+    {
+      "id": "apps_backend_package_dependencies_aws_sdk_s3_request_presigner",
+      "label": "@aws-sdk/s3-request-presigner@^3.1176.0"
+    },
+    {
+      "id": "ref_aws_sdk_client_s3",
+      "label": "@aws-sdk/client-s3"
+    },
+    {
+      "id": "ref_aws_sdk_s3_request_presigner",
+      "label": "@aws-sdk/s3-request-presigner"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_files",
+      "label": "files"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_backend_config_drive",
+      "target": "apps_backend_config_drive_localdisks",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_drive",
+      "target": "apps_backend_config_drive_s3disks",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_drive",
+      "target": "apps_backend_config_drive_storagedisks",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_uploads",
+      "target": "apps_backend_config_uploads_ebookmaxsizemb",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_uploads",
+      "target": "apps_backend_config_uploads_multipartmaxsize",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_uploads",
+      "target": "apps_backend_config_uploads_multipartmaxsizemb",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies",
+      "target": "apps_backend_package_dependencies_aws_sdk_client_s3",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies",
+      "target": "apps_backend_package_dependencies_aws_sdk_s3_request_presigner",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies_aws_sdk_client_s3",
+      "target": "ref_aws_sdk_client_s3",
+      "relation": "declares",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies_aws_sdk_s3_request_presigner",
+      "target": "ref_aws_sdk_s3_request_presigner",
+      "relation": "declares",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_config_uploads_ebookmaxsizemb",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_config_uploads_ebookmaxsizemb",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_bodyparser",
+      "target": "apps_backend_config_uploads_multipartmaxsize",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package",
+      "target": "ref_aws_sdk_client_s3",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package",
+      "target": "ref_aws_sdk_s3_request_presigner",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_config_uploads_ebookmaxsizemb",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_config_uploads",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_validators_book",
+      "target": "apps_backend_config_uploads",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_bodyparser",
+      "target": "apps_backend_config_uploads",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_drive",
+      "target": "apps_backend_start_env",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_drive",
+      "target": "ref_aws_sdk_client_s3",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_uploads",
+      "target": "apps_backend_start_env",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "apps_backend_config_uploads",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_limits",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_files",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "12 new nodes, 24 new edges, 1 node removed, 1 edge removed"
+}

@@ -21,6 +21,8 @@ export default class LibraryService {
       )
     // Não filtrar status/deleted_at: a compra preserva o direito de leitura.
     const book = await Book.findOrFail(bookId)
+    if (book.accessBlockReason)
+      throw new CommerceError('BOOK_ACCESS_SUSPENDED', 'O acesso a este livro está suspenso.', 403)
     if (!book.ebookPath || !book.format || !(await drive.use('ebooks').exists(book.ebookPath)))
       throw new CommerceError('EBOOK_UNAVAILABLE', 'O arquivo do livro está indisponível.', 404)
     return { license, book }

@@ -739,16 +739,7 @@ export function Settings() {
                   {accountFeedback.text}
                 </p>
               )}
-              <form className="restored-settings-account-form" onSubmit={updateEmail}>
-                <label className="field">
-                  Senha atual
-                  <Input
-                    name="currentPassword"
-                    type="password"
-                    autoComplete="current-password"
-                    required
-                  />
-                </label>
+              <form className="restored-settings-account-form" onSubmit={updateEmail} onInput={() => setAccountFeedback(null)}>
                 <h3>E-mail do perfil</h3>
                 <p>Confirme sua senha atual para alterar o e-mail da conta.</p>
                 <label className="field">
@@ -760,6 +751,15 @@ export function Settings() {
                     defaultValue={state.profile.email}
                     maxLength={254}
                     autoComplete="email"
+                    required
+                  />
+                </label>
+                <label className="field">
+                  Senha atual
+                  <Input
+                    name="currentPassword"
+                    type="password"
+                    autoComplete="current-password"
                     required
                   />
                 </label>

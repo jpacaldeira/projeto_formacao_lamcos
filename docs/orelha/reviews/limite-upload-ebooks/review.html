@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — limite-upload-ebooks</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: limite-upload-ebooks</h1>
+<p>Base <code>88ce6ce3c661</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-23T18:03:52Z">2026-11-23T18:03:52Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>13</div><div class="card"><b>Grafo base</b><br>1457 nós · 3628 relações</div><div class="card"><b>Grafo atual</b><br>1461 nós · 3640 relações</div><div class="card"><b>Delta estrutural</b><br>5 new nodes, 13 new edges, 1 node removed, 1 edge removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/app/controllers/book_media_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/validators/book.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/config/bodyparser.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/config/uploads.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/painel/app.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/public/painel/index.html</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/env.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/start/routes.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/book_media.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/api/backend/[...path]/route.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-book-editor.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>docs/07-upload-livros.md</code></td></tr>
+<tr><td>modificado</td><td><code>docs/16-fechamento-painel.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/app/controllers/book_media_controller.ts b/apps/backend/app/controllers/book_media_controller.ts
+index c761168..6637a42 100644
+--- a/apps/backend/app/controllers/book_media_controller.ts
++++ b/apps/backend/app/controllers/book_media_controller.ts
+@@ -4,6 +4,7 @@ import { extname } from &#x27;node:path&#x27;
+ import type { MultipartFile } from &#x27;@adonisjs/core/bodyparser&#x27;
+ import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
++import { ebookMaxSizeMb } from &#x27;#config/uploads&#x27;
+ import Book from &#x27;#models/book&#x27;
+ import BookService, { BookPublicationError } from &#x27;#services/book_service&#x27;
+ import BookTransformer, { toBookResource } from &#x27;#transformers/book_transformer&#x27;
+@@ -57,6 +58,10 @@ async function fileExtension(file: MultipartFile, kind: MediaKind) {
+ }
+ 
+ export default class BookMediaController {
++  limits() {
++    return { data: { ebookMaxSizeMb } }
++  }
++
+   cover(ctx: HttpContext) {
+     return this.upload(ctx, &#x27;cover&#x27;)
+   }
+diff --git a/apps/backend/app/validators/book.ts b/apps/backend/app/validators/book.ts
+index e0612b3..625e7ed 100644
+--- a/apps/backend/app/validators/book.ts
++++ b/apps/backend/app/validators/book.ts
+@@ -1,4 +1,5 @@
+ import vine from &#x27;@vinejs/vine&#x27;
++import { ebookMaxSizeMb } from &#x27;#config/uploads&#x27;
+ 
+ export const BOOK_FORMATS = [&#x27;epub&#x27;, &#x27;pdf&#x27;] as const
+ export const BOOK_STATUSES = [&#x27;draft&#x27;, &#x27;published&#x27;, &#x27;unavailable&#x27;] as const
+@@ -8,7 +9,7 @@ export const bookCoverValidator = vine.create({
+ })
+ 
+ export const bookEbookValidator = vine.create({
+-  ebook: vine.file({ size: &#x27;20mb&#x27;, extnames: [&#x27;pdf&#x27;, &#x27;epub&#x27;] }),
++  ebook: vine.file({ size: `${ebookMaxSizeMb}mb`, extnames: [&#x27;pdf&#x27;, &#x27;epub&#x27;] }),
+ })
+ 
+ const title = () =&gt; vine.string().trim().minLength(1).maxLength(255)
+diff --git a/apps/backend/config/bodyparser.ts b/apps/backend/config/bodyparser.ts
+index c75f941..734a9d9 100644
+--- a/apps/backend/config/bodyparser.ts
++++ b/apps/backend/config/bodyparser.ts
+@@ -1,4 +1,5 @@
+ import { defineConfig } from &#x27;@adonisjs/core/bodyparser&#x27;
++import { multipartMaxSize } from &#x27;#config/uploads&#x27;
+ 
+ const bodyParserConfig = defineConfig({
+   /**
+@@ -66,7 +67,7 @@ const bodyParserConfig = defineConfig({
+     /**
+      * Maximum accepted payload size for multipart requests.
+      */
+-    limit: &#x27;25mb&#x27;,
++    limit: multipartMaxSize,
+ 
+     /**
+      * Content types handled by the multipart parser.
+diff --git a/apps/backend/public/painel/app.js b/apps/backend/public/painel/app.js
+index df18870..eba270b 100644
+--- a/apps/backend/public/painel/app.js
++++ b/apps/backend/public/painel/app.js
+@@ -37,6 +37,7 @@ const definitions = {
+ }
+ const statuses = { draft: &#x27;Rascunho&#x27;, published: &#x27;Publicado&#x27;, unavailable: &#x27;Indisponível&#x27; }
+ const state = {
++  ebookLimit: undefined,
+   token: null,
+   role: null,
+   section: &#x27;books&#x27;,
+@@ -581,8 +582,13 @@ async function openMedia(id) {
+   state.busy = true
+   message(&#x27;#list-error&#x27;)
+   try {
+-    const { data } = await api(`books/${id}`)
++    const [{ data }, { data: limits }] = await Promise.all([
++      api(`books/${id}`),
++      api(&#x27;books/upload-limits&#x27;),
++    ])
+     if (!state.token) return
++    state.ebookLimit = limits.ebookMaxSizeMb
++    $(&#x27;#ebook-limit&#x27;).textContent = `, até ${state.ebookLimit} MB`
+     renderMedia(data)
+     message(&#x27;#media-error&#x27;)
+     message(&#x27;#media-notice&#x27;)
+@@ -598,8 +604,9 @@ async function changeMedia(kind, form = null) {
+   if (state.busy) return
+   const file = form?.querySelector(&#x27;input[type=&quot;file&quot;]&#x27;).files[0]
+   if (form &amp;&amp; !file) return
+-  if (file &amp;&amp; file.size &gt; (kind === &#x27;cover&#x27; ? 2 : 20) * 1024 * 1024) {
+-    message(&#x27;#media-error&#x27;, `O arquivo excede o limite de ${kind === &#x27;cover&#x27; ? 2 : 20} MB.`)
++  const limit = kind === &#x27;cover&#x27; ? 2 : state.ebookLimit
++  if (file &amp;&amp; file.size &gt; limit * 1024 * 1024) {
++    message(&#x27;#media-error&#x27;, `O arquivo excede o limite de ${limit} MB.`)
+     return
+   }
+   state.busy = true
+diff --git a/apps/backend/public/painel/index.html b/apps/backend/public/painel/index.html
+index 5f1f204..dacc35f 100644
+--- a/apps/backend/public/painel/index.html
++++ b/apps/backend/public/painel/index.html
+@@ -175,7 +175,7 @@
+         &lt;p id=&quot;ebook-status&quot; class=&quot;muted&quot;&gt;&lt;/p&gt;
+         &lt;form id=&quot;ebook-form&quot;&gt;
+           &lt;label
+-            &gt;Selecionar e-book · PDF ou EPUB, até 20 MB&lt;input
++            &gt;Selecionar e-book · PDF ou EPUB&lt;span id=&quot;ebook-limit&quot;&gt;&lt;/span&gt;&lt;input
+               type=&quot;file&quot;
+               name=&quot;ebook&quot;
+               accept=&quot;.pdf,.epub&quot;
+diff --git a/apps/backend/start/env.ts b/apps/backend/start/env.ts
+index 79618bb..4ac7c45 100644
+--- a/apps/backend/start/env.ts
++++ b/apps/backend/start/env.ts
+@@ -22,6 +22,7 @@ export default await Env.create(new URL(&#x27;../&#x27;, import.meta.url), {
+   APP_NAME: Env.schema.string(),
+   APP_KEY: Env.schema.secret(),
+   APP_URL: Env.schema.string({ format: &#x27;url&#x27;, tld: false }),
++  EBOOK_MAX_SIZE_MB: Env.schema.number.optional(),
+ 
+   // PostgreSQL
+   DB_HOST: Env.schema.string({ format: &#x27;host&#x27; }),
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index cf5b702..0e7689f 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -102,6 +102,7 @@ router
+         router.resource(&#x27;authors&#x27;, controllers.Authors).apiOnly()
+         router.resource(&#x27;categories&#x27;, () =&gt; import(&#x27;#controllers/categories_controller&#x27;)).apiOnly()
+         const BookMedia = () =&gt; import(&#x27;#controllers/book_media_controller&#x27;)
++        router.get(&#x27;books/upload-limits&#x27;, [BookMedia, &#x27;limits&#x27;])
+         router.post(&#x27;books/:id/cover&#x27;, [BookMedia, &#x27;cover&#x27;])
+         router.delete(&#x27;books/:id/cover&#x27;, [BookMedia, &#x27;removeCover&#x27;])
+         router.post(&#x27;books/:id/ebook&#x27;, [BookMedia, &#x27;ebook&#x27;])
+diff --git a/apps/backend/tests/functional/book_media.spec.ts b/apps/backend/tests/functional/book_media.spec.ts
+index 1d68853..261b4ce 100644
+--- a/apps/backend/tests/functional/book_media.spec.ts
++++ b/apps/backend/tests/functional/book_media.spec.ts
+@@ -3,6 +3,7 @@ import { test } from &#x27;@japa/runner&#x27;
+ import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import { ebookMaxSizeMb } from &#x27;#config/uploads&#x27;
+ import User from &#x27;#models/user&#x27;
+ import Book from &#x27;#models/book&#x27;
+ import Author from &#x27;#models/author&#x27;
+@@ -76,6 +77,26 @@ test.group(&#x27;Arquivos de livros | API&#x27;, (group) =&gt; {
+     disk.assertExists(book.ebookPath!)
+   })
+ 
++  test(&#x27;expõe o limite para editores e aceita um PDF exatamente no tamanho configurado&#x27;, async ({
++    client,
++  }) =&gt; {
++    using disk = drive.fake(&#x27;ebooks&#x27;)
++    const { user, book, url } = await fixtures()
++    await expectStatus(client.get(&#x27;/api/v1/books/upload-limits&#x27;), 401)
++    const limits = await client.get(&#x27;/api/v1/books/upload-limits&#x27;).loginAs(user)
++    limits.assertStatus(200)
++    limits.assertBodyContains({ data: { ebookMaxSizeMb } })
++
++    const file = Buffer.alloc(ebookMaxSizeMb * 1024 * 1024, 0x20)
++    pdf.copy(file)
++    await expectStatus(
++      client.post(`${url}/ebook`).loginAs(user).file(&#x27;ebook&#x27;, file, { filename: &#x27;livro.pdf&#x27; }),
++      200
++    )
++    await book.refresh()
++    disk.assertExists(book.ebookPath!)
++  })
++
+   test(&#x27;capa enviada é pública e entregue com tipo de imagem&#x27;, async ({ client, assert }) =&gt; {
+     const { user, book, url } = await fixtures()
+     const disk = drive.use(&#x27;bookCovers&#x27;)
+@@ -185,7 +206,7 @@ test.group(&#x27;Arquivos de livros | API&#x27;, (group) =&gt; {
+       [&#x27;cover&#x27;, Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)]), &#x27;grande.png&#x27;],
+       [&#x27;ebook&#x27;, Buffer.from(&#x27;nao e pdf&#x27;), &#x27;falso.pdf&#x27;],
+       [&#x27;ebook&#x27;, Buffer.from(&#x27;PK arquivo invalido&#x27;), &#x27;falso.epub&#x27;],
+-      [&#x27;ebook&#x27;, Buffer.concat([pdf, Buffer.alloc(20 * 1024 * 1024)]), &#x27;grande.pdf&#x27;],
++      [&#x27;ebook&#x27;, Buffer.concat([pdf, Buffer.alloc(ebookMaxSizeMb * 1024 * 1024)]), &#x27;grande.pdf&#x27;],
+     ] as const) {
+       const response = await client
+         .post(`${url}/${kind}`)
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index 391d728..d657f5b 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -25,7 +25,7 @@ async function forward(request: NextRequest, context: { params: Promise&lt;{ path:
+     (catalogRecord.test(path) &amp;&amp; [&#x27;PATCH&#x27;, &#x27;DELETE&#x27;].includes(method)) ||
+     (/^categories\/[1-9]\d*$/.test(path) &amp;&amp; method === &#x27;GET&#x27;) ||
+     (isCatalogMedia &amp;&amp; [&#x27;POST&#x27;, &#x27;DELETE&#x27;].includes(method)) ||
+-    (staffRead.test(path) &amp;&amp; method === &#x27;GET&#x27;) ||
++    ((staffRead.test(path) || path === &#x27;books/upload-limits&#x27;) &amp;&amp; method === &#x27;GET&#x27;) ||
+     ((reviewAction.test(path) || staffAction.test(path) || path === &#x27;users&#x27;) &amp;&amp; method === &#x27;POST&#x27;) ||
+     (/^users\/[1-9]\d*$/.test(path) &amp;&amp; method === &#x27;PATCH&#x27;)
+   if (!publicPaths.test(path) &amp;&amp; !privatePaths.test(path) &amp;&amp; !adminRequest)
+diff --git a/apps/web/src/components/admin/admin-book-editor.tsx b/apps/web/src/components/admin/admin-book-editor.tsx
+index a935074..ff6e733 100644
+--- a/apps/web/src/components/admin/admin-book-editor.tsx
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -1,4 +1,4 @@
+-import { useLayoutEffect, useRef, useState, type FormEvent } from &#x27;react&#x27;
++import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from &#x27;react&#x27;
+ import { api, assetUrl, payload } from &#x27;@/lib/api-client&#x27;
+ import { Button } from &#x27;@/components/ui/button&#x27;
+ import { Input } from &#x27;@/components/ui/input&#x27;
+@@ -59,11 +59,6 @@ function Relations({ label, endpoint, linked, ids, onChange }: {
+   )
+ }
+ 
+-const files = {
+-  cover: { label: &#x27;Capa&#x27;, accept: &#x27;.jpg,.jpeg,.png,.webp&#x27;, limit: 2, hint: &#x27;JPG, PNG ou WebP até 2 MB.&#x27; },
+-  ebook: { label: &#x27;E-book&#x27;, accept: &#x27;.pdf,.epub&#x27;, limit: 20, hint: &#x27;EPUB ou PDF até 20 MB.&#x27; },
+-} as const
+-
+ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, onDelete }: {
+   book: AdminBook
+   busy: boolean
+@@ -78,12 +73,34 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   const [error, setError] = useState(&#x27;&#x27;)
+   const [mediaError, setMediaError] = useState(&#x27;&#x27;)
+   const [mediaNotice, setMediaNotice] = useState(&#x27;&#x27;)
++  const [ebookLimit, setEbookLimit] = useState&lt;number&gt;()
+   const [action, setAction] = useState&lt;&#x27;save&#x27; | &#x27;delete&#x27; | Media&gt;()
+   const title = useRef&lt;HTMLHeadingElement&gt;(null)
+   const canPublish = !!book.coverUrl &amp;&amp; book.hasEbook &amp;&amp; !!book.format
+ 
++  const files = {
++    cover: { label: &#x27;Capa&#x27;, accept: &#x27;.jpg,.jpeg,.png,.webp&#x27;, limit: 2, hint: &#x27;JPG, PNG ou WebP até 2 MB.&#x27; },
++    ebook: {
++      label: &#x27;E-book&#x27;, accept: &#x27;.pdf,.epub&#x27;, limit: ebookLimit,
++      hint: ebookLimit === undefined ? &#x27;EPUB ou PDF.&#x27; : `EPUB ou PDF até ${ebookLimit} MB.`,
++    },
++  }
++
+   useLayoutEffect(() =&gt; title.current?.focus(), [])
+ 
++  useEffect(() =&gt; {
++    if (!book.id) return
++    const controller = new AbortController()
++    api&lt;{ data: { ebookMaxSizeMb: number } }&gt;(&#x27;/books/upload-limits&#x27;, { signal: controller.signal })
++      .then(({ data }) =&gt; {
++        if (!controller.signal.aborted) setEbookLimit(data.ebookMaxSizeMb)
++      })
++      .catch(() =&gt; {
++        // A API ainda valida o upload se a consulta ao limite falhar.
++      })
++    return () =&gt; controller.abort()
++  }, [book.id])
++
+   async function save(event: FormEvent&lt;HTMLFormElement&gt;) {
+     event.preventDefault()
+     if (busy) return
+@@ -146,14 +163,18 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+ 
+   async function updateMedia(kind: Media, form?: HTMLFormElement) {
+     if (busy) return
+-    const { label, limit } = files[kind]
++    const { limit } = files[kind]
+     setMediaNotice(&#x27;&#x27;)
+     setMediaError(&#x27;&#x27;)
+     const body = form ? new FormData(form) : undefined
+     if (body) {
+       const file = body.get(kind)
+-      if (!(file instanceof File) || file.size === 0 || file.size &gt; limit * 1024 * 1024) {
+-        setMediaError(`Selecione um arquivo válido de até ${limit} MB.`)
++      if (!(file instanceof File) || file.size === 0) {
++        setMediaError(&#x27;Selecione um arquivo válido.&#x27;)
++        return
++      }
++      if (limit !== undefined &amp;&amp; file.size &gt; limit * 1024 * 1024) {
++        setMediaError(`O arquivo excede o limite de ${limit} MB.`)
+         return
+       }
+     } else {
+diff --git a/docs/07-upload-livros.md b/docs/07-upload-livros.md
+index 50a59bd..54a9629 100644
+--- a/docs/07-upload-livros.md
++++ b/docs/07-upload-livros.md
+@@ -10,10 +10,13 @@ Não é necessário executar novas migrations nesta etapa.
+ | Arquivo | Campo multipart | Tipos | Limite |
+ |---|---|---|---|
+ | Capa | `cover` | JPG/JPEG, PNG, WebP | 2 MB |
+-| E-book | `ebook` | PDF, EPUB | 20 MB |
++| E-book | `ebook` | PDF, EPUB | `EBOOK_MAX_SIZE_MB` (padrão de 20 MB) |
+ 
+-O multipart aceita até 25 MB no total, para comportar os arquivos e seus metadados.
+-Cada endpoint recebe um arquivo. O servidor valida tamanho/extensão via VineJS e
++Defina `EBOOK_MAX_SIZE_MB` no `.env` de `apps/backend` com um número inteiro positivo
++em MB e reinicie a API. Os painéis consultam esse valor ao abrir o formulário.
++O limite total do multipart é de pelo menos 25 MB e acompanha o limite do e-book,
++com 5 MB de margem para a requisição. Cada formulário envia um arquivo por vez.
++O servidor valida tamanho/extensão via VineJS e
+ confere a assinatura binária e a extensão original. Para EPUB, exige ZIP com entrada
+ inicial `mimetype`, sem compressão/extra, contendo `application/epub+zip`.
+ Isso identifica o formato; não é uma validação completa do documento nem antivírus.
+@@ -25,12 +28,13 @@ Todos os endpoints abaixo exigem Bearer token de administrador/editor:
+ 
+ | Método | Rota | Efeito |
+ |---|---|---|
++| GET | `/api/v1/books/upload-limits` | Retorna `data.ebookMaxSizeMb` |
+ | POST | `/api/v1/books/:id/cover` | Envia/substitui a capa |
+ | DELETE | `/api/v1/books/:id/cover` | Remove a capa |
+ | POST | `/api/v1/books/:id/ebook` | Envia/substitui o e-book e define o formato |
+ | DELETE | `/api/v1/books/:id/ebook` | Remove o e-book e limpa o formato |
+ 
+-Sucesso retorna 200 com o livro atualizado em `data`. A representação de livros
++As operações de envio e remoção retornam 200 com o livro atualizado em `data`. A representação de livros
+ agora inclui `coverUrl` (ou null) e `hasEbook`. Nunca inclui `coverPath`, `ebookPath`
+ ou URL de download do e-book. Arquivo ausente/inválido/grande retorna 422; o limite
+ multipart total pode retornar 413; livro inexistente/excluído retorna 404.
+diff --git a/docs/16-fechamento-painel.md b/docs/16-fechamento-painel.md
+index 86be800..c2c2135 100644
+--- a/docs/16-fechamento-painel.md
++++ b/docs/16-fechamento-painel.md
+@@ -28,5 +28,5 @@ A receita bruta soma os preços congelados dos itens de pedidos pagos e reembols
+ 
+ ## Próxima etapa do backend
+ 
+-- Configurar S3 ou MinIO por ambiente, preservar acesso privado a e-books e validar a leitura assinada e por intervalos de bytes. O Drive atualmente usa disco local, e o limite de 20 MB para e-books está fixo no validador. O descritivo pede limite configurável.
++- Configurar S3 ou MinIO por ambiente, preservar acesso privado a e-books e validar a leitura assinada e por intervalos de bytes. O Drive atualmente usa disco local. O limite de e-books é configurado por `EBOOK_MAX_SIZE_MB`, com padrão de 20 MB.
+ - Consolidar os contratos da API e as instruções de instalação e execução. O descritivo aceita README ou documentação OpenAPI. A aplicação Expo é uma entrega própria e a pasta `apps/mobile` ainda é um marcador.
+--- /dev/null
++++ b/apps/backend/config/uploads.ts
+@@ -0,0 +1,15 @@
++import env from &#x27;#start/env&#x27;
++
++export const ebookMaxSizeMb = env.get(&#x27;EBOOK_MAX_SIZE_MB&#x27;) ?? 20
++
++// Preserve room for multipart metadata and the existing ceiling for other uploads.
++const multipartMaxSizeMb = Math.max(25, ebookMaxSizeMb + 5)
++export const multipartMaxSize = multipartMaxSizeMb * 1024 * 1024
++
++if (
++  ebookMaxSizeMb &lt; 1 ||
++  !Number.isSafeInteger(ebookMaxSizeMb) ||
++  !Number.isSafeInteger(multipartMaxSize)
++) {
++  throw new Error(&#x27;EBOOK_MAX_SIZE_MB deve ser um número inteiro positivo em MB.&#x27;)
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

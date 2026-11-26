@@ -1,0 +1,1782 @@
+diff --git a/apps/backend/app/controllers/book_media_controller.ts b/apps/backend/app/controllers/book_media_controller.ts
+index af717dc..5bc101b 100644
+--- a/apps/backend/app/controllers/book_media_controller.ts
++++ b/apps/backend/app/controllers/book_media_controller.ts
+@@ -1,5 +1,5 @@
+ import { randomUUID } from 'node:crypto'
+-import { open } from 'node:fs/promises'
++import { open, rm } from 'node:fs/promises'
+ import { extname } from 'node:path'
+ import type { MultipartFile } from '@adonisjs/core/bodyparser'
+ import type { HttpContext } from '@adonisjs/core/http'
+@@ -7,6 +7,7 @@ import drive from '@adonisjs/drive/services/main'
+ import { ebookMaxSizeMb } from '#config/uploads'
+ import { CommerceError, commerceError } from '#exceptions/commerce_error'
+ import Book from '#models/book'
++import { inspectEbook } from '#services/ebook_metadata'
+ import BookService, { BookPublicationError } from '#services/book_service'
+ import BookTransformer, { toBookResource } from '#transformers/book_transformer'
+ import { bookIdValidator, bookCoverValidator, bookEbookValidator } from '#validators/book'
+@@ -63,6 +64,23 @@ export default class BookMediaController {
+     return { data: { ebookMaxSizeMb } }
+   }
+ 
++  async metadata(ctx: HttpContext) {
++    const files = Object.values(ctx.request.allFiles()).flat()
++    try {
++      const { ebook } = await ctx.request.validateUsing(bookEbookValidator)
++      const format = await fileExtension(ebook, 'ebook')
++      if (!ebook.tmpPath || (format !== 'epub' && format !== 'pdf')) return this.invalidFile(ctx)
++      return { data: await inspectEbook(ebook.tmpPath, format) }
++    } finally {
++      for (const file of files) {
++        if (!file.tmpPath) continue
++        await rm(file.tmpPath, { force: true }).catch((error: unknown) => {
++          ctx.logger.warn({ err: error }, 'Falha ao remover o arquivo temporário da análise.')
++        })
++      }
++    }
++  }
++
+   cover(ctx: HttpContext) {
+     return this.upload(ctx, 'cover')
+   }
+@@ -89,11 +107,9 @@ export default class BookMediaController {
+       file = data.ebook
+     }
+     const extension = await fileExtension(file, kind)
+-    if (!extension)
+-      return ctx.response.unprocessableEntity({
+-        code: 'INVALID_BOOK_FILE',
+-        message: 'O conteúdo do arquivo não corresponde a um dos formatos permitidos.',
+-      })
++    if (!extension || !file.tmpPath) return this.invalidFile(ctx)
++    const format = extension === 'pdf' || extension === 'epub' ? extension : null
++    const metadata = format ? await inspectEbook(file.tmpPath, format) : null
+     const key = `${randomUUID()}.${extension}`
+     let result
+     try {
+@@ -102,8 +118,9 @@ export default class BookMediaController {
+         id,
+         kind,
+         key,
+-        extension === 'pdf' || extension === 'epub' ? extension : null,
+-        ctx.auth.getUserOrFail().id
++        format,
++        ctx.auth.getUserOrFail().id,
++        metadata?.pageCount
+       )
+     } catch (error) {
+       await this.cleanup(kind, key, ctx.logger)
+@@ -153,6 +170,13 @@ export default class BookMediaController {
+     throw error
+   }
+ 
++  private invalidFile(ctx: HttpContext) {
++    return ctx.response.unprocessableEntity({
++      code: 'INVALID_BOOK_FILE',
++      message: 'O conteúdo do arquivo não corresponde a um dos formatos permitidos.',
++    })
++  }
++
+   private notFound(ctx: HttpContext) {
+     return ctx.response.notFound({ code: 'BOOK_NOT_FOUND', message: 'Livro não encontrado.' })
+   }
+diff --git a/apps/backend/app/services/annotation_service.ts b/apps/backend/app/services/annotation_service.ts
+index 64e094e..3302643 100644
+--- a/apps/backend/app/services/annotation_service.ts
++++ b/apps/backend/app/services/annotation_service.ts
+@@ -68,6 +68,26 @@ function values(input: Infer<typeof createAnnotationValidator>) {
+   return data
+ }
+ 
++async function assertUniqueHighlight(
++  trx: TransactionClientContract,
++  userId: number,
++  bookId: number,
++  data: ReturnType<typeof values>,
++  excludeId?: number
++) {
++  if (data.type !== 'highlight' || !data.endPosition) return
++  const query = Annotation.query({ client: trx }).where({
++    userId,
++    bookId,
++    type: 'highlight',
++    startPosition: data.startPosition,
++    endPosition: data.endPosition,
++  })
++  if (excludeId !== undefined) query.whereNot('id', excludeId)
++  if (await query.first())
++    throw new CommerceError('HIGHLIGHT_ALREADY_EXISTS', 'Este trecho já está destacado.', 409)
++}
++
+ export default class AnnotationService {
+   static async index(
+     userId: number,
+@@ -97,9 +117,11 @@ export default class AnnotationService {
+     bookId: number,
+     input: Infer<typeof createAnnotationValidator>
+   ) {
+-    return withAccess(userId, bookId, true, async (trx) =>
+-      Annotation.create({ ...values(input), userId, bookId }, { client: trx })
+-    )
++    return withAccess(userId, bookId, true, async (trx) => {
++      const data = values(input)
++      await assertUniqueHighlight(trx, userId, bookId, data)
++      return Annotation.create({ ...data, userId, bookId }, { client: trx })
++    })
+   }
+ 
+   static async update(
+@@ -124,7 +146,14 @@ export default class AnnotationService {
+         note: annotation.note,
+         ...input,
+       })
+-      annotation.merge({ ...values(merged), updatedAt: DateTime.utc() })
++      const data = values(merged)
++      if (
++        data.type !== annotation.type ||
++        data.startPosition !== annotation.startPosition ||
++        data.endPosition !== annotation.endPosition
++      )
++        await assertUniqueHighlight(trx, userId, bookId, data, id)
++      annotation.merge({ ...data, updatedAt: DateTime.utc() })
+       await annotation.save()
+       return annotation
+     })
+diff --git a/apps/backend/app/services/book_service.ts b/apps/backend/app/services/book_service.ts
+index 02582b2..87a38ef 100644
+--- a/apps/backend/app/services/book_service.ts
++++ b/apps/backend/app/services/book_service.ts
+@@ -291,7 +291,8 @@ export default class BookService {
+     kind: 'cover' | 'ebook',
+     key: string | null,
+     format: Book['format'],
+-    userId: number
++    userId: number,
++    detectedPageCount?: number
+   ) {
+     return db.transaction(async (trx) => {
+       const book = await Book.query({ client: trx })
+@@ -320,6 +321,7 @@ export default class BookService {
+       else {
+         book.ebookPath = key
+         book.format = key ? format : null
++        if (key && detectedPageCount !== undefined) book.pageCount = detectedPageCount
+       }
+       assertPublishable(book, relations)
+       if (previousPath === key && previousFormat === book.format)
+diff --git a/apps/backend/package-lock.json b/apps/backend/package-lock.json
+index f508e7c..78b4da9 100644
+--- a/apps/backend/package-lock.json
++++ b/apps/backend/package-lock.json
+@@ -22,7 +22,10 @@
+         "@japa/api-client": "^3.2.1",
+         "@tuyau/core": "^1.2.2",
+         "@vinejs/vine": "^4.4.0",
++        "@xmldom/xmldom": "0.9.12",
++        "fflate": "0.8.3",
+         "luxon": "^3.7.2",
++        "pdfjs-dist": "6.5.438",
+         "pg": "^8.23.1",
+         "reflect-metadata": "^0.2.2"
+       },
+@@ -1805,6 +1808,271 @@
+       "dev": true,
+       "license": "MIT"
+     },
++    "node_modules/@napi-rs/canvas": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas/-/canvas-1.2.1.tgz",
++      "integrity": "sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA==",
++      "license": "MIT",
++      "optional": true,
++      "workspaces": [
++        "e2e/*"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      },
++      "optionalDependencies": {
++        "@napi-rs/canvas-android-arm64": "1.2.1",
++        "@napi-rs/canvas-darwin-arm64": "1.2.1",
++        "@napi-rs/canvas-darwin-x64": "1.2.1",
++        "@napi-rs/canvas-linux-arm-gnueabihf": "1.2.1",
++        "@napi-rs/canvas-linux-arm64-gnu": "1.2.1",
++        "@napi-rs/canvas-linux-arm64-musl": "1.2.1",
++        "@napi-rs/canvas-linux-riscv64-gnu": "1.2.1",
++        "@napi-rs/canvas-linux-x64-gnu": "1.2.1",
++        "@napi-rs/canvas-linux-x64-musl": "1.2.1",
++        "@napi-rs/canvas-win32-arm64-msvc": "1.2.1",
++        "@napi-rs/canvas-win32-x64-msvc": "1.2.1"
++      }
++    },
++    "node_modules/@napi-rs/canvas-android-arm64": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-android-arm64/-/canvas-android-arm64-1.2.1.tgz",
++      "integrity": "sha512-CtM+0Xieqc8jMyIm6sPLbnvDut4/BmSAP+HQnbbwPcw3ZG+bY1NhwndtpOzAPcNbIPyWuiShSF99/Ja7vYeXbw==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "android"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-darwin-arm64": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-darwin-arm64/-/canvas-darwin-arm64-1.2.1.tgz",
++      "integrity": "sha512-DazlaWwTa1xIdROpA8e95ttU4yNedl6brXbqBm+upoQ/1WIpmDu4zwanYp6ftGIbrjMld/OjJK15kFrDPWLoEQ==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-darwin-x64": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-darwin-x64/-/canvas-darwin-x64-1.2.1.tgz",
++      "integrity": "sha512-XU9zFjeRusfeP49/Dk4CNqvMzxOiBtrl6Qoyndp2Wxk0LhJxgiUhhSMGLIripipZZKfKJOo1h/k8FswMVk0PuA==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "darwin"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-linux-arm-gnueabihf": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm-gnueabihf/-/canvas-linux-arm-gnueabihf-1.2.1.tgz",
++      "integrity": "sha512-24R1MI8ZcWSrqU5rD+hRelWsoExMc4Bo8vRbIIge4f5X97P4pvrPMIMV0e5szSyU9y5aF8gA+CCXwWWRwFthYg==",
++      "cpu": [
++        "arm"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-linux-arm64-gnu": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-gnu/-/canvas-linux-arm64-gnu-1.2.1.tgz",
++      "integrity": "sha512-2pxxAlQ3wTYxqZnuqXhQbE4sTvLC1/dYkuPpudggCgvQXRb6KYm6K01UAL2kWqpkTqFmy6kHfIjLJ/86vQhOnQ==",
++      "cpu": [
++        "arm64"
++      ],
++      "libc": [
++        "glibc"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-linux-arm64-musl": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-linux-arm64-musl/-/canvas-linux-arm64-musl-1.2.1.tgz",
++      "integrity": "sha512-+Ksk8ilbmbA4oMu+BfOL/WZMeDY0Z40TblthqS8Ssr6K7MFXh9707O1H3uJcVx3H7plXWsDuycGai20FBRO0sg==",
++      "cpu": [
++        "arm64"
++      ],
++      "libc": [
++        "musl"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-linux-riscv64-gnu": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-linux-riscv64-gnu/-/canvas-linux-riscv64-gnu-1.2.1.tgz",
++      "integrity": "sha512-B7Y0cljUn/kTmDiSJ7q94axEvQMJLoJZX8FDf8+JdvAkQiUR2tHnDomGIxtHsvXGmzf3UE736YdtvNLEfCDjdg==",
++      "cpu": [
++        "riscv64"
++      ],
++      "libc": [
++        "glibc"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-linux-x64-gnu": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-gnu/-/canvas-linux-x64-gnu-1.2.1.tgz",
++      "integrity": "sha512-1/7y8Yx589PcQE8Xuvc0ZLRwEsjA1FonfV+ZWUS4s+pwI6Aa5i+VHUhAv+pR1692A+mIjuaH5FpH89+CFK0Nng==",
++      "cpu": [
++        "x64"
++      ],
++      "libc": [
++        "glibc"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-linux-x64-musl": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-linux-x64-musl/-/canvas-linux-x64-musl-1.2.1.tgz",
++      "integrity": "sha512-fiO90vFdt9Kq3v+sPHSczzbpRi2CTMx6NQdfD31zfJFeouXVR8EeiGyHpXuV5wwE6ui7IQLmVTHq7Uz3V0xq/w==",
++      "cpu": [
++        "x64"
++      ],
++      "libc": [
++        "musl"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-win32-arm64-msvc": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-win32-arm64-msvc/-/canvas-win32-arm64-msvc-1.2.1.tgz",
++      "integrity": "sha512-COZrzxhGGpWwP+3xMtppDz3J7ycLKsIZfClKxAmJRZFR5sVmiujy+ShnMyzmQtzTzpFInxkzQ35maAxYjR88kA==",
++      "cpu": [
++        "arm64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
++    "node_modules/@napi-rs/canvas-win32-x64-msvc": {
++      "version": "1.2.1",
++      "resolved": "https://registry.npmjs.org/@napi-rs/canvas-win32-x64-msvc/-/canvas-win32-x64-msvc-1.2.1.tgz",
++      "integrity": "sha512-oPzPLrFlox/NAcqVVT8mHaXF0FsQ2XXX3nWy/l5yV/NksxBf9V/nnCes+O5fz+xzzwDNVjL5EOk7+siz5HmfCA==",
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "optional": true,
++      "os": [
++        "win32"
++      ],
++      "engines": {
++        "node": ">= 10"
++      },
++      "funding": {
++        "type": "github",
++        "url": "https://github.com/sponsors/Brooooooklyn"
++      }
++    },
+     "node_modules/@noble/hashes": {
+       "version": "1.8.0",
+       "resolved": "https://registry.npmjs.org/@noble/hashes/-/hashes-1.8.0.tgz",
+@@ -2937,6 +3205,15 @@
+         "node": ">=18.16.0"
+       }
+     },
++    "node_modules/@xmldom/xmldom": {
++      "version": "0.9.12",
++      "resolved": "https://registry.npmjs.org/@xmldom/xmldom/-/xmldom-0.9.12.tgz",
++      "integrity": "sha512-5AXjrcMClTryPe9LgZrygpB1lj7s0S9E0+W+AHaVKAVyHanafK86iPSvG5xHVSp/jC+VH1UXu0TAEmY279xH7A==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=14.6"
++      }
++    },
+     "node_modules/abstract-logging": {
+       "version": "2.0.1",
+       "resolved": "https://registry.npmjs.org/abstract-logging/-/abstract-logging-2.0.1.tgz",
+@@ -4417,6 +4694,12 @@
+         }
+       }
+     },
++    "node_modules/fflate": {
++      "version": "0.8.3",
++      "resolved": "https://registry.npmjs.org/fflate/-/fflate-0.8.3.tgz",
++      "integrity": "sha512-tbZNuJrLwGUp3zshBtdy4W+ORxZuIh8a5ilyIEQDC5rY1f3U20JMry0Ll3WBzU58EZKsEuJFXhb5gwv8CsPvgA==",
++      "license": "MIT"
++    },
+     "node_modules/figures": {
+       "version": "6.1.0",
+       "resolved": "https://registry.npmjs.org/figures/-/figures-6.1.0.tgz",
+@@ -6036,6 +6319,18 @@
+       "integrity": "sha512-LDJzPVEEEPR+y48z93A0Ed0yXb8pAByGWo/k5YYdYgpY2/2EsOsksJrq7lOHxryrVOn1ejG6oAp8ahvOIQD8sw==",
+       "license": "MIT"
+     },
++    "node_modules/pdfjs-dist": {
++      "version": "6.5.438",
++      "resolved": "https://registry.npmjs.org/pdfjs-dist/-/pdfjs-dist-6.5.438.tgz",
++      "integrity": "sha512-vg8Pw1x+AFKy4AMDvhuWl5cOYV8d698UoEANoFFhc79hqXDnZQqnOXoxw3HG907WHOg1JYOvLhP756boddFxpA==",
++      "license": "Apache-2.0",
++      "engines": {
++        "node": ">=22.13.0 || >=24"
++      },
++      "optionalDependencies": {
++        "@napi-rs/canvas": "^1.0.13"
++      }
++    },
+     "node_modules/pg": {
+       "version": "8.23.1",
+       "resolved": "https://registry.npmjs.org/pg/-/pg-8.23.1.tgz",
+diff --git a/apps/backend/package.json b/apps/backend/package.json
+index 566b720..92b93b4 100644
+--- a/apps/backend/package.json
++++ b/apps/backend/package.json
+@@ -69,7 +69,10 @@
+     "@japa/api-client": "^3.2.1",
+     "@tuyau/core": "^1.2.2",
+     "@vinejs/vine": "^4.4.0",
++    "@xmldom/xmldom": "0.9.12",
++    "fflate": "0.8.3",
+     "luxon": "^3.7.2",
++    "pdfjs-dist": "6.5.438",
+     "pg": "^8.23.1",
+     "reflect-metadata": "^0.2.2"
+   },
+diff --git a/apps/backend/start/routes.ts b/apps/backend/start/routes.ts
+index 0bd3efe..fc6ab91 100644
+--- a/apps/backend/start/routes.ts
++++ b/apps/backend/start/routes.ts
+@@ -103,6 +103,7 @@ router
+         router.resource('categories', () => import('#controllers/categories_controller')).apiOnly()
+         const BookMedia = () => import('#controllers/book_media_controller')
+         router.get('books/upload-limits', [BookMedia, 'limits'])
++        router.post('books/ebook-metadata', [BookMedia, 'metadata'])
+         router.post('books/:id/cover', [BookMedia, 'cover'])
+         router.delete('books/:id/cover', [BookMedia, 'removeCover'])
+         router.post('books/:id/ebook', [BookMedia, 'ebook'])
+diff --git a/apps/backend/tests/functional/annotations.spec.ts b/apps/backend/tests/functional/annotations.spec.ts
+index aa27087..5e765a2 100644
+--- a/apps/backend/tests/functional/annotations.spec.ts
++++ b/apps/backend/tests/functional/annotations.spec.ts
+@@ -85,6 +85,22 @@ async function grant(reader: User, title: Book) {
+ test.group('Marcações e anotações | API', (group) => {
+   group.each.setup(() => truncateDatabase())
+ 
++  test('bloqueia destaques no mesmo intervalo mesmo em envios concorrentes', async ({
++    client,
++    assert,
++  }) => {
++    const title = await book()
++    const reader = await user()
++    await grant(reader, title)
++    const send = (data: typeof highlight) => client.post(url(title.id)).loginAs(reader).json(data)
++    const results = await Promise.all([send(highlight), send({ ...highlight, note: 'Outra nota' })])
++    assert.deepEqual(results.map((result) => result.status()).sort(), [201, 409])
++    results
++      .find((result) => result.status() === 409)!
++      .assertBodyContains({ code: 'HIGHLIGHT_ALREADY_EXISTS' })
++    await expectStatus(send({ ...highlight, startPosition: 'epubcfi(/6/4!/4/2/1:0)' }), 201)
++  })
++
+   test('todas as operações exigem token, conta ativa e licença própria', async ({ client }) => {
+     const title = await book()
+     const reader = await user()
+diff --git a/apps/backend/tests/functional/book_media.spec.ts b/apps/backend/tests/functional/book_media.spec.ts
+index 261b4ce..7430899 100644
+--- a/apps/backend/tests/functional/book_media.spec.ts
++++ b/apps/backend/tests/functional/book_media.spec.ts
+@@ -1,4 +1,5 @@
+ import { randomUUID } from 'node:crypto'
++import { readFile } from 'node:fs/promises'
+ import { test } from '@japa/runner'
+ import { truncateDatabase } from '../helpers/database.js'
+ import drive from '@adonisjs/drive/services/main'
+@@ -57,6 +58,51 @@ async function fixtures(role: User['role'] = 'editor') {
+ test.group('Arquivos de livros | API', (group) => {
+   group.each.setup(() => truncateDatabase())
+ 
++  test('inspeciona o PDF e grava a contagem real no envio do e-book', async ({
++    client,
++    assert,
++  }) => {
++    using disk = drive.fake('ebooks')
++    const { user, book, url } = await fixtures()
++    const file = await readFile(
++      new URL('../../database/fixtures/public-domain/orelha-dp-alienista.pdf', import.meta.url)
++    )
++    const request = () =>
++      client
++        .post('/api/v1/books/ebook-metadata')
++        .file('ebook', file, { filename: 'alienista.pdf', contentType: 'application/pdf' })
++    await expectStatus(request(), 401)
++    const result = await request().loginAs(user)
++    result.assertStatus(200)
++    result.assertBodyContains({ data: { format: 'pdf', pageCount: 72, title: 'O Alienista' } })
++    assert.deepEqual(await diskKeys(disk), [])
++    const uploaded = await client
++      .post(`${url}/ebook`)
++      .loginAs(user)
++      .file('ebook', file, { filename: 'alienista.pdf', contentType: 'application/pdf' })
++    uploaded.assertStatus(200)
++    uploaded.assertBodyContains({ data: { pageCount: 72, hasEbook: true } })
++    await book.refresh()
++    assert.equal(book.pageCount, 72)
++  })
++
++  test('identifica EPUB fluido sem inventar a quantidade de páginas', async ({
++    client,
++    assert,
++  }) => {
++    const { user } = await fixtures()
++    const file = await readFile(
++      new URL('../../database/fixtures/public-domain/orelha-dp-falencia.epub', import.meta.url)
++    )
++    const result = await client
++      .post('/api/v1/books/ebook-metadata')
++      .loginAs(user)
++      .file('ebook', file, { filename: 'falencia.epub', contentType: 'application/epub+zip' })
++    result.assertStatus(200)
++    result.assertBodyContains({ data: { format: 'epub', title: 'A Falência' } })
++    assert.notProperty(result.body().data, 'pageCount')
++  })
++
+   test('aceita EPUB e limpa formato pré-selecionado ao remover sem arquivo', async ({
+     client,
+     assert,
+diff --git a/apps/web/src/app/api/backend/[...path]/route.ts b/apps/web/src/app/api/backend/[...path]/route.ts
+index 816ed39..8e59347 100644
+--- a/apps/web/src/app/api/backend/[...path]/route.ts
++++ b/apps/web/src/app/api/backend/[...path]/route.ts
+@@ -8,7 +8,7 @@ const privatePaths =
+   /^(account\/(profile|password|logout)|orders(?:\/\d+(?:\/(simulate-payment|cancel))?)?|library(?:\/\d+(?:\/(access|file|progress|review|annotations(?:\/\d+)?))?)?|users\/\d+\/avatar)$/
+ const catalogCollection = /^(authors|categories|books)$/
+ const catalogRecord = /^(authors|categories|books)\/[1-9]\d*$/
+-const catalogMedia = /^(books\/[1-9]\d*\/(cover|ebook)|authors\/[1-9]\d*\/photo)$/
++const catalogMedia = /^(books\/(ebook-metadata|[1-9]\d*\/(cover|ebook))|authors\/[1-9]\d*\/photo)$/
+ const reviewAction = /^reviews\/[1-9]\d*\/(hide|restore)$/
+ const staffRead = /^(users|licenses|reviews|reports\/(sales(?:\.csv)?|best-sellers|reading|ratings))$/
+ const staffAction = /^(orders\/[1-9]\d*\/refund|licenses\/(courtesy|[1-9]\d*\/revoke))$/
+@@ -24,7 +24,7 @@ async function forward(request: NextRequest, context: { params: Promise<{ path:
+     (catalogCollection.test(path) && ['GET', 'POST'].includes(method)) ||
+     (catalogRecord.test(path) && ['PATCH', 'DELETE'].includes(method)) ||
+     (/^categories\/[1-9]\d*$/.test(path) && method === 'GET') ||
+-    (isCatalogMedia && ['POST', 'DELETE'].includes(method)) ||
++    (isCatalogMedia && (method === 'POST' || (method === 'DELETE' && path !== 'books/ebook-metadata'))) ||
+     ((staffRead.test(path) || path === 'books/upload-limits') && method === 'GET') ||
+     ((reviewAction.test(path) || staffAction.test(path) || path === 'users') && method === 'POST') ||
+     (/^users\/[1-9]\d*$/.test(path) && method === 'PATCH')
+diff --git a/apps/web/src/app/restored-account.css b/apps/web/src/app/restored-account.css
+index 0090592..94901d0 100644
+--- a/apps/web/src/app/restored-account.css
++++ b/apps/web/src/app/restored-account.css
+@@ -1089,6 +1089,10 @@
+   gap: 12px;
+   margin-top: 24px;
+ }
++html:has(.restored-settings-faq) {
++  scrollbar-gutter: stable;
++  overflow-anchor: none;
++}
+ .restored-settings .restored-settings-faq {
+   background: var(--account-panel);
+   border-radius: 15px;
+@@ -1098,12 +1102,31 @@
+   border-top: 1px solid var(--account-line);
+ }
+ .restored-settings .restored-settings-faq summary {
+-  padding: 24px 0;
+-  margin-left: 17px;
++  position: relative;
++  display: block;
++  list-style: none;
++  padding: 24px 0 24px 22px;
+   color: var(--account-cream);
+   font-size: 15px;
+   line-height: 1.6;
+-  list-style-position: outside;
++  cursor: pointer;
++}
++.restored-settings .restored-settings-faq summary::-webkit-details-marker {
++  display: none;
++}
++.restored-settings .restored-settings-faq summary::before {
++  content: '';
++  position: absolute;
++  top: 36px;
++  left: 2px;
++  width: 7px;
++  height: 7px;
++  border: solid currentColor;
++  border-width: 0 1.5px 1.5px 0;
++  transform: translateY(-50%) rotate(-45deg);
++}
++.restored-settings .restored-settings-faq details[open] summary::before {
++  transform: translateY(-70%) rotate(45deg);
+ }
+ .restored-settings .restored-settings-faq details > p {
+   font-size: 14px;
+diff --git a/apps/web/src/app/restored-reading.css b/apps/web/src/app/restored-reading.css
+index 6fee415..cdd8cdf 100644
+--- a/apps/web/src/app/restored-reading.css
++++ b/apps/web/src/app/restored-reading.css
+@@ -533,8 +533,8 @@
+   color-scheme: dark;
+ }
+ .restored-reader ::selection {
+-  background: var(--reader-highlight);
+-  color: var(--reader-highlight-ink);
++  background: var(--reader-selection);
++  color: var(--reader-selection-ink);
+ }
+ .restored-reader :is(input, textarea) {
+   caret-color: var(--reader-ink);
+@@ -1356,6 +1356,7 @@
+ .pdf-text-layer[data-main-rotation='270'] {
+   transform: rotate(270deg) translateX(-100%);
+ }
+-.pdf-text-layer ::selection {
+-  background: rgb(100 136 203 / 0.4);
++.restored-reader .pdf-text-layer ::selection {
++  background: color-mix(in srgb, var(--reader-selection) 50%, transparent);
++  color: transparent;
+ }
+diff --git a/apps/web/src/components/account.tsx b/apps/web/src/components/account.tsx
+index 6c741ed..721dcad 100644
+--- a/apps/web/src/components/account.tsx
++++ b/apps/web/src/components/account.tsx
+@@ -739,16 +739,7 @@ export function Settings() {
+                   {accountFeedback.text}
+                 </p>
+               )}
+-              <form className="restored-settings-account-form" onSubmit={updateEmail}>
+-                <label className="field">
+-                  Senha atual
+-                  <Input
+-                    name="currentPassword"
+-                    type="password"
+-                    autoComplete="current-password"
+-                    required
+-                  />
+-                </label>
++              <form className="restored-settings-account-form" onSubmit={updateEmail} onInput={() => setAccountFeedback(null)}>
+                 <h3>E-mail do perfil</h3>
+                 <p>Confirme sua senha atual para alterar o e-mail da conta.</p>
+                 <label className="field">
+@@ -763,6 +754,15 @@ export function Settings() {
+                     required
+                   />
+                 </label>
++                <label className="field">
++                  Senha atual
++                  <Input
++                    name="currentPassword"
++                    type="password"
++                    autoComplete="current-password"
++                    required
++                  />
++                </label>
+                 <div className="restored-settings-account-actions">
+                   <Button type="submit">Atualizar e-mail</Button>
+                 </div>
+diff --git a/apps/web/src/components/admin/admin-book-editor.tsx b/apps/web/src/components/admin/admin-book-editor.tsx
+index 3464fc3..31b4403 100644
+--- a/apps/web/src/components/admin/admin-book-editor.tsx
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -9,6 +9,10 @@ import styles from './admin.module.css'
+ type Option = { id: number; name: string }
+ type Media = 'cover' | 'ebook'
+ 
++const metadataFields = ['title', 'publisher', 'isbn', 'language', 'pageCount', 'publicationYear'] as const
++type MetadataField = (typeof metadataFields)[number]
++type EbookSuggestion = Partial<Pick<AdminBook, MetadataField>> & { authors?: string[] }
++
+ function Relations({ label, endpoint, linked, ids, onChange }: {
+   label: string
+   endpoint: string
+@@ -74,10 +78,12 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   const [mediaError, setMediaError] = useState('')
+   const [mediaNotice, setMediaNotice] = useState('')
+   const [ebookLimit, setEbookLimit] = useState<number>()
+-  const [action, setAction] = useState<'save' | 'delete' | Media>()
++  const [action, setAction] = useState<'save' | 'delete' | 'inspect' | Media>()
+   const [uploadProgress, setUploadProgress] = useState<UploadProgress>()
+   const uploadController = useRef<AbortController>(null)
+   const title = useRef<HTMLHeadingElement>(null)
++  const detailsForm = useRef<HTMLFormElement>(null)
++  const suggestedFields = useRef<Partial<Record<MetadataField, string>>>({})
+   const canPublish = !!book.coverUrl && book.hasEbook && !!book.format
+ 
+   const files = {
+@@ -92,7 +98,6 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   useEffect(() => () => uploadController.current?.abort(), [])
+ 
+   useEffect(() => {
+-    if (!book.id) return
+     const controller = new AbortController()
+     api<{ data: { ebookMaxSizeMb: number } }>('/books/upload-limits', { signal: controller.signal })
+       .then(({ data }) => {
+@@ -104,6 +109,48 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+     return () => controller.abort()
+   }, [book.id])
+ 
++  async function inspectFile(file: File) {
++    if (busy) return
++    setMediaError('')
++    setMediaNotice('')
++    if (ebookLimit !== undefined && file.size > ebookLimit * 1024 * 1024) {
++      setMediaError('O arquivo excede o limite de ' + ebookLimit + ' MB.')
++      return
++    }
++    const controller = new AbortController()
++    uploadController.current = controller
++    const form = new FormData()
++    form.append('ebook', file)
++    setAction('inspect')
++    setBusy(true)
++    try {
++      const suggestion = payload<EbookSuggestion>(await uploadForm('/books/ebook-metadata', form, {
++        signal: controller.signal,
++        onProgress: setUploadProgress,
++      }))
++      if (controller.signal.aborted) return
++      for (const name of metadataFields) {
++        const input = detailsForm.current?.elements.namedItem(name)
++        if (!(input instanceof HTMLInputElement)) continue
++        if (input.value && input.value !== suggestedFields.current[name]) continue
++        input.value = String(suggestion[name] ?? '')
++        suggestedFields.current[name] = input.value
++      }
++      const pages = suggestion.pageCount
++        ? suggestion.pageCount + (suggestion.pageCount === 1 ? ' página detectada.' : ' páginas detectadas.')
++        : 'O arquivo não informa o total de páginas. Preencha o campo pela edição de referência.'
++      const authors = suggestion.authors?.length ? ' Autoria no arquivo: ' + suggestion.authors.join(', ') + '.' : ''
++      setMediaNotice(pages + authors)
++    } catch (cause) {
++      if (!controller.signal.aborted) setMediaError(adminError(cause, 'Não foi possível ler os dados do e-book.'))
++    } finally {
++      uploadController.current = null
++      setUploadProgress(undefined)
++      setAction(undefined)
++      setBusy(false)
++    }
++  }
++
+   async function save(event: FormEvent<HTMLFormElement>) {
+     event.preventDefault()
+     if (busy) return
+@@ -197,9 +244,17 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+         ? await uploadForm(path, body, { signal: controller.signal, onProgress: setUploadProgress })
+         : await api(path, { method: 'DELETE' })
+       if (controller?.signal.aborted) return
+-      onMedia(payload<AdminBook>(result))
++      const updated = payload<AdminBook>(result)
++      const pageCountChanged = kind === 'ebook' && updated.pageCount !== book.pageCount
++      if (pageCountChanged) {
++        const input = detailsForm.current?.elements.namedItem('pageCount')
++        if (input instanceof HTMLInputElement) input.value = String(updated.pageCount)
++      }
++      onMedia(updated)
+       form?.reset()
+-      setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : 'E-book atualizado.') : 'Arquivo removido.')
++      setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : pageCountChanged
++        ? 'E-book atualizado. Contagem de páginas atualizada para ' + updated.pageCount + '.'
++        : 'E-book atualizado.') : 'Arquivo removido.')
+     } catch (cause) {
+       if (!controller?.signal.aborted)
+         setMediaError(adminError(cause, 'Não foi possível atualizar o arquivo.'))
+@@ -214,6 +269,33 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   return (
+     <section className={`${styles.panel} grid max-w-4xl gap-6 p-4 sm:p-5`} aria-label={book.id ? 'Editar livro' : 'Novo livro'}>
+       <h2 ref={title} tabIndex={-1} className={styles.sectionTitle}>{book.id ? `Editar ${book.title}` : 'Novo livro'}</h2>
++      {!book.id && (
++        <div className="grid gap-2 border-b border-border pb-4">
++          <label className="grid gap-1 text-sm">
++            Preencher dados pelo e-book
++            <Input
++              type="file"
++              accept={files.ebook.accept}
++              disabled={busy}
++              onChange={(event) => {
++                const file = event.currentTarget.files?.[0]
++                if (file) void inspectFile(file)
++                event.currentTarget.value = ''
++              }}
++            />
++          </label>
++          <p className="text-xs text-muted-foreground">
++            Revise os campos detectados. Depois de salvar, envie o e-book na seção Arquivos.
++          </p>
++          {action === 'inspect' && (
++            <p role="status" className="text-sm text-muted-foreground">
++              {uploadProgress?.phase === 'processing' ? 'Lendo dados do e-book…' : 'Enviando arquivo para análise…'}
++            </p>
++          )}
++          {mediaError && <p role="alert" className="text-sm text-destructive">{mediaError}</p>}
++          {mediaNotice && <p role="status" className="text-sm text-muted-foreground">{mediaNotice}</p>}
++        </div>
++      )}
+       {book.id > 0 && (
+         <div className="grid gap-3 border-b border-border pb-5">
+           <h3 className={styles.sectionTitle}>Arquivos</h3>
+@@ -271,7 +353,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+         </div>
+       )}
+ 
+-      <form className="grid gap-4" onSubmit={save}>
++      <form ref={detailsForm} className="grid gap-4" onSubmit={save}>
+         <fieldset className="grid min-w-0 gap-4" disabled={busy}>
+           <div className="grid gap-4 sm:grid-cols-2">
+             <label className="grid gap-1 text-sm">Título<Input name="title" maxLength={255} defaultValue={book.title} required /></label>
+diff --git a/apps/web/src/components/admin/admin-books.tsx b/apps/web/src/components/admin/admin-books.tsx
+index 6bc9b60..09d55ae 100644
+--- a/apps/web/src/components/admin/admin-books.tsx
++++ b/apps/web/src/components/admin/admin-books.tsx
+@@ -99,7 +99,10 @@ export function AdminBooks({ showDrafts, busy, setBusy }: {
+             list.reload()
+           }}
+           onMedia={(book) => {
+-            setEditing((current) => current && { ...current, coverUrl: book.coverUrl, hasEbook: book.hasEbook, format: book.format })
++            setEditing((current) => current && {
++              ...current, coverUrl: book.coverUrl, hasEbook: book.hasEbook,
++              format: book.format, pageCount: book.pageCount,
++            })
+             list.reload()
+           }}
+           onDelete={() => {
+diff --git a/apps/web/src/components/local-document.tsx b/apps/web/src/components/local-document.tsx
+index d4c0cd9..7bea400 100644
+--- a/apps/web/src/components/local-document.tsx
++++ b/apps/web/src/components/local-document.tsx
+@@ -1,12 +1,11 @@
+ 'use client'
+ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState, type Ref } from 'react'
+-import type { ReaderPreferences } from '@/lib/demo-state'
++import { readerSelection, type ReaderPreferences } from '@/lib/demo-state'
+ import {
+   epubHighlightRange, pdfExcerpt, pdfHighlightRange, pdfPosition,
+   type DocumentExcerpt, type DocumentHighlight,
+ } from '@/lib/document-highlights'
+-import { Button } from './ui/button'
+-import { ChevronLeft, ChevronRight, FileUp } from 'lucide-react'
++import { FileUp } from 'lucide-react'
+ 
+ type Local = { file: File; kind: 'epub' | 'pdf' }
+ export type RemoteDocument = { file: File; initialPosition?: string }
+@@ -19,6 +18,8 @@ export type DocumentPosition = {
+   position: string
+   percentage: number
+   page: number
++  totalPages?: number
++  sectionPages?: boolean
+   label: string
+   atStart: boolean
+   atEnd: boolean
+@@ -41,6 +42,7 @@ type Props = {
+   onPosition?(position: DocumentPosition): void
+   onContents?(contents: DocumentEntry[]): void
+   onError?(message: string): void
++  onReset?(): void
+ }
+ type EpubLocation = import('epubjs/types/rendition').Location
+ type PdfMark = { key: string; left: number; top: number; width: number; height: number; color: string }
+@@ -71,6 +73,8 @@ function epubColors(view: import('epubjs').Rendition, theme: ReaderPreferences['
+   }[theme]
+   view.themes.override('background-color', background, true)
+   view.themes.override('color', foreground, true)
++  view.themes.override('--orelha-selection', readerSelection[theme].background)
++  view.themes.override('--orelha-selection-ink', readerSelection[theme].foreground)
+ }
+ 
+ function epubTypography(view: import('epubjs').Rendition, layout: EpubLayout) {
+@@ -87,6 +91,7 @@ export function LocalDocument({
+   onPosition,
+   onContents,
+   onError,
++  onReset,
+ }: Props) {
+   const [localDoc, setLocalDoc] = useState<Local | null>(null)
+   const doc = useMemo<Local | null>(
+@@ -103,7 +108,7 @@ export function LocalDocument({
+   const [loading, setLoading] = useState(false)
+   const [page, setPage] = useState(1)
+   const [total, setTotal] = useState(1)
+-  const [label, setLabel] = useState('')
++
+   const [epubReady, setEpubReady] = useState(false)
+   const [{ width, height, columns }, setViewport] = useState<ReadingViewport>({ width: 0, height: 0, columns: 1 })
+   const epubQueue = useRef(Promise.resolve())
+@@ -222,50 +227,17 @@ export function LocalDocument({
+       async excerpt() {
+         if (pdf.current) {
+           const n = currentPage.current
+-          if (selectedPdf.current && pdfPosition(selectedPdf.current.startPosition)?.page === n)
+-            return selectedPdf.current
+-          if (displayedPdfPage.current !== n)
+-            throw new Error('Aguarde a página terminar de carregar.')
+-          const opened = pdf.current
+-          const content = await (await opened.getPage(n)).getTextContent()
+-          if (opened !== pdf.current || currentPage.current !== n)
+-            throw new Error('A página mudou. Selecione o trecho novamente.')
+-          const text = content.items
+-            .map((item) => ('str' in item ? item.str : ''))
+-            .join(' ')
+-            .trim()
+-            .slice(0, 10000)
+-          return text
+-            ? {
+-                startPosition: `page:${n}`,
+-                endPosition: `page:${n}`,
+-                highlightedText: text,
+-              }
++          return selectedPdf.current && pdfPosition(selectedPdf.current.startPosition)?.page === n
++            ? selectedPdf.current
+             : null
+         }
+-        const view = rendition.current
+         const book = epub.current
+-        if (!view || !book) return null
+-        if (selectedCfi.current) {
+-          const cfi = selectedCfi.current
+-          const text = (await book.getRange(cfi)).toString().trim().slice(0, 10000)
+-          return text ? { startPosition: cfi, endPosition: cfi, highlightedText: text } : null
+-        }
+-        const location = view.location
+-        if (!location?.start?.cfi || !location.end?.cfi) return null
+-        const start = await book.getRange(location.start.cfi)
+-        const end = await book.getRange(location.end.cfi)
+-        if (start.startContainer.ownerDocument !== end.endContainer.ownerDocument) return null
+-        const range = start.cloneRange()
+-        range.setEnd(end.endContainer, end.endOffset)
++        const cfi = selectedCfi.current
++        if (!book || !cfi) return null
++        const range = await book.getRange(cfi)
++        if (epub.current !== book || selectedCfi.current !== cfi || range.collapsed) return null
+         const text = range.toString().trim().slice(0, 10000)
+-        return text
+-          ? {
+-              startPosition: location.start.cfi,
+-              endPosition: location.end.cfi,
+-              highlightedText: text,
+-            }
+-          : null
++        return text ? { startPosition: cfi, endPosition: cfi, highlightedText: text } : null
+       },
+     }),
+     [],
+@@ -304,7 +276,7 @@ export function LocalDocument({
+     epubNeedsDisplay.current = false
+     epubPosition.current = null
+     appliedLayout.current = null
+-    setLabel('')
++
+     selectedCfi.current = null
+     selectedPdf.current = null
+     epubHighlights.current.clear()
+@@ -360,6 +332,10 @@ export function LocalDocument({
+           })
+           rendition.current = view
+           view.themes.register('default', {
++            '::selection': {
++              'background-color': 'var(--orelha-selection) !important',
++              'color': 'var(--orelha-selection-ink) !important',
++            },
+             'body, p, li, blockquote, dd, dt': {
+               'font-size': 'var(--orelha-font-size) !important',
+               'font-family': 'var(--orelha-font-family) !important',
+@@ -383,7 +359,7 @@ export function LocalDocument({
+             const text = section
+               ? `Seção: página ${section.page} de ${section.total}`
+               : 'Arquivo EPUB'
+-            setLabel(text)
++
+             const last = epubPosition.current
+             const firstVisible = location.start.cfi
+             const resume = initial && remote?.initialPosition?.startsWith('epubcfi(')
+@@ -399,6 +375,8 @@ export function LocalDocument({
+               position: anchor,
+               percentage,
+               page: section?.page ?? 1,
++              totalPages: section?.total,
++              sectionPages: true,
+               label: text,
+               atStart: location.atStart,
+               atEnd: location.atEnd,
+@@ -432,15 +410,26 @@ export function LocalDocument({
+             document.addEventListener('selectionchange', () => {
+               if (!active) return
+               const selection = contents.window.getSelection()
+-              if (selection && selection.rangeCount && !selection.isCollapsed)
+-                selectedCfi.current = contents.cfiFromRange(selection.getRangeAt(0))
++              if (selection?.rangeCount && !selection.isCollapsed) {
++                selectedCfi.current = selection.toString().trim()
++                  ? contents.cfiFromRange(selection.getRangeAt(0))
++                  : null
++              } else if (document.hasFocus()) {
++                selectedCfi.current = null
++              }
+             })
+             document.addEventListener('pointerdown', () => {
+               if (active) selectedCfi.current = null
+             })
+           })
+           view.on('keydown', (event: KeyboardEvent) => {
++            if (event.key === 'Escape') {
++              selectedCfi.current = null
++              ;(event.target as Node | null)?.ownerDocument?.getSelection()?.removeAllRanges()
++            }
+             if (
++              event.defaultPrevented ||
++              event.shiftKey ||
+               event.altKey ||
+               event.ctrlKey ||
+               event.metaKey ||
+@@ -642,8 +631,9 @@ export function LocalDocument({
+     if (!renderedText || !pdfText.current) return
+     const layer = pdfText.current
+     function saveSelection() {
+-      const excerpt = pdfExcerpt(layer, renderedText!.page, document.getSelection())
+-      if (excerpt) selectedPdf.current = excerpt
++      const selection = document.getSelection()
++      if (selection?.anchorNode && layer.contains(selection.anchorNode))
++        selectedPdf.current = pdfExcerpt(layer, renderedText!.page, selection)
+     }
+     document.addEventListener('selectionchange', saveSelection)
+     return () => document.removeEventListener('selectionchange', saveSelection)
+@@ -694,11 +684,12 @@ export function LocalDocument({
+         }
+         displayedPdfPage.current = page
+         const text = `Página ${page} de ${total}`
+-        setLabel(text)
++
+         callbacks.current.onPosition?.({
+           position: `page:${page}`,
+           percentage: total > 1 ? Math.round(((page - 1) / (total - 1)) * 10000) / 100 : 100,
+           page,
++          totalPages: total,
+           label: text,
+           atStart: page === 1,
+           atEnd: page === total,
+@@ -748,6 +739,7 @@ export function LocalDocument({
+                   setError('Escolha um arquivo EPUB ou PDF.')
+                   return
+                 }
++                onReset?.()
+                 setLocalDoc({ file, kind })
+               }}
+             />
+@@ -784,55 +776,20 @@ export function LocalDocument({
+               <div className="pdf-page">
+                 <canvas ref={canvas} aria-label={'Página ' + page + ' do PDF'} />
+                 {remote && (
+-                  <>
+-                    <div className="pdf-highlight-layer" aria-hidden="true">
+-                      {pdfMarks.map(({ key, color, ...rect }) => (
+-                        <span key={key} style={{ ...rect, backgroundColor: color }} />
+-                      ))}
+-                    </div>
+-                    <div
+-                      className="pdf-text-layer"
+-                      ref={pdfText}
+-                      onPointerDown={() => { selectedPdf.current = null }}
+-                    />
+-                  </>
++                  <div className="pdf-highlight-layer" aria-hidden="true">
++                    {pdfMarks.map(({ key, color, ...rect }) => (
++                      <span key={key} style={{ ...rect, backgroundColor: color }} />
++                    ))}
++                  </div>
+                 )}
++                <div
++                  className="pdf-text-layer"
++                  ref={pdfText}
++                  onPointerDown={() => { selectedPdf.current = null }}
++                />
+               </div>
+             )}
+           </div>
+-          {!remote && (
+-            <div className="local-file-controls">
+-              <Button
+-                variant="ghost"
+-                size="icon"
+-                aria-label="Página anterior do arquivo"
+-                disabled={loading || !!error || (doc.kind === 'pdf' && page === 1)}
+-                onClick={() =>
+-                  doc.kind === 'epub'
+-                    ? void queueEpub((view) => view.prev())
+-                        .catch(() => setError('Não foi possível voltar a leitura.'))
+-                    : setPage((p) => Math.max(1, p - 1))
+-                }
+-              >
+-                <ChevronLeft />
+-              </Button>
+-              <span>{doc.kind === 'pdf' ? `Página ${page} de ${total}` : label}</span>
+-              <Button
+-                variant="ghost"
+-                size="icon"
+-                aria-label="Próxima página do arquivo"
+-                disabled={loading || !!error || (doc.kind === 'pdf' && page === total)}
+-                onClick={() =>
+-                  doc.kind === 'epub'
+-                    ? void queueEpub((view) => view.next())
+-                        .catch(() => setError('Não foi possível avançar a leitura.'))
+-                    : setPage((p) => Math.min(total, p + 1))
+-                }
+-              >
+-                <ChevronRight />
+-              </Button>
+-            </div>
+-          )}
+           {doc.kind === 'pdf' && (
+             <p className="local-pdf-note">
+               O PDF mantém as cores e a tipografia originais. O tema altera a moldura do leitor.
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 6dc7739..f2a934c 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -18,7 +18,7 @@ import {
+ } from 'lucide-react'
+ import type { Book } from '@/lib/books'
+ import { pdfPosition } from '@/lib/document-highlights'
+-import { readerTextSize, type ReaderPreferences, type ReaderTheme } from '@/lib/demo-state'
++import { readerSelection, readerTextSize, type ReaderPreferences, type ReaderTheme } from '@/lib/demo-state'
+ import { api, payload, listAll, getSessionGeneration } from '@/lib/api-client'
+ import { useStore } from './store-provider'
+ import { Button } from './ui/button'
+@@ -204,6 +204,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   )
+ 
+   function moved(next: DocumentPosition) {
++    if (!book) {
++      setPosition(next)
++      const focused = document.activeElement
++      if (focused instanceof HTMLInputElement && focused.type === 'file')
++        readingContent.current?.focus({ preventScroll: true })
++      return
++    }
+     if (!bookId || userId == null || !allowed || remote?.ownerKey !== key) return
+     const previous = lastPosition.current
+     lastPosition.current = next
+@@ -401,7 +408,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       }
+       if (
+         panelRef.current?.contains(event.target as Node) ||
+-        !book ||
++        event.defaultPrevented ||
++        event.shiftKey ||
+         !allowed ||
+         !position ||
+         ['INPUT', 'TEXTAREA', 'SELECT'].includes((event.target as HTMLElement)?.tagName) ||
+@@ -536,7 +544,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         return
+       if (!editingNote && !excerpt)
+         throw new Error(
+-          'Não há texto selecionável nesta posição. Selecione um trecho ou avance para uma página com texto.',
++          'Selecione um trecho do texto antes de salvar um destaque.',
+         )
+       const body = editingNote
+         ? { note }
+@@ -591,6 +599,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       style={
+         {
+           '--reader-size': preferences.size + 'px',
++          '--reader-selection': readerSelection[preferences.theme].background,
++          '--reader-selection-ink': readerSelection[preferences.theme].foreground,
+           '--reader-line': preferences.spacing,
+           '--reader-font': preferences.font === 'serif' ? 'Georgia, serif' : 'Arial, sans-serif',
+         } as CSSProperties
+@@ -797,8 +807,18 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                     <option value="2">Amplo</option>
+                   </select>
+                 </label>
++                <label className="field">
++                  Indicador de leitura
++                  <select
++                    value={preferences.progressDisplay}
++                    onChange={(event) => settings({ progressDisplay: event.target.value === 'pages' ? 'pages' : 'percentage' })}
++                  >
++                    <option value="percentage">Porcentagem</option>
++                    <option value="pages">Páginas</option>
++                  </select>
++                </label>
+                 <p className="reader-help">
+-                  No EPUB, as páginas acompanham a orientação da tela. O PDF mantém a diagramação original.
++                  No EPUB, o contador mostra as páginas da seção e se ajusta à tela. O PDF mantém a diagramação original.
+                 </p>
+               </>
+             ) : panel === 'tools' ? (
+@@ -947,7 +967,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                   />
+                 </label>
+                 <p className="reader-help">
+-                  Selecione o trecho que quer destacar. Sem seleção, o leitor usa o texto da página atual.
++                  Selecione o trecho que quer destacar. A nota é opcional.
+                 </p>
+                 <Button
+                   className="w-full mt-3"
+@@ -1053,7 +1073,16 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               )}
+             </>
+           ) : (
+-            <LocalDocument preferences={preferences} />
++            <LocalDocument
++              preferences={preferences}
++              controlsRef={controls}
++              onPosition={moved}
++              onError={setEngineError}
++              onReset={() => {
++                setPosition(null)
++                setEngineError('')
++              }}
++            />
+           )}
+         </section>
+       </div>
+@@ -1084,6 +1113,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               </Button>
+             )}
+           </div>
++        </>
++      )}
++      {(book || position) && (
+           <footer className="reader-footer">
+             <Button
+               variant="ghost"
+@@ -1113,7 +1145,11 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                 }
+               />
+             </label>
+-            <span className="reader-percentage">{Math.round(position?.percentage ?? 0)}%</span>
++            <span className="reader-percentage" aria-live="off">
++              {preferences.progressDisplay === 'pages' && position?.totalPages
++                ? `${position.page}/${position.totalPages}${position.sectionPages ? ' na seção' : ''}`
++                : `${Math.round(position?.percentage ?? 0)}%`}
++            </span>
+             <Button
+               variant="ghost"
+               size="icon"
+@@ -1124,7 +1160,6 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               <ChevronRight size={25} />
+             </Button>
+           </footer>
+-        </>
+       )}
+     </main>
+   )
+diff --git a/apps/web/src/components/store-provider.tsx b/apps/web/src/components/store-provider.tsx
+index a5cc5c4..bbcd8e2 100644
+--- a/apps/web/src/components/store-provider.tsx
++++ b/apps/web/src/components/store-provider.tsx
+@@ -1,4 +1,5 @@
+ 'use client'
++import { usePathname } from 'next/navigation'
+ import {
+   createContext,
+   useCallback,
+@@ -48,7 +49,7 @@ function initial(): State {
+     reviews: {},
+     notes: [],
+     bookmarks: {},
+-    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75 },
++    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75, progressDisplay: 'percentage' },
+   }
+ }
+ type Store = {
+@@ -71,6 +72,7 @@ type Store = {
+ }
+ const Context = createContext<Store | null>(null)
+ export function StoreProvider({ children }: { children: ReactNode }) {
++  const localReader = usePathname() === '/ler/local'
+   const [state, setState] = useState(initial)
+   const [books, setBooks] = useState<Book[]>([])
+   const [libraryBooks, setLibraryBooks] = useState<Book[]>([])
+@@ -248,6 +250,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+             size: restoreReaderTextSize(local.reader?.size),
+             font: local.reader?.font === 'sans' ? 'sans' : 'serif',
+             spacing: [1.5, 1.75, 2].includes(local.reader?.spacing) ? local.reader.spacing : 1.75,
++            progressDisplay: local.reader?.progressDisplay === 'pages' ? 'pages' : 'percentage',
+           },
+         }))
+       }
+@@ -327,7 +330,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   )
+   return (
+     <Context.Provider value={value}>
+-      {error && (
++      {error && !localReader && (
+         <div role="alert" className="storage-alert">
+           {error}{' '}
+           <button
+diff --git a/apps/web/src/lib/demo-state.ts b/apps/web/src/lib/demo-state.ts
+index eb79ff0..86dacb1 100644
+--- a/apps/web/src/lib/demo-state.ts
++++ b/apps/web/src/lib/demo-state.ts
+@@ -6,7 +6,15 @@ export type ReaderPreferences = {
+   size: number
+   font: 'serif' | 'sans'
+   spacing: number
++  progressDisplay: 'percentage' | 'pages'
+ }
++export const readerSelection = {
++  paper: { background: '#d9b975', foreground: '#24334b' },
++  blue: { background: '#a697bf', foreground: '#1b1b28' },
++  white: { background: '#d6d6d6', foreground: '#202020' },
++  black: { background: '#a9a9a9', foreground: '#111111' },
++} satisfies Record<ReaderTheme, { background: string; foreground: string }>
++
+ export const readerTextSize = { min: 12, max: 26, default: 18 }
+ 
+ export function restoreReaderTextSize(value: unknown) {
+@@ -78,7 +86,7 @@ export function initialState(): DemoState {
+     reviews: {},
+     notes: [],
+     bookmarks: {},
+-    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75 },
++    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75, progressDisplay: 'percentage' },
+   }
+ }
+ const isRecord = (x: unknown): x is Record<string, unknown> =>
+@@ -122,6 +130,7 @@ export function restoreState(raw: string | null): DemoState {
+       size: restoreReaderTextSize(reader.size),
+       font: reader.font === 'sans' ? 'sans' : 'serif',
+       spacing: [1.5, 1.75, 2].includes(Number(reader.spacing)) ? Number(reader.spacing) : 1.75,
++      progressDisplay: reader.progressDisplay === 'pages' ? 'pages' : 'percentage',
+     }
+     fresh.progress = {}
+     if (isRecord(data.progress))
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 6af368c..0c694b9 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -160,6 +160,10 @@ test.beforeAll(async () => {
+       ...book, status: 'draft', authorIds: [7], categoryIds: [8], hasEbook: false,
+     }])
+     if (path === '/api/v1/books/upload-limits') return send(200, { data: { ebookMaxSizeMb: 20 } })
++    if (path === '/api/v1/books/ebook-metadata' && req.method === 'POST') {
++      if (!text.includes('name="ebook"')) return send(422, { message: 'Arquivo ausente.' })
++      return send(200, { data: { title: 'O Alienista', pageCount: 72, authors: ['Machado de Assis'] } })
++    }
+     if (path === '/api/v1/books/41/ebook' && req.method === 'POST') {
+       if (!text.includes('name="ebook"') || !text.includes('%PDF-1.4'))
+         return send(422, { message: 'O e-book é inválido.' })
+@@ -265,6 +269,9 @@ test.beforeAll(async () => {
+     if (path === '/api/v1/library/41/annotations') {
+       if (req.method === 'POST') {
+         const item = { ...JSON.parse(text), id: 81 }
++        if (storedAnnotations.some((mark) => mark.startPosition === item.startPosition &&
++          mark.endPosition === item.endPosition && mark.type === 'highlight'))
++          return send(409, { message: 'Este trecho já está destacado.' })
+         storedAnnotations.push(item)
+         return send(201, { data: item })
+       }
+@@ -491,6 +498,25 @@ test('perfil público usa o layout do Meu perfil e exibe só os dados públicos'
+   await expect(main.getByText('Uma avaliação pública.')).toHaveCount(0)
+ })
+ 
++test('análise de e-book preenche páginas no rascunho e preserva título editado', async ({ page }) => {
++  user.role = 'editor'
++  const login = await page.request.post('/api/backend/auth/login', {
++    headers: { 'X-Orelha-Request': '1' },
++    data: { email: user.email, password: 'valid-password' },
++  })
++  expect(login.ok()).toBeTruthy()
++  await page.goto('/admin')
++  await page.getByRole('button', { name: 'Novo livro' }).click()
++  const form = page.getByRole('region', { name: 'Novo livro' })
++  await form.getByLabel('Título', { exact: true }).fill('Meu título')
++  await form.getByLabel('Preencher dados pelo e-book').setInputFiles({
++    name: 'alienista.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4'),
++  })
++  await expect(form.getByLabel('Número de páginas')).toHaveValue('72')
++  await expect(form.getByLabel('Título', { exact: true })).toHaveValue('Meu título')
++  await expect(form.getByRole('status').filter({ hasText: 'Machado de Assis' })).toBeVisible()
++})
++
+ test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {
+   user.role = 'editor'
+   const login = await page.request.post('/api/backend/auth/login', {
+@@ -549,6 +575,12 @@ for (const format of ['epub', 'pdf'] as const) {
+     const text = format === 'epub'
+       ? page.frameLocator('.local-render-area iframe').getByRole('heading', { name: 'O jardim de teste' })
+       : page.locator('.pdf-text-layer span').getByText('Amostra local Orelha', { exact: true })
++    await page.getByRole('button', { name: 'Abrir notas e marcadores' }).click()
++    await page.getByRole('button', { name: 'Salvar destaque', exact: true }).click()
++    await expect(page.getByText('Selecione um trecho do texto antes de salvar um destaque.')).toBeVisible()
++    expect(storedAnnotations).toHaveLength(0)
++    await page.getByRole('button', { name: 'Fechar painel' }).click()
++
+     const selected = await text.evaluate((node) => {
+       const doc = node.ownerDocument
+       const selection = doc.getSelection()!
+@@ -565,6 +597,9 @@ for (const format of ['epub', 'pdf'] as const) {
+     await expect.poll(() => storedAnnotations[0]?.highlightedText).toBe(selected)
+     const saved = storedAnnotations[0]
+     expect(saved).toMatchObject({ type: 'highlight', note: null })
++    await page.getByRole('button', { name: 'Salvar destaque', exact: true }).click()
++    await expect(page.getByText('Este trecho já está destacado.')).toBeVisible()
++    expect(storedAnnotations).toHaveLength(1)
+     const legacy = { ...saved, id: 82, note: 'Nota antiga' }
+     if (format === 'pdf') {
+       expect(saved.startPosition).toBe('page:1:text:0')
+@@ -598,6 +633,25 @@ for (const format of ['epub', 'pdf'] as const) {
+   })
+ }
+ 
++test('configurações posicionam o cabeçalho do e-mail e preservam a posição da pergunta', async ({ page }) => {
++  await signIn(page)
++  await page.goto('/configuracoes')
++  await page.getByRole('button', { name: 'Conta', exact: true }).click()
++  const email = page.getByRole('heading', { name: 'E-mail do perfil', exact: true })
++  const form = email.locator('..')
++  expect((await email.boundingBox())!.y).toBeLessThan((await form.getByLabel('Senha atual').boundingBox())!.y)
++
++  await page.getByRole('button', { name: 'Suporte', exact: true }).click()
++  const question = page.locator('summary').filter({ hasText: 'Como funciona o pagamento desta versão?' })
++  await question.scrollIntoViewIfNeeded()
++  const before = await question.boundingBox()
++  await question.click()
++  await expect(question.locator('..')).toHaveAttribute('open', '')
++  const after = await question.boundingBox()
++  expect(after!.x).toBe(before!.x)
++  expect(Math.abs(after!.y - before!.y)).toBeLessThanOrEqual(1)
++})
++
+ test('compra usa preço e parcelas da API e libera licença retornada', async ({ page }) => {
+   await signIn(page)
+   await page.goto('/livros/41')
+diff --git a/apps/web/tests/local-reader.spec.ts b/apps/web/tests/local-reader.spec.ts
+index 96dca09..4a4ec8d 100644
+--- a/apps/web/tests/local-reader.spec.ts
++++ b/apps/web/tests/local-reader.spec.ts
+@@ -5,17 +5,38 @@ test.beforeEach(async ({ page }) => {
+ })
+ test('PDF local renderiza e acompanha largura menor', async ({ page }) => {
+   await page.locator('input[type=file]').setInputFiles(path.join(__dirname, 'fixtures/amostra.pdf'))
+-  await expect(page.locator('canvas')).toBeVisible()
++  await expect(page.locator('.pdf-page > canvas')).toBeVisible()
+   await expect
+-    .poll(() => page.locator('canvas').evaluate((c) => (c as HTMLCanvasElement).width))
++    .poll(() => page.locator('.pdf-page > canvas').evaluate((c) => (c as HTMLCanvasElement).width))
+     .toBeGreaterThan(0)
+   await expect(page.getByText('Página 1 de 1', { exact: true })).toBeVisible()
+   await page.setViewportSize({ width: 390, height: 900 })
+   await expect
+-    .poll(() => page.locator('canvas').evaluate((c) => c.getBoundingClientRect().width))
++    .poll(() => page.locator('.pdf-page > canvas').evaluate((c) => c.getBoundingClientRect().width))
+     .toBeLessThan(390)
+   await expect(page.locator('main').getByRole('alert')).toHaveCount(0)
+ })
++test('PDF local navega por teclado e troca o indicador entre porcentagem e páginas', async ({ page }) => {
++  await page.setViewportSize({ width: 390, height: 844 })
++  await page.locator('input[type=file]').setInputFiles(
++    path.join(__dirname, '../../backend/database/fixtures/public-domain/orelha-dp-alienista.pdf'),
++  )
++  await expect(page.locator('.reader-percentage')).toHaveText('0%')
++  await expect(page.locator('.storage-alert')).toHaveCount(0)
++  await page.getByRole('button', { name: 'Próxima página', exact: true }).click()
++  await expect(page.getByLabel('Página 2 do PDF')).toBeVisible()
++  await expect(page.locator('.reader-percentage')).not.toHaveText('0%')
++  await page.keyboard.press('ArrowRight')
++  await expect(page.getByLabel('Página 3 do PDF')).toBeVisible()
++  await page.keyboard.press('ArrowLeft')
++  await expect(page.getByLabel('Página 2 do PDF')).toBeVisible()
++  await page.getByRole('button', { name: 'Alterar aparência' }).click()
++  await page.getByLabel('Indicador de leitura').selectOption('pages')
++  await page.getByRole('button', { name: 'Fechar painel' }).click()
++  await expect(page.locator('.reader-percentage')).toHaveText('2/72')
++  await expect(page.getByRole('button', { name: 'Marcar página' })).toHaveCount(0)
++})
++
+ test('EPUB local mostra texto com scripts desabilitados e tema alterável', async ({ page }) => {
+   await page.evaluate(() => {
+     ;(window as unknown as { unsafeScript: boolean }).unsafeScript = false
+@@ -40,6 +61,9 @@ test('EPUB local mostra texto com scripts desabilitados e tema alterável', asyn
+   await page.getByRole('button', { name: /Orelha$/ }).click()
+   await page.keyboard.press('Escape')
+   await expect(frame.locator('body')).toHaveCSS('background-color', 'rgb(27, 27, 40)')
++  const selection = await frame.getByRole('heading', { name: 'O jardim de teste' })
++    .evaluate((node) => node.ownerDocument.defaultView!.getComputedStyle(node, '::selection').backgroundColor)
++  expect(selection).toBe('rgb(166, 151, 191)')
+ })
+ test('EPUB inválido sai do carregamento e permite tentar outro arquivo', async ({ page }) => {
+   await page
+diff --git a/docs/05-crud-livros.md b/docs/05-crud-livros.md
+index ced0dac..a61e190 100644
+--- a/docs/05-crud-livros.md
++++ b/docs/05-crud-livros.md
+@@ -31,6 +31,10 @@ Todas exigem token Bearer de `admin` ou `editor`.
+ | PATCH/PUT | `/api/v1/books/:id` | Atualização parcial, 200 ou 404 |
+ | DELETE | `/api/v1/books/:id` | Exclusão lógica, 204 ou 404 |
+ 
++O painel pode consultar `POST /api/v1/books/ebook-metadata` com o campo multipart `ebook`. A rota usa o mesmo limite e as mesmas permissões de upload de e-books. A análise preenche os campos vazios do rascunho quando o arquivo informa título, idioma, editora, ano ou ISBN válido. O autor aparece como sugestão para a equipe vincular ao catálogo.
++
++A API também atualiza a contagem no envio do e-book quando é possível detectá-la. Ela conta as páginas do PDF e usa a contagem declarada, a paginação da edição ou o layout fixo do EPUB. Em EPUB fluido sem paginação declarada, a equipe pode informar o total da edição de referência.
++
+ Na criação, são obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price` e `status`. Os demais campos graváveis são `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds` e `categoryIds`.
+ 
+ `status` aceita `draft`, `published` ou `unavailable`; `format` aceita `epub`, `pdf` ou nulo. ISBN é opcional e único quando preenchido. Preços vão de 0 a 999999.99 e têm até duas casas decimais; o service grava DECIMAL como string de duas casas. A promoção pode ser nula e, quando presente, deve ser menor que o preço normal. Editar só `price` também considera a promoção já existente.
+--- /dev/null
++++ b/apps/backend/app/services/ebook_metadata.ts
+@@ -0,0 +1,188 @@
++import { readFile } from 'node:fs/promises'
++import path from 'node:path/posix'
++import { DOMParser } from '@xmldom/xmldom'
++import { unzipSync } from 'fflate'
++
++type EbookFormat = 'epub' | 'pdf'
++
++export type EbookMetadata = {
++  format: EbookFormat
++  pageCount?: number
++  title?: string
++  authors?: string[]
++  language?: string
++  publisher?: string
++  publicationYear?: number
++  isbn?: string
++}
++
++const dc = 'http://purl.org/dc/elements/1.1/'
++const epub = 'http://www.idpf.org/2007/ops'
++const maxXmlBytes = 1024 * 1024
++
++function field(value: unknown, limit: number) {
++  if (typeof value !== 'string') return undefined
++  const text = value.replace(/\s+/g, ' ').trim()
++  return text.length > 0 && text.length <= limit ? text : undefined
++}
++
++function pageCount(value: unknown) {
++  const count = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : value
++  return typeof count === 'number' && Number.isInteger(count) && count > 0 && count <= 2_147_483_647
++    ? count
++    : undefined
++}
++
++function isbn(value: string) {
++  const match = /^(?:urn:isbn:|isbn\s*:?\s*)?([0-9\s-]+[0-9X])$/i.exec(value.trim())
++  const digits = match?.[1].replace(/[\s-]/g, '').toUpperCase()
++  if (!digits) return undefined
++  if (/^\d{9}[\dX]$/.test(digits)) {
++    const sum = [...digits].reduce(
++      (total, digit, index) => total + (digit === 'X' ? 10 : Number(digit)) * (10 - index),
++      0
++    )
++    return sum % 11 === 0 ? digits : undefined
++  }
++  if (/^97[89]\d{10}$/.test(digits)) {
++    const sum = [...digits].reduce(
++      (total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1),
++      0
++    )
++    if (sum % 10 === 0) return digits
++  }
++  return undefined
++}
++
++function xmlEntry(bytes: Uint8Array, name: string) {
++  if (!name || name.startsWith('/') || name.startsWith('../') || name.includes('\\'))
++    return undefined
++  const entries = unzipSync(bytes, {
++    filter: (entry) =>
++      entry.name === name && entry.size <= maxXmlBytes && entry.originalSize <= maxXmlBytes,
++  })
++  const data = Object.hasOwn(entries, name) ? entries[name] : undefined
++  if (!data || data.byteLength > maxXmlBytes) return undefined
++  return new DOMParser({
++    onError: (level, message) => {
++      if (level !== 'warning') throw new Error(message)
++    },
++  }).parseFromString(new TextDecoder().decode(data), 'application/xml')
++}
++
++function readEpub(bytes: Uint8Array): EbookMetadata {
++  const container = xmlEntry(bytes, 'META-INF/container.xml')
++  const root = container?.getElementsByTagNameNS('*', 'rootfile').item(0)
++  const packagePath = root?.getAttribute('full-path')
++  const opf = packagePath ? xmlEntry(bytes, packagePath) : undefined
++  if (!opf || !packagePath) return { format: 'epub' }
++  const values = (name: string) =>
++    Array.from(
++      opf.getElementsByTagNameNS(dc, name),
++      (node) => node.textContent?.trim() ?? ''
++    ).filter(Boolean)
++  const metas = Array.from(opf.getElementsByTagNameNS('*', 'meta'))
++  const rendition = metas
++    .find((node) => node.getAttribute('property') === 'rendition:layout')
++    ?.textContent?.trim()
++  let count = pageCount(
++    metas
++      .find((node) => node.getAttribute('property') === 'schema:numberOfPages')
++      ?.textContent?.trim()
++  )
++  if (!count && rendition === 'pre-paginated') {
++    const items = Array.from(opf.getElementsByTagNameNS('*', 'itemref')).filter(
++      (node) => node.getAttribute('linear') !== 'no'
++    )
++    if (
++      items.every(
++        (node) =>
++          !node.getAttribute('properties')?.split(/\s+/).includes('rendition:layout-reflowable')
++      )
++    )
++      count = pageCount(items.length)
++  }
++  if (!count) {
++    const items = Array.from(opf.getElementsByTagNameNS('*', 'item'))
++    const nav = items.find((node) => node.getAttribute('properties')?.split(/\s+/).includes('nav'))
++    const ncx = items.find((node) => node.getAttribute('media-type') === 'application/x-dtbncx+xml')
++    const navigation = nav ?? ncx
++    const href = navigation?.getAttribute('href')
++    if (href && !/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(href)) {
++      let doc: ReturnType<typeof xmlEntry>
++      try {
++        doc = xmlEntry(
++          bytes,
++          path.join(path.dirname(packagePath), decodeURIComponent(href.split('#')[0]))
++        )
++      } catch {
++        // Se a navegação estiver ilegível, os campos válidos do OPF ainda servem como sugestões.
++      }
++      if (nav) {
++        const list = Array.from(doc?.getElementsByTagNameNS('*', 'nav') ?? []).find((node) =>
++          (node.getAttributeNS(epub, 'type') || node.getAttribute('epub:type'))
++            ?.split(/\s+/)
++            .includes('page-list')
++        )
++        count = pageCount(list?.getElementsByTagNameNS('*', 'a').length)
++      } else {
++        const list = doc?.getElementsByTagNameNS('*', 'pageList').item(0)
++        count = pageCount(list?.getElementsByTagNameNS('*', 'pageTarget').length)
++      }
++    }
++  }
++  const authors = values('creator')
++    .map((name) => field(name, 255))
++    .filter((name) => name !== undefined)
++  const year = values('date')[0]?.match(/^(\d{4})(?:$|-)/)?.[1]
++  return {
++    format: 'epub',
++    pageCount: count,
++    title: field(values('title')[0], 255),
++    authors: authors.length ? authors : undefined,
++    language: field(values('language')[0], 10),
++    publisher: field(values('publisher')[0], 255),
++    publicationYear: pageCount(year),
++    isbn: values('identifier').map(isbn).find(Boolean),
++  }
++}
++
++async function readPdf(bytes: Uint8Array): Promise<EbookMetadata> {
++  const modulePath = 'pdfjs-dist/legacy/build/pdf.mjs'
++  const pdf = (await import(modulePath)) as typeof import('pdfjs-dist')
++  const task = pdf.getDocument({ data: bytes, useWasm: false, disableFontFace: true, verbosity: 0 })
++  try {
++    const document = await task.promise
++    const count = pageCount(document.numPages)
++    const properties = await document.getMetadata().catch(() => undefined)
++    const info = properties?.info as { Title?: unknown; Author?: unknown } | undefined
++    const xmp = (name: string, limit: number) => {
++      const value: unknown = properties?.metadata?.get('dc:' + name)
++      return field(Array.isArray(value) ? value[0] : value, limit)
++    }
++    const author = field(info?.Author, 255) ?? xmp('creator', 255)
++    const identifier = xmp('identifier', 60)
++    return {
++      format: 'pdf',
++      pageCount: count,
++      title: field(info?.Title, 255) ?? xmp('title', 255),
++      authors: author ? [author] : undefined,
++      language: xmp('language', 10),
++      publisher: xmp('publisher', 255),
++      isbn: identifier ? isbn(identifier) : undefined,
++    }
++  } finally {
++    await task.destroy()
++  }
++}
++
++/** Extracts suggestions from the uploaded file without saving it or loading external resources. */
++export async function inspectEbook(filePath: string, format: EbookFormat): Promise<EbookMetadata> {
++  try {
++    const bytes = new Uint8Array(await readFile(filePath))
++    return format === 'pdf' ? await readPdf(bytes) : readEpub(bytes)
++  } catch {
++    // Unsupported or encrypted editions can still follow the existing manual metadata flow.
++    return { format }
++  }
++}

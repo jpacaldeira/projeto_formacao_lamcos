@@ -1,0 +1,1116 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — catalogo-carregamento-seed</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: catalogo-carregamento-seed</h1>
+<p>Base <code>5abfbc217e2a</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-19T00:47:17Z">2026-11-19T00:47:17Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/login-proxy-web/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>35</div><div class="card"><b>Grafo base</b><br>1273 nós · 2972 relações</div><div class="card"><b>Grafo atual</b><br>1281 nós · 3001 relações</div><div class="card"><b>Delta estrutural</b><br>8 new nodes, 29 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/app/controllers/library_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/validators/commerce.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/books.json</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-01.epub</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-01.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-02.pdf</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-02.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-03.epub</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-03.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-04.pdf</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-04.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-05.epub</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-05.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-06.pdf</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-06.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-07.epub</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-07.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-08.epub</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-08.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-09.epub</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-09.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-10.epub</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-10.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-11.pdf</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-11.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-12.epub</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/fixtures/demo-catalog/orelha-demo-12.png</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/database/seeders/development_catalog_seeder.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/account.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/catalog.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/store-provider.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/storefront.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/api-client.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/api-data.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/app/controllers/library_controller.ts b/apps/backend/app/controllers/library_controller.ts
+index b636099..6baf4db 100644
+--- a/apps/backend/app/controllers/library_controller.ts
++++ b/apps/backend/app/controllers/library_controller.ts
+@@ -2,6 +2,8 @@ import type { HttpContext } from &#x27;@adonisjs/core/http&#x27;
+ import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import License from &#x27;#models/license&#x27;
++import ReadingProgress from &#x27;#models/reading_progress&#x27;
++import Review from &#x27;#models/review&#x27;
+ import Book from &#x27;#models/book&#x27;
+ import BookService from &#x27;#services/book_service&#x27;
+ import LibraryService, { fileVersion, EBOOK_SIGNATURE_PURPOSE } from &#x27;#services/library_service&#x27;
+@@ -11,20 +13,36 @@ import { bookAccessValidator, listLibraryValidator } from &#x27;#validators/commerce&#x27;
+ import { CommerceError, commerceError } from &#x27;#exceptions/commerce_error&#x27;
+ import ReadingProgressService from &#x27;#services/reading_progress_service&#x27;
+ 
+-async function resources(licenses: License[]) {
+-  const books = licenses.length
+-    ? await Book.query().whereIn(
+-        &#x27;id&#x27;,
+-        licenses.map((license) =&gt; license.bookId)
+-      )
+-    : []
+-  const relations = await BookService.relationIds(books.map((book) =&gt; book.id))
++async function resources(licenses: License[], userId: number, includeReviews = false) {
++  if (!licenses.length) return []
++  const ids = licenses.map((license) =&gt; license.bookId)
++  const [books, relations, progress, reviews] = await Promise.all([
++    Book.query().whereIn(&#x27;id&#x27;, ids),
++    BookService.relationIds(ids),
++    ReadingProgress.query().where(&#x27;userId&#x27;, userId).whereIn(&#x27;bookId&#x27;, ids),
++    includeReviews ? Review.query().where(&#x27;userId&#x27;, userId).whereIn(&#x27;bookId&#x27;, ids) : [],
++  ])
++  const booksById = new Map(books.map((book) =&gt; [book.id, book]))
++  const progressByBook = new Map(progress.map((entry) =&gt; [entry.bookId, entry]))
++  const reviewsByBook = new Map(reviews.map((entry) =&gt; [entry.bookId, entry]))
+   return Promise.all(
+     licenses.map(async (license) =&gt; {
+-      const book = books.find((candidate) =&gt; candidate.id === license.bookId)!
++      const book = booksById.get(license.bookId)!
++      const reading = progressByBook.get(book.id)
++      const review = reviewsByBook.get(book.id)
+       return {
+         ...licenseResource(license),
+         book: await toBookResource(book, relations.get(book.id)!),
++        progress: reading
++          ? {
++              position: reading.position,
++              percentage: Number(reading.percentage),
++              updatedAt: reading.updatedAt.toUTC().toISO(),
++            }
++          : null,
++        ...(includeReviews &amp;&amp; {
++          review: review ? { id: review.id, rating: review.rating, comment: review.comment } : null,
++        }),
+       }
+     })
+   )
+@@ -51,20 +69,30 @@ function byteRange(header: string, total: number) {
+ }
+ 
+ export default class LibraryController {
+-  async index({ auth, request, serialize }: HttpContext) {
+-    const { page = 1, perPage = 20 } = await request.validateUsing(listLibraryValidator)
++  async index({ auth, request, response, serialize }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
++    const {
++      page = 1,
++      perPage = 20,
++      includeReviews,
++    } = await request.validateUsing(listLibraryValidator)
++    const user = auth.getUserOrFail()
+     const licenses = await License.query()
+-      .where(&#x27;user_id&#x27;, auth.getUserOrFail().id)
++      .where(&#x27;user_id&#x27;, user.id)
+       .where(&#x27;status&#x27;, &#x27;active&#x27;)
+       .orderBy(&#x27;id&#x27;, &#x27;desc&#x27;)
+       .paginate(page, perPage)
+     licenses.baseUrl(&#x27;/api/v1/library&#x27;)
+-    licenses.queryString({ perPage })
+-    return serialize(
+-      LibraryTransformer.paginate(await resources(licenses.all()), licenses.getMeta())
++    licenses.queryString({ perPage, ...(includeReviews &amp;&amp; { includeReviews }) })
++    const entries = await resources(
++      licenses.all(),
++      user.id,
++      includeReviews === &#x27;true&#x27; &amp;&amp; user.role === &#x27;reader&#x27;
+     )
++    return serialize(LibraryTransformer.paginate(entries, licenses.getMeta()))
+   }
+   async show({ auth, params, response, serialize }: HttpContext) {
++    response.header(&#x27;Cache-Control&#x27;, &#x27;private, no-store&#x27;)
+     const { bookId } = await bookAccessValidator.validate(params)
+     const license = await License.query()
+       .where({ userId: auth.getUserOrFail().id, bookId, status: &#x27;active&#x27; })
+@@ -74,7 +102,7 @@ export default class LibraryController {
+         code: &#x27;LIBRARY_BOOK_NOT_FOUND&#x27;,
+         message: &#x27;Livro não encontrado na sua biblioteca.&#x27;,
+       })
+-    const result = await resources([license])
++    const result = await resources([license], license.userId)
+     return serialize(LibraryTransformer.transform(result[0]))
+   }
+   async access({ auth, params, response }: HttpContext) {
+diff --git a/apps/backend/app/validators/commerce.ts b/apps/backend/app/validators/commerce.ts
+index b5b64fa..3e20814 100644
+--- a/apps/backend/app/validators/commerce.ts
++++ b/apps/backend/app/validators/commerce.ts
+@@ -36,7 +36,10 @@ export const listLicensesValidator = vine.create({
+   bookId: id().optional(),
+   status: vine.enum([&#x27;active&#x27;, &#x27;revoked&#x27;]).optional(),
+ })
+-export const listLibraryValidator = vine.create(pagination())
++export const listLibraryValidator = vine.create({
++  ...pagination(),
++  includeReviews: vine.enum([&#x27;true&#x27;]).optional(),
++})
+ export const catalogValidator = vine.create({
+   ...pagination(),
+   search: vine.string().trim().maxLength(255).optional(),
+diff --git a/apps/web/src/components/account.tsx b/apps/web/src/components/account.tsx
+index 2160031..ec8a9c5 100644
+--- a/apps/web/src/components/account.tsx
++++ b/apps/web/src/components/account.tsx
+@@ -24,7 +24,8 @@ import {
+   Star,
+   UserRound,
+ } from &#x27;lucide-react&#x27;
+-import { api, payload, beginSession } from &#x27;@/lib/api-client&#x27;
++import { listAll, api, payload, beginSession } from &#x27;@/lib/api-client&#x27;
++import type { RemoteLicense } from &#x27;@/lib/api-data&#x27;
+ import { money, safeReturnTo } from &#x27;@/lib/utils&#x27;
+ import { useStore } from &#x27;./store-provider&#x27;
+ import { BookCover } from &#x27;./book-cover&#x27;
+@@ -63,7 +64,7 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
+             : {}),
+         },
+       })
+-      await refreshAccount()
++      await refreshAccount(false)
+       form.reset()
+       notify(signup ? &#x27;Conta criada. Bem-vindo!&#x27; : &#x27;Você entrou na sua conta.&#x27;)
+       router.replace(safeReturnTo(returnTo))
+@@ -239,9 +240,40 @@ function UserInitials({ name }: { name: string }) {
+ 
+ export function Profile() {
+   const router = useRouter()
+-  const { state, bookById } = useStore()
++  const { state, bookById, setState } = useStore()
++  const [reviewStatus, setReviewStatus] = useState&lt;&#x27;loading&#x27; | &#x27;ready&#x27; | &#x27;error&#x27;&gt;(&#x27;loading&#x27;)
+   const [visitor] = useState(false)
+   const p = state.profile
++  const { owned, userId, role } = state
++  useEffect(() =&gt; {
++    if (userId === null || role !== &#x27;reader&#x27; || !owned.length) {
++      setReviewStatus(&#x27;ready&#x27;)
++      return
++    }
++    setReviewStatus(&#x27;loading&#x27;)
++    const controller = new AbortController()
++    void listAll&lt;RemoteLicense&gt;(&#x27;/library?includeReviews=true&#x27;, controller.signal)
++      .then((entries) =&gt; {
++        if (controller.signal.aborted) return
++        const reviews = Object.fromEntries(
++          entries.flatMap(({ book, review }) =&gt;
++            review
++              ? [[book.id, { id: review.id, rating: review.rating, comment: review.comment ?? &#x27;&#x27; }]]
++              : [],
++          ),
++        )
++        setState((current) =&gt;
++          controller.signal.aborted || current.userId !== userId
++            ? current
++            : { ...current, reviews },
++        )
++        setReviewStatus(&#x27;ready&#x27;)
++      })
++      .catch(() =&gt; {
++        if (!controller.signal.aborted) setReviewStatus(&#x27;error&#x27;)
++      })
++    return () =&gt; controller.abort()
++  }, [owned, role, setState, userId])
+   const read = state.owned.filter((id) =&gt; state.progress[id]?.percentage === 100).length
+   const book = bookById(p.favoriteBook)
+   const visible = !visitor || p.isPublic
+@@ -400,11 +432,17 @@ export function Profile() {
+                   &lt;h2 id=&quot;profile-reviews-title&quot;&gt;Avaliações&lt;/h2&gt;
+                   &lt;p&gt;Suas impressões sobre as histórias que leu.&lt;/p&gt;
+                 &lt;/div&gt;
+-                &lt;span&gt;
+-                  {reviews.length} {reviews.length === 1 ? &#x27;avaliação&#x27; : &#x27;avaliações&#x27;}
+-                &lt;/span&gt;
++                {reviewStatus === &#x27;ready&#x27; &amp;&amp; (
++                  &lt;span&gt;
++                    {reviews.length} {reviews.length === 1 ? &#x27;avaliação&#x27; : &#x27;avaliações&#x27;}
++                  &lt;/span&gt;
++                )}
+               &lt;/div&gt;
+-              {reviews.length ? (
++              {reviewStatus === &#x27;loading&#x27; ? (
++                &lt;p role=&quot;status&quot;&gt;Carregando avaliações…&lt;/p&gt;
++              ) : reviewStatus === &#x27;error&#x27; ? (
++                &lt;p role=&quot;alert&quot;&gt;Não foi possível carregar suas avaliações.&lt;/p&gt;
++              ) : reviews.length ? (
+                 reviews.map(([id, review]) =&gt; {
+                   const reviewed = bookById(Number(id))!
+                   return (
+@@ -509,7 +547,8 @@ const settingsSections = [
+ type SettingsSection = (typeof settingsSections)[number][&#x27;id&#x27;]
+ 
+ export function Settings() {
+-  const { state, setState, notify, books, bookById, authors, refreshAccount, logout } = useStore()
++  const { state, setState, notify, books, bookById, authors, refreshAccount, logout, ordersReady } =
++    useStore()
+   const router = useRouter()
+   const [tab, setTab] = useState&lt;SettingsSection&gt;(&#x27;profile&#x27;)
+   const [draft, setDraft] = useState(state.profile)
+@@ -1034,9 +1073,11 @@ export function Settings() {
+                   &lt;h3&gt;Meus pedidos&lt;/h3&gt;
+                 &lt;/div&gt;
+                 &lt;p&gt;
+-                  {state.orders.length
+-                    ? `${state.orders.length} ${state.orders.length === 1 ? &#x27;pedido simulado registrado&#x27; : &#x27;pedidos simulados registrados&#x27;} na sua conta.`
+-                    : &#x27;Você ainda não fez um pedido na sua conta.&#x27;}
++                  {!ordersReady
++                    ? &#x27;Carregando pedidos…&#x27;
++                    : state.orders.length
++                      ? `${state.orders.length} ${state.orders.length === 1 ? &#x27;pedido simulado registrado&#x27; : &#x27;pedidos simulados registrados&#x27;} na sua conta.`
++                      : &#x27;Você ainda não fez um pedido na sua conta.&#x27;}
+                 &lt;/p&gt;
+                 {latestOrder &amp;&amp; (
+                   &lt;p className=&quot;restored-settings-latest-order&quot;&gt;
+diff --git a/apps/web/src/components/catalog.tsx b/apps/web/src/components/catalog.tsx
+index 44f7dc2..3a78bf4 100644
+--- a/apps/web/src/components/catalog.tsx
++++ b/apps/web/src/components/catalog.tsx
+@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from &#x27;react&#x27;
+ import { ArrowLeft, BookOpen, ChevronLeft, ChevronRight, ShoppingBag, Star } from &#x27;lucide-react&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
+ import { api, payload } from &#x27;@/lib/api-client&#x27;
++import type { RemoteReview } from &#x27;@/lib/api-data&#x27;
+ import { searchBooks } from &#x27;@/lib/search&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+ 
+@@ -232,7 +233,7 @@ export function Catalog({ query }: { query: string }) {
+ }
+ 
+ export function BookDetail({ book }: { book: Book }) {
+-  const { state, setState, notify } = useStore()
++  const { state, setState, notify, ready, libraryReady } = useStore()
+   const [publicReviews, setPublicReviews] = useState&lt;
+     { id: number; rating: number; comment: string | null }[]
+   &gt;([])
+@@ -254,8 +255,33 @@ export function BookDetail({ book }: { book: Book }) {
+     }
+   }, [book.id])
+   const owned = state.owned.includes(book.id)
++  const { userId, role } = state
++  useEffect(() =&gt; {
++    if (!owned || userId === null || role !== &#x27;reader&#x27;) return
++    const controller = new AbortController()
++    void api(`/library/${book.id}/review`, { signal: controller.signal })
++      .then((body) =&gt; {
++        const review = payload&lt;RemoteReview | null&gt;(body)
++        setState((current) =&gt; {
++          if (controller.signal.aborted || current.userId !== userId) return current
++          const reviews = { ...current.reviews }
++          if (review)
++            reviews[book.id] = {
++              id: review.id,
++              rating: review.rating,
++              comment: review.comment ?? &#x27;&#x27;,
++            }
++          else delete reviews[book.id]
++          return { ...current, reviews }
++        })
++      })
++      .catch((error) =&gt; {
++        if (!controller.signal.aborted) setReviewError(error.message)
++      })
++    return () =&gt; controller.abort()
++  }, [book.id, owned, role, userId, setState])
+   const inCart = state.cart.includes(book.id)
+-  const review = state.reviews[String(book.id)]
++  const review = owned ? state.reviews[String(book.id)] : undefined
+   const libraryLink = state.signedIn
+     ? &#x27;/biblioteca/&#x27; + book.id
+     : &#x27;/entrar?voltar=&#x27; + encodeURIComponent(&#x27;/biblioteca/&#x27; + book.id)
+@@ -301,7 +327,9 @@ export function BookDetail({ book }: { book: Book }) {
+               &lt;strong className=&quot;detail-price&quot;&gt;{money(book.price)}&lt;/strong&gt;
+             &lt;/div&gt;
+             &lt;div className=&quot;purchase-buttons&quot;&gt;
+-              {owned ? (
++              {!ready || (state.signedIn &amp;&amp; !libraryReady) ? (
++                &lt;Button disabled&gt;Carregando disponibilidade…&lt;/Button&gt;
++              ) : owned ? (
+                 &lt;Button asChild&gt;
+                   &lt;Link href={libraryLink}&gt;Ver na minha biblioteca&lt;/Link&gt;
+                 &lt;/Button&gt;
+diff --git a/apps/web/src/components/store-provider.tsx b/apps/web/src/components/store-provider.tsx
+index 6990f2f..6e47da9 100644
+--- a/apps/web/src/components/store-provider.tsx
++++ b/apps/web/src/components/store-provider.tsx
+@@ -20,6 +20,7 @@ import {
+   mapProfile,
+   type Author,
+   type RemoteBook,
++  type RemoteLicense,
+   type RemoteUser,
+   type RemoteOrder,
+ } from &#x27;@/lib/api-data&#x27;
+@@ -55,12 +56,15 @@ type Store = {
+   state: State
+   setState: Dispatch&lt;SetStateAction&lt;State&gt;&gt;
+   ready: boolean
++  catalogReady: boolean
++  libraryReady: boolean
++  ordersReady: boolean
+   notify: (text: string) =&gt; void
+   books: Book[]
+   categories: string[]
+   authors: Author[]
+   bookById: (id: number) =&gt; Book | undefined
+-  refreshAccount: () =&gt; Promise&lt;void&gt;
++  refreshAccount: (waitForDetails?: boolean) =&gt; Promise&lt;void&gt;
+   logout: () =&gt; Promise&lt;void&gt;
+   refreshCatalog: () =&gt; Promise&lt;void&gt;
+ }
+@@ -72,6 +76,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   const [authors, setAuthors] = useState&lt;Author[]&gt;([])
+   const [categories, setCategories] = useState&lt;string[]&gt;([])
+   const [ready, setReady] = useState(false)
++  const [catalogReady, setCatalogReady] = useState(false)
++  const [libraryReady, setLibraryReady] = useState(false)
++  const [ordersReady, setOrdersReady] = useState(false)
+   const [notice, setNotice] = useState(&#x27;&#x27;)
+   const [error, setError] = useState(&#x27;&#x27;)
+   const generation = useRef(0)
+@@ -79,97 +86,115 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+   current.current = state
+   const notify = useCallback((text: string) =&gt; setNotice(text), [])
+   const refreshCatalog = useCallback(async () =&gt; {
+-    const [catalog, people, groups] = await Promise.all([
+-      listAll&lt;RemoteBook&gt;(&#x27;/catalog/books&#x27;),
+-      listAll&lt;Author&gt;(&#x27;/catalog/authors&#x27;),
+-      listAll&lt;{ id: number; name: string }&gt;(&#x27;/catalog/categories&#x27;),
+-    ])
+-    setBooks(catalog.map(mapBook))
+-    setAuthors(people)
+-    setCategories(groups.map((c) =&gt; c.name))
+-    setError(&#x27;&#x27;)
++    try {
++      const [catalog, people, groups] = await Promise.all([
++        listAll&lt;RemoteBook&gt;(&#x27;/catalog/books&#x27;),
++        listAll&lt;Author&gt;(&#x27;/catalog/authors&#x27;),
++        listAll&lt;{ id: number; name: string }&gt;(&#x27;/catalog/categories&#x27;),
++      ])
++      setBooks(catalog.map(mapBook))
++      setAuthors(people)
++      setCategories(groups.map((c) =&gt; c.name))
++    } finally {
++      setCatalogReady(true)
++    }
+   }, [])
+   const resetPrivate = useCallback(() =&gt; {
+     setLibraryBooks([])
++    setLibraryReady(true)
++    setOrdersReady(true)
+     setState((previous) =&gt; ({ ...initial(), cart: previous.cart, reader: previous.reader }))
+   }, [])
+-  const refreshAccount = useCallback(async () =&gt; {
+-    const epoch = ++generation.current
+-    let user: RemoteUser
+-    try {
+-      user = payload&lt;RemoteUser&gt;(await api(&#x27;/account/profile&#x27;))
+-    } catch (e) {
+-      if (e instanceof ApiError &amp;&amp; e.status === 401) {
+-        if (epoch === generation.current) resetPrivate()
+-        throw e
++  const refreshAccount = useCallback(
++    async (waitForDetails = true) =&gt; {
++      const epoch = ++generation.current
++      const isCurrent = () =&gt; epoch === generation.current
++      let user: RemoteUser
++      try {
++        user = payload&lt;RemoteUser&gt;(await api(&#x27;/account/profile&#x27;))
++      } catch (error) {
++        if (isCurrent()) {
++          if (error instanceof ApiError &amp;&amp; error.status === 401) resetPrivate()
++          setReady(true)
++          throw error
++        }
++        // The client clears the session before a 401 reaches this caller.
++        if (error instanceof ApiError &amp;&amp; error.status === 401) throw error
++        return
+       }
+-      if (epoch !== generation.current) return
+-      throw e
+-    }
+-    if (epoch !== generation.current) return
+-    // Only the same account may retain its cache while it is refreshed.
+-    if (current.current.userId !== user.id) setLibraryBooks([])
+-    setState((previous) =&gt; ({
+-      ...(previous.userId === user.id
+-        ? previous
+-        : { ...initial(), cart: previous.cart, reader: previous.reader }),
+-      userId: user.id,
+-      role: user.role,
+-      signedIn: true,
+-      profile: mapProfile(user),
+-    }))
+-    const [licenses, orders] = await Promise.all([
+-      listAll&lt;{ book: RemoteBook }&gt;(&#x27;/library&#x27;),
+-      [&#x27;reader&#x27;, &#x27;admin&#x27;, &#x27;support&#x27;].includes(user.role)
+-        ? listAll&lt;RemoteOrder&gt;(&#x27;/orders&#x27;)
+-        : Promise.resolve([]),
+-    ])
+-    const owned = licenses.map((l) =&gt; l.book.id)
+-    const progress: State[&#x27;progress&#x27;] = {}
+-    const reviews: State[&#x27;reviews&#x27;] = {}
+-    await Promise.all(
+-      owned.map(async (id) =&gt; {
+-        const [p, r] = await Promise.allSettled([
+-          api(`/library/${id}/progress`),
+-          user.role === &#x27;reader&#x27; ? api(`/library/${id}/review`) : Promise.resolve({ data: null }),
+-        ])
+-        if (p.status === &#x27;fulfilled&#x27;) {
+-          const data = payload&lt;{ position: string; percentage: number; updatedAt: string } | null&gt;(
+-            p.value,
+-          )
+-          if (data)
+-            progress[id] = {
+-              position: data.position,
+-              page: Number(data.position.replace(&#x27;page:&#x27;, &#x27;&#x27;)) || 0,
+-              percentage: Number(data.percentage),
+-              updatedAt: Date.parse(data.updatedAt) || 0,
++      if (!isCurrent()) return
++      if (current.current.userId !== user.id) {
++        setLibraryBooks([])
++        setLibraryReady(false)
++        setOrdersReady(false)
++      }
++      setState((previous) =&gt; ({
++        ...(previous.userId === user.id
++          ? previous
++          : { ...initial(), cart: previous.cart, reader: previous.reader }),
++        userId: user.id,
++        role: user.role,
++        signedIn: true,
++        profile: mapProfile(user),
++      }))
++      setReady(true)
++
++      const library = listAll&lt;RemoteLicense&gt;(&#x27;/library&#x27;)
++        .then((licenses) =&gt; {
++          if (!isCurrent()) return
++          const owned = licenses.map(({ book }) =&gt; book.id)
++          const progress: State[&#x27;progress&#x27;] = {}
++          for (const { book, progress: reading } of licenses) {
++            if (!reading) continue
++            progress[book.id] = {
++              position: reading.position,
++              page: Number(reading.position.replace(&#x27;page:&#x27;, &#x27;&#x27;)) || 0,
++              percentage: Number(reading.percentage),
++              updatedAt: Date.parse(reading.updatedAt) || 0,
+             }
+-        }
+-        if (r.status === &#x27;fulfilled&#x27;) {
+-          const data = payload&lt;{ id: number; rating: number; comment: string | null } | null&gt;(
+-            r.value,
+-          )
+-          if (data) reviews[id] = { id: data.id, rating: data.rating, comment: data.comment ?? &#x27;&#x27; }
+-        }
+-      }),
+-    )
+-    if (epoch !== generation.current) return
+-    setLibraryBooks(licenses.map((l) =&gt; mapBook(l.book)))
+-    setState((previous) =&gt; ({
+-      ...previous,
+-      signedIn: true,
+-      userId: user.id,
+-      role: user.role,
+-      profile: mapProfile(user),
+-      owned,
+-      orders: orders.map(mapOrder),
+-      progress,
+-      reviews,
+-      cart: previous.cart.filter((id) =&gt; !owned.includes(id)),
+-      notes: [],
+-      bookmarks: {},
+-    }))
+-  }, [resetPrivate])
++          }
++          setLibraryBooks(licenses.map(({ book }) =&gt; mapBook(book)))
++          setState((previous) =&gt; {
++            if (previous.userId !== user.id) return previous
++            for (const id of owned) {
++              const cached = previous.progress[id]
++              if (cached &amp;&amp; cached.updatedAt &gt;= (progress[id]?.updatedAt ?? 0))
++                progress[id] = cached
++            }
++            return {
++              ...previous,
++              owned,
++              progress,
++              cart: previous.cart.filter((id) =&gt; !owned.includes(id)),
++            }
++          })
++        })
++        .finally(() =&gt; {
++          if (isCurrent()) setLibraryReady(true)
++        })
++      const orderList = [&#x27;reader&#x27;, &#x27;admin&#x27;, &#x27;support&#x27;].includes(user.role)
++        ? listAll&lt;RemoteOrder&gt;(&#x27;/orders&#x27;)
++        : Promise.resolve([])
++      const orders = orderList
++        .then((data) =&gt; {
++          if (isCurrent())
++            setState((previous) =&gt;
++              previous.userId === user.id ? { ...previous, orders: data.map(mapOrder) } : previous,
++            )
++        })
++        .finally(() =&gt; {
++          if (isCurrent()) setOrdersReady(true)
++        })
++      const details = Promise.all([library, orders])
++      if (waitForDetails) await details
++      else
++        void details.catch((error) =&gt; {
++          if (isCurrent())
++            setError(error instanceof Error ? error.message : &#x27;Não foi possível carregar a conta.&#x27;)
++        })
++    },
++    [resetPrivate],
++  )
+   const logout = useCallback(async () =&gt; {
+     ++generation.current
+     beginSession()
+@@ -185,6 +210,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+     const expired = () =&gt; {
+       ++generation.current
+       resetPrivate()
++      setReady(true)
+     }
+     window.addEventListener(&#x27;orelha:session-expired&#x27;, expired)
+     window.addEventListener(&#x27;orelha:session-starting&#x27;, expired)
+@@ -214,22 +240,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+         }))
+       }
+     } catch {}
+-    Promise.allSettled([refreshCatalog(), refreshAccount()])
+-      .then((results) =&gt; {
+-        const failed = results.find(
+-          (r) =&gt;
+-            r.status === &#x27;rejected&#x27; &amp;&amp; !(r.reason instanceof ApiError &amp;&amp; r.reason.status === 401),
+-        )
+-        if (active &amp;&amp; failed?.status === &#x27;rejected&#x27;)
+-          setError(
+-            failed.reason instanceof Error
+-              ? failed.reason.message
+-              : &#x27;Não foi possível carregar os dados.&#x27;,
+-          )
+-      })
+-      .finally(() =&gt; {
+-        if (active) setReady(true)
+-      })
++    const report = (error: unknown) =&gt; {
++      if (active &amp;&amp; !(error instanceof ApiError &amp;&amp; error.status === 401))
++        setError(error instanceof Error ? error.message : &#x27;Não foi possível carregar os dados.&#x27;)
++    }
++    void refreshCatalog().catch(report)
++    void refreshAccount().catch(report)
+     return () =&gt; {
+       active = false
+       ++generation.current
+@@ -265,6 +281,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+       state,
+       setState,
+       ready,
++      catalogReady,
++      libraryReady,
++      ordersReady,
+       notify,
+       books,
+       categories,
+@@ -277,6 +296,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+     [
+       state,
+       ready,
++      catalogReady,
++      libraryReady,
++      ordersReady,
+       notify,
+       books,
+       categories,
+@@ -294,9 +316,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
+           {error}{&#x27; &#x27;}
+           &lt;button
+             onClick={() =&gt;
+-              Promise.all([refreshCatalog(), refreshAccount()])
+-                .then(() =&gt; setError(&#x27;&#x27;))
+-                .catch((e) =&gt; setError(e.message))
++              Promise.allSettled([refreshCatalog(), refreshAccount()]).then((results) =&gt; {
++                const failure = results.find(
++                  (result) =&gt;
++                    result.status === &#x27;rejected&#x27; &amp;&amp;
++                    !(result.reason instanceof ApiError &amp;&amp; result.reason.status === 401),
++                )
++                setError(
++                  failure?.status === &#x27;rejected&#x27;
++                    ? failure.reason instanceof Error
++                      ? failure.reason.message
++                      : &#x27;Não foi possível carregar os dados.&#x27;
++                    : &#x27;&#x27;,
++                )
++              })
+             }
+           &gt;
+             Tentar novamente
+diff --git a/apps/web/src/components/storefront.tsx b/apps/web/src/components/storefront.tsx
+index c432b43..5289b2a 100644
+--- a/apps/web/src/components/storefront.tsx
++++ b/apps/web/src/components/storefront.tsx
+@@ -11,7 +11,7 @@ import { Library, OwnedBook } from &#x27;./library&#x27;
+ import { Reader } from &#x27;./reader&#x27;
+ import { Button } from &#x27;./ui/button&#x27;
+ export default function Storefront() {
+-  const { bookById, ready } = useStore()
++  const { state, bookById, ready, catalogReady, libraryReady, ordersReady } = useStore()
+   const path = usePathname()
+   const params = useSearchParams()
+   const parts = path.split(&#x27;/&#x27;).filter(Boolean)
+@@ -20,15 +20,32 @@ export default function Storefront() {
+   const isReader = parts[0] === &#x27;ler&#x27;
+   const isAuth = path === &#x27;/entrar&#x27; || path === &#x27;/criar-conta&#x27;
+   const showShell = !isReader &amp;&amp; !isAuth
++  const needsCatalog =
++    path === &#x27;/&#x27; || [&#x27;livros&#x27;, &#x27;carrinho&#x27;, &#x27;checkout&#x27;, &#x27;pedidos&#x27;].includes(parts[0])
++  const needsAccount =
++    [&#x27;carrinho&#x27;, &#x27;checkout&#x27;, &#x27;biblioteca&#x27;, &#x27;pedidos&#x27;, &#x27;perfil&#x27;, &#x27;configuracoes&#x27;].includes(
++      parts[0],
++    ) ||
++    (isReader &amp;&amp; parts[1] !== &#x27;local&#x27;)
++  const needsLibrary =
++    [&#x27;carrinho&#x27;, &#x27;checkout&#x27;, &#x27;biblioteca&#x27;, &#x27;perfil&#x27;].includes(parts[0]) ||
++    (isReader &amp;&amp; parts[1] !== &#x27;local&#x27;)
++  const findingOwnedBook =
++    parts[0] === &#x27;livros&#x27; &amp;&amp; !book &amp;&amp; (!ready || (state.signedIn &amp;&amp; !libraryReady))
++  const loading =
++    (needsCatalog &amp;&amp; !catalogReady) ||
++    (needsAccount &amp;&amp; !ready) ||
++    findingOwnedBook ||
++    (state.signedIn &amp;&amp; ((needsLibrary &amp;&amp; !libraryReady) || (path === &#x27;/pedidos&#x27; &amp;&amp; !ordersReady)))
+   let content: React.ReactNode
+-  if (!ready)
++  if (loading)
+     content = (
+       &lt;main id=&quot;main&quot; className=&quot;page empty-state&quot; aria-busy=&quot;true&quot;&gt;
+         Carregando seus dados…
+       &lt;/main&gt;
+     )
+   else if (parts[0] === &#x27;leitores&#x27;) content = &lt;PublicProfile id={id} /&gt;
+-  else if (isReader &amp;&amp; parts[1] !== &#x27;local&#x27; &amp;&amp; !book)
++  else if (isReader &amp;&amp; parts[1] !== &#x27;local&#x27; &amp;&amp; state.signedIn &amp;&amp; !book)
+     content = (
+       &lt;main id=&quot;main&quot; className=&quot;page empty-state&quot;&gt;
+         &lt;h1&gt;Livro indisponível&lt;/h1&gt;
+@@ -51,7 +68,7 @@ export default function Storefront() {
+         returnTo={params.get(&#x27;voltar&#x27;) ?? &#x27;/biblioteca&#x27;}
+       /&gt;
+     )
+-  else if (parts[0] === &#x27;livros&#x27; &amp;&amp; book) content = &lt;BookDetail book={book} /&gt;
++  else if (parts[0] === &#x27;livros&#x27; &amp;&amp; book) content = &lt;BookDetail key={book.id} book={book} /&gt;
+   else if (path === &#x27;/carrinho&#x27;) content = &lt;Cart /&gt;
+   else if (path === &#x27;/checkout&#x27;)
+     content = (
+diff --git a/apps/web/src/lib/api-client.ts b/apps/web/src/lib/api-client.ts
+index 65078c6..7f15309 100644
+--- a/apps/web/src/lib/api-client.ts
++++ b/apps/web/src/lib/api-client.ts
+@@ -62,14 +62,14 @@ export async function api&lt;T = unknown&gt;(
+   }
+   return raw as T
+ }
+-export async function listAll&lt;T&gt;(path: string): Promise&lt;T[]&gt; {
++export async function listAll&lt;T&gt;(path: string, signal?: AbortSignal): Promise&lt;T[]&gt; {
+   const result: T[] = []
+   for (let page = 1; page &lt;= 100; page++) {
+     const body = await api&lt;{
+       data: T[]
+       meta?: { lastPage?: number }
+       metadata?: { lastPage?: number }
+-    }&gt;(`${path}${path.includes(&#x27;?&#x27;) ? &#x27;&amp;&#x27; : &#x27;?&#x27;}page=${page}&amp;perPage=100`)
++    }&gt;(`${path}${path.includes(&#x27;?&#x27;) ? &#x27;&amp;&#x27; : &#x27;?&#x27;}page=${page}&amp;perPage=100`, { signal })
+     if (!Array.isArray(body.data)) throw new ApiError(&#x27;A API retornou uma lista inválida.&#x27;, 502)
+     result.push(...body.data)
+     const lastPage = body.meta?.lastPage ?? body.metadata?.lastPage
+diff --git a/apps/web/src/lib/api-data.ts b/apps/web/src/lib/api-data.ts
+index 2585619..a67d06f 100644
+--- a/apps/web/src/lib/api-data.ts
++++ b/apps/web/src/lib/api-data.ts
+@@ -19,6 +19,13 @@ export type RemoteBook = {
+   publisher?: string
+   averageRating?: number | null
+ }
++export type RemoteProgress = { position: string; percentage: number; updatedAt: string }
++export type RemoteReview = { id: number; rating: number; comment: string | null }
++export type RemoteLicense = {
++  book: RemoteBook
++  progress?: RemoteProgress | null
++  review?: RemoteReview | null
++}
+ export type RemoteUser = {
+   id: number
+   fullName: string | null
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 3c9327a..50ccc11 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -87,12 +87,19 @@ test.beforeAll(async () =&gt; {
+     if (path === &#x27;/api/v1/account/profile&#x27;) return send(200, { data: user })
+     if (path === &#x27;/api/v1/account/logout&#x27;) return send(200, { message: &#x27;ok&#x27; })
+     if (path === &#x27;/api/v1/library&#x27;) {
++      const entry = {
++        book,
++        progress: savedProgress,
++        ...(new URL(req.url!, &#x27;http://api&#x27;).searchParams.has(&#x27;includeReviews&#x27;) &amp;&amp; {
++          review: ownReview ? { id: 301, rating: 5, comment: &#x27;Minha avaliação&#x27; } : null,
++        }),
++      }
+       if (expireLibrary) return send(401, { message: &#x27;Sessão inválida&#x27; })
+       return list(
+         privateLibrary
+           ? [{ book: { ...book, id: 42, title: &#x27;Edição privada&#x27; } }]
+           : owned
+-            ? [{ book }]
++            ? [entry]
+             : [],
+       )
+     }
+@@ -246,7 +253,7 @@ test(&#x27;livro privado não entra no catálogo e 401 limpa identidade e biblioteca&#x27;
+   await signIn(page)
+   expireLibrary = true
+   await page.reload()
+-  await expect(page.getByRole(&#x27;link&#x27;, { name: &#x27;Entrar&#x27;, exact: true })).toBeVisible()
++  await expect(page.getByRole(&#x27;heading&#x27;, { name: &#x27;Entre para acessar seus livros&#x27; })).toBeVisible()
+   await expect(page.getByRole(&#x27;link&#x27;, { name: &#x27;Ver meu livro: Edição privada&#x27; })).toHaveCount(0)
+ })
+ 
+@@ -292,6 +299,8 @@ test(&#x27;foto da conta aparece na avaliação própria sem duplicar a entrada públ
+   await page.route(&#x27;**/api/backend/users/9/avatar&#x27;, (route) =&gt; route.abort())
+   await page.reload()
+   await expect(own.locator(&#x27;.suggestion-person&#x27;)).toHaveText(&#x27;LA&#x27;)
++  await page.goto(&#x27;/perfil&#x27;)
++  await expect(page.getByText(&#x27;Minha avaliação&#x27;, { exact: true })).toBeVisible()
+ })
+ test(&#x27;abertura varia o catálogo por visita e mantém escolha ao navegar&#x27;, async ({ page }) =&gt; {
+   variedCatalog = true
+@@ -364,3 +373,35 @@ test(&#x27;login pelo formulário funciona quando o túnel reescreve o host&#x27;, async (
+   await page.reload()
+   await expect(page.getByRole(&#x27;heading&#x27;, { name: /Meus livros/ })).toBeVisible()
+ })
++
++test(&#x27;catálogo abre enquanto a biblioteca privada ainda carrega&#x27;, async ({ page }) =&gt; {
++  owned = true
++  savedProgress = { position: &#x27;page:3&#x27;, percentage: 30, updatedAt: &#x27;2026-11-18T10:00:00Z&#x27; }
++  await signIn(page)
++  let release = () =&gt; {}
++  const blocked = new Promise&lt;void&gt;((resolve) =&gt; {
++    release = resolve
++  })
++  const perBook: string[] = []
++  page.on(&#x27;request&#x27;, (request) =&gt; {
++    if (/\/api\/backend\/library\/\d+\/(progress|review)$/.test(request.url()))
++      perBook.push(request.url())
++  })
++  await page.route(&#x27;**/api/backend/library?*&#x27;, async (route) =&gt; {
++    await blocked
++    await route.continue()
++  })
++  try {
++    await page.goto(&#x27;/&#x27;)
++    await expect(page.getByRole(&#x27;heading&#x27;, { name: &#x27;Explore o catálogo&#x27; })).toBeVisible()
++  } finally {
++    release()
++  }
++  await page.getByRole(&#x27;button&#x27;, { name: &#x27;Abrir menu da conta&#x27; }).click()
++  await page.getByRole(&#x27;menuitem&#x27;, { name: &#x27;Meus livros&#x27; }).click()
++  await expect(page.getByRole(&#x27;link&#x27;, { name: &#x27;Ver meu livro: Livro do banco&#x27; })).toBeVisible()
++  await expect(
++    page.getByRole(&#x27;progressbar&#x27;, { name: /Progresso de Livro do banco/ }),
++  ).toHaveAttribute(&#x27;aria-valuenow&#x27;, &#x27;30&#x27;)
++  expect(perBook).toEqual([])
++})
+--- /dev/null
++++ b/apps/backend/database/fixtures/demo-catalog/books.json
+@@ -0,0 +1,122 @@
++[
++  {
++    &quot;key&quot;: &quot;orelha-demo-01&quot;,
++    &quot;title&quot;: &quot;O jardim das horas&quot;,
++    &quot;author&quot;: &quot;Marina Costa&quot;,
++    &quot;category&quot;: &quot;Romance&quot;,
++    &quot;price&quot;: 3490,
++    &quot;format&quot;: &quot;epub&quot;,
++    &quot;year&quot;: 2024,
++    &quot;synopsis&quot;: &quot;Ao voltar à casa da avó, Clara encontra um jardim que parece guardar o tempo de outra forma. Entre cartas esquecidas e pequenas descobertas, ela aprende a reconhecer as histórias que ainda pode cultivar.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-02&quot;,
++    &quot;title&quot;: &quot;Depois da última estação&quot;,
++    &quot;author&quot;: &quot;André Lima&quot;,
++    &quot;category&quot;: &quot;Romance&quot;,
++    &quot;price&quot;: 4290,
++    &quot;format&quot;: &quot;pdf&quot;,
++    &quot;year&quot;: 2023,
++    &quot;synopsis&quot;: &quot;Um encontro no último trem da noite muda o caminho de duas pessoas. Uma história sobre despedidas, escolhas e as possibilidades de um novo começo.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-03&quot;,
++    &quot;title&quot;: &quot;A cidade que dormia&quot;,
++    &quot;author&quot;: &quot;Lia Martins&quot;,
++    &quot;category&quot;: &quot;Fantasia&quot;,
++    &quot;price&quot;: 3890,
++    &quot;format&quot;: &quot;epub&quot;,
++    &quot;year&quot;: 2025,
++    &quot;synopsis&quot;: &quot;Todas as noites, uma cidade inteira adormece ao mesmo tempo. Quando uma jovem permanece acordada, descobre passagens que ninguém se lembra de ter construído.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-04&quot;,
++    &quot;title&quot;: &quot;Cartas para o amanhã&quot;,
++    &quot;author&quot;: &quot;Clara Nunes&quot;,
++    &quot;category&quot;: &quot;Romance&quot;,
++    &quot;price&quot;: 2990,
++    &quot;format&quot;: &quot;pdf&quot;,
++    &quot;year&quot;: 2024,
++    &quot;synopsis&quot;: &quot;Uma coleção de cartas atravessa gerações e aproxima duas famílias. Cada envelope revela uma lembrança e uma pergunta que o tempo deixou em aberto.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-05&quot;,
++    &quot;title&quot;: &quot;O atlas das pequenas coisas&quot;,
++    &quot;author&quot;: &quot;Rafael Dias&quot;,
++    &quot;category&quot;: &quot;Contos&quot;,
++    &quot;price&quot;: 2490,
++    &quot;format&quot;: &quot;epub&quot;,
++    &quot;year&quot;: 2025,
++    &quot;synopsis&quot;: &quot;Um mapa feito de encontros, objetos e lugares que quase passam despercebidos. Contos breves sobre a beleza de prestar atenção.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-06&quot;,
++    &quot;title&quot;: &quot;Quando a noite chega&quot;,
++    &quot;author&quot;: &quot;André Lima&quot;,
++    &quot;category&quot;: &quot;Mistério&quot;,
++    &quot;price&quot;: 4590,
++    &quot;format&quot;: &quot;pdf&quot;,
++    &quot;year&quot;: 2024,
++    &quot;synopsis&quot;: &quot;Uma pequena cidade, uma casa vazia e uma luz que se acende sempre à mesma hora. Um suspense sobre o que escolhemos esquecer.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-07&quot;,
++    &quot;title&quot;: &quot;O silêncio das marés&quot;,
++    &quot;author&quot;: &quot;Marina Costa&quot;,
++    &quot;category&quot;: &quot;Romance&quot;,
++    &quot;price&quot;: 3690,
++    &quot;format&quot;: &quot;epub&quot;,
++    &quot;year&quot;: 2025,
++    &quot;synopsis&quot;: &quot;De volta à vila onde cresceu, uma fotógrafa tenta registrar uma paisagem em transformação. O mar devolve memórias que ela julgava perdidas.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-08&quot;,
++    &quot;title&quot;: &quot;A biblioteca dos ventos&quot;,
++    &quot;author&quot;: &quot;Lia Martins&quot;,
++    &quot;category&quot;: &quot;Fantasia&quot;,
++    &quot;price&quot;: 3990,
++    &quot;format&quot;: &quot;epub&quot;,
++    &quot;year&quot;: 2024,
++    &quot;synopsis&quot;: &quot;Há uma biblioteca que só abre quando o vento muda de direção. Seus livros contam histórias ainda não vividas, e uma delas leva o nome de sua nova guardiã.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-09&quot;,
++    &quot;title&quot;: &quot;Entre o sol e a janela&quot;,
++    &quot;author&quot;: &quot;Clara Nunes&quot;,
++    &quot;category&quot;: &quot;Contos&quot;,
++    &quot;price&quot;: 2790,
++    &quot;format&quot;: &quot;epub&quot;,
++    &quot;year&quot;: 2023,
++    &quot;synopsis&quot;: &quot;Vizinhos, viajantes e desconhecidos se encontram em histórias sobre a vida cotidiana. Pequenos gestos abrem espaço para grandes mudanças.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-10&quot;,
++    &quot;title&quot;: &quot;Um lugar no horizonte&quot;,
++    &quot;author&quot;: &quot;Rafael Dias&quot;,
++    &quot;category&quot;: &quot;Literatura&quot;,
++    &quot;price&quot;: 3290,
++    &quot;format&quot;: &quot;epub&quot;,
++    &quot;year&quot;: 2025,
++    &quot;synopsis&quot;: &quot;Um caderno de viagem passa de mão em mão. Em cada cidade, alguém acrescenta um novo destino e uma razão para continuar.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-11&quot;,
++    &quot;title&quot;: &quot;As formas do tempo&quot;,
++    &quot;author&quot;: &quot;Marina Costa&quot;,
++    &quot;category&quot;: &quot;Contos&quot;,
++    &quot;price&quot;: 2590,
++    &quot;format&quot;: &quot;pdf&quot;,
++    &quot;year&quot;: 2024,
++    &quot;synopsis&quot;: &quot;O tempo de esperar, de partir e de recomeçar. Narrativas curtas revelam os ritmos particulares de quem compartilha uma mesma rua.&quot;
++  },
++  {
++    &quot;key&quot;: &quot;orelha-demo-12&quot;,
++    &quot;title&quot;: &quot;A última luz da casa&quot;,
++    &quot;author&quot;: &quot;Lia Martins&quot;,
++    &quot;category&quot;: &quot;Suspense&quot;,
++    &quot;price&quot;: 4190,
++    &quot;format&quot;: &quot;epub&quot;,
++    &quot;year&quot;: 2025,
++    &quot;synopsis&quot;: &quot;Uma restauradora encontra mensagens escondidas nas paredes de uma casa antiga. A cada camada de tinta, uma versão diferente do passado aparece.&quot;
++  }
++]
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-01.epub
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-01.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-02.pdf
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-02.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-03.epub
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-03.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-04.pdf
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-04.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-05.epub
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-05.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-06.pdf
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-06.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-07.epub
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-07.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-08.epub
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-08.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-09.epub
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-09.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-10.epub
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-10.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-11.pdf
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-11.png
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-12.epub
+
+Binary file added: apps/backend/database/fixtures/demo-catalog/orelha-demo-12.png
+--- /dev/null
++++ b/apps/backend/database/seeders/development_catalog_seeder.ts
+@@ -0,0 +1,93 @@
++import { readFile } from &#x27;node:fs/promises&#x27;
++import { BaseSeeder } from &#x27;@adonisjs/lucid/seeders&#x27;
++import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import drive from &#x27;@adonisjs/drive/services/main&#x27;
++import Author from &#x27;#models/author&#x27;
++import Book from &#x27;#models/book&#x27;
++import Category from &#x27;#models/category&#x27;
++import { slugifyCategoryName } from &#x27;#services/category_slug&#x27;
++
++const publisher = &#x27;Orelha · Demonstração&#x27;
++const fixture = new URL(&#x27;../fixtures/demo-catalog/&#x27;, import.meta.url)
++type DemoBook = {
++  key: string
++  title: string
++  author: string
++  category: string
++  price: number
++  format: &#x27;epub&#x27; | &#x27;pdf&#x27;
++  year: number
++  synopsis: string
++}
++
++export default class DevelopmentCatalogSeeder extends BaseSeeder {
++  static environment = [&#x27;development&#x27;]
++
++  async run() {
++    const books = JSON.parse(await readFile(new URL(&#x27;books.json&#x27;, fixture), &#x27;utf8&#x27;)) as DemoBook[]
++
++    await db.transaction(async (trx) =&gt; {
++      await trx.rawQuery(&#x27;SELECT pg_advisory_xact_lock(hashtext(?))&#x27;, [
++        &#x27;orelha-development-catalog&#x27;,
++      ])
++      for (const sample of books) {
++        const coverPath = sample.key + &#x27;.png&#x27;
++        const ebookPath = sample.key + &#x27;.&#x27; + sample.format
++        const existing = await Book.query({ client: trx })
++          .where(&#x27;publisher&#x27;, publisher)
++          .where((query) =&gt; query.where(&#x27;title&#x27;, sample.title).orWhere(&#x27;coverPath&#x27;, coverPath))
++          .first()
++
++        if (!existing || existing.coverPath === coverPath) {
++          const covers = drive.use(&#x27;bookCovers&#x27;)
++          if (!(await covers.exists(coverPath)))
++            await covers.put(coverPath, await readFile(new URL(coverPath, fixture)))
++        }
++        if (!existing || existing.ebookPath === ebookPath) {
++          const ebooks = drive.use(&#x27;ebooks&#x27;)
++          if (!(await ebooks.exists(ebookPath)))
++            await ebooks.put(ebookPath, await readFile(new URL(ebookPath, fixture)))
++        }
++        if (existing) continue
++
++        const author = await Author.firstOrCreate({ name: sample.author }, {}, { client: trx })
++        const categoryByName = await Category.query({ client: trx })
++          .whereRaw(&#x27;LOWER(name) = LOWER(?)&#x27;, [sample.category])
++          .first()
++        let category = categoryByName
++        if (!category) {
++          const base = slugifyCategoryName(sample.category)
++          let slug = base
++          for (
++            let suffix = 2;
++            await Category.query({ client: trx }).where(&#x27;slug&#x27;, slug).first();
++            suffix++
++          )
++            slug = `${base}-${suffix}`
++          category = await Category.create(
++            { name: sample.category, slug, displayOrder: 0 },
++            { client: trx }
++          )
++        }
++        const book = await Book.create(
++          {
++            title: sample.title,
++            synopsis: sample.synopsis,
++            language: &#x27;pt-BR&#x27;,
++            pageCount: 1,
++            publicationYear: sample.year,
++            publisher,
++            price: (sample.price / 100).toFixed(2),
++            format: sample.format,
++            status: &#x27;published&#x27;,
++            coverPath,
++            ebookPath,
++          },
++          { client: trx }
++        )
++        await trx.table(&#x27;author_book&#x27;).insert({ author_id: author.id, book_id: book.id })
++        await trx.table(&#x27;category_book&#x27;).insert({ category_id: category.id, book_id: book.id })
++      }
++    })
++  }
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

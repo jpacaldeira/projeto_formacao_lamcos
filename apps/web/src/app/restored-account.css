@@ -1089,6 +1089,10 @@
   gap: 12px;
   margin-top: 24px;
 }
+html:has(.restored-settings-faq) {
+  scrollbar-gutter: stable;
+  overflow-anchor: none;
+}
 .restored-settings .restored-settings-faq {
   background: var(--account-panel);
   border-radius: 15px;
@@ -1098,12 +1102,31 @@
   border-top: 1px solid var(--account-line);
 }
 .restored-settings .restored-settings-faq summary {
-  padding: 24px 0;
-  margin-left: 17px;
+  position: relative;
+  display: block;
+  list-style: none;
+  padding: 24px 0 24px 22px;
   color: var(--account-cream);
   font-size: 15px;
   line-height: 1.6;
-  list-style-position: outside;
+  cursor: pointer;
+}
+.restored-settings .restored-settings-faq summary::-webkit-details-marker {
+  display: none;
+}
+.restored-settings .restored-settings-faq summary::before {
+  content: '';
+  position: absolute;
+  top: 36px;
+  left: 2px;
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-50%) rotate(-45deg);
+}
+.restored-settings .restored-settings-faq details[open] summary::before {
+  transform: translateY(-70%) rotate(45deg);
 }
 .restored-settings .restored-settings-faq details > p {
   font-size: 14px;

@@ -1,6 +1,7 @@
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import type Order from '#models/order'
 import OrderItem from '#models/order_item'
+import { commerceReferences } from '#services/commerce_references'
 
 /** Parcelas em centavos; o resto fica nas primeiras parcelas, sem perder um centavo. */
 export function paymentAmounts(totalAmount: string, installments: number): number[] {
@@ -11,7 +12,7 @@ export function paymentAmounts(totalAmount: string, installments: number): numbe
   return Array.from({ length: count }, (_, index) => base + (index < total % count ? 1 : 0))
 }
 
-export async function orderResources(orders: Order[]) {
+export async function orderResources(orders: Order[], includeReferences = false) {
   const items = orders.length
     ? await OrderItem.query()
         .whereIn(
@@ -20,10 +21,14 @@ export async function orderResources(orders: Order[]) {
         )
         .orderBy('id')
     : []
+  const references = includeReferences
+    ? await commerceReferences(orders.map((order) => order.userId), items.map((item) => item.bookId))
+    : undefined
   return orders.map((order) => ({
     id: order.id,
     orderNumber: order.orderNumber,
     userId: order.userId,
+    ...(references && { account: references.accounts.get(order.userId) ?? null }),
     status: order.status,
     paymentMethod: order.paymentMethod,
     paymentInstallments: order.paymentInstallments ?? 1,
@@ -34,7 +39,12 @@ export async function orderResources(orders: Order[]) {
     updatedAt: order.updatedAt.toISO(),
     items: items
       .filter((item) => item.orderId === order.id)
-      .map((item) => ({ id: item.id, bookId: item.bookId, unitPrice: Number(item.unitPrice) })),
+      .map((item) => ({
+        id: item.id,
+        bookId: item.bookId,
+        unitPrice: Number(item.unitPrice),
+        ...(references && { book: references.books.get(item.bookId) ?? null }),
+      })),
   }))
 }
 type OrderResource = Awaited<ReturnType<typeof orderResources>>[number]

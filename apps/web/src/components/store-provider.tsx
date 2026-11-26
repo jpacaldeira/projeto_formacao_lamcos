@@ -1,4 +1,5 @@
 'use client'
+import { usePathname } from 'next/navigation'
 import {
   createContext,
   useCallback,
@@ -48,7 +49,7 @@ function initial(): State {
     reviews: {},
     notes: [],
     bookmarks: {},
-    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75 },
+    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75, progressDisplay: 'percentage' },
   }
 }
 type Store = {
@@ -71,6 +72,9 @@ type Store = {
 }
 const Context = createContext<Store | null>(null)
 export function StoreProvider({ children }: { children: ReactNode }) {
+  const path = usePathname()
+  const localReader = path === '/ler/local'
+  const previousPath = useRef(path)
   const [state, setState] = useState(initial)
   const [books, setBooks] = useState<Book[]>([])
   const [libraryBooks, setLibraryBooks] = useState<Book[]>([])
@@ -83,6 +87,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [notice, setNotice] = useState('')
   const [error, setError] = useState('')
   const generation = useRef(0)
+  const libraryRequest = useRef<{ epoch: number; promise: Promise<void> } | null>(null)
   const current = useRef(state)
   current.current = state
   const notify = useCallback((text: string) => setNotice(text), [])
@@ -110,7 +115,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     if (!fresh.length) return
     const byId = new Map(fresh.map((book) => [book.id, book]))
     setBooks((current) => [...new Map([...current, ...fresh].map((book) => [book.id, book])).values()])
-    setLibraryBooks((current) => current.map((book) => byId.get(book.id) ?? book))
+    setLibraryBooks((current) => current.map((book) => {
+      const details = byId.get(book.id)
+      return details ? { ...details, accessSuspended: book.accessSuspended } : book
+    }))
   }, [])
   const resetPrivate = useCallback(() => {
     setLibraryBooks([])
@@ -118,6 +126,56 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setOrdersReady(true)
     setState((previous) => ({ ...initial(), cart: previous.cart, reader: previous.reader }))
   }, [])
+  const refreshLibrary = useCallback((userId = current.current.userId) => {
+    if (!userId) return Promise.resolve()
+    const epoch = generation.current
+    if (libraryRequest.current?.epoch === epoch) return libraryRequest.current.promise
+    const isCurrent = () => generation.current === epoch
+    const promise = listAll<RemoteLicense>('/library')
+      .then((licenses) => {
+        if (!isCurrent()) return
+        const owned = licenses.map(({ book }) => book.id)
+        const progress: State['progress'] = {}
+        for (const { book, progress: reading } of licenses) {
+          if (!reading) continue
+          progress[book.id] = {
+            position: reading.position,
+            page: Number(reading.position.replace('page:', '')) || 0,
+            percentage: Number(reading.percentage),
+            updatedAt: Date.parse(reading.updatedAt) || 0,
+          }
+        }
+        setLibraryBooks(licenses.map(({ book }) => mapBook(book)))
+        setState((previous) => {
+          if (previous.userId !== userId) return previous
+          for (const id of owned) {
+            const cached = previous.progress[id]
+            if (cached && cached.updatedAt >= (progress[id]?.updatedAt ?? 0))
+              progress[id] = cached
+          }
+          return {
+            ...previous,
+            owned,
+            progress,
+            cart: previous.cart.filter((id) => !owned.includes(id)),
+          }
+        })
+      })
+      .finally(() => {
+        if (libraryRequest.current?.epoch === epoch) libraryRequest.current = null
+        if (isCurrent()) setLibraryReady(true)
+      })
+    libraryRequest.current = { epoch, promise }
+    return promise
+  }, [])
+
+  useEffect(() => {
+    const navigated = previousPath.current !== path
+    previousPath.current = path
+    if (navigated && state.signedIn && (path === '/biblioteca' || path.startsWith('/biblioteca/')))
+      void refreshLibrary().catch(() => {})
+  }, [path, refreshLibrary, state.signedIn])
+
   const refreshAccount = useCallback(
     async (waitForDetails = true) => {
       const epoch = ++generation.current
@@ -152,39 +210,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }))
       setReady(true)
 
-      const library = listAll<RemoteLicense>('/library')
-        .then((licenses) => {
-          if (!isCurrent()) return
-          const owned = licenses.map(({ book }) => book.id)
-          const progress: State['progress'] = {}
-          for (const { book, progress: reading } of licenses) {
-            if (!reading) continue
-            progress[book.id] = {
-              position: reading.position,
-              page: Number(reading.position.replace('page:', '')) || 0,
-              percentage: Number(reading.percentage),
-              updatedAt: Date.parse(reading.updatedAt) || 0,
-            }
-          }
-          setLibraryBooks(licenses.map(({ book }) => mapBook(book)))
-          setState((previous) => {
-            if (previous.userId !== user.id) return previous
-            for (const id of owned) {
-              const cached = previous.progress[id]
-              if (cached && cached.updatedAt >= (progress[id]?.updatedAt ?? 0))
-                progress[id] = cached
-            }
-            return {
-              ...previous,
-              owned,
-              progress,
-              cart: previous.cart.filter((id) => !owned.includes(id)),
-            }
-          })
-        })
-        .finally(() => {
-          if (isCurrent()) setLibraryReady(true)
-        })
+      const library = refreshLibrary(user.id)
       const orderList = ['reader', 'admin', 'support'].includes(user.role)
         ? listAll<RemoteOrder>('/orders')
         : Promise.resolve([])
@@ -206,7 +232,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             setError(error instanceof Error ? error.message : 'Não foi possível carregar a conta.')
         })
     },
-    [resetPrivate],
+    [refreshLibrary, resetPrivate],
   )
   const logout = useCallback(async () => {
     ++generation.current
@@ -248,6 +274,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             size: restoreReaderTextSize(local.reader?.size),
             font: local.reader?.font === 'sans' ? 'sans' : 'serif',
             spacing: [1.5, 1.75, 2].includes(local.reader?.spacing) ? local.reader.spacing : 1.75,
+            progressDisplay: local.reader?.progressDisplay === 'pages' ? 'pages' : 'percentage',
           },
         }))
       }
@@ -327,7 +354,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   )
   return (
     <Context.Provider value={value}>
-      {error && (
+      {error && !localReader && (
         <div role="alert" className="storage-alert">
           {error}{' '}
           <button

@@ -85,6 +85,22 @@ async function grant(reader: User, title: Book) {
 test.group('Marcações e anotações | API', (group) => {
   group.each.setup(() => truncateDatabase())
 
+  test('bloqueia destaques no mesmo intervalo mesmo em envios concorrentes', async ({
+    client,
+    assert,
+  }) => {
+    const title = await book()
+    const reader = await user()
+    await grant(reader, title)
+    const send = (data: typeof highlight) => client.post(url(title.id)).loginAs(reader).json(data)
+    const results = await Promise.all([send(highlight), send({ ...highlight, note: 'Outra nota' })])
+    assert.deepEqual(results.map((result) => result.status()).sort(), [201, 409])
+    results
+      .find((result) => result.status() === 409)!
+      .assertBodyContains({ code: 'HIGHLIGHT_ALREADY_EXISTS' })
+    await expectStatus(send({ ...highlight, startPosition: 'epubcfi(/6/4!/4/2/1:0)' }), 201)
+  })
+
   test('todas as operações exigem token, conta ativa e licença própria', async ({ client }) => {
     const title = await book()
     const reader = await user()

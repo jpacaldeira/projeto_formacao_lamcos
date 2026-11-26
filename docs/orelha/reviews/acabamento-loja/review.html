@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — acabamento-loja</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: acabamento-loja</h1>
+<p>Base <code>2560bf3102af</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-19T18:02:24Z">2026-11-19T18:02:24Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/catalogo-carregamento-seed/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>6</div><div class="card"><b>Grafo base</b><br>1281 nós · 3001 relações</div><div class="card"><b>Grafo atual</b><br>1283 nós · 3007 relações</div><div class="card"><b>Delta estrutural</b><br>2 new nodes, 6 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/DESIGN.md</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/globals.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/restored-account.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/restored-storefront.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/account.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/DESIGN.md b/apps/web/DESIGN.md
+index 10812f6..5bfb02c 100644
+--- a/apps/web/DESIGN.md
++++ b/apps/web/DESIGN.md
+@@ -5,7 +5,7 @@ Fonte de autoridade: protótipos aprovados no chat, especialmente catalogo-livra
+ - Fundo #1b1b28; superfície #272635; creme #fff5d6; texto #eeeaf2; secundário #bcb7ca. Ação principal creme/azul; estados de erro e sucesso distintos.
+ - Header flutuante, arredondado e levemente translúcido, com margens laterais; logo à esquerda, pesquisa central, carrinho externo ao grupo da pesquisa com contador e conta à direita. Pesquisa em segunda linha no celular. Símbolo SVG do livro aberto de frente, conforme a referência enviada pelo usuário, em creme e com áreas internas transparentes. A decisão final preserva a capa externa reta e o desenho original da referência, sem dobra de página ou sombra acrescentada.
+ - UI em Arial/Helvetica/sans; Georgia/serif nas capas editoriais, nos títulos de destaque de perfil, detalhes e comércio e no texto do leitor. Controles e metadados permanecem sans. Capas editoriais fictícias reaproveitadas, sem prometer livros reais.
+-- Cartões inteiros e centralizados, com título, autor, preço e ação alinhados ao centro; primeiro e último cartão têm espaço para a superfície e o botão completos. Capa estável; expansão inferior animada no desktop, abaixo do autor e dentro do mesmo cartão e trilho, com espaço de recorte compensado por margem negativa para preservar o ritmo compacto. O cartão expandido tem uma única superfície contínua da capa ao botão, mantendo capa/título/autor imóveis; apenas uma expansão fica ativa por vez, enquanto a anterior termina a saída suavemente. A expansão acompanha a rolagem nativamente e permanece enquanto houver ponteiro ou foco nela; fecha ao sair dessa área. Pode sobrepor parte do cabeçalho da próxima prateleira. No toque, preço e link dos cartões inteiros ficam visíveis; cartões parciais ocultam essas ações até entrarem por inteiro, preservando a altura da fileira.
++- Cartões inteiros e centralizados, com título, autor, preço e ação alinhados ao centro; primeiro e último cartão têm espaço para a superfície e o botão completos. Capa estável; expansão inferior animada no desktop, abaixo do autor e dentro do mesmo cartão e trilho, com espaço reservado para a expansão no próprio trilho. O cartão expandido tem uma única superfície contínua da capa ao botão, mantendo capa/título/autor imóveis; apenas uma expansão fica ativa por vez, enquanto a anterior termina a saída suavemente. A expansão acompanha a rolagem nativamente e permanece enquanto houver ponteiro ou foco nela; fecha ao sair dessa área. A expansão termina antes do cabeçalho da próxima prateleira, que mantém as setas numa área livre. No toque, preço e link dos cartões inteiros ficam visíveis; cartões parciais ocultam essas ações até entrarem por inteiro, preservando a altura da fileira.
+ - Fade progressivo nas capas que entram e saem das prateleiras, sem apagar metadados. Setas acessíveis e foco trazem o cartão inteiro à vista; barra de rolagem oculta. Sem zoom de capa.
+ - Detalhes: capa à esquerda; sinopse e compra à direita; ficha da edição e avaliações abaixo. Carrinho com lista rica de capas e dados, sugestões e resumo separado; o topo creme do resumo pertence ao painel aprovado, sem se tornar acento obrigatório de outros componentes. Biblioteca em grade; menu privado com avaliação e download da amostra precede leitor.
+ - Perfil: faixa de identidade, avatar sobreposto, nome editorial e superfícies de livro/autor favoritos. Configurações funcionais: Perfil/Conta/Compras/Suporte, com prévias dos favoritos e FAQ. Aparência é controlada no leitor; não há aba Leitura nas configurações. Favoritos e visibilidade ficam identificados como preferências locais, sem prometer perfil público real.
+diff --git a/apps/web/src/app/globals.css b/apps/web/src/app/globals.css
+index f415090..ba87c3e 100644
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -2563,11 +2563,6 @@ img {
+   transform: translateY(14px) rotate(17deg);
+   z-index: 1;
+ }
+-.home-book:hover,
+-.home-book:focus-visible {
+-  transform: translateY(-23px) rotate(0);
+-  z-index: 6;
+-}
+ .home-discover {
+   display: flex;
+   align-items: center;
+@@ -2929,9 +2924,6 @@ img {
+   .book-main:before {
+     content: none;
+   }
+-  .home-book:hover {
+-    transform: inherit;
+-  }
+ }
+ @media (prefers-reduced-motion: reduce) {
+   .book-quick-view,
+diff --git a/apps/web/src/app/restored-account.css b/apps/web/src/app/restored-account.css
+index 9c0650a..04d7ca5 100644
+--- a/apps/web/src/app/restored-account.css
++++ b/apps/web/src/app/restored-account.css
+@@ -43,9 +43,9 @@
+ /* Access retains the original split editorial panel. */
+ .restored-auth.page {
+   width: min(1152px, calc(100% - 80px));
+-  margin: 38px auto 64px;
++  margin: clamp(16px, 4svh, 38px) auto 64px;
+   padding: 0;
+-  min-height: 760px;
++  min-height: clamp(525px, calc(100svh - 64px), 760px);
+   display: grid;
+   grid-template-columns: 1fr 1fr;
+   overflow: hidden;
+@@ -53,7 +53,7 @@
+   background: var(--account-bg);
+ }
+ .restored-auth .auth-intro {
+-  padding: 44px 46px 38px;
++  padding: clamp(24px, 5.3svh, 44px) 46px clamp(20px, 5svh, 38px);
+   display: flex;
+   flex-direction: column;
+   background: #232332;
+@@ -75,11 +75,11 @@
+   height: 44px;
+ }
+ .restored-auth .restored-auth-editorial {
+-  margin-top: 84px;
++  margin-top: clamp(24px, 7.8svh, 78px);
+ }
+ .restored-auth .auth-intro h1 {
+   font:
+-    400 clamp(38px, 4.2vw, 52px)/1.14 Georgia,
++    400 clamp(33px, min(4.2vw, 6svh), 52px)/1.14 Georgia,
+     serif;
+   letter-spacing: -0.035em;
+   color: var(--account-cream);
+@@ -93,30 +93,31 @@
+   font-size: 16px;
+   line-height: 1.8;
+   color: var(--account-muted);
+-  margin-top: 24px;
++  margin-top: clamp(14px, 3svh, 24px);
+ }
+ .restored-auth .auth-books {
++  --auth-cover-width: clamp(59px, 12svh, 84px);
+   display: flex;
+   align-items: flex-end;
+-  gap: 18px;
+-  margin-top: auto;
+-  padding: 52px 0 0;
++  gap: clamp(10px, 1.35vw, 18px);
++  margin-top: clamp(24px, 6svh, 54px);
++  padding: 8px 4px 0;
+   border-bottom: 2px solid #fff5d630;
+ }
+ .restored-auth .auth-books .book-cover {
+-  width: 84px;
++  width: var(--auth-cover-width);
+   flex-shrink: 0;
+-  padding: 16px 9px 12px;
++  padding: 12px 6px 9px;
+   border-radius: 3px 5px 0 0;
+ }
+ .restored-auth .auth-books .book-cover:nth-child(2) {
+-  width: 94px;
++  width: calc(var(--auth-cover-width) + 8px);
+   transform: rotate(-8deg);
+   transform-origin: center bottom;
+   margin: 0 8px 0 0;
+ }
+ .restored-auth .auth-books .cover-name {
+-  font-size: 16px;
++  font-size: clamp(9px, 21cqw, 16px);
+   line-height: 1.08;
+   margin-top: 0;
+ }
+@@ -1155,7 +1156,9 @@
+     max-width: 45ch;
+   }
+   .restored-auth .auth-books {
+-    display: none;
++    --auth-cover-width: clamp(48px, 15vw, 64px);
++    gap: 12px;
++    margin-top: 18px;
+   }
+   .restored-auth .restored-auth-access {
+     padding: 20px 28px 30px;
+@@ -1245,11 +1248,11 @@
+     height: 36px;
+   }
+   .restored-auth .restored-auth-editorial {
+-    margin-top: 26px;
++    margin-top: 18px;
+   }
+   .restored-auth .auth-intro h1 {
+-    font-size: 33px;
+-    max-width: 15ch;
++    font-size: clamp(26px, 8vw, 33px);
++    max-width: 17ch;
+   }
+   .restored-auth .restored-auth-access {
+     padding: 18px 24px 28px;
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index fba2e5b..e8df0e6 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -15,10 +15,22 @@
+   color: var(--muted-foreground);
+   margin-top: 10px;
+ }
++/* Reserve the preview depth inside its own shelf, above the next controls. */
+ .storefront-restored .shelf-track {
+-  padding: 12px 12px 154px;
++  padding: 12px 12px 116px;
++  margin-bottom: -12px;
+   scroll-padding-inline: 12px;
+ }
++@media (hover: none), (pointer: coarse) {
++  .storefront-restored .shelf-track {
++    padding-bottom: 10px;
++    margin-bottom: 0;
++  }
++}
++.storefront-restored .shelf-track:empty {
++  padding-block: 0;
++  margin-bottom: 0;
++}
+ .storefront-restored .book-card {
+   text-align: center;
+ }
+@@ -378,18 +390,9 @@
+   }
+ }
+ 
+-/* Expansion overflow from the previous shelf must never intercept its controls. */
+-.storefront-restored .shelf-controls {
+-  position: relative;
+-  z-index: 72;
+-}
+-
+ /* The book fan opens once; no autoplay rotation or continuous motion. */
+ .storefront-restored .home-book {
+   transform: translateY(var(--home-y, 0px)) rotate(var(--home-angle, 0deg));
+-  transition:
+-    transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+-    z-index 0s 320ms;
+ }
+ .storefront-restored .home-book-0 {
+   --home-angle: -17deg;
+@@ -429,14 +432,6 @@
+   }
+ }
+ @media (hover: hover) and (pointer: fine) {
+-  .storefront-restored .home-book:hover,
+-  .storefront-restored .home-book:focus-visible {
+-    transform: translateY(-26px) rotate(0deg);
+-    z-index: 6;
+-    transition:
+-      transform 320ms cubic-bezier(0.16, 1, 0.3, 1),
+-      z-index 0s;
+-  }
+   .storefront-restored .home-book:hover .book-cover,
+   .storefront-restored .home-book:focus-visible .book-cover {
+     box-shadow:
+@@ -459,14 +454,9 @@
+     animation: none;
+     filter: none;
+   }
+-  .storefront-restored .home-book,
+   .storefront-restored .home-book .book-cover {
+     transition: none;
+   }
+-  .storefront-restored .home-book:hover,
+-  .storefront-restored .home-book:focus-visible {
+-    transform: translateY(var(--home-y, 0px)) rotate(var(--home-angle, 0deg));
+-  }
+ }
+ .restored-detail .review-author .suggestion-person {
+   overflow: hidden;
+diff --git a/apps/web/src/components/account.tsx b/apps/web/src/components/account.tsx
+index ec8a9c5..d855698 100644
+--- a/apps/web/src/components/account.tsx
++++ b/apps/web/src/components/account.tsx
+@@ -26,14 +26,20 @@ import {
+ } from &#x27;lucide-react&#x27;
+ import { listAll, api, payload, beginSession } from &#x27;@/lib/api-client&#x27;
+ import type { RemoteLicense } from &#x27;@/lib/api-data&#x27;
++import { books as demoBooks } from &#x27;@/lib/books&#x27;
+ import { money, safeReturnTo } from &#x27;@/lib/utils&#x27;
+ import { useStore } from &#x27;./store-provider&#x27;
+ import { BookCover } from &#x27;./book-cover&#x27;
+ import { Input } from &#x27;./ui/input&#x27;
+ import { Button } from &#x27;./ui/button&#x27;
+ 
++const authCoverTitles = [&#x27;A biblioteca dos ventos&#x27;, &#x27;A cidade que dormia&#x27;, &#x27;As formas do tempo&#x27;]
++const authCovers = authCoverTitles.flatMap((title) =&gt;
++  demoBooks.filter((book) =&gt; book.title === title),
++)
++
+ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }) {
+-  const { notify, ready, refreshAccount, books } = useStore()
++  const { notify, ready, refreshAccount } = useStore()
+   const router = useRouter()
+   const [visible, setVisible] = useState(false)
+   const [error, setError] = useState(&#x27;&#x27;)
+@@ -86,8 +92,8 @@ export function Auth({ signup, returnTo }: { signup: boolean; returnTo: string }
+           &lt;p&gt;Encontre novos livros e continue suas histórias de onde parou.&lt;/p&gt;
+         &lt;/div&gt;
+         &lt;div className=&quot;auth-books&quot; aria-hidden=&quot;true&quot;&gt;
+-          {books.slice(0, 3).map((b) =&gt; (
+-            &lt;BookCover key={b.id} book={b} /&gt;
++          {authCovers.map((book) =&gt; (
++            &lt;BookCover key={book.id} book={book} /&gt;
+           ))}
+         &lt;/div&gt;
+       &lt;/section&gt;
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 50ccc11..f4704fc 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -405,3 +405,71 @@ test(&#x27;catálogo abre enquanto a biblioteca privada ainda carrega&#x27;, async ({ page
+   ).toHaveAttribute(&#x27;aria-valuenow&#x27;, &#x27;30&#x27;)
+   expect(perBook).toEqual([])
+ })
++
++test(&#x27;login mostra as três capas completas em telas baixas e no celular&#x27;, async ({ page }) =&gt; {
++  // The editorial covers render immediately, independently of catalog requests.
++  await page.route(&#x27;**/api/backend/catalog/**&#x27;, (route) =&gt; route.abort())
++  await page.goto(&#x27;/entrar&#x27;)
++  await expect(page.locator(&#x27;.auth-books .book-cover&#x27;)).toHaveCount(3)
++  for (const [width, height] of [
++    [1440, 900],
++    [1024, 620],
++    [850, 500],
++    [390, 740],
++    [320, 568],
++  ]) {
++    await page.setViewportSize({ width, height })
++    const coversFit = await page.locator(&#x27;.auth-books .book-cover&#x27;).evaluateAll((covers) =&gt;
++      covers.every((cover) =&gt; {
++        const rect = cover.getBoundingClientRect()
++        const panel = cover.closest(&#x27;.auth-intro&#x27;)!.getBoundingClientRect()
++        return (
++          rect.width &gt; 0 &amp;&amp;
++          rect.left &gt;= panel.left &amp;&amp;
++          rect.right &lt;= panel.right &amp;&amp;
++          rect.top &gt;= 0 &amp;&amp;
++          rect.bottom &lt;= innerHeight
++        )
++      }),
++    )
++    expect(coversFit, `Capas inteiras a ${width} × ${height}`).toBe(true)
++    expect(await page.evaluate(() =&gt; document.documentElement.scrollWidth &lt;= innerWidth)).toBe(true)
++  }
++})
++
++test(&#x27;leque mantém a ordem e as setas ficam fora da expansão do cartão anterior&#x27;, async ({
++  page,
++}) =&gt; {
++  variedCatalog = true
++  await page.goto(&#x27;/&#x27;)
++  const cover = page.locator(&#x27;.home-book-1&#x27;)
++  await expect(cover).toBeVisible()
++  const stack = () =&gt;
++    cover.evaluate((element) =&gt; {
++      const style = getComputedStyle(element)
++      return { zIndex: style.zIndex, transform: style.transform }
++    })
++  const resting = await stack()
++  await cover.hover()
++  await expect(cover).toHaveCSS(&#x27;z-index&#x27;, resting.zIndex)
++  await expect(cover).toHaveCSS(&#x27;transform&#x27;, resting.transform)
++
++  const first = page.getByRole(&#x27;region&#x27;, { name: &#x27;Para descobrir&#x27;, exact: true })
++  const second = page.getByRole(&#x27;region&#x27;, { name: &#x27;Entre uma leitura e outra&#x27;, exact: true })
++  const arrow = second.getByRole(&#x27;button&#x27;, { name: /Avançar/ })
++  const card = first.locator(&#x27;.book-card[data-partial=&quot;false&quot;]&#x27;).last()
++  await card.scrollIntoViewIfNeeded()
++  await expect(page.locator(&#x27;.catalog-page&#x27;)).not.toHaveAttribute(&#x27;data-scrolling&#x27;, &#x27;true&#x27;)
++  await card.locator(&#x27;.book-cover&#x27;).hover()
++  const panel = card.getByTestId(&#x27;book-quick-view&#x27;)
++  await expect(panel).toBeVisible()
++  const arrowBounds = await arrow.boundingBox()
++  const panelBounds = await panel.boundingBox()
++  expect(panelBounds!.y + panelBounds!.height).toBeLessThanOrEqual(arrowBounds!.y)
++  const track = second.locator(&#x27;.shelf-track&#x27;)
++  const before = await track.evaluate((el) =&gt; el.scrollLeft)
++  await arrow.click()
++  await expect.poll(() =&gt; track.evaluate((el) =&gt; el.scrollLeft)).toBeGreaterThan(before)
++  await second.getByRole(&#x27;button&#x27;, { name: /Voltar/ }).click()
++  await expect.poll(() =&gt; track.evaluate((el) =&gt; el.scrollLeft)).toBeLessThanOrEqual(12)
++})
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

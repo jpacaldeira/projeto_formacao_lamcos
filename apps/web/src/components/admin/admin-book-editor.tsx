@@ -9,6 +9,10 @@ import styles from './admin.module.css'
 type Option = { id: number; name: string }
 type Media = 'cover' | 'ebook'
 
+const metadataFields = ['title', 'publisher', 'isbn', 'language', 'pageCount', 'publicationYear'] as const
+type MetadataField = (typeof metadataFields)[number]
+type EbookSuggestion = Partial<Pick<AdminBook, MetadataField>> & { authors?: string[] }
+
 function Relations({ label, endpoint, linked, ids, onChange }: {
   label: string
   endpoint: string
@@ -74,10 +78,12 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
   const [mediaError, setMediaError] = useState('')
   const [mediaNotice, setMediaNotice] = useState('')
   const [ebookLimit, setEbookLimit] = useState<number>()
-  const [action, setAction] = useState<'save' | 'delete' | Media>()
+  const [action, setAction] = useState<'save' | 'delete' | 'inspect' | Media>()
   const [uploadProgress, setUploadProgress] = useState<UploadProgress>()
   const uploadController = useRef<AbortController>(null)
   const title = useRef<HTMLHeadingElement>(null)
+  const detailsForm = useRef<HTMLFormElement>(null)
+  const suggestedFields = useRef<Partial<Record<MetadataField, string>>>({})
   const canPublish = !!book.coverUrl && book.hasEbook && !!book.format
 
   const files = {
@@ -92,7 +98,6 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
   useEffect(() => () => uploadController.current?.abort(), [])
 
   useEffect(() => {
-    if (!book.id) return
     const controller = new AbortController()
     api<{ data: { ebookMaxSizeMb: number } }>('/books/upload-limits', { signal: controller.signal })
       .then(({ data }) => {
@@ -103,6 +108,48 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
       })
     return () => controller.abort()
   }, [book.id])
+
+  async function inspectFile(file: File) {
+    if (busy) return
+    setMediaError('')
+    setMediaNotice('')
+    if (ebookLimit !== undefined && file.size > ebookLimit * 1024 * 1024) {
+      setMediaError('O arquivo excede o limite de ' + ebookLimit + ' MB.')
+      return
+    }
+    const controller = new AbortController()
+    uploadController.current = controller
+    const form = new FormData()
+    form.append('ebook', file)
+    setAction('inspect')
+    setBusy(true)
+    try {
+      const suggestion = payload<EbookSuggestion>(await uploadForm('/books/ebook-metadata', form, {
+        signal: controller.signal,
+        onProgress: setUploadProgress,
+      }))
+      if (controller.signal.aborted) return
+      for (const name of metadataFields) {
+        const input = detailsForm.current?.elements.namedItem(name)
+        if (!(input instanceof HTMLInputElement)) continue
+        if (input.value && input.value !== suggestedFields.current[name]) continue
+        input.value = String(suggestion[name] ?? '')
+        suggestedFields.current[name] = input.value
+      }
+      const pages = suggestion.pageCount
+        ? suggestion.pageCount + (suggestion.pageCount === 1 ? ' página detectada.' : ' páginas detectadas.')
+        : 'O arquivo não informa o total de páginas. Preencha o campo pela edição de referência.'
+      const authors = suggestion.authors?.length ? ' Autoria no arquivo: ' + suggestion.authors.join(', ') + '.' : ''
+      setMediaNotice(pages + authors)
+    } catch (cause) {
+      if (!controller.signal.aborted) setMediaError(adminError(cause, 'Não foi possível ler os dados do e-book.'))
+    } finally {
+      uploadController.current = null
+      setUploadProgress(undefined)
+      setAction(undefined)
+      setBusy(false)
+    }
+  }
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -197,9 +244,17 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
         ? await uploadForm(path, body, { signal: controller.signal, onProgress: setUploadProgress })
         : await api(path, { method: 'DELETE' })
       if (controller?.signal.aborted) return
-      onMedia(payload<AdminBook>(result))
+      const updated = payload<AdminBook>(result)
+      const pageCountChanged = kind === 'ebook' && updated.pageCount !== book.pageCount
+      if (pageCountChanged) {
+        const input = detailsForm.current?.elements.namedItem('pageCount')
+        if (input instanceof HTMLInputElement) input.value = String(updated.pageCount)
+      }
+      onMedia(updated)
       form?.reset()
-      setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : 'E-book atualizado.') : 'Arquivo removido.')
+      setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : pageCountChanged
+        ? 'E-book atualizado. Contagem de páginas atualizada para ' + updated.pageCount + '.'
+        : 'E-book atualizado.') : 'Arquivo removido.')
     } catch (cause) {
       if (!controller?.signal.aborted)
         setMediaError(adminError(cause, 'Não foi possível atualizar o arquivo.'))
@@ -214,6 +269,33 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
   return (
     <section className={`${styles.panel} grid max-w-4xl gap-6 p-4 sm:p-5`} aria-label={book.id ? 'Editar livro' : 'Novo livro'}>
       <h2 ref={title} tabIndex={-1} className={styles.sectionTitle}>{book.id ? `Editar ${book.title}` : 'Novo livro'}</h2>
+      {!book.id && (
+        <div className="grid gap-2 border-b border-border pb-4">
+          <label className="grid gap-1 text-sm">
+            Preencher dados pelo e-book
+            <Input
+              type="file"
+              accept={files.ebook.accept}
+              disabled={busy}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0]
+                if (file) void inspectFile(file)
+                event.currentTarget.value = ''
+              }}
+            />
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Revise os campos detectados. Depois de salvar, envie o e-book na seção Arquivos.
+          </p>
+          {action === 'inspect' && (
+            <p role="status" className="text-sm text-muted-foreground">
+              {uploadProgress?.phase === 'processing' ? 'Lendo dados do e-book…' : 'Enviando arquivo para análise…'}
+            </p>
+          )}
+          {mediaError && <p role="alert" className="text-sm text-destructive">{mediaError}</p>}
+          {mediaNotice && <p role="status" className="text-sm text-muted-foreground">{mediaNotice}</p>}
+        </div>
+      )}
       {book.id > 0 && (
         <div className="grid gap-3 border-b border-border pb-5">
           <h3 className={styles.sectionTitle}>Arquivos</h3>
@@ -271,7 +353,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
         </div>
       )}
 
-      <form className="grid gap-4" onSubmit={save}>
+      <form ref={detailsForm} className="grid gap-4" onSubmit={save}>
         <fieldset className="grid min-w-0 gap-4" disabled={busy}>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="grid gap-1 text-sm">Título<Input name="title" maxLength={255} defaultValue={book.title} required /></label>
@@ -287,7 +369,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
               Status
               <select name="status" aria-label="Status do livro" defaultValue={book.status}>
                 <option value="draft">Rascunho</option>
-                <option value="published" disabled={!book.id}>Publicado</option>
+                <option value="published" disabled={!book.id || Boolean(book.accessBlockReason)}>Publicado</option>
                 <option value="unavailable" disabled={!book.id}>Indisponível</option>
               </select>
             </label>

@@ -38,7 +38,10 @@ async function resources(licenses: License[], userId: number, includeReviews = f
       const review = reviewsByBook.get(book.id)
       return {
         ...licenseResource(license),
-        book: await toBookResource(book, relations.get(book.id)!),
+        book: {
+          ...(await toBookResource(book, relations.get(book.id)!)),
+          accessSuspended: Boolean(book.accessBlockReason),
+        },
         progress: reading
           ? {
               position: reading.position,
@@ -148,7 +151,10 @@ export default class LibraryController {
     try {
       access = await LibraryService.access(auth.getUserOrFail().id, bookId)
     } catch (error) {
-      if (error instanceof CommerceError) return this.denied(response)
+      if (error instanceof CommerceError) {
+        if (error.code === 'BOOK_ACCESS_SUSPENDED') return commerceError(response, error)
+        return this.denied(response)
+      }
       throw error
     }
     const { license, book } = access

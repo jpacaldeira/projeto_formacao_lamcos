@@ -4,6 +4,7 @@ export type Book = {
   id: number
   coverUrl?: string | null
   hasEbook?: boolean
+  accessSuspended?: boolean
   averageRating?: number | null
   authorId?: number
   authors?: { id: number; name: string }[]

@@ -6,7 +6,15 @@ export type ReaderPreferences = {
   size: number
   font: 'serif' | 'sans'
   spacing: number
+  progressDisplay: 'percentage' | 'pages'
 }
+export const readerSelection = {
+  paper: { background: '#d9b975', foreground: '#24334b' },
+  blue: { background: '#a697bf', foreground: '#1b1b28' },
+  white: { background: '#d6d6d6', foreground: '#202020' },
+  black: { background: '#a9a9a9', foreground: '#111111' },
+} satisfies Record<ReaderTheme, { background: string; foreground: string }>
+
 export const readerTextSize = { min: 12, max: 26, default: 18 }
 
 export function restoreReaderTextSize(value: unknown) {
@@ -78,7 +86,7 @@ export function initialState(): DemoState {
     reviews: {},
     notes: [],
     bookmarks: {},
-    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75 },
+    reader: { theme: 'paper', size: readerTextSize.default, font: 'serif', spacing: 1.75, progressDisplay: 'percentage' },
   }
 }
 const isRecord = (x: unknown): x is Record<string, unknown> =>
@@ -122,6 +130,7 @@ export function restoreState(raw: string | null): DemoState {
       size: restoreReaderTextSize(reader.size),
       font: reader.font === 'sans' ? 'sans' : 'serif',
       spacing: [1.5, 1.75, 2].includes(Number(reader.spacing)) ? Number(reader.spacing) : 1.75,
+      progressDisplay: reader.progressDisplay === 'pages' ? 'pages' : 'percentage',
     }
     fresh.progress = {}
     if (isRecord(data.progress))

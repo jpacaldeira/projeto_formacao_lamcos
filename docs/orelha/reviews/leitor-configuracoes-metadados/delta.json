@@ -1,0 +1,512 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_invalidfile",
+      "label": ".invalidFile()"
+    },
+    {
+      "id": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_metadata",
+      "label": ".metadata()"
+    },
+    {
+      "id": "apps_backend_app_services_annotation_service_assertuniquehighlight",
+      "label": "assertUniqueHighlight()"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata",
+      "label": "ebook_metadata.ts"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata_ebookformat",
+      "label": "EbookFormat"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata_ebookmetadata",
+      "label": "EbookMetadata"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata_field",
+      "label": "field()"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata_inspectebook",
+      "label": "inspectEbook()"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata_isbn",
+      "label": "isbn()"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata_pagecount",
+      "label": "pageCount()"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata_readepub",
+      "label": "readEpub()"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata_readpdf",
+      "label": "readPdf()"
+    },
+    {
+      "id": "apps_backend_app_services_ebook_metadata_xmlentry",
+      "label": "xmlEntry()"
+    },
+    {
+      "id": "apps_backend_package_dependencies_fflate",
+      "label": "fflate@0.8.3"
+    },
+    {
+      "id": "apps_backend_package_dependencies_pdfjs_dist",
+      "label": "pdfjs-dist@6.5.438"
+    },
+    {
+      "id": "apps_backend_package_dependencies_xmldom_xmldom",
+      "label": "@xmldom/xmldom@0.9.12"
+    },
+    {
+      "id": "apps_backend_package_json_ref_pdfjs_dist",
+      "label": "pdfjs-dist"
+    },
+    {
+      "id": "apps_web_package_json_ref_pdfjs_dist",
+      "label": "pdfjs-dist"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_inspectfile",
+      "label": "inspectFile()"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_ebooksuggestion",
+      "label": "EbookSuggestion"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_metadatafield",
+      "label": "MetadataField"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_metadatafields",
+      "label": "metadataFields"
+    },
+    {
+      "id": "apps_web_src_lib_demo_state_readerselection",
+      "label": "readerSelection"
+    },
+    {
+      "id": "ref_fflate",
+      "label": "fflate"
+    },
+    {
+      "id": "ref_xmldom_xmldom",
+      "label": "@xmldom/xmldom"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_metadata",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_invalidfile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_metadata",
+      "target": "apps_backend_app_controllers_book_media_controller_fileextension",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_inspectebook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_invalidfile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_upload",
+      "target": "apps_backend_app_services_ebook_metadata_inspectebook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_annotation_service_annotationservice_create",
+      "target": "apps_backend_app_services_annotation_service_assertuniquehighlight",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_annotation_service_annotationservice_update",
+      "target": "apps_backend_app_services_annotation_service_assertuniquehighlight",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_annotation_service_assertuniquehighlight",
+      "target": "apps_backend_app_exceptions_commerce_error_commerceerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_inspectebook",
+      "target": "apps_backend_app_services_ebook_metadata_readepub",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_inspectebook",
+      "target": "apps_backend_app_services_ebook_metadata_readpdf",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_readepub",
+      "target": "apps_backend_app_services_ebook_metadata_field",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_readepub",
+      "target": "apps_backend_app_services_ebook_metadata_pagecount",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_readepub",
+      "target": "apps_backend_app_services_ebook_metadata_xmlentry",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_readpdf",
+      "target": "apps_backend_app_services_ebook_metadata_field",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_readpdf",
+      "target": "apps_backend_app_services_ebook_metadata_isbn",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_readpdf",
+      "target": "apps_backend_app_services_ebook_metadata_pagecount",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_inspectfile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_inspectfile",
+      "target": "apps_web_src_components_admin_admin_list_adminerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_inspectfile",
+      "target": "apps_web_src_lib_api_client_payload",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_inspectfile",
+      "target": "apps_web_src_lib_api_client_uploadform",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_annotation_service",
+      "target": "apps_backend_app_services_annotation_service_assertuniquehighlight",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_ebookformat",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_ebookmetadata",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_field",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_inspectebook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_isbn",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_pagecount",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_readepub",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_readpdf",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "apps_backend_app_services_ebook_metadata_xmlentry",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies",
+      "target": "apps_backend_package_dependencies_fflate",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies",
+      "target": "apps_backend_package_dependencies_pdfjs_dist",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies",
+      "target": "apps_backend_package_dependencies_xmldom_xmldom",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_ebooksuggestion",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_metadatafield",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor",
+      "target": "apps_web_src_components_admin_admin_book_editor_metadatafields",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_inspectfile",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_demo_state",
+      "target": "apps_web_src_lib_demo_state_readerselection",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies_fflate",
+      "target": "ref_fflate",
+      "relation": "declares",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies_pdfjs_dist",
+      "target": "apps_backend_package_json_ref_pdfjs_dist",
+      "relation": "declares",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package_dependencies_xmldom_xmldom",
+      "target": "ref_xmldom_xmldom",
+      "relation": "declares",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_package_dependencies_pdfjs_dist",
+      "target": "apps_web_package_json_ref_pdfjs_dist",
+      "relation": "declares",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "pdfjs_dist",
+      "relation": "dynamic_import",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_services_ebook_metadata_inspectebook",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package",
+      "target": "apps_backend_package_json_ref_pdfjs_dist",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package",
+      "target": "ref_fflate",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_package",
+      "target": "ref_xmldom_xmldom",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_package",
+      "target": "apps_web_package_json_ref_pdfjs_dist",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_lib_demo_state_readerselection",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader",
+      "target": "apps_web_src_lib_demo_state_readerselection",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_services_ebook_metadata",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "ref_fflate",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata",
+      "target": "ref_xmldom_xmldom",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_readpdf",
+      "target": "ref_pdfjs_dist",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_store_provider",
+      "target": "ref_next",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_invalidfile",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller",
+      "target": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_metadata",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_readepub",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_epub",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_app_services_ebook_metadata_readepub",
+      "target": "apps_backend_app_services_ebook_metadata_isbn",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_web_src_components_local_document_localdocument",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_package_dependencies_pdfjs_dist",
+      "target": "ref_pdfjs_dist",
+      "relation": "declares",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_package",
+      "target": "ref_pdfjs_dist",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_ui_button_button",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_ui_button",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "25 new nodes, 62 new edges, 5 edges removed"
+}

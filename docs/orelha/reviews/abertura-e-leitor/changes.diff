@@ -1,0 +1,272 @@
+diff --git a/apps/web/src/app/globals.css b/apps/web/src/app/globals.css
+index ba87c3e..572dd98 100644
+--- a/apps/web/src/app/globals.css
++++ b/apps/web/src/app/globals.css
+@@ -1693,6 +1693,11 @@ img {
+   position: relative;
+   scrollbar-color: #827b85 transparent;
+ }
++.reader-shell:fullscreen .reader-document {
++  flex: 0 1 var(--reader-fullscreen-width, 100%);
++  height: min(100%, var(--reader-fullscreen-height, 100%));
++  margin: auto;
++}
+ .demo-reader-label {
+   font-size: 12px;
+   opacity: 0.75;
+@@ -2488,6 +2493,12 @@ img {
+ .catalog-page {
+   padding-top: 0;
+ }
++@media (min-width: 761px) {
++  .catalog-page:has(> .home-intro) {
++    width: min(1328px, 100%);
++    padding-inline: 24px;
++  }
++}
+ .catalog-page:has(.search-grid),
+ .catalog-page:has(.catalog-intro > h1) {
+   padding-top: 38px;
+@@ -2910,6 +2921,40 @@ img {
+     font-size: 18px;
+   }
+ }
++@media (max-height: 760px) {
++  .home-intro {
++    min-height: 0;
++    padding-block: clamp(16px, 4svh, 32px) clamp(12px, 3svh, 24px);
++  }
++  .home-intro h1 {
++    font-size: clamp(28px, 10svh, 78px);
++  }
++  .home-book-spread {
++    height: clamp(130px, 40svh, 270px);
++    margin-block: clamp(12px, 3.5svh, 24px) clamp(8px, 2.5svh, 18px);
++    padding-block: 0;
++  }
++  .home-book {
++    flex-basis: min(148px, 17svh);
++  }
++  .home-book-2 {
++    flex-basis: min(172px, 21svh);
++  }
++}
++@media (max-width: 760px) and (max-height: 760px) {
++  .home-intro h1 {
++    font-size: clamp(26px, 6.8svh, 52px);
++  }
++  .home-book-spread {
++    height: clamp(128px, 36svh, 245px);
++  }
++  .home-book {
++    flex-basis: min(104px, 27vw, 15.5svh);
++  }
++  .home-book-2 {
++    flex-basis: min(132px, 34vw, 18.5svh);
++  }
++}
+ @media (hover: none), (pointer: coarse) {
+   .book-card[data-quick-view] .book-reveal {
+     display: flex;
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 44f8365..58dcb7f 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -26,7 +26,7 @@
+     position: relative;
+   }
+   .storefront-restored .shelf-window {
+-    margin-inline-end: 50px;
++    margin-inline-end: 48px;
+   }
+   .storefront-restored .shelf-controls {
+     position: absolute;
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 115e1cb..5552518 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -100,6 +100,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   >('idle')
+   const [serverPosition, setServerPosition] = useState<string | null>(null)
+   const shell = useRef<HTMLElement>(null)
++  const readingContent = useRef<HTMLElement>(null)
+   const opener = useRef<HTMLElement | null>(null)
+   const panelRef = useRef<HTMLElement>(null)
+   const controls = useRef<DocumentControls | null>(null)
+@@ -427,9 +428,24 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     close()
+   }
+   async function toggleFullscreen() {
++    const element = shell.current
++    if (!element) return
+     try {
+-      if (document.fullscreenElement === shell.current) await document.exitFullscreen()
+-      else await shell.current?.requestFullscreen()
++      if (document.fullscreenElement === element) {
++        await document.exitFullscreen()
++      } else {
++        // A mudança de área faria o EPUB recalcular as páginas ao entrar e sair.
++        const bounds = readingContent.current?.getBoundingClientRect()
++        element.style.setProperty(
++          '--reader-fullscreen-width',
++          bounds?.width ? `${bounds.width}px` : '',
++        )
++        element.style.setProperty(
++          '--reader-fullscreen-height',
++          bounds?.height ? `${bounds.height}px` : '',
++        )
++        await element.requestFullscreen()
++      }
+     } catch {
+       notify('Não foi possível abrir a tela cheia. Você pode usar o modo foco.')
+     }
+@@ -964,7 +980,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+             )}
+           </aside>
+         )}
+-        <section className="reader-document" aria-label="Conteúdo da leitura">
++        <section
++          className="reader-document"
++          aria-label="Conteúdo da leitura"
++          ref={readingContent}
++          tabIndex={-1}
++        >
+           {book ? (
+             <>
+               {loading && (
+@@ -1047,6 +1068,10 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                 step="0.1"
+                 value={position?.percentage ?? 0}
+                 disabled={!position || !!engineError}
++                onPointerUp={(event) => {
++                  if (event.currentTarget === document.activeElement)
++                    readingContent.current?.focus({ preventScroll: true })
++                }}
+                 onChange={(event) =>
+                   void run(() => controls.current?.goToPercentage(Number(event.target.value)))
+                 }
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 9091bd6..3022a81 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -1,6 +1,7 @@
+ import { readFile, mkdir } from 'node:fs/promises'
+ import filePath from 'node:path'
+-import { test, expect } from '@playwright/test'
++import { test, expect, type Page } from '@playwright/test'
++import JSZip from 'jszip'
+ import { createServer, type Server } from 'node:http'
+ 
+ let upstream: Server
+@@ -8,6 +9,7 @@ let ownReview = false
+ let variedCatalog = false
+ let savedProgress: { position: string; percentage: number; updatedAt: string } | null = null
+ let progressWrites = 0
++let readerEpub: Buffer | undefined
+ let owned = false
+ let expireLibrary = false
+ let privateLibrary = false
+@@ -142,7 +144,7 @@ test.beforeAll(async () => {
+       if (query.get('userId') !== '9' || query.get('signature') !== 'test-signature')
+         return send(403, { message: 'Assinatura inválida' })
+       res.writeHead(200, { 'Content-Type': 'application/epub+zip' })
+-      res.end(await readFile(filePath.join(__dirname, 'fixtures/amostra.epub')))
++      res.end(readerEpub ?? (await readFile(filePath.join(__dirname, 'fixtures/amostra.epub'))))
+       return
+     }
+     if (path === '/api/v1/library/41/progress' && req.method === 'PUT') {
+@@ -167,6 +169,7 @@ test.beforeEach(() => {
+   variedCatalog = false
+   savedProgress = null
+   progressWrites = 0
++  readerEpub = undefined
+   expireLibrary = false
+   privateLibrary = false
+   order = null
+@@ -214,7 +217,7 @@ test('catálogo e login reais no navegador sem sessão falsa no storage', async
+   expect(await page.evaluate(() => document.cookie)).not.toContain(token)
+ })
+ 
+-async function signIn(page: import('@playwright/test').Page) {
++async function signIn(page: Page) {
+   await page.goto('/entrar')
+   await page.getByLabel('E-mail', { exact: true }).fill(user.email)
+   await page.getByLabel('Senha', { exact: true }).fill('valid-password')
+@@ -279,6 +282,77 @@ test('leitor abre EPUB protegido pelo proxy e sincroniza CFI real ao reiniciar',
+   )
+ })
+ 
++async function openPagedReader(page: Page) {
++  const archive = await JSZip.loadAsync(
++    await readFile(filePath.join(__dirname, 'fixtures/amostra.epub')),
++  )
++  const chapter = await archive.file('OEBPS/chapter.xhtml')!.async('string')
++  const paragraphs = Array.from(
++    { length: 100 },
++    (_, index) => `<p>Parágrafo ${index + 1}. ${'Clara leu uma página do seu caderno na varanda. '.repeat(8)}</p>`,
++  ).join('')
++  archive.file('OEBPS/chapter.xhtml', chapter.replace('</body>', paragraphs + '</body>'))
++  readerEpub = await archive.generateAsync({ type: 'nodebuffer' })
++  owned = true
++  await signIn(page)
++  await page.goto('/ler/41')
++  await expect(page.getByRole('slider', { name: 'Posição no livro' })).toBeEnabled()
++}
++
++test('setas do teclado voltam a virar páginas depois de usar o controle com o mouse', async ({ page }) => {
++  await openPagedReader(page)
++  const progress = page.getByRole('slider', { name: 'Posição no livro' })
++  const box = (await progress.boundingBox())!
++  const centerY = box.y + box.height / 2
++  await page.mouse.move(box.x + 8, centerY)
++  await page.mouse.down()
++  await page.mouse.move(box.x + box.width * 0.35, centerY, { steps: 5 })
++  await page.mouse.up()
++  await expect.poll(() => savedProgress?.percentage ?? 0).toBeGreaterThan(20)
++  const target = savedProgress!.position
++  const percentage = savedProgress!.percentage
++  await page.keyboard.press('ArrowRight')
++  await expect.poll(() => savedProgress?.percentage ?? 0).toBeGreaterThan(percentage)
++  await page.keyboard.press('ArrowLeft')
++  await expect.poll(() => savedProgress?.position).toBe(target)
++
++  await progress.press('ArrowRight')
++  await expect(progress).toBeFocused()
++})
++
++test('tela cheia mantém a paginação e o trecho atual ao entrar e sair', async ({ page }) => {
++  await page.setViewportSize({ width: 1080, height: 780 })
++  await openPagedReader(page)
++  const next = page.getByRole('button', { name: 'Próxima página', exact: true })
++  const area = page.locator('.local-render-area')
++  const label = page.locator('.reader-position > span')
++  const size = () => area.evaluate(({ clientWidth, clientHeight }) => [clientWidth, clientHeight])
++
++  await next.click()
++  await expect.poll(() => savedProgress?.position).toMatch(/^epubcfi\(/)
++  const pageSize = await size()
++  const before = await label.textContent()
++  const writes = progressWrites
++
++  await page.getByRole('button', { name: 'Entrar em tela cheia' }).click()
++  await expect(page.getByRole('button', { name: 'Sair da tela cheia' })).toBeVisible()
++  await page.setViewportSize({ width: 1440, height: 1000 })
++  await expect.poll(size).toEqual(pageSize)
++  await expect(label).toHaveText(before!)
++  expect(progressWrites).toBe(writes)
++
++  await next.click()
++  await expect.poll(() => progressWrites).toBeGreaterThan(writes)
++  const inFullscreen = await label.textContent()
++  const anchor = savedProgress!.position
++  await page.setViewportSize({ width: 1080, height: 780 })
++  await page.evaluate(() => document.exitFullscreen())
++  await expect(page.getByRole('button', { name: 'Entrar em tela cheia' })).toBeVisible()
++  await expect.poll(size).toEqual(pageSize)
++  await expect(label).toHaveText(inFullscreen!)
++  expect(savedProgress?.position).toBe(anchor)
++})
++
+ test('foto da conta aparece na avaliação própria sem duplicar a entrada pública', async ({
+   page,
+ }) => {
