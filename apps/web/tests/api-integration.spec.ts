@@ -1098,9 +1098,9 @@ test('foto da conta aparece na avaliação própria sem duplicar a entrada públ
 test('abertura varia o catálogo por visita e mantém escolha ao navegar', async ({ page }) => {
   variedCatalog = true
   await page.goto('/')
-  await expect(page.locator('.home-book')).toHaveCount(5)
+  await expect(page.locator('.home-book:not([data-wrap])')).toHaveCount(5)
   const selected = await page
-    .locator('.home-book')
+    .locator('.home-book:not([data-wrap])')
     .evaluateAll((links) => links.map((link) => link.getAttribute('href')))
   expect(new Set(selected).size).toBe(5)
   await mkdir('.impeccable/avatar-abertura', { recursive: true })
@@ -1133,10 +1133,10 @@ test('abertura varia o catálogo por visita e mantém escolha ao navegar', async
   expect(seed).toBeTruthy()
   await page.goto('/?q=história')
   await page.getByRole('link', { name: 'Orelha — catálogo', exact: true }).click()
-  await expect(page.locator('.home-book')).toHaveCount(5)
+  await expect(page.locator('.home-book:not([data-wrap])')).toHaveCount(5)
   expect(
     await page
-      .locator('.home-book')
+      .locator('.home-book:not([data-wrap])')
       .evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
   ).toEqual(selected)
   await page.emulateMedia({ reducedMotion: 'reduce' })
@@ -1217,7 +1217,7 @@ test('abertura sorteia de novo no reload e mantém a escolha na navegação inte
     }
   })
 
-  const covers = page.locator('.home-book')
+  const covers = page.locator('.home-book:not([data-wrap])')
   const titles = () => covers.evaluateAll((links) => links.map((link) => link.getAttribute('href')))
   await page.goto('/')
   await expect(covers).toHaveCount(5)

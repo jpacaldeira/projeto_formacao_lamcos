@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — sobreposicao-do-leque-mobile</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: sobreposicao-do-leque-mobile</h1>
+<p>Base <code>66e11c86bcce</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-27T22:09:25Z">2026-11-27T22:09:25Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/leque-mobile-e-saida-rapida/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>3</div><div class="card"><b>Grafo base</b><br>1704 nós · 4250 relações</div><div class="card"><b>Grafo atual</b><br>1711 nós · 4263 relações</div><div class="card"><b>Delta estrutural</b><br>7 new nodes, 13 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/restored-storefront.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/home-intro.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index b3f0bf6..0985feb 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -554,8 +554,6 @@
+ @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+   .storefront-restored .home-book:hover .book-cover,
+   .storefront-restored .home-book:focus-visible .book-cover {
+-    transform: translateY(calc(-26px - var(--home-y, 0px)))
+-      rotate(calc(-1 * var(--home-angle, 0deg)));
+     box-shadow:
+       inset 3px 0 #0002,
+       0 22px 34px #08081166;
+@@ -794,36 +792,53 @@
+     font-size: clamp(26px, 5.7vh, 36px);
+   }
+ }
+-.home-mobile-preview {
++.home-mobile-preview,
++.storefront-restored .home-book-spread .home-book-wrap {
+   display: none;
+ }
+ 
+ @media (max-width: 760px), (hover: none) and (pointer: coarse) {
+   .storefront-restored .home-book-spread {
+     --mobile-cover-width: clamp(98px, min(43vw, 21.5svh), 178px);
+-    --mobile-track-width: min(100%, 560px);
++    --mobile-track-width: min(100%, 560px, calc(var(--mobile-cover-width) * 3 + 32px));
+     position: relative;
+     justify-content: flex-start;
+-    gap: clamp(4px, 2vw, 14px);
++    gap: clamp(12px, 4.5vw, 24px);
+     width: var(--mobile-track-width);
+     height: auto;
+     padding: 10px calc((var(--mobile-track-width) - var(--mobile-cover-width)) / 2);
+     overflow-x: auto;
++    overscroll-behavior-x: contain;
+     scrollbar-width: none;
+     scroll-snap-type: x mandatory;
+     mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
+   }
++  .storefront-restored .home-book-spread[data-dragging] {
++    scroll-snap-type: none;
++    cursor: grabbing;
++  }
++  .home-book-spread:has(.home-book-wrap) {
++    cursor: grab;
++    user-select: none;
++  }
+   .storefront-restored .home-book-spread .home-book {
+     display: block;
+     flex: 0 0 var(--mobile-cover-width);
+     margin: 0;
+-    z-index: auto;
++    z-index: var(--mobile-cover-layer, 0);
+     transform: none;
++    cursor: inherit;
+     scroll-snap-align: center;
+   }
+   .storefront-restored .home-book-spread .book-cover {
+     transform: none;
+   }
++  .home-book-wrap[data-wrap=&#x27;seam&#x27;] {
++    scroll-snap-stop: always;
++  }
++  .storefront-restored .home-book-spread .home-book-wrap[data-wrap=&#x27;buffer&#x27;] {
++    scroll-snap-align: none;
++  }
+   .home-book[data-mobile-position=&#x27;before&#x27;] {
+     --mobile-fallback-tilt: -1;
+     --mobile-fallback-depth: 1;
+@@ -832,14 +847,17 @@
+     --mobile-fallback-tilt: 1;
+     --mobile-fallback-depth: 1;
+   }
++  .home-book-spread .home-book-motion {
++    animation: none;
++  }
+   .home-book-spread .home-book-travel {
+     --cover-tilt: var(--mobile-cover-tilt, var(--mobile-fallback-tilt, 0));
+     --cover-depth: var(--mobile-cover-depth, var(--mobile-fallback-depth, 0));
+     transform-origin: top center;
+     /* Keep the upper edge aligned as the tilted corners move. */
+-    transform: translateY(calc(var(--cover-depth) * clamp(8px, 1.4svh, 12px)))
+-      rotate(calc(var(--cover-tilt) * 9deg)) scale(calc(1 - var(--cover-depth) * 0.14));
+-    opacity: calc(1 - var(--cover-depth) * 0.28);
++    transform: translateY(calc(var(--cover-depth) * clamp(6px, 1svh, 9px)))
++      rotate(calc(var(--cover-tilt) * 6deg)) scale(calc(1 - var(--cover-depth) * 0.14));
++    opacity: calc(1 - var(--cover-depth) * 0.17);
+   }
+   @media (prefers-reduced-motion: reduce) {
+     .home-book-spread .home-book-travel {
+@@ -872,6 +890,7 @@
+     border-radius: 50%;
+     background: var(--muted-foreground);
+     opacity: 0.42;
++    transition: opacity 105ms ease-out;
+   }
+   .home-mobile-controls button[aria-pressed=&#x27;true&#x27;]::before {
+     opacity: 0;
+@@ -885,7 +904,7 @@
+     background: color-mix(in srgb, var(--ring) 84%, var(--card));
+     pointer-events: none;
+     transform: translateX(calc(var(--active-book-index) * var(--book-control-width)));
+-    transition: transform 280ms cubic-bezier(0.22, 0.8, 0.3, 1);
++    transition: transform 155ms cubic-bezier(0.22, 0.75, 0.28, 1);
+   }
+   .home-mobile-details {
+     display: grid;
+diff --git a/apps/web/src/components/home-intro.tsx b/apps/web/src/components/home-intro.tsx
+index a9b19ae..28e4a30 100644
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -1,6 +1,6 @@
+ &#x27;use client&#x27;
+ import Link from &#x27;next/link&#x27;
+-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from &#x27;react&#x27;
++import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from &#x27;react&#x27;
+ import { ArrowDown, ArrowRight } from &#x27;lucide-react&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+@@ -30,16 +30,51 @@ type Preview = {
+   scale: number
+ }
+ 
+-function centerBook(track: HTMLDivElement, index: number, behavior: ScrollBehavior) {
+-  const book = track.children[index] as HTMLElement | undefined
+-  if (!book) return
+-  track.scrollTo({ left: book.offsetLeft + (book.offsetWidth - track.clientWidth) / 2, behavior })
++type MouseDrag = {
++  pointerId: number
++  startX: number
++  startScroll: number
++  minScroll: number
++  maxScroll: number
++}
++
++function scrollPosition(track: HTMLDivElement, book: HTMLElement) {
++  return book.offsetLeft + (book.offsetWidth - track.clientWidth) / 2
++}
++
++function centerBook(track: HTMLDivElement, index: number) {
++  const book = track.querySelector&lt;HTMLElement&gt;(`[data-mobile-index=&quot;${index}&quot;]:not([data-wrap])`)
++  if (book) track.scrollTo({ left: scrollPosition(track, book), behavior: &#x27;instant&#x27; })
++}
++
++function MobileWrapBooks({ selected, side }: { selected: readonly Book[]; side: &#x27;before&#x27; | &#x27;after&#x27; }) {
++  if (selected.length &lt; 2) return null
++  const start = side === &#x27;before&#x27; ? selected.length - 2 : 0
++  const seam = side === &#x27;before&#x27; ? 1 : 0
++  return [start, start + 1].map((index, position) =&gt; {
++    const book = selected[index]
++    return (
++      &lt;Link
++        key={book.id}
++        href={&#x27;/livros/&#x27; + book.id}
++        className=&quot;home-book home-book-wrap&quot;
++        aria-hidden=&quot;true&quot;
++        tabIndex={-1}
++        data-wrap={position === seam ? &#x27;seam&#x27; : &#x27;buffer&#x27;}
++        data-mobile-index={index}
++        data-mobile-position={side}
++      &gt;
++        &lt;span className=&quot;home-book-travel&quot;&gt;&lt;BookCover book={book} /&gt;&lt;/span&gt;
++      &lt;/Link&gt;
++    )
++  })
+ }
+ 
+ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+   const spread = useRef&lt;HTMLDivElement&gt;(null)
+   const hoverTimer = useRef&lt;number | undefined&gt;(undefined)
+-  const mobileSelectionTimer = useRef&lt;number | undefined&gt;(undefined)
++  const scrollEndTimer = useRef&lt;number | undefined&gt;(undefined)
++  const mouseDrag = useRef&lt;MouseDrag | undefined&gt;(undefined)
+   const escaped = useRef(false)
+   const [preview, setPreview] = useState&lt;Preview&gt;()
+   const initialMobileIndex = Math.floor(selected.length / 2)
+@@ -65,41 +100,66 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+     })
+   }, [])
+ 
+-  const updateMobileBooks = useCallback((track: HTMLDivElement, immediate = false) =&gt; {
+-    const books = Array.from(track.querySelectorAll&lt;HTMLElement&gt;(&#x27;.home-book&#x27;))
++  const updateMobileBooks = useCallback((
++    track: HTMLDivElement,
++    phase: &#x27;scroll&#x27; | &#x27;settled&#x27; | &#x27;release&#x27; = &#x27;scroll&#x27;,
++  ) =&gt; {
++    if (!window.matchMedia(mobileViewport).matches) return
++    const books = Array.from(track.querySelectorAll&lt;HTMLElement&gt;(&#x27;[data-mobile-index]&#x27;), (book) =&gt; ({
++      book,
++      offset: book.offsetLeft + book.offsetWidth / 2,
++    }))
+     if (!books.length) return
+-    const center = track.scrollLeft + track.clientWidth / 2
+-    const distances = books.map((book) =&gt; book.offsetLeft + book.offsetWidth / 2 - center)
+-    const spacing = books.length &gt; 1 ? distances[1] - distances[0] : books[0].offsetWidth
++
++    const spacing = books.length &gt; 1 ? books[1].offset - books[0].offset : books[0].book.offsetWidth
+     if (spacing &lt;= 0) return
+ 
+-    let closestIndex = 0
+-    books.forEach((book, index) =&gt; {
+-      const distance = distances[index]
+-      const progress = Math.max(-1, Math.min(1, distance / spacing))
+-      book.style.setProperty(&#x27;--mobile-cover-tilt&#x27;, progress.toFixed(3))
+-      book.style.setProperty(&#x27;--mobile-cover-depth&#x27;, Math.abs(progress).toFixed(3))
+-      if (Math.abs(distance) &lt; Math.abs(distances[closestIndex])) closestIndex = index
+-    })
++    const halfWidth = track.clientWidth / 2
++    let center = track.scrollLeft + halfWidth
++    const closest = books.reduce((nearest, entry) =&gt;
++      Math.abs(entry.offset - center) &lt; Math.abs(nearest.offset - center) ? entry : nearest,
++    )
++    const index = Number(closest.book.dataset.mobileIndex)
++    if (phase === &#x27;release&#x27; &amp;&amp; Math.abs(closest.offset - center) &gt; 2) {
++      const reducedMotion = window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches
++      track.scrollTo({
++        left: closest.offset - halfWidth,
++        behavior: reducedMotion ? &#x27;instant&#x27; : &#x27;smooth&#x27;,
++      })
++      center = track.scrollLeft + halfWidth
++    }
++    if (phase !== &#x27;scroll&#x27; &amp;&amp; !track.hasAttribute(&#x27;data-dragging&#x27;) &amp;&amp;
++        closest.book.hasAttribute(&#x27;data-wrap&#x27;) &amp;&amp; Math.abs(closest.offset - center) &lt;= 2) {
++      // The repeated cover is aligned. Jump to the matching position with the same neighbors.
++      centerBook(track, index)
++      center = track.scrollLeft + halfWidth
++    }
+ 
+-    window.clearTimeout(mobileSelectionTimer.current)
+-    if (immediate) setMobileIndex(closestIndex)
+-    else mobileSelectionTimer.current = window.setTimeout(() =&gt; setMobileIndex(closestIndex), 85)
++    for (const { book, offset } of books) {
++      const progress = Math.max(-1, Math.min(1, (offset - center) / spacing))
++      const distance = Math.abs(progress)
++      // Ease into the upright position without adding a delay to the drag.
++      const depth = distance * distance * (3 - 2 * distance)
++      const tilt = Math.sign(progress) * depth
++      book.style.setProperty(&#x27;--mobile-cover-tilt&#x27;, tilt.toFixed(3))
++      book.style.setProperty(&#x27;--mobile-cover-depth&#x27;, depth.toFixed(3))
++      book.style.setProperty(&#x27;--mobile-cover-layer&#x27;, String(Math.round((1 - depth) * 100)))
++    }
++    setMobileIndex(index)
+   }, [])
+ 
+   useLayoutEffect(() =&gt; {
+     const viewport = window.matchMedia(mobileViewport)
+     function centerInitialBook() {
+       const track = spread.current
+-      window.clearTimeout(mobileSelectionTimer.current)
+       if (!viewport.matches || !track) return
+-      centerBook(track, initialMobileIndex, &#x27;instant&#x27;)
+-      updateMobileBooks(track, true)
++      centerBook(track, initialMobileIndex)
++      updateMobileBooks(track)
+     }
+     centerInitialBook()
+     viewport.addEventListener(&#x27;change&#x27;, centerInitialBook)
+     return () =&gt; {
+-      window.clearTimeout(mobileSelectionTimer.current)
++      window.clearTimeout(scrollEndTimer.current)
+       viewport.removeEventListener(&#x27;change&#x27;, centerInitialBook)
+     }
+   }, [initialMobileIndex, selected.length, updateMobileBooks])
+@@ -123,6 +183,69 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+     return () =&gt; document.removeEventListener(&#x27;keydown&#x27;, escapePreview)
+   }, [previewActive, closePreview])
+ 
++  function selectMobileBook(index: number) {
++    const track = spread.current
++    if (!track) return
++    const selector = `[data-mobile-index=&quot;${index}&quot;]`
++    const original = track.querySelector&lt;HTMLElement&gt;(selector + &#x27;:not([data-wrap])&#x27;)
++    if (!original) return
++
++    const current = track.scrollLeft
++    const originalPosition = scrollPosition(track, original)
++    const duplicate = track.querySelector&lt;HTMLElement&gt;(selector + &quot;[data-wrap=&#x27;seam&#x27;]&quot;)
++    const duplicatePosition = duplicate ? scrollPosition(track, duplicate) : originalPosition
++    const nearest = Math.abs(current - duplicatePosition) &lt; Math.abs(current - originalPosition)
++      ? duplicatePosition
++      : originalPosition
++    const distance = Math.abs(current - nearest)
++    const step = original.offsetWidth + Number.parseFloat(getComputedStyle(track).columnGap)
++    const reducedMotion = window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches
++    const animate = !reducedMotion &amp;&amp; distance &gt; 2 &amp;&amp; distance &lt;= step + 2
++
++    track.scrollTo({ left: animate ? nearest : originalPosition, behavior: animate ? &#x27;smooth&#x27; : &#x27;instant&#x27; })
++    updateMobileBooks(track, animate ? &#x27;scroll&#x27; : &#x27;settled&#x27;)
++  }
++
++  function beginMouseDrag(event: ReactPointerEvent&lt;HTMLDivElement&gt;) {
++    if (event.pointerType !== &#x27;mouse&#x27; || event.button !== 0 ||
++        !window.matchMedia(mobileViewport).matches) return
++
++    const track = event.currentTarget
++    const [first, last] = track.querySelectorAll&lt;HTMLElement&gt;(&quot;[data-wrap=&#x27;seam&#x27;]&quot;)
++    if (!first || !last) return
++    mouseDrag.current = {
++      pointerId: event.pointerId,
++      startX: event.clientX,
++      startScroll: track.scrollLeft,
++      minScroll: scrollPosition(track, first),
++      maxScroll: scrollPosition(track, last),
++    }
++  }
++
++  function moveMouseDrag(event: ReactPointerEvent&lt;HTMLDivElement&gt;) {
++    const drag = mouseDrag.current
++    if (!drag || drag.pointerId !== event.pointerId) return
++
++    const track = event.currentTarget
++    const distance = drag.startX - event.clientX
++    if (!track.hasPointerCapture(event.pointerId)) {
++      if (Math.abs(distance) &lt; 6) return
++      track.setPointerCapture(event.pointerId)
++      track.setAttribute(&#x27;data-dragging&#x27;, &#x27;&#x27;)
++    }
++    const left = Math.max(drag.minScroll, Math.min(drag.maxScroll, drag.startScroll + distance))
++    track.scrollTo({ left, behavior: &#x27;instant&#x27; })
++  }
++
++  function endMouseDrag(event: ReactPointerEvent&lt;HTMLDivElement&gt;) {
++    if (mouseDrag.current?.pointerId !== event.pointerId) return
++    mouseDrag.current = undefined
++    const track = event.currentTarget
++    if (!track.hasAttribute(&#x27;data-dragging&#x27;)) return
++    track.removeAttribute(&#x27;data-dragging&#x27;)
++    updateMobileBooks(track, &#x27;release&#x27;)
++  }
++
+   function showPreview(bookId: number, slot: number, link: HTMLAnchorElement, viaPointer = false) {
+     const stage = spread.current
+     if (!stage || !link.isConnected || !window.matchMedia(previewViewport).matches) return
+@@ -165,7 +288,22 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+         className=&quot;home-book-spread&quot;
+         role=&quot;group&quot;
+         aria-label=&quot;Algumas histórias para descobrir&quot;
+-        onScroll={(event) =&gt; updateMobileBooks(event.currentTarget)}
++        onScroll={(event) =&gt; {
++          const track = event.currentTarget
++          updateMobileBooks(track)
++          if (&#x27;onscrollend&#x27; in track) return
++          window.clearTimeout(scrollEndTimer.current)
++          scrollEndTimer.current = window.setTimeout(() =&gt; updateMobileBooks(track, &#x27;settled&#x27;), 100)
++        }}
++        onScrollEnd={(event) =&gt; updateMobileBooks(event.currentTarget, &#x27;settled&#x27;)}
++        onPointerDown={beginMouseDrag}
++        onPointerMove={moveMouseDrag}
++        onPointerUp={endMouseDrag}
++        onPointerCancel={endMouseDrag}
++        onLostPointerCapture={endMouseDrag}
++        onDragStart={(event) =&gt; {
++          if (mouseDrag.current) event.preventDefault()
++        }}
+         data-count={selected.length}
+         data-preview={previewOpen || undefined}
+         data-preview-pending={previewPending || undefined}
+@@ -177,6 +315,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+         } as CSSProperties) : undefined}
+         onPointerLeave={(event) =&gt; {
+           if (event.pointerType !== &#x27;mouse&#x27;) return
++          if (!event.currentTarget.hasPointerCapture(event.pointerId)) mouseDrag.current = undefined
+           escaped.current = false
+           cancelPendingPreview()
+           if (!event.currentTarget.querySelector(&#x27;:focus-visible&#x27;)) closePreview()
+@@ -185,6 +324,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+           if (!event.currentTarget.contains(event.relatedTarget)) closePreview()
+         }}
+       &gt;
++        &lt;MobileWrapBooks selected={selected} side=&quot;before&quot; /&gt;
+         {selected.map((book, index) =&gt; {
+           const slot = slots[selected.length][index]
+           const movement = preview?.bookId === book.id ? preview : undefined
+@@ -195,6 +335,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+               className={&#x27;home-book home-book-&#x27; + slot}
+               aria-label={&#x27;Conhecer &#x27; + book.title}
+               aria-describedby={movement?.phase === &#x27;open&#x27; ? &#x27;home-preview-synopsis&#x27; : undefined}
++              data-mobile-index={index}
+               data-mobile-position={index === mobileIndex ? &#x27;center&#x27; : index &lt; mobileIndex ? &#x27;before&#x27; : &#x27;after&#x27;}
+               data-featured={movement?.phase === &#x27;open&#x27; || undefined}
+               data-returning={movement?.phase === &#x27;returning&#x27; || undefined}
+@@ -227,6 +368,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+             &lt;/Link&gt;
+           )
+         })}
++        &lt;MobileWrapBooks selected={selected} side=&quot;after&quot; /&gt;
+         {featured &amp;&amp; (
+           &lt;div className=&quot;home-quick-preview&quot; inert={!previewOpen} aria-hidden={!previewOpen}&gt;
+             &lt;div className=&quot;home-preview-copy&quot; key={featured.id}&gt;
+@@ -258,11 +400,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+                   type=&quot;button&quot;
+                   aria-label={&#x27;Destacar &#x27; + book.title}
+                   aria-pressed={index === mobileIndex}
+-                  onClick={() =&gt; {
+-                    if (!spread.current) return
+-                    const reducedMotion = window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches
+-                    centerBook(spread.current, index, reducedMotion ? &#x27;instant&#x27; : &#x27;smooth&#x27;)
+-                  }}
++                  onClick={() =&gt; selectMobileBook(index)}
+                 /&gt;
+               ))}
+             &lt;/div&gt;
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 529bfcf..57fbe26 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -1098,9 +1098,9 @@ test(&#x27;foto da conta aparece na avaliação própria sem duplicar a entrada públ
+ test(&#x27;abertura varia o catálogo por visita e mantém escolha ao navegar&#x27;, async ({ page }) =&gt; {
+   variedCatalog = true
+   await page.goto(&#x27;/&#x27;)
+-  await expect(page.locator(&#x27;.home-book&#x27;)).toHaveCount(5)
++  await expect(page.locator(&#x27;.home-book:not([data-wrap])&#x27;)).toHaveCount(5)
+   const selected = await page
+-    .locator(&#x27;.home-book&#x27;)
++    .locator(&#x27;.home-book:not([data-wrap])&#x27;)
+     .evaluateAll((links) =&gt; links.map((link) =&gt; link.getAttribute(&#x27;href&#x27;)))
+   expect(new Set(selected).size).toBe(5)
+   await mkdir(&#x27;.impeccable/avatar-abertura&#x27;, { recursive: true })
+@@ -1133,10 +1133,10 @@ test(&#x27;abertura varia o catálogo por visita e mantém escolha ao navegar&#x27;, async
+   expect(seed).toBeTruthy()
+   await page.goto(&#x27;/?q=história&#x27;)
+   await page.getByRole(&#x27;link&#x27;, { name: &#x27;Orelha — catálogo&#x27;, exact: true }).click()
+-  await expect(page.locator(&#x27;.home-book&#x27;)).toHaveCount(5)
++  await expect(page.locator(&#x27;.home-book:not([data-wrap])&#x27;)).toHaveCount(5)
+   expect(
+     await page
+-      .locator(&#x27;.home-book&#x27;)
++      .locator(&#x27;.home-book:not([data-wrap])&#x27;)
+       .evaluateAll((links) =&gt; links.map((link) =&gt; link.getAttribute(&#x27;href&#x27;))),
+   ).toEqual(selected)
+   await page.emulateMedia({ reducedMotion: &#x27;reduce&#x27; })
+@@ -1217,7 +1217,7 @@ test(&#x27;abertura sorteia de novo no reload e mantém a escolha na navegação inte
+     }
+   })
+ 
+-  const covers = page.locator(&#x27;.home-book&#x27;)
++  const covers = page.locator(&#x27;.home-book:not([data-wrap])&#x27;)
+   const titles = () =&gt; covers.evaluateAll((links) =&gt; links.map((link) =&gt; link.getAttribute(&#x27;href&#x27;)))
+   await page.goto(&#x27;/&#x27;)
+   await expect(covers).toHaveCount(5)
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

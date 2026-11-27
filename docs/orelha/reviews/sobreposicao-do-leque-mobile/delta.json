@@ -1,0 +1,115 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_home_intro_homeintro_beginmousedrag",
+      "label": "beginMouseDrag()"
+    },
+    {
+      "id": "apps_web_src_components_home_intro_homeintro_endmousedrag",
+      "label": "endMouseDrag()"
+    },
+    {
+      "id": "apps_web_src_components_home_intro_homeintro_movemousedrag",
+      "label": "moveMouseDrag()"
+    },
+    {
+      "id": "apps_web_src_components_home_intro_homeintro_selectmobilebook",
+      "label": "selectMobileBook()"
+    },
+    {
+      "id": "apps_web_src_components_home_intro_mobilewrapbooks",
+      "label": "MobileWrapBooks()"
+    },
+    {
+      "id": "apps_web_src_components_home_intro_mousedrag",
+      "label": "MouseDrag"
+    },
+    {
+      "id": "apps_web_src_components_home_intro_scrollposition",
+      "label": "scrollPosition()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_home_intro_centerbook",
+      "target": "apps_web_src_components_home_intro_scrollposition",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_homeintro_selectmobilebook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_mobilewrapbooks",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro_beginmousedrag",
+      "target": "apps_web_src_components_home_intro_scrollposition",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro_selectmobilebook",
+      "target": "apps_web_src_components_home_intro_scrollposition",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_mobilewrapbooks",
+      "target": "apps_web_src_components_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_home_intro_mobilewrapbooks",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_home_intro_mousedrag",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_home_intro_scrollposition",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_homeintro_beginmousedrag",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_homeintro_endmousedrag",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_homeintro_movemousedrag",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_homeintro_selectmobilebook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "7 new nodes, 13 new edges"
+}
