@@ -1,0 +1,25 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_home_intro_homeintro_cancelpendingpreview",
+      "label": "cancelPendingPreview()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_homeintro_cancelpendingpreview",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_homeintro_cancelpendingpreview",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "1 new node, 2 new edges"
+}

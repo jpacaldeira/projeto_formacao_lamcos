@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — previa-desktop-espelhada</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: previa-desktop-espelhada</h1>
+<p>Base <code>02a9b7d5015d</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-27T17:26:43Z">2026-11-27T17:26:43Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/retorno-leque-e-metadados/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>3</div><div class="card"><b>Grafo base</b><br>1701 nós · 4243 relações</div><div class="card"><b>Grafo atual</b><br>1702 nós · 4245 relações</div><div class="card"><b>Delta estrutural</b><br>1 new node, 2 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/restored-storefront.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/home-intro.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 38d65a7..1dbb59c 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -572,6 +572,67 @@
+   .home-book-spread {
+     position: relative;
+     width: min(900px, 100%);
++    --preview-direction: 1;
++    --preview-rule-anchor: 82%;
++    --preview-travel-time: 550ms;
++    --preview-travel-ease: cubic-bezier(0.16, 1, 0.3, 1);
++    --preview-turn-ease: cubic-bezier(0.35, 0, 0.25, 1);
++  }
++  .home-book-spread[data-preview-side=&#x27;left&#x27;] {
++    --preview-direction: -1;
++    --preview-rule-anchor: 18%;
++  }
++  .home-book-spread::before {
++    content: &#x27;&#x27;;
++    position: absolute;
++    z-index: 0;
++    inset-block-end: 0;
++    height: 1px;
++    pointer-events: none;
++    opacity: 0;
++    inset-inline: 0;
++    background: color-mix(in srgb, var(--muted-foreground) 23%, transparent);
++    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
++    clip-path: inset(0 calc(100% - var(--preview-rule-anchor)) 0 var(--preview-rule-anchor));
++    transition:
++      clip-path 270ms cubic-bezier(0.42, 0, 0.58, 1),
++      opacity 225ms ease-in-out;
++  }
++  .home-book-spread[data-preview]::before {
++    opacity: 1;
++    clip-path: inset(0 0 0 0);
++    transition:
++      clip-path 410ms cubic-bezier(0.42, 0, 0.24, 1) var(--preview-travel-time),
++      opacity 320ms ease-in-out var(--preview-travel-time);
++  }
++  .home-book-spread::after {
++    content: &#x27;&#x27;;
++    position: absolute;
++    z-index: 1;
++    inset-block-end: -1px;
++    inset-inline-start: 0;
++    width: 54px;
++    height: 3px;
++    border-radius: 999px;
++    background: linear-gradient(
++      90deg,
++      color-mix(in srgb, var(--ring) 46%, var(--card)),
++      color-mix(in srgb, var(--ring) 84%, var(--card)) 44%,
++      color-mix(in srgb, var(--ring) 46%, var(--card))
++    );
++    opacity: 0;
++    pointer-events: none;
++    transform: translateX(calc(var(--preview-marker-start, 0px) - 50%));
++    transition: transform 380ms cubic-bezier(0.2, 0.7, 0.25, 1), opacity 180ms ease-out;
++  }
++  .home-book-spread[data-preview-pending]::after {
++    opacity: 1;
++    transition: opacity 125ms ease-out;
++  }
++  .home-book-spread[data-preview]::after {
++    opacity: 1;
++    transform: translateX(calc(var(--preview-marker-end, 0px) - 50%));
++    transition: transform var(--preview-travel-time) var(--preview-travel-ease), opacity 125ms ease-out;
+   }
+   .storefront-restored .home-book-spread .home-book {
+     transition:
+@@ -584,18 +645,35 @@
+     transition: opacity 240ms ease-out;
+   }
+   .home-book-travel {
++    /* Express the slide in stage coordinates while preserving the fan angle. */
++    --fan-angle: var(--home-angle, 0deg);
++    transform: rotate(calc(-1 * var(--fan-angle)))
++      translate3d(0, 0, 0) rotate(var(--fan-angle)) scale(1);
+     transition: transform 380ms cubic-bezier(0.2, 0.7, 0.25, 1);
+   }
++  .home-book-spread :is(.home-book-0, .home-book-4) {
++    --preview-turn-in: 310ms;
++    --preview-turn-out: 340ms;
++  }
++  .home-book-motion {
++    transform-origin: inherit;
++    rotate: 0deg;
++    transition: rotate var(--preview-turn-out, 450ms) var(--preview-turn-ease);
++  }
+   .storefront-restored .home-book-spread[data-returning] .home-book:not([data-returning]) {
+     /* Reveal the fan after the selected cover has reached its slot. */
+     transition-delay: 220ms, 380ms, 0ms;
+   }
+   .home-book[data-featured] .home-book-travel {
+     /* Move the artwork while its link retains the original position in the fan. */
+-    transform: rotate(calc(-1 * var(--home-angle, 0deg)))
++    transform: rotate(calc(-1 * var(--fan-angle)))
+       translate3d(var(--preview-x), calc(var(--preview-y) - var(--home-y, 0px)), 0)
+-      scale(var(--preview-scale));
+-    transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
++      rotate(var(--fan-angle)) scale(var(--preview-scale));
++    transition: transform var(--preview-travel-time) var(--preview-travel-ease);
++  }
++  .home-book[data-featured] .home-book-motion {
++    rotate: calc(-1 * var(--fan-angle));
++    transition-duration: var(--preview-turn-in, 400ms);
+   }
+   .home-book[data-featured]:focus-visible {
+     outline: none;
+@@ -610,13 +688,14 @@
+     pointer-events: none;
+     transform: translateY(calc(var(--home-y, 0px) + 20px)) rotate(calc(var(--home-angle, 0deg) * 0.7));
+   }
+-  .storefront-restored .home-book-spread[data-preview] .home-book .book-cover {
++  .storefront-restored .home-book-spread .home-book .book-cover {
+     transform: none;
+   }
+   .home-quick-preview {
+     position: absolute;
+     inset-block: 0;
+-    inset-inline-start: clamp(20px, 4vw, 58px);
++    --preview-copy-inset: clamp(20px, 4vw, 58px);
++    inset-inline-start: var(--preview-copy-inset);
+     width: min(46%, 50ch);
+     display: grid;
+     align-items: center;
+@@ -624,13 +703,16 @@
+     pointer-events: none;
+     visibility: hidden;
+     opacity: 0;
+-    transform: translateX(-9px);
++    transform: translateX(calc(var(--preview-direction) * -9px));
+     text-align: left;
+     transition:
+       opacity 160ms ease-out,
+       transform 160ms ease-out,
+       visibility 160ms step-end;
+   }
++  .home-book-spread[data-preview-side=&#x27;left&#x27;] .home-quick-preview {
++    inset-inline: auto var(--preview-copy-inset);
++  }
+   .home-book-spread[data-preview] .home-quick-preview {
+     visibility: visible;
+     opacity: 1;
+diff --git a/apps/web/src/components/home-intro.tsx b/apps/web/src/components/home-intro.tsx
+index 385209c..cafce5f 100644
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -18,7 +18,10 @@ const previewViewport = &#x27;(min-width: 880px) and (min-height: 500px) and (hover:
+ 
+ type Preview = {
+   bookId: number
+-  open: boolean
++  side: &#x27;left&#x27; | &#x27;right&#x27;
++  phase: &#x27;pending&#x27; | &#x27;open&#x27; | &#x27;returning&#x27;
++  markerStart: number
++  markerEnd: number
+   x: number
+   y: number
+   scale: number
+@@ -30,11 +33,18 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+   const escaped = useRef(false)
+   const [preview, setPreview] = useState&lt;Preview&gt;()
+   const featured = selected.find((book) =&gt; book.id === preview?.bookId)
+-  const previewOpen = Boolean(featured &amp;&amp; preview?.open)
++  const previewOpen = Boolean(featured &amp;&amp; preview?.phase === &#x27;open&#x27;)
++  const previewPending = Boolean(featured &amp;&amp; preview?.phase === &#x27;pending&#x27;)
++  const previewActive = previewOpen || previewPending
++
++  function cancelPendingPreview() {
++    window.clearTimeout(hoverTimer.current)
++    setPreview((current) =&gt; current?.phase === &#x27;pending&#x27; ? { ...current, phase: &#x27;returning&#x27; } : current)
++  }
+ 
+   const closePreview = useCallback(() =&gt; {
+     window.clearTimeout(hoverTimer.current)
+-    setPreview((current) =&gt; current?.open ? { ...current, open: false } : current)
++    setPreview((current) =&gt; current &amp;&amp; current.phase !== &#x27;returning&#x27; ? { ...current, phase: &#x27;returning&#x27; } : current)
+   }, [])
+ 
+   useEffect(() =&gt; {
+@@ -46,7 +56,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+   }, [closePreview])
+ 
+   useEffect(() =&gt; {
+-    if (!previewOpen) return
++    if (!previewActive) return
+     function escapePreview(event: KeyboardEvent) {
+       if (event.key !== &#x27;Escape&#x27;) return
+       escaped.current = true
+@@ -54,9 +64,9 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+     }
+     document.addEventListener(&#x27;keydown&#x27;, escapePreview)
+     return () =&gt; document.removeEventListener(&#x27;keydown&#x27;, escapePreview)
+-  }, [previewOpen, closePreview])
++  }, [previewActive, closePreview])
+ 
+-  function showPreview(bookId: number, link: HTMLAnchorElement) {
++  function showPreview(bookId: number, slot: number, link: HTMLAnchorElement, viaPointer = false) {
+     const stage = spread.current
+     if (!stage || !link.isConnected || !window.matchMedia(previewViewport).matches) return
+     const width = link.offsetWidth
+@@ -64,13 +74,26 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+     if (!width || !height) return
+     const scale = Math.min(1.24, (stage.clientHeight - 18) / height, stage.clientWidth * 0.29 / width)
+     const originY = Number.parseFloat(getComputedStyle(link).transformOrigin.split(&#x27; &#x27;)[1])
+-    setPreview({
++    const side = slot &lt; 2 ? &#x27;left&#x27; : &#x27;right&#x27;
++    const markerEnd = stage.clientWidth * (side === &#x27;left&#x27; ? 0.18 : 0.82)
++    const bounds = link.getBoundingClientRect()
++    const next: Preview = {
+       bookId,
+-      open: true,
+-      x: stage.clientWidth * 0.76 - (link.offsetLeft + width / 2),
++      side,
++      phase: viaPointer ? &#x27;pending&#x27; : &#x27;open&#x27;,
++      markerStart: bounds.left + bounds.width / 2 - stage.getBoundingClientRect().left,
++      markerEnd,
++      x: markerEnd - (link.offsetLeft + width / 2),
+       y: stage.clientHeight / 2 - (link.offsetTop + originY + (height / 2 - originY) * scale),
+       scale,
+-    })
++    }
++    window.clearTimeout(hoverTimer.current)
++    setPreview(next)
++    if (viaPointer) {
++      hoverTimer.current = window.setTimeout(() =&gt; {
++        setPreview((current) =&gt; current === next ? { ...next, phase: &#x27;open&#x27; } : current)
++      }, 200)
++    }
+   }
+ 
+   return (
+@@ -84,11 +107,17 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+         aria-label=&quot;Algumas histórias para descobrir&quot;
+         data-count={selected.length}
+         data-preview={previewOpen || undefined}
+-        data-returning={Boolean(featured &amp;&amp; !previewOpen) || undefined}
++        data-preview-pending={previewPending || undefined}
++        data-preview-side={featured ? preview?.side : undefined}
++        data-returning={Boolean(featured &amp;&amp; preview?.phase === &#x27;returning&#x27;) || undefined}
++        style={preview ? ({
++          &#x27;--preview-marker-start&#x27;: `${preview.markerStart}px`,
++          &#x27;--preview-marker-end&#x27;: `${preview.markerEnd}px`,
++        } as CSSProperties) : undefined}
+         onPointerLeave={(event) =&gt; {
+           if (event.pointerType !== &#x27;mouse&#x27;) return
+           escaped.current = false
+-          window.clearTimeout(hoverTimer.current)
++          cancelPendingPreview()
+           if (!event.currentTarget.querySelector(&#x27;:focus-visible&#x27;)) closePreview()
+         }}
+         onBlur={(event) =&gt; {
+@@ -104,21 +133,17 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+               href={&#x27;/livros/&#x27; + book.id}
+               className={&#x27;home-book home-book-&#x27; + slot}
+               aria-label={&#x27;Conhecer &#x27; + book.title}
+-              aria-describedby={movement?.open ? &#x27;home-preview-synopsis&#x27; : undefined}
+-              data-featured={movement?.open || undefined}
+-              data-returning={Boolean(movement &amp;&amp; !movement.open) || undefined}
++              aria-describedby={movement?.phase === &#x27;open&#x27; ? &#x27;home-preview-synopsis&#x27; : undefined}
++              data-featured={movement?.phase === &#x27;open&#x27; || undefined}
++              data-returning={movement?.phase === &#x27;returning&#x27; || undefined}
+               onPointerEnter={(event) =&gt; {
+-                if (event.pointerType !== &#x27;mouse&#x27; || previewOpen || escaped.current ||
+-                    !window.matchMedia(previewViewport).matches) return
+-                const link = event.currentTarget
+-                window.clearTimeout(hoverTimer.current)
+-                hoverTimer.current = window.setTimeout(() =&gt; showPreview(book.id, link), 200)
++                if (event.pointerType !== &#x27;mouse&#x27; || previewOpen || escaped.current) return
++                showPreview(book.id, slot, event.currentTarget, true)
+               }}
+-              onPointerLeave={() =&gt; window.clearTimeout(hoverTimer.current)}
++              onPointerLeave={cancelPendingPreview}
+               onFocus={(event) =&gt; {
+                 if (!event.currentTarget.matches(&#x27;:focus-visible&#x27;)) return
+-                window.clearTimeout(hoverTimer.current)
+-                showPreview(book.id, event.currentTarget)
++                showPreview(book.id, slot, event.currentTarget)
+               }}
+               style={
+                 {
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 9aa74bd..529bfcf 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -1146,20 +1146,23 @@ test(&#x27;abertura varia o catálogo por visita e mantém escolha ao navegar&#x27;, async
+   await page.screenshot({ path: &#x27;.impeccable/avatar-abertura/mobile-home.png&#x27; })
+ })
+ 
+-test(&#x27;prévia do leque desloca a capa no PC e preserva o toque no celular&#x27;, async ({ page }) =&gt; {
++test(&#x27;prévia do leque espelha a capa no PC e preserva o toque no celular&#x27;, async ({ page }, info) =&gt; {
+   variedCatalog = true
+   await page.setViewportSize({ width: 1273, height: 620 })
+   await page.goto(&#x27;/&#x27;)
+   const spread = page.locator(&#x27;.home-book-spread&#x27;)
+-  const cover = spread.locator(&#x27;.home-book-0&#x27;)
++  const cover = spread.locator(&#x27;.home-book-1&#x27;)
+   await expect(cover).toBeVisible()
+   const initialX = (await cover.boundingBox())!.x
+   const href = await cover.getAttribute(&#x27;href&#x27;)
+   await cover.hover()
+   await expect(spread).toHaveAttribute(&#x27;data-preview&#x27;, &#x27;true&#x27;)
++  await expect(spread).toHaveAttribute(&#x27;data-preview-side&#x27;, &#x27;left&#x27;)
+   const artwork = cover.locator(&#x27;.home-book-travel&#x27;)
+-  await expect.poll(async () =&gt; (await artwork.boundingBox())!.x).toBeGreaterThan(initialX + 200)
++  await expect.poll(async () =&gt; (await artwork.boundingBox())!.x).toBeLessThan(initialX - 60)
+   expect((await cover.boundingBox())!.x).toBeCloseTo(initialX, 0)
++  const copy = spread.locator(&#x27;.home-quick-preview&#x27;)
++  expect((await copy.boundingBox())!.x).toBeGreaterThan((await artwork.boundingBox())!.x)
+   const details = page.getByRole(&#x27;link&#x27;, { name: &#x27;Ver detalhes&#x27;, exact: true })
+   await expect(details).toHaveAttribute(&#x27;href&#x27;, href!)
+   await expect(page.locator(&#x27;.home-preview-synopsis&#x27;)).toHaveText(&#x27;Sinopse do catálogo real&#x27;)
+@@ -1167,18 +1170,26 @@ test(&#x27;prévia do leque desloca a capa no PC e preserva o toque no celular&#x27;, asyn
+     .toBeGreaterThanOrEqual(620)
+   await details.hover()
+   await expect(spread).toHaveAttribute(&#x27;data-preview&#x27;, &#x27;true&#x27;)
++  await page.screenshot({ path: info.outputPath(&#x27;previa-esquerda.png&#x27;), animations: &#x27;disabled&#x27; })
+   await page.keyboard.press(&#x27;Escape&#x27;)
+   await expect(spread).toHaveAttribute(&#x27;data-returning&#x27;, &#x27;true&#x27;)
+-  const adjacent = spread.locator(&#x27;.home-book-1&#x27;)
++  const adjacent = spread.locator(&#x27;.home-book-2&#x27;)
+   await expect(adjacent).toHaveCSS(&#x27;transition-delay&#x27;, &#x27;0.22s, 0.38s, 0s&#x27;)
+   await expect(details).toBeHidden()
+   await expect(adjacent).toHaveCSS(&#x27;opacity&#x27;, &#x27;1&#x27;)
+ 
+   await page.mouse.move(0, 0)
+-  await cover.hover()
+-  await expect(details).toBeVisible()
+-  await cover.click()
+-  await expect(page).toHaveURL(new RegExp(href + &#x27;$&#x27;))
++  const right = spread.locator(&#x27;.home-book-3&#x27;)
++  const rightHref = await right.getAttribute(&#x27;href&#x27;)
++  await right.hover()
++  await expect(spread).toHaveAttribute(&#x27;data-preview-side&#x27;, &#x27;right&#x27;)
++  await expect(details).toHaveAttribute(&#x27;href&#x27;, rightHref!)
++  const rightArtwork = right.locator(&#x27;.home-book-travel&#x27;)
++  await expect.poll(async () =&gt; (await rightArtwork.boundingBox())!.x - (await copy.boundingBox())!.x)
++    .toBeGreaterThan(300)
++  await page.screenshot({ path: info.outputPath(&#x27;previa-direita.png&#x27;), animations: &#x27;disabled&#x27; })
++  await right.click()
++  await expect(page).toHaveURL(new RegExp(rightHref + &#x27;$&#x27;))
+ 
+   await page.setViewportSize({ width: 390, height: 760 })
+   await page.goto(&#x27;/&#x27;)
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

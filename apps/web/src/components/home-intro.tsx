@@ -18,7 +18,10 @@ const previewViewport = '(min-width: 880px) and (min-height: 500px) and (hover: 
 
 type Preview = {
   bookId: number
-  open: boolean
+  side: 'left' | 'right'
+  phase: 'pending' | 'open' | 'returning'
+  markerStart: number
+  markerEnd: number
   x: number
   y: number
   scale: number
@@ -30,11 +33,18 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
   const escaped = useRef(false)
   const [preview, setPreview] = useState<Preview>()
   const featured = selected.find((book) => book.id === preview?.bookId)
-  const previewOpen = Boolean(featured && preview?.open)
+  const previewOpen = Boolean(featured && preview?.phase === 'open')
+  const previewPending = Boolean(featured && preview?.phase === 'pending')
+  const previewActive = previewOpen || previewPending
+
+  function cancelPendingPreview() {
+    window.clearTimeout(hoverTimer.current)
+    setPreview((current) => current?.phase === 'pending' ? { ...current, phase: 'returning' } : current)
+  }
 
   const closePreview = useCallback(() => {
     window.clearTimeout(hoverTimer.current)
-    setPreview((current) => current?.open ? { ...current, open: false } : current)
+    setPreview((current) => current && current.phase !== 'returning' ? { ...current, phase: 'returning' } : current)
   }, [])
 
   useEffect(() => {
@@ -46,7 +56,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
   }, [closePreview])
 
   useEffect(() => {
-    if (!previewOpen) return
+    if (!previewActive) return
     function escapePreview(event: KeyboardEvent) {
       if (event.key !== 'Escape') return
       escaped.current = true
@@ -54,9 +64,9 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
     }
     document.addEventListener('keydown', escapePreview)
     return () => document.removeEventListener('keydown', escapePreview)
-  }, [previewOpen, closePreview])
+  }, [previewActive, closePreview])
 
-  function showPreview(bookId: number, link: HTMLAnchorElement) {
+  function showPreview(bookId: number, slot: number, link: HTMLAnchorElement, viaPointer = false) {
     const stage = spread.current
     if (!stage || !link.isConnected || !window.matchMedia(previewViewport).matches) return
     const width = link.offsetWidth
@@ -64,13 +74,26 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
     if (!width || !height) return
     const scale = Math.min(1.24, (stage.clientHeight - 18) / height, stage.clientWidth * 0.29 / width)
     const originY = Number.parseFloat(getComputedStyle(link).transformOrigin.split(' ')[1])
-    setPreview({
+    const side = slot < 2 ? 'left' : 'right'
+    const markerEnd = stage.clientWidth * (side === 'left' ? 0.18 : 0.82)
+    const bounds = link.getBoundingClientRect()
+    const next: Preview = {
       bookId,
-      open: true,
-      x: stage.clientWidth * 0.76 - (link.offsetLeft + width / 2),
+      side,
+      phase: viaPointer ? 'pending' : 'open',
+      markerStart: bounds.left + bounds.width / 2 - stage.getBoundingClientRect().left,
+      markerEnd,
+      x: markerEnd - (link.offsetLeft + width / 2),
       y: stage.clientHeight / 2 - (link.offsetTop + originY + (height / 2 - originY) * scale),
       scale,
-    })
+    }
+    window.clearTimeout(hoverTimer.current)
+    setPreview(next)
+    if (viaPointer) {
+      hoverTimer.current = window.setTimeout(() => {
+        setPreview((current) => current === next ? { ...next, phase: 'open' } : current)
+      }, 200)
+    }
   }
 
   return (
@@ -84,11 +107,17 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
         aria-label="Algumas histórias para descobrir"
         data-count={selected.length}
         data-preview={previewOpen || undefined}
-        data-returning={Boolean(featured && !previewOpen) || undefined}
+        data-preview-pending={previewPending || undefined}
+        data-preview-side={featured ? preview?.side : undefined}
+        data-returning={Boolean(featured && preview?.phase === 'returning') || undefined}
+        style={preview ? ({
+          '--preview-marker-start': `${preview.markerStart}px`,
+          '--preview-marker-end': `${preview.markerEnd}px`,
+        } as CSSProperties) : undefined}
         onPointerLeave={(event) => {
           if (event.pointerType !== 'mouse') return
           escaped.current = false
-          window.clearTimeout(hoverTimer.current)
+          cancelPendingPreview()
           if (!event.currentTarget.querySelector(':focus-visible')) closePreview()
         }}
         onBlur={(event) => {
@@ -104,21 +133,17 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
               href={'/livros/' + book.id}
               className={'home-book home-book-' + slot}
               aria-label={'Conhecer ' + book.title}
-              aria-describedby={movement?.open ? 'home-preview-synopsis' : undefined}
-              data-featured={movement?.open || undefined}
-              data-returning={Boolean(movement && !movement.open) || undefined}
+              aria-describedby={movement?.phase === 'open' ? 'home-preview-synopsis' : undefined}
+              data-featured={movement?.phase === 'open' || undefined}
+              data-returning={movement?.phase === 'returning' || undefined}
               onPointerEnter={(event) => {
-                if (event.pointerType !== 'mouse' || previewOpen || escaped.current ||
-                    !window.matchMedia(previewViewport).matches) return
-                const link = event.currentTarget
-                window.clearTimeout(hoverTimer.current)
-                hoverTimer.current = window.setTimeout(() => showPreview(book.id, link), 200)
+                if (event.pointerType !== 'mouse' || previewOpen || escaped.current) return
+                showPreview(book.id, slot, event.currentTarget, true)
               }}
-              onPointerLeave={() => window.clearTimeout(hoverTimer.current)}
+              onPointerLeave={cancelPendingPreview}
               onFocus={(event) => {
                 if (!event.currentTarget.matches(':focus-visible')) return
-                window.clearTimeout(hoverTimer.current)
-                showPreview(book.id, event.currentTarget)
+                showPreview(book.id, slot, event.currentTarget)
               }}
               style={
                 {

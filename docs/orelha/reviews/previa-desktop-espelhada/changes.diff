@@ -1,0 +1,347 @@
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 38d65a7..1dbb59c 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -572,6 +572,67 @@
+   .home-book-spread {
+     position: relative;
+     width: min(900px, 100%);
++    --preview-direction: 1;
++    --preview-rule-anchor: 82%;
++    --preview-travel-time: 550ms;
++    --preview-travel-ease: cubic-bezier(0.16, 1, 0.3, 1);
++    --preview-turn-ease: cubic-bezier(0.35, 0, 0.25, 1);
++  }
++  .home-book-spread[data-preview-side='left'] {
++    --preview-direction: -1;
++    --preview-rule-anchor: 18%;
++  }
++  .home-book-spread::before {
++    content: '';
++    position: absolute;
++    z-index: 0;
++    inset-block-end: 0;
++    height: 1px;
++    pointer-events: none;
++    opacity: 0;
++    inset-inline: 0;
++    background: color-mix(in srgb, var(--muted-foreground) 23%, transparent);
++    mask-image: linear-gradient(90deg, transparent, black 12%, black 88%, transparent);
++    clip-path: inset(0 calc(100% - var(--preview-rule-anchor)) 0 var(--preview-rule-anchor));
++    transition:
++      clip-path 270ms cubic-bezier(0.42, 0, 0.58, 1),
++      opacity 225ms ease-in-out;
++  }
++  .home-book-spread[data-preview]::before {
++    opacity: 1;
++    clip-path: inset(0 0 0 0);
++    transition:
++      clip-path 410ms cubic-bezier(0.42, 0, 0.24, 1) var(--preview-travel-time),
++      opacity 320ms ease-in-out var(--preview-travel-time);
++  }
++  .home-book-spread::after {
++    content: '';
++    position: absolute;
++    z-index: 1;
++    inset-block-end: -1px;
++    inset-inline-start: 0;
++    width: 54px;
++    height: 3px;
++    border-radius: 999px;
++    background: linear-gradient(
++      90deg,
++      color-mix(in srgb, var(--ring) 46%, var(--card)),
++      color-mix(in srgb, var(--ring) 84%, var(--card)) 44%,
++      color-mix(in srgb, var(--ring) 46%, var(--card))
++    );
++    opacity: 0;
++    pointer-events: none;
++    transform: translateX(calc(var(--preview-marker-start, 0px) - 50%));
++    transition: transform 380ms cubic-bezier(0.2, 0.7, 0.25, 1), opacity 180ms ease-out;
++  }
++  .home-book-spread[data-preview-pending]::after {
++    opacity: 1;
++    transition: opacity 125ms ease-out;
++  }
++  .home-book-spread[data-preview]::after {
++    opacity: 1;
++    transform: translateX(calc(var(--preview-marker-end, 0px) - 50%));
++    transition: transform var(--preview-travel-time) var(--preview-travel-ease), opacity 125ms ease-out;
+   }
+   .storefront-restored .home-book-spread .home-book {
+     transition:
+@@ -584,18 +645,35 @@
+     transition: opacity 240ms ease-out;
+   }
+   .home-book-travel {
++    /* Express the slide in stage coordinates while preserving the fan angle. */
++    --fan-angle: var(--home-angle, 0deg);
++    transform: rotate(calc(-1 * var(--fan-angle)))
++      translate3d(0, 0, 0) rotate(var(--fan-angle)) scale(1);
+     transition: transform 380ms cubic-bezier(0.2, 0.7, 0.25, 1);
+   }
++  .home-book-spread :is(.home-book-0, .home-book-4) {
++    --preview-turn-in: 310ms;
++    --preview-turn-out: 340ms;
++  }
++  .home-book-motion {
++    transform-origin: inherit;
++    rotate: 0deg;
++    transition: rotate var(--preview-turn-out, 450ms) var(--preview-turn-ease);
++  }
+   .storefront-restored .home-book-spread[data-returning] .home-book:not([data-returning]) {
+     /* Reveal the fan after the selected cover has reached its slot. */
+     transition-delay: 220ms, 380ms, 0ms;
+   }
+   .home-book[data-featured] .home-book-travel {
+     /* Move the artwork while its link retains the original position in the fan. */
+-    transform: rotate(calc(-1 * var(--home-angle, 0deg)))
++    transform: rotate(calc(-1 * var(--fan-angle)))
+       translate3d(var(--preview-x), calc(var(--preview-y) - var(--home-y, 0px)), 0)
+-      scale(var(--preview-scale));
+-    transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
++      rotate(var(--fan-angle)) scale(var(--preview-scale));
++    transition: transform var(--preview-travel-time) var(--preview-travel-ease);
++  }
++  .home-book[data-featured] .home-book-motion {
++    rotate: calc(-1 * var(--fan-angle));
++    transition-duration: var(--preview-turn-in, 400ms);
+   }
+   .home-book[data-featured]:focus-visible {
+     outline: none;
+@@ -610,13 +688,14 @@
+     pointer-events: none;
+     transform: translateY(calc(var(--home-y, 0px) + 20px)) rotate(calc(var(--home-angle, 0deg) * 0.7));
+   }
+-  .storefront-restored .home-book-spread[data-preview] .home-book .book-cover {
++  .storefront-restored .home-book-spread .home-book .book-cover {
+     transform: none;
+   }
+   .home-quick-preview {
+     position: absolute;
+     inset-block: 0;
+-    inset-inline-start: clamp(20px, 4vw, 58px);
++    --preview-copy-inset: clamp(20px, 4vw, 58px);
++    inset-inline-start: var(--preview-copy-inset);
+     width: min(46%, 50ch);
+     display: grid;
+     align-items: center;
+@@ -624,13 +703,16 @@
+     pointer-events: none;
+     visibility: hidden;
+     opacity: 0;
+-    transform: translateX(-9px);
++    transform: translateX(calc(var(--preview-direction) * -9px));
+     text-align: left;
+     transition:
+       opacity 160ms ease-out,
+       transform 160ms ease-out,
+       visibility 160ms step-end;
+   }
++  .home-book-spread[data-preview-side='left'] .home-quick-preview {
++    inset-inline: auto var(--preview-copy-inset);
++  }
+   .home-book-spread[data-preview] .home-quick-preview {
+     visibility: visible;
+     opacity: 1;
+diff --git a/apps/web/src/components/home-intro.tsx b/apps/web/src/components/home-intro.tsx
+index 385209c..cafce5f 100644
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -18,7 +18,10 @@ const previewViewport = '(min-width: 880px) and (min-height: 500px) and (hover:
+ 
+ type Preview = {
+   bookId: number
+-  open: boolean
++  side: 'left' | 'right'
++  phase: 'pending' | 'open' | 'returning'
++  markerStart: number
++  markerEnd: number
+   x: number
+   y: number
+   scale: number
+@@ -30,11 +33,18 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+   const escaped = useRef(false)
+   const [preview, setPreview] = useState<Preview>()
+   const featured = selected.find((book) => book.id === preview?.bookId)
+-  const previewOpen = Boolean(featured && preview?.open)
++  const previewOpen = Boolean(featured && preview?.phase === 'open')
++  const previewPending = Boolean(featured && preview?.phase === 'pending')
++  const previewActive = previewOpen || previewPending
++
++  function cancelPendingPreview() {
++    window.clearTimeout(hoverTimer.current)
++    setPreview((current) => current?.phase === 'pending' ? { ...current, phase: 'returning' } : current)
++  }
+ 
+   const closePreview = useCallback(() => {
+     window.clearTimeout(hoverTimer.current)
+-    setPreview((current) => current?.open ? { ...current, open: false } : current)
++    setPreview((current) => current && current.phase !== 'returning' ? { ...current, phase: 'returning' } : current)
+   }, [])
+ 
+   useEffect(() => {
+@@ -46,7 +56,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+   }, [closePreview])
+ 
+   useEffect(() => {
+-    if (!previewOpen) return
++    if (!previewActive) return
+     function escapePreview(event: KeyboardEvent) {
+       if (event.key !== 'Escape') return
+       escaped.current = true
+@@ -54,9 +64,9 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+     }
+     document.addEventListener('keydown', escapePreview)
+     return () => document.removeEventListener('keydown', escapePreview)
+-  }, [previewOpen, closePreview])
++  }, [previewActive, closePreview])
+ 
+-  function showPreview(bookId: number, link: HTMLAnchorElement) {
++  function showPreview(bookId: number, slot: number, link: HTMLAnchorElement, viaPointer = false) {
+     const stage = spread.current
+     if (!stage || !link.isConnected || !window.matchMedia(previewViewport).matches) return
+     const width = link.offsetWidth
+@@ -64,13 +74,26 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+     if (!width || !height) return
+     const scale = Math.min(1.24, (stage.clientHeight - 18) / height, stage.clientWidth * 0.29 / width)
+     const originY = Number.parseFloat(getComputedStyle(link).transformOrigin.split(' ')[1])
+-    setPreview({
++    const side = slot < 2 ? 'left' : 'right'
++    const markerEnd = stage.clientWidth * (side === 'left' ? 0.18 : 0.82)
++    const bounds = link.getBoundingClientRect()
++    const next: Preview = {
+       bookId,
+-      open: true,
+-      x: stage.clientWidth * 0.76 - (link.offsetLeft + width / 2),
++      side,
++      phase: viaPointer ? 'pending' : 'open',
++      markerStart: bounds.left + bounds.width / 2 - stage.getBoundingClientRect().left,
++      markerEnd,
++      x: markerEnd - (link.offsetLeft + width / 2),
+       y: stage.clientHeight / 2 - (link.offsetTop + originY + (height / 2 - originY) * scale),
+       scale,
+-    })
++    }
++    window.clearTimeout(hoverTimer.current)
++    setPreview(next)
++    if (viaPointer) {
++      hoverTimer.current = window.setTimeout(() => {
++        setPreview((current) => current === next ? { ...next, phase: 'open' } : current)
++      }, 200)
++    }
+   }
+ 
+   return (
+@@ -84,11 +107,17 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+         aria-label="Algumas histórias para descobrir"
+         data-count={selected.length}
+         data-preview={previewOpen || undefined}
+-        data-returning={Boolean(featured && !previewOpen) || undefined}
++        data-preview-pending={previewPending || undefined}
++        data-preview-side={featured ? preview?.side : undefined}
++        data-returning={Boolean(featured && preview?.phase === 'returning') || undefined}
++        style={preview ? ({
++          '--preview-marker-start': `${preview.markerStart}px`,
++          '--preview-marker-end': `${preview.markerEnd}px`,
++        } as CSSProperties) : undefined}
+         onPointerLeave={(event) => {
+           if (event.pointerType !== 'mouse') return
+           escaped.current = false
+-          window.clearTimeout(hoverTimer.current)
++          cancelPendingPreview()
+           if (!event.currentTarget.querySelector(':focus-visible')) closePreview()
+         }}
+         onBlur={(event) => {
+@@ -104,21 +133,17 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+               href={'/livros/' + book.id}
+               className={'home-book home-book-' + slot}
+               aria-label={'Conhecer ' + book.title}
+-              aria-describedby={movement?.open ? 'home-preview-synopsis' : undefined}
+-              data-featured={movement?.open || undefined}
+-              data-returning={Boolean(movement && !movement.open) || undefined}
++              aria-describedby={movement?.phase === 'open' ? 'home-preview-synopsis' : undefined}
++              data-featured={movement?.phase === 'open' || undefined}
++              data-returning={movement?.phase === 'returning' || undefined}
+               onPointerEnter={(event) => {
+-                if (event.pointerType !== 'mouse' || previewOpen || escaped.current ||
+-                    !window.matchMedia(previewViewport).matches) return
+-                const link = event.currentTarget
+-                window.clearTimeout(hoverTimer.current)
+-                hoverTimer.current = window.setTimeout(() => showPreview(book.id, link), 200)
++                if (event.pointerType !== 'mouse' || previewOpen || escaped.current) return
++                showPreview(book.id, slot, event.currentTarget, true)
+               }}
+-              onPointerLeave={() => window.clearTimeout(hoverTimer.current)}
++              onPointerLeave={cancelPendingPreview}
+               onFocus={(event) => {
+                 if (!event.currentTarget.matches(':focus-visible')) return
+-                window.clearTimeout(hoverTimer.current)
+-                showPreview(book.id, event.currentTarget)
++                showPreview(book.id, slot, event.currentTarget)
+               }}
+               style={
+                 {
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 9aa74bd..529bfcf 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -1146,20 +1146,23 @@ test('abertura varia o catálogo por visita e mantém escolha ao navegar', async
+   await page.screenshot({ path: '.impeccable/avatar-abertura/mobile-home.png' })
+ })
+ 
+-test('prévia do leque desloca a capa no PC e preserva o toque no celular', async ({ page }) => {
++test('prévia do leque espelha a capa no PC e preserva o toque no celular', async ({ page }, info) => {
+   variedCatalog = true
+   await page.setViewportSize({ width: 1273, height: 620 })
+   await page.goto('/')
+   const spread = page.locator('.home-book-spread')
+-  const cover = spread.locator('.home-book-0')
++  const cover = spread.locator('.home-book-1')
+   await expect(cover).toBeVisible()
+   const initialX = (await cover.boundingBox())!.x
+   const href = await cover.getAttribute('href')
+   await cover.hover()
+   await expect(spread).toHaveAttribute('data-preview', 'true')
++  await expect(spread).toHaveAttribute('data-preview-side', 'left')
+   const artwork = cover.locator('.home-book-travel')
+-  await expect.poll(async () => (await artwork.boundingBox())!.x).toBeGreaterThan(initialX + 200)
++  await expect.poll(async () => (await artwork.boundingBox())!.x).toBeLessThan(initialX - 60)
+   expect((await cover.boundingBox())!.x).toBeCloseTo(initialX, 0)
++  const copy = spread.locator('.home-quick-preview')
++  expect((await copy.boundingBox())!.x).toBeGreaterThan((await artwork.boundingBox())!.x)
+   const details = page.getByRole('link', { name: 'Ver detalhes', exact: true })
+   await expect(details).toHaveAttribute('href', href!)
+   await expect(page.locator('.home-preview-synopsis')).toHaveText('Sinopse do catálogo real')
+@@ -1167,18 +1170,26 @@ test('prévia do leque desloca a capa no PC e preserva o toque no celular', asyn
+     .toBeGreaterThanOrEqual(620)
+   await details.hover()
+   await expect(spread).toHaveAttribute('data-preview', 'true')
++  await page.screenshot({ path: info.outputPath('previa-esquerda.png'), animations: 'disabled' })
+   await page.keyboard.press('Escape')
+   await expect(spread).toHaveAttribute('data-returning', 'true')
+-  const adjacent = spread.locator('.home-book-1')
++  const adjacent = spread.locator('.home-book-2')
+   await expect(adjacent).toHaveCSS('transition-delay', '0.22s, 0.38s, 0s')
+   await expect(details).toBeHidden()
+   await expect(adjacent).toHaveCSS('opacity', '1')
+ 
+   await page.mouse.move(0, 0)
+-  await cover.hover()
+-  await expect(details).toBeVisible()
+-  await cover.click()
+-  await expect(page).toHaveURL(new RegExp(href + '$'))
++  const right = spread.locator('.home-book-3')
++  const rightHref = await right.getAttribute('href')
++  await right.hover()
++  await expect(spread).toHaveAttribute('data-preview-side', 'right')
++  await expect(details).toHaveAttribute('href', rightHref!)
++  const rightArtwork = right.locator('.home-book-travel')
++  await expect.poll(async () => (await rightArtwork.boundingBox())!.x - (await copy.boundingBox())!.x)
++    .toBeGreaterThan(300)
++  await page.screenshot({ path: info.outputPath('previa-direita.png'), animations: 'disabled' })
++  await right.click()
++  await expect(page).toHaveURL(new RegExp(rightHref + '$'))
+ 
+   await page.setViewportSize({ width: 390, height: 760 })
+   await page.goto('/')
