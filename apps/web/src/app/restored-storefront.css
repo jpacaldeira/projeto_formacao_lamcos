@@ -561,6 +561,154 @@
       0 22px 34px #08081166;
   }
 }
+.home-book-travel {
+  display: block;
+  transform-origin: inherit;
+}
+.home-quick-preview {
+  display: none;
+}
+@media (min-width: 880px) and (min-height: 500px) and (hover: hover) and (pointer: fine) {
+  .home-book-spread {
+    position: relative;
+    width: min(900px, 100%);
+  }
+  .storefront-restored .home-book-spread .home-book {
+    transition:
+      transform 380ms cubic-bezier(0.2, 0.7, 0.25, 1),
+      opacity 240ms ease-out,
+      z-index 380ms step-end;
+  }
+  .storefront-restored .home-book-spread[data-preview] .home-book[data-featured] {
+    z-index: 7;
+    transition: opacity 240ms ease-out;
+  }
+  .home-book-travel {
+    transition: transform 380ms cubic-bezier(0.2, 0.7, 0.25, 1);
+  }
+  .storefront-restored .home-book-spread[data-returning] .home-book:not([data-returning]) {
+    /* Reveal the fan after the selected cover has reached its slot. */
+    transition-delay: 220ms, 380ms, 0ms;
+  }
+  .home-book[data-featured] .home-book-travel {
+    /* Move the artwork while its link retains the original position in the fan. */
+    transform: rotate(calc(-1 * var(--home-angle, 0deg)))
+      translate3d(var(--preview-x), calc(var(--preview-y) - var(--home-y, 0px)), 0)
+      scale(var(--preview-scale));
+    transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .home-book[data-featured]:focus-visible {
+    outline: none;
+  }
+  .home-book[data-featured]:focus-visible .home-book-travel {
+    border-radius: inherit;
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+  .storefront-restored .home-book-spread[data-preview] .home-book:not([data-featured]) {
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(calc(var(--home-y, 0px) + 20px)) rotate(calc(var(--home-angle, 0deg) * 0.7));
+  }
+  .storefront-restored .home-book-spread[data-preview] .home-book .book-cover {
+    transform: none;
+  }
+  .home-quick-preview {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: clamp(20px, 4vw, 58px);
+    width: min(46%, 50ch);
+    display: grid;
+    align-items: center;
+    z-index: 8;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(-9px);
+    text-align: left;
+    transition:
+      opacity 160ms ease-out,
+      transform 160ms ease-out,
+      visibility 160ms step-end;
+  }
+  .home-book-spread[data-preview] .home-quick-preview {
+    visibility: visible;
+    opacity: 1;
+    transform: translateX(0);
+    transition:
+      opacity 300ms ease-out 115ms,
+      transform 380ms cubic-bezier(0.16, 1, 0.3, 1) 115ms;
+  }
+  .home-preview-copy {
+    display: grid;
+    gap: clamp(5px, 1.3vh, 12px);
+  }
+  .home-preview-copy h2 {
+    color: var(--primary);
+    font: 400 clamp(26px, 3.5vw, 42px)/1.08 Georgia, serif;
+    letter-spacing: -0.027em;
+    overflow-wrap: anywhere;
+  }
+  .home-preview-copy h2,
+  .home-preview-synopsis {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .home-preview-copy h2 {
+    -webkit-line-clamp: 2;
+  }
+  .home-preview-author,
+  .home-preview-synopsis {
+    color: var(--muted-foreground);
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .home-preview-author {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .home-preview-synopsis {
+    -webkit-line-clamp: 3;
+  }
+  .home-preview-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 3px;
+    color: var(--primary);
+    font-variant-numeric: tabular-nums;
+  }
+  .home-preview-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    gap: 8px;
+    padding-inline: 14px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    font-size: 14px;
+    transition: background-color 160ms ease-out, border-color 160ms ease-out;
+  }
+  .home-book-spread[data-preview] .home-preview-link {
+    pointer-events: auto;
+  }
+  .home-preview-link:hover {
+    background: var(--accent);
+    border-color: var(--muted-foreground);
+  }
+}
+@media (min-width: 880px) and (max-height: 620px) {
+  .home-preview-synopsis {
+    -webkit-line-clamp: 2;
+  }
+  .home-preview-copy h2 {
+    font-size: clamp(26px, 5.7vh, 36px);
+  }
+}
 @media (max-width: 760px) {
   .storefront-restored .home-book-1 {
     --home-angle: -12deg;

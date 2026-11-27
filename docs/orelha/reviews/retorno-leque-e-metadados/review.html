@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — retorno-leque-e-metadados</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: retorno-leque-e-metadados</h1>
+<p>Base <code>0e870d58ddcf</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-26T19:17:18Z">2026-11-26T19:17:18Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/previa-livros-desktop/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>11</div><div class="card"><b>Grafo base</b><br>1698 nós · 4228 relações</div><div class="card"><b>Grafo atual</b><br>1701 nós · 4243 relações</div><div class="card"><b>Delta estrutural</b><br>4 new nodes, 17 new edges, 1 node removed, 2 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/app/controllers/book_media_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/catalog_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/author_service.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/services/catalog_text.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/services/ebook_metadata.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/tests/functional/book_media.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/app/restored-storefront.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-book-editor.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/home-intro.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr>
+<tr><td>modificado</td><td><code>docs/05-crud-livros.md</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/app/controllers/book_media_controller.ts b/apps/backend/app/controllers/book_media_controller.ts
+index 5bc101b..2eb4a10 100644
+--- a/apps/backend/app/controllers/book_media_controller.ts
++++ b/apps/backend/app/controllers/book_media_controller.ts
+@@ -7,6 +7,7 @@ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import { ebookMaxSizeMb } from &#x27;#config/uploads&#x27;
+ import { CommerceError, commerceError } from &#x27;#exceptions/commerce_error&#x27;
+ import Book from &#x27;#models/book&#x27;
++import AuthorService from &#x27;#services/author_service&#x27;
+ import { inspectEbook } from &#x27;#services/ebook_metadata&#x27;
+ import BookService, { BookPublicationError } from &#x27;#services/book_service&#x27;
+ import BookTransformer, { toBookResource } from &#x27;#transformers/book_transformer&#x27;
+@@ -70,7 +71,9 @@ export default class BookMediaController {
+       const { ebook } = await ctx.request.validateUsing(bookEbookValidator)
+       const format = await fileExtension(ebook, &#x27;ebook&#x27;)
+       if (!ebook.tmpPath || (format !== &#x27;epub&#x27; &amp;&amp; format !== &#x27;pdf&#x27;)) return this.invalidFile(ctx)
+-      return { data: await inspectEbook(ebook.tmpPath, format) }
++      const metadata = await inspectEbook(ebook.tmpPath, format)
++      const authors = await AuthorService.matchNames(metadata.authors ?? [])
++      return { data: { ...metadata, ...authors } }
+     } finally {
+       for (const file of files) {
+         if (!file.tmpPath) continue
+diff --git a/apps/backend/app/controllers/catalog_controller.ts b/apps/backend/app/controllers/catalog_controller.ts
+index b4a5d4a..844ce27 100644
+--- a/apps/backend/app/controllers/catalog_controller.ts
++++ b/apps/backend/app/controllers/catalog_controller.ts
+@@ -5,6 +5,7 @@ import Category from &#x27;#models/category&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+ import { BaseTransformer } from &#x27;@adonisjs/core/transformers&#x27;
+ import BookService from &#x27;#services/book_service&#x27;
++import { normalizeCatalogText, normalizedCatalogColumn } from &#x27;#services/catalog_text&#x27;
+ import BookTransformer, { toBookResource } from &#x27;#transformers/book_transformer&#x27;
+ import {
+   catalogSelectorValidator,
+@@ -13,13 +14,7 @@ import {
+ } from &#x27;#validators/commerce&#x27;
+ 
+ type SelectorResource = { id: number; name: string; photoUrl?: string | null }
+-// As colunas são constantes locais. O termo pesquisado sempre é passado como parâmetro.
+-function normalized(column: string) {
+-  return `lower(translate(${column}, &#x27;áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ&#x27;,
+-    &#x27;aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN&#x27;))`
+-}
+-
+-const searchText = normalized(`concat_ws(&#x27; &#x27;, books.title, books.subtitle,
++const searchText = normalizedCatalogColumn(`concat_ws(&#x27; &#x27;, books.title, books.subtitle,
+   (SELECT string_agg(a.name, &#x27; &#x27;) FROM author_book ab JOIN authors a ON a.id = ab.author_id WHERE ab.book_id = books.id),
+   (SELECT string_agg(c.name, &#x27; &#x27;) FROM category_book cb JOIN categories c ON c.id = cb.category_id WHERE cb.book_id = books.id)
+ )`)
+@@ -92,7 +87,7 @@ export default class CatalogController {
+       })
+     const query = Book.query().where(&#x27;status&#x27;, &#x27;published&#x27;).whereNull(&#x27;deleted_at&#x27;)
+     if (filters.search) {
+-      const term = filters.search.normalize(&#x27;NFD&#x27;).replace(/\p{M}/gu, &#x27;&#x27;).toLowerCase().trim()
++      const term = normalizeCatalogText(filters.search)
+       const words = [...new Set(term.split(/\s+/))]
+       for (const word of words) {
+         const contains = `%${escapeLike(word)}%`
+@@ -102,7 +97,7 @@ export default class CatalogController {
+           if (nearby) builder.orWhereRaw(`${searchText} ~ ?`, [nearby])
+         })
+       }
+-      const title = normalized(&#x27;books.title&#x27;)
++      const title = normalizedCatalogColumn(&#x27;books.title&#x27;)
+       const phrase = escapeLike(term)
+       query.orderByRaw(
+         `CASE WHEN ${title} = ? THEN 0 WHEN ${title} LIKE ? THEN 1
+diff --git a/apps/backend/app/services/author_service.ts b/apps/backend/app/services/author_service.ts
+index 24c9d8f..5becabc 100644
+--- a/apps/backend/app/services/author_service.ts
++++ b/apps/backend/app/services/author_service.ts
+@@ -3,10 +3,38 @@ import { recordAudit } from &#x27;#services/audit_service&#x27;
+ import type { createAuthorValidator, updateAuthorValidator } from &#x27;#validators/author&#x27;
+ import type { Infer } from &#x27;@vinejs/vine/types&#x27;
+ import db from &#x27;@adonisjs/lucid/services/db&#x27;
++import { normalizeCatalogText, normalizedCatalogColumn } from &#x27;#services/catalog_text&#x27;
+ 
+ export class AuthorHasBooksError extends Error {}
+ 
+ export default class AuthorService {
++  static async matchNames(names: string[]) {
++    const keysByName = new Map(names.map((name) =&gt; {
++      const normalized = normalizeCatalogText(name)
++      const parts = normalized.split(&#x27;,&#x27;).map((part) =&gt; part.trim())
++      const keys = parts.length === 2 &amp;&amp; parts.every(Boolean)
++        ? [normalized, parts.reverse().join(&#x27; &#x27;)]
++        : [normalized]
++      return [name, keys]
++    }))
++    const keys = [...new Set([...keysByName.values()].flat())]
++    const authors = keys.length ? await Author.query()
++      .select(&#x27;id&#x27;, &#x27;name&#x27;)
++      .whereRaw(`${normalizedCatalogColumn(&#x27;name&#x27;)} = ANY(?)`, [keys]) : []
++    const matches = new Map&lt;number, { id: number; name: string }&gt;()
++    const unresolvedAuthors: string[] = []
++    for (const [name, candidates] of keysByName) {
++      const found = authors.filter((author) =&gt; candidates.includes(normalizeCatalogText(author.name)))
++      if (found.length === 1) {
++        const { id, name: authorName } = found[0]
++        matches.set(id, { id, name: authorName })
++      } else {
++        unresolvedAuthors.push(name)
++      }
++    }
++    return { matchedAuthors: [...matches.values()], unresolvedAuthors }
++  }
++
+   static async create(data: Infer&lt;typeof createAuthorValidator&gt;, userId: number) {
+     return db.transaction(async (trx) =&gt; {
+       const author = await Author.create(data, { client: trx })
+diff --git a/apps/backend/app/services/ebook_metadata.ts b/apps/backend/app/services/ebook_metadata.ts
+index cf2961f..3bab319 100644
+--- a/apps/backend/app/services/ebook_metadata.ts
++++ b/apps/backend/app/services/ebook_metadata.ts
+@@ -85,11 +85,13 @@ function readEpub(bytes: Uint8Array): EbookMetadata {
+   const rendition = metas
+     .find((node) =&gt; node.getAttribute(&#x27;property&#x27;) === &#x27;rendition:layout&#x27;)
+     ?.textContent?.trim()
+-  let count = pageCount(
+-    metas
+-      .find((node) =&gt; node.getAttribute(&#x27;property&#x27;) === &#x27;schema:numberOfPages&#x27;)
+-      ?.textContent?.trim()
+-  )
++  let count = metas.map((node) =&gt; {
++    if (node.getAttribute(&#x27;property&#x27;) === &#x27;schema:numberOfPages&#x27;)
++      return pageCount(node.textContent?.trim())
++    if (node.getAttribute(&#x27;name&#x27;) === &#x27;schema:numberOfPages&#x27;)
++      return pageCount(node.getAttribute(&#x27;content&#x27;)?.trim())
++    return undefined
++  }).find((value) =&gt; value !== undefined)
+   if (!count &amp;&amp; rendition === &#x27;pre-paginated&#x27;) {
+     const items = Array.from(opf.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;itemref&#x27;)).filter(
+       (node) =&gt; node.getAttribute(&#x27;linear&#x27;) !== &#x27;no&#x27;
+@@ -106,9 +108,9 @@ function readEpub(bytes: Uint8Array): EbookMetadata {
+     const items = Array.from(opf.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;item&#x27;))
+     const nav = items.find((node) =&gt; node.getAttribute(&#x27;properties&#x27;)?.split(/\s+/).includes(&#x27;nav&#x27;))
+     const ncx = items.find((node) =&gt; node.getAttribute(&#x27;media-type&#x27;) === &#x27;application/x-dtbncx+xml&#x27;)
+-    const navigation = nav ?? ncx
+-    const href = navigation?.getAttribute(&#x27;href&#x27;)
+-    if (href &amp;&amp; !/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(href)) {
++    for (const navigation of [nav, ncx]) {
++      const href = navigation?.getAttribute(&#x27;href&#x27;)
++      if (!href || /^(?:[a-z][a-z\d+.-]*:|\/)/i.test(href)) continue
+       let doc: ReturnType&lt;typeof xmlEntry&gt;
+       try {
+         doc = xmlEntry(
+@@ -118,7 +120,7 @@ function readEpub(bytes: Uint8Array): EbookMetadata {
+       } catch {
+         // Se a navegação estiver ilegível, os campos válidos do OPF ainda servem como sugestões.
+       }
+-      if (nav) {
++      if (navigation === nav) {
+         const list = Array.from(doc?.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;nav&#x27;) ?? []).find((node) =&gt;
+           (node.getAttributeNS(epub, &#x27;type&#x27;) || node.getAttribute(&#x27;epub:type&#x27;))
+             ?.split(/\s+/)
+@@ -127,8 +129,12 @@ function readEpub(bytes: Uint8Array): EbookMetadata {
+         count = pageCount(list?.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;a&#x27;).length)
+       } else {
+         const list = doc?.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;pageList&#x27;).item(0)
++        const declared = Array.from(doc?.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;meta&#x27;) ?? [])
++          .find((node) =&gt; node.getAttribute(&#x27;name&#x27;) === &#x27;dtb:totalPageCount&#x27;)
+         count = pageCount(list?.getElementsByTagNameNS(&#x27;*&#x27;, &#x27;pageTarget&#x27;).length)
++          ?? pageCount(declared?.getAttribute(&#x27;content&#x27;)?.trim())
+       }
++      if (count) break
+     }
+   }
+   const authors = values(&#x27;creator&#x27;)
+diff --git a/apps/backend/tests/functional/book_media.spec.ts b/apps/backend/tests/functional/book_media.spec.ts
+index 7430899..db098cb 100644
+--- a/apps/backend/tests/functional/book_media.spec.ts
++++ b/apps/backend/tests/functional/book_media.spec.ts
+@@ -1,5 +1,6 @@
+ import { randomUUID } from &#x27;node:crypto&#x27;
+ import { readFile } from &#x27;node:fs/promises&#x27;
++import { strToU8, unzipSync, zipSync } from &#x27;fflate&#x27;
+ import { test } from &#x27;@japa/runner&#x27;
+ import { truncateDatabase } from &#x27;../helpers/database.js&#x27;
+ import drive from &#x27;@adonisjs/drive/services/main&#x27;
+@@ -86,6 +87,42 @@ test.group(&#x27;Arquivos de livros | API&#x27;, (group) =&gt; {
+     assert.equal(book.pageCount, 72)
+   })
+ 
++  test(&#x27;lê a contagem do NCX e só seleciona uma autoria inequívoca&#x27;, async ({ client, assert }) =&gt; {
++    const { user } = await fixtures()
++    const match = await Author.create({ name: &#x27;Júlia Lopes de Almeida&#x27; })
++    await Author.create({ name: &#x27;João Dias&#x27; })
++    await Author.create({ name: &#x27;João Dias&#x27; })
++    const entries = unzipSync(epub)
++    const file = Buffer.from(zipSync({
++      mimetype: [entries.mimetype, { level: 0 }],
++      &#x27;META-INF/container.xml&#x27;: entries[&#x27;META-INF/container.xml&#x27;],
++      &#x27;package.opf&#x27;: strToU8(`&lt;package xmlns=&quot;http://www.idpf.org/2007/opf&quot;&gt;
++        &lt;metadata xmlns:dc=&quot;http://purl.org/dc/elements/1.1/&quot;&gt;
++          &lt;dc:title&gt;Livro&lt;/dc:title&gt;&lt;dc:creator&gt;Almeida, Julia Lopes de&lt;/dc:creator&gt;
++          &lt;dc:creator&gt;João Dias&lt;/dc:creator&gt;&lt;dc:creator&gt;Nome novo&lt;/dc:creator&gt;
++        &lt;/metadata&gt;
++        &lt;manifest&gt;
++          &lt;item id=&quot;nav&quot; href=&quot;nav.xhtml&quot; properties=&quot;nav&quot; media-type=&quot;application/xhtml+xml&quot;/&gt;
++          &lt;item id=&quot;ncx&quot; href=&quot;toc.ncx&quot; media-type=&quot;application/x-dtbncx+xml&quot;/&gt;
++        &lt;/manifest&gt;
++        &lt;spine toc=&quot;ncx&quot;/&gt;
++      &lt;/package&gt;`),
++      &#x27;nav.xhtml&#x27;: strToU8(&#x27;&lt;html xmlns=&quot;http://www.w3.org/1999/xhtml&quot;&gt;&lt;body&gt;&lt;nav/&gt;&lt;/body&gt;&lt;/html&gt;&#x27;),
++      &#x27;toc.ncx&#x27;: strToU8(&#x27;&lt;ncx&gt;&lt;head&gt;&lt;meta name=&quot;dtb:totalPageCount&quot; content=&quot;95&quot;/&gt;&lt;/head&gt;&lt;/ncx&gt;&#x27;),
++    }))
++    const result = await client
++      .post(&#x27;/api/v1/books/ebook-metadata&#x27;)
++      .loginAs(user)
++      .file(&#x27;ebook&#x27;, file, { filename: &#x27;livro.epub&#x27;, contentType: &#x27;application/epub+zip&#x27; })
++    result.assertStatus(200)
++    result.assertBodyContains({ data: {
++      pageCount: 95,
++      matchedAuthors: [{ id: match.id, name: &#x27;Júlia Lopes de Almeida&#x27; }],
++      unresolvedAuthors: [&#x27;João Dias&#x27;, &#x27;Nome novo&#x27;],
++    } })
++    assert.lengthOf(result.body().data.matchedAuthors, 1)
++  })
++
+   test(&#x27;identifica EPUB fluido sem inventar a quantidade de páginas&#x27;, async ({
+     client,
+     assert,
+diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index f7929b4..38d65a7 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -561,6 +561,154 @@
+       0 22px 34px #08081166;
+   }
+ }
++.home-book-travel {
++  display: block;
++  transform-origin: inherit;
++}
++.home-quick-preview {
++  display: none;
++}
++@media (min-width: 880px) and (min-height: 500px) and (hover: hover) and (pointer: fine) {
++  .home-book-spread {
++    position: relative;
++    width: min(900px, 100%);
++  }
++  .storefront-restored .home-book-spread .home-book {
++    transition:
++      transform 380ms cubic-bezier(0.2, 0.7, 0.25, 1),
++      opacity 240ms ease-out,
++      z-index 380ms step-end;
++  }
++  .storefront-restored .home-book-spread[data-preview] .home-book[data-featured] {
++    z-index: 7;
++    transition: opacity 240ms ease-out;
++  }
++  .home-book-travel {
++    transition: transform 380ms cubic-bezier(0.2, 0.7, 0.25, 1);
++  }
++  .storefront-restored .home-book-spread[data-returning] .home-book:not([data-returning]) {
++    /* Reveal the fan after the selected cover has reached its slot. */
++    transition-delay: 220ms, 380ms, 0ms;
++  }
++  .home-book[data-featured] .home-book-travel {
++    /* Move the artwork while its link retains the original position in the fan. */
++    transform: rotate(calc(-1 * var(--home-angle, 0deg)))
++      translate3d(var(--preview-x), calc(var(--preview-y) - var(--home-y, 0px)), 0)
++      scale(var(--preview-scale));
++    transition: transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
++  }
++  .home-book[data-featured]:focus-visible {
++    outline: none;
++  }
++  .home-book[data-featured]:focus-visible .home-book-travel {
++    border-radius: inherit;
++    outline: 2px solid var(--ring);
++    outline-offset: 4px;
++  }
++  .storefront-restored .home-book-spread[data-preview] .home-book:not([data-featured]) {
++    opacity: 0;
++    pointer-events: none;
++    transform: translateY(calc(var(--home-y, 0px) + 20px)) rotate(calc(var(--home-angle, 0deg) * 0.7));
++  }
++  .storefront-restored .home-book-spread[data-preview] .home-book .book-cover {
++    transform: none;
++  }
++  .home-quick-preview {
++    position: absolute;
++    inset-block: 0;
++    inset-inline-start: clamp(20px, 4vw, 58px);
++    width: min(46%, 50ch);
++    display: grid;
++    align-items: center;
++    z-index: 8;
++    pointer-events: none;
++    visibility: hidden;
++    opacity: 0;
++    transform: translateX(-9px);
++    text-align: left;
++    transition:
++      opacity 160ms ease-out,
++      transform 160ms ease-out,
++      visibility 160ms step-end;
++  }
++  .home-book-spread[data-preview] .home-quick-preview {
++    visibility: visible;
++    opacity: 1;
++    transform: translateX(0);
++    transition:
++      opacity 300ms ease-out 115ms,
++      transform 380ms cubic-bezier(0.16, 1, 0.3, 1) 115ms;
++  }
++  .home-preview-copy {
++    display: grid;
++    gap: clamp(5px, 1.3vh, 12px);
++  }
++  .home-preview-copy h2 {
++    color: var(--primary);
++    font: 400 clamp(26px, 3.5vw, 42px)/1.08 Georgia, serif;
++    letter-spacing: -0.027em;
++    overflow-wrap: anywhere;
++  }
++  .home-preview-copy h2,
++  .home-preview-synopsis {
++    display: -webkit-box;
++    -webkit-box-orient: vertical;
++    overflow: hidden;
++  }
++  .home-preview-copy h2 {
++    -webkit-line-clamp: 2;
++  }
++  .home-preview-author,
++  .home-preview-synopsis {
++    color: var(--muted-foreground);
++    font-size: 15px;
++    line-height: 1.45;
++    overflow-wrap: anywhere;
++  }
++  .home-preview-author {
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++  }
++  .home-preview-synopsis {
++    -webkit-line-clamp: 3;
++  }
++  .home-preview-actions {
++    display: flex;
++    align-items: center;
++    flex-wrap: wrap;
++    gap: 8px 20px;
++    margin-top: 3px;
++    color: var(--primary);
++    font-variant-numeric: tabular-nums;
++  }
++  .home-preview-link {
++    display: inline-flex;
++    align-items: center;
++    min-height: 44px;
++    gap: 8px;
++    padding-inline: 14px;
++    border: 1px solid var(--border);
++    border-radius: 9px;
++    font-size: 14px;
++    transition: background-color 160ms ease-out, border-color 160ms ease-out;
++  }
++  .home-book-spread[data-preview] .home-preview-link {
++    pointer-events: auto;
++  }
++  .home-preview-link:hover {
++    background: var(--accent);
++    border-color: var(--muted-foreground);
++  }
++}
++@media (min-width: 880px) and (max-height: 620px) {
++  .home-preview-synopsis {
++    -webkit-line-clamp: 2;
++  }
++  .home-preview-copy h2 {
++    font-size: clamp(26px, 5.7vh, 36px);
++  }
++}
+ @media (max-width: 760px) {
+   .storefront-restored .home-book-1 {
+     --home-angle: -12deg;
+diff --git a/apps/web/src/components/admin/admin-book-editor.tsx b/apps/web/src/components/admin/admin-book-editor.tsx
+index 91db810..249067a 100644
+--- a/apps/web/src/components/admin/admin-book-editor.tsx
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -11,7 +11,12 @@ type Media = &#x27;cover&#x27; | &#x27;ebook&#x27;
+ 
+ const metadataFields = [&#x27;title&#x27;, &#x27;publisher&#x27;, &#x27;isbn&#x27;, &#x27;language&#x27;, &#x27;pageCount&#x27;, &#x27;publicationYear&#x27;] as const
+ type MetadataField = (typeof metadataFields)[number]
+-type EbookSuggestion = Partial&lt;Pick&lt;AdminBook, MetadataField&gt;&gt; &amp; { authors?: string[] }
++type EbookSuggestion = Partial&lt;Pick&lt;AdminBook, MetadataField&gt;&gt; &amp; {
++  format?: &#x27;pdf&#x27; | &#x27;epub&#x27;
++  authors?: string[]
++  matchedAuthors?: Option[]
++  unresolvedAuthors?: string[]
++}
+ 
+ function Relations({ label, endpoint, linked, ids, onChange }: {
+   label: string
+@@ -21,7 +26,11 @@ function Relations({ label, endpoint, linked, ids, onChange }: {
+   onChange: (ids: number[]) =&gt; void
+ }) {
+   const [query, setQuery] = useState(&#x27;&#x27;)
+-  const [names, setNames] = useState(() =&gt; Object.fromEntries(linked.map(({ id, name }) =&gt; [id, name])))
++  const [names, setNames] = useState&lt;Record&lt;number, string&gt;&gt;({})
++  const selectedNames: Record&lt;number, string&gt; = {
++    ...Object.fromEntries(linked.map(({ id, name }) =&gt; [id, name])),
++    ...names,
++  }
+   const filters = query.trim() ? new URLSearchParams({ search: query.trim() }).toString() : &#x27;&#x27;
+   const list = useAdminList&lt;Option&gt;(endpoint, filters, 10)
+ 
+@@ -52,8 +61,9 @@ function Relations({ label, endpoint, linked, ids, onChange }: {
+           {ids.map((id) =&gt; (
+             &lt;li key={id}&gt;
+               &lt;Button type=&quot;button&quot; variant=&quot;secondary&quot; size=&quot;sm&quot; className=&quot;text-left&quot;
+-                aria-label={`Remover vínculo com ${names[id] ?? `#${id}`}`} onClick={() =&gt; toggle({ id, name: names[id] }, false)}&gt;
+-                {names[id] ?? `#${id}`} &lt;span aria-hidden&gt;×&lt;/span&gt;
++                aria-label={`Remover vínculo com ${selectedNames[id] ?? `#${id}`}`}
++                onClick={() =&gt; onChange(ids.filter((value) =&gt; value !== id))}&gt;
++                {selectedNames[id] ?? `#${id}`} &lt;span aria-hidden&gt;×&lt;/span&gt;
+               &lt;/Button&gt;
+             &lt;/li&gt;
+           ))}
+@@ -73,6 +83,8 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   onDelete: () =&gt; void
+ }) {
+   const [authorIds, setAuthorIds] = useState(book.authorIds)
++  const [suggestedAuthors, setSuggestedAuthors] = useState&lt;Option[]&gt;([])
++  const suggestedAuthorIds = useRef&lt;number[]&gt;([])
+   const [categoryIds, setCategoryIds] = useState(book.categoryIds)
+   const [error, setError] = useState(&#x27;&#x27;)
+   const [mediaError, setMediaError] = useState(&#x27;&#x27;)
+@@ -136,11 +148,21 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+         input.value = String(suggestion[name] ?? &#x27;&#x27;)
+         suggestedFields.current[name] = input.value
+       }
++      const matched = suggestion.matchedAuthors ?? []
++      const manualIds = authorIds.filter((id) =&gt; !suggestedAuthorIds.current.includes(id))
++      suggestedAuthorIds.current = matched.map(({ id }) =&gt; id).filter((id) =&gt; !manualIds.includes(id))
++      setAuthorIds([...manualIds, ...suggestedAuthorIds.current])
++      setSuggestedAuthors(matched)
+       const pages = suggestion.pageCount
+         ? suggestion.pageCount + (suggestion.pageCount === 1 ? &#x27; página detectada.&#x27; : &#x27; páginas detectadas.&#x27;)
+-        : &#x27;O arquivo não informa o total de páginas. Preencha o campo pela edição de referência.&#x27;
+-      const authors = suggestion.authors?.length ? &#x27; Autoria no arquivo: &#x27; + suggestion.authors.join(&#x27;, &#x27;) + &#x27;.&#x27; : &#x27;&#x27;
+-      setMediaNotice(pages + authors)
++        : suggestion.format === &#x27;epub&#x27;
++          ? &#x27;Este EPUB não traz uma paginação de referência. Informe as páginas da edição.&#x27;
++          : &#x27;Não foi possível obter a contagem de páginas. Informe as páginas da edição.&#x27;
++      const messages = [pages]
++      if (matched.length) messages.push(&#x27;Selecionados em Autores: &#x27; + matched.map(({ name }) =&gt; name).join(&#x27;, &#x27;) + &#x27;.&#x27;)
++      const unresolved = suggestion.unresolvedAuthors ?? suggestion.authors ?? []
++      if (unresolved.length) messages.push(&#x27;Confira em Autores: &#x27; + unresolved.join(&#x27;, &#x27;) + &#x27;.&#x27;)
++      setMediaNotice(messages.join(&#x27; &#x27;))
+     } catch (cause) {
+       if (!controller.signal.aborted) setMediaError(adminError(cause, &#x27;Não foi possível ler os dados do e-book.&#x27;))
+     } finally {
+@@ -380,7 +402,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+             &lt;textarea name=&quot;synopsis&quot; rows={3} defaultValue={book.synopsis} required /&gt;
+           &lt;/label&gt;
+           &lt;div className=&quot;grid gap-4 sm:grid-cols-2&quot;&gt;
+-            &lt;Relations label=&quot;Autores&quot; endpoint=&quot;/catalog/authors&quot; linked={book.authors ?? []} ids={authorIds} onChange={setAuthorIds} /&gt;
++            &lt;Relations label=&quot;Autores&quot; endpoint=&quot;/catalog/authors&quot; linked={[...(book.authors ?? []), ...suggestedAuthors]} ids={authorIds} onChange={setAuthorIds} /&gt;
+             &lt;Relations label=&quot;Categorias&quot; endpoint=&quot;/catalog/categories&quot; linked={book.categories ?? []} ids={categoryIds} onChange={setCategoryIds} /&gt;
+           &lt;/div&gt;
+         &lt;/fieldset&gt;
+diff --git a/apps/web/src/components/home-intro.tsx b/apps/web/src/components/home-intro.tsx
+index 077d979..385209c 100644
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -1,8 +1,9 @@
+ &#x27;use client&#x27;
+ import Link from &#x27;next/link&#x27;
+-import type { CSSProperties } from &#x27;react&#x27;
+-import { ArrowDown } from &#x27;lucide-react&#x27;
++import { useCallback, useEffect, useRef, useState, type CSSProperties } from &#x27;react&#x27;
++import { ArrowDown, ArrowRight } from &#x27;lucide-react&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
++import { money } from &#x27;@/lib/utils&#x27;
+ import { BookCover } from &#x27;./book-cover&#x27;
+ 
+ const slots: Record&lt;number, number[]&gt; = {
+@@ -13,38 +14,147 @@ const slots: Record&lt;number, number[]&gt; = {
+   4: [0, 1, 3, 4],
+   5: [0, 1, 2, 3, 4],
+ }
++const previewViewport = &#x27;(min-width: 880px) and (min-height: 500px) and (hover: hover) and (pointer: fine)&#x27;
++
++type Preview = {
++  bookId: number
++  open: boolean
++  x: number
++  y: number
++  scale: number
++}
++
+ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
++  const spread = useRef&lt;HTMLDivElement&gt;(null)
++  const hoverTimer = useRef&lt;number | undefined&gt;(undefined)
++  const escaped = useRef(false)
++  const [preview, setPreview] = useState&lt;Preview&gt;()
++  const featured = selected.find((book) =&gt; book.id === preview?.bookId)
++  const previewOpen = Boolean(featured &amp;&amp; preview?.open)
++
++  const closePreview = useCallback(() =&gt; {
++    window.clearTimeout(hoverTimer.current)
++    setPreview((current) =&gt; current?.open ? { ...current, open: false } : current)
++  }, [])
++
++  useEffect(() =&gt; {
++    window.addEventListener(&#x27;resize&#x27;, closePreview)
++    return () =&gt; {
++      window.clearTimeout(hoverTimer.current)
++      window.removeEventListener(&#x27;resize&#x27;, closePreview)
++    }
++  }, [closePreview])
++
++  useEffect(() =&gt; {
++    if (!previewOpen) return
++    function escapePreview(event: KeyboardEvent) {
++      if (event.key !== &#x27;Escape&#x27;) return
++      escaped.current = true
++      closePreview()
++    }
++    document.addEventListener(&#x27;keydown&#x27;, escapePreview)
++    return () =&gt; document.removeEventListener(&#x27;keydown&#x27;, escapePreview)
++  }, [previewOpen, closePreview])
++
++  function showPreview(bookId: number, link: HTMLAnchorElement) {
++    const stage = spread.current
++    if (!stage || !link.isConnected || !window.matchMedia(previewViewport).matches) return
++    const width = link.offsetWidth
++    const height = link.offsetHeight
++    if (!width || !height) return
++    const scale = Math.min(1.24, (stage.clientHeight - 18) / height, stage.clientWidth * 0.29 / width)
++    const originY = Number.parseFloat(getComputedStyle(link).transformOrigin.split(&#x27; &#x27;)[1])
++    setPreview({
++      bookId,
++      open: true,
++      x: stage.clientWidth * 0.76 - (link.offsetLeft + width / 2),
++      y: stage.clientHeight / 2 - (link.offsetTop + originY + (height / 2 - originY) * scale),
++      scale,
++    })
++  }
++
+   return (
+     &lt;section className=&quot;home-intro&quot; aria-labelledby=&quot;home-title&quot;&gt;
+       &lt;h1 id=&quot;home-title&quot;&gt;
+         Só mais &lt;em&gt;um capítulo.&lt;/em&gt;
+       &lt;/h1&gt;
+       &lt;div
++        ref={spread}
+         className=&quot;home-book-spread&quot;
+         aria-label=&quot;Algumas histórias para descobrir&quot;
+         data-count={selected.length}
++        data-preview={previewOpen || undefined}
++        data-returning={Boolean(featured &amp;&amp; !previewOpen) || undefined}
++        onPointerLeave={(event) =&gt; {
++          if (event.pointerType !== &#x27;mouse&#x27;) return
++          escaped.current = false
++          window.clearTimeout(hoverTimer.current)
++          if (!event.currentTarget.querySelector(&#x27;:focus-visible&#x27;)) closePreview()
++        }}
++        onBlur={(event) =&gt; {
++          if (!event.currentTarget.contains(event.relatedTarget)) closePreview()
++        }}
+       &gt;
+         {selected.map((book, index) =&gt; {
+           const slot = slots[selected.length][index]
++          const movement = preview?.bookId === book.id ? preview : undefined
+           return (
+             &lt;Link
+               key={book.id}
+               href={&#x27;/livros/&#x27; + book.id}
+               className={&#x27;home-book home-book-&#x27; + slot}
+               aria-label={&#x27;Conhecer &#x27; + book.title}
++              aria-describedby={movement?.open ? &#x27;home-preview-synopsis&#x27; : undefined}
++              data-featured={movement?.open || undefined}
++              data-returning={Boolean(movement &amp;&amp; !movement.open) || undefined}
++              onPointerEnter={(event) =&gt; {
++                if (event.pointerType !== &#x27;mouse&#x27; || previewOpen || escaped.current ||
++                    !window.matchMedia(previewViewport).matches) return
++                const link = event.currentTarget
++                window.clearTimeout(hoverTimer.current)
++                hoverTimer.current = window.setTimeout(() =&gt; showPreview(book.id, link), 200)
++              }}
++              onPointerLeave={() =&gt; window.clearTimeout(hoverTimer.current)}
++              onFocus={(event) =&gt; {
++                if (!event.currentTarget.matches(&#x27;:focus-visible&#x27;)) return
++                window.clearTimeout(hoverTimer.current)
++                showPreview(book.id, event.currentTarget)
++              }}
+               style={
+                 {
+                   &#x27;--fan-shift&#x27;: `${(2 - slot) * 20}px`,
+                   &#x27;--fan-delay&#x27;: `${Math.abs(slot - 2) * 55}ms`,
++                  ...(movement &amp;&amp; {
++                    &#x27;--preview-x&#x27;: `${movement.x}px`,
++                    &#x27;--preview-y&#x27;: `${movement.y}px`,
++                    &#x27;--preview-scale&#x27;: movement.scale,
++                  }),
+                 } as CSSProperties
+               }
+             &gt;
+-              &lt;span className=&quot;home-book-motion&quot;&gt;
+-                &lt;BookCover book={book} /&gt;
++              &lt;span className=&quot;home-book-travel&quot;&gt;
++                &lt;span className=&quot;home-book-motion&quot;&gt;
++                  &lt;BookCover book={book} /&gt;
++                &lt;/span&gt;
+               &lt;/span&gt;
+             &lt;/Link&gt;
+           )
+         })}
++        {featured &amp;&amp; (
++          &lt;div className=&quot;home-quick-preview&quot; inert={!previewOpen} aria-hidden={!previewOpen}&gt;
++            &lt;div className=&quot;home-preview-copy&quot; key={featured.id}&gt;
++              &lt;h2&gt;{featured.title}&lt;/h2&gt;
++              &lt;p className=&quot;home-preview-author&quot;&gt;{featured.author} &lt;span&gt;· {featured.format}&lt;/span&gt;&lt;/p&gt;
++              &lt;p className=&quot;home-preview-synopsis&quot; id=&quot;home-preview-synopsis&quot;&gt;{featured.synopsis}&lt;/p&gt;
++              &lt;div className=&quot;home-preview-actions&quot;&gt;
++                &lt;strong&gt;{money(featured.price)}&lt;/strong&gt;
++                &lt;Link href={&#x27;/livros/&#x27; + featured.id} className=&quot;home-preview-link&quot; tabIndex={-1}&gt;
++                  Ver detalhes &lt;ArrowRight size={16} aria-hidden=&quot;true&quot; /&gt;
++                &lt;/Link&gt;
++              &lt;/div&gt;
++            &lt;/div&gt;
++          &lt;/div&gt;
++        )}
+       &lt;/div&gt;
+       &lt;a className=&quot;home-discover&quot; href=&quot;#catalogo&quot;&gt;
+         Encontre sua próxima leitura
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 3e065f7..9aa74bd 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -187,7 +187,10 @@ test.beforeAll(async () =&gt; {
+     if (path === &#x27;/api/v1/books/upload-limits&#x27;) return send(200, { data: { ebookMaxSizeMb: 20 } })
+     if (path === &#x27;/api/v1/books/ebook-metadata&#x27; &amp;&amp; req.method === &#x27;POST&#x27;) {
+       if (!text.includes(&#x27;name=&quot;ebook&quot;&#x27;)) return send(422, { message: &#x27;Arquivo ausente.&#x27; })
+-      return send(200, { data: { title: &#x27;O Alienista&#x27;, pageCount: 72, authors: [&#x27;Machado de Assis&#x27;] } })
++      return send(200, { data: {
++        title: &#x27;O Alienista&#x27;, pageCount: 72, authors: [&#x27;Assis, Machado de&#x27;, &#x27;Nome a conferir&#x27;],
++        matchedAuthors: [{ id: 88, name: &#x27;Machado de Assis&#x27; }], unresolvedAuthors: [&#x27;Nome a conferir&#x27;],
++      } })
+     }
+     if (path === &#x27;/api/v1/books/41/ebook&#x27; &amp;&amp; req.method === &#x27;POST&#x27;) {
+       if (!text.includes(&#x27;name=&quot;ebook&quot;&#x27;) || !text.includes(&#x27;%PDF-1.4&#x27;))
+@@ -564,7 +567,9 @@ test(&#x27;análise de e-book preenche páginas no rascunho e preserva título editad
+   })
+   await expect(form.getByLabel(&#x27;Número de páginas&#x27;)).toHaveValue(&#x27;72&#x27;)
+   await expect(form.getByLabel(&#x27;Título&#x27;, { exact: true })).toHaveValue(&#x27;Meu título&#x27;)
+-  await expect(form.getByRole(&#x27;status&#x27;).filter({ hasText: &#x27;Machado de Assis&#x27; })).toBeVisible()
++  const selected = form.getByRole(&#x27;list&#x27;, { name: &#x27;Autores selecionados&#x27; })
++  await expect(selected.getByRole(&#x27;button&#x27;, { name: &#x27;Remover vínculo com Machado de Assis&#x27; })).toBeVisible()
++  await expect(form.getByRole(&#x27;status&#x27;).filter({ hasText: &#x27;Confira em Autores: Nome a conferir&#x27; })).toBeVisible()
+ })
+ 
+ test(&#x27;progresso do upload mostra envio, processamento e resultado do servidor&#x27;, async ({ page }) =&gt; {
+@@ -1141,6 +1146,50 @@ test(&#x27;abertura varia o catálogo por visita e mantém escolha ao navegar&#x27;, async
+   await page.screenshot({ path: &#x27;.impeccable/avatar-abertura/mobile-home.png&#x27; })
+ })
+ 
++test(&#x27;prévia do leque desloca a capa no PC e preserva o toque no celular&#x27;, async ({ page }) =&gt; {
++  variedCatalog = true
++  await page.setViewportSize({ width: 1273, height: 620 })
++  await page.goto(&#x27;/&#x27;)
++  const spread = page.locator(&#x27;.home-book-spread&#x27;)
++  const cover = spread.locator(&#x27;.home-book-0&#x27;)
++  await expect(cover).toBeVisible()
++  const initialX = (await cover.boundingBox())!.x
++  const href = await cover.getAttribute(&#x27;href&#x27;)
++  await cover.hover()
++  await expect(spread).toHaveAttribute(&#x27;data-preview&#x27;, &#x27;true&#x27;)
++  const artwork = cover.locator(&#x27;.home-book-travel&#x27;)
++  await expect.poll(async () =&gt; (await artwork.boundingBox())!.x).toBeGreaterThan(initialX + 200)
++  expect((await cover.boundingBox())!.x).toBeCloseTo(initialX, 0)
++  const details = page.getByRole(&#x27;link&#x27;, { name: &#x27;Ver detalhes&#x27;, exact: true })
++  await expect(details).toHaveAttribute(&#x27;href&#x27;, href!)
++  await expect(page.locator(&#x27;.home-preview-synopsis&#x27;)).toHaveText(&#x27;Sinopse do catálogo real&#x27;)
++  expect((await page.getByRole(&#x27;heading&#x27;, { name: &#x27;Explore o catálogo&#x27; }).boundingBox())!.y)
++    .toBeGreaterThanOrEqual(620)
++  await details.hover()
++  await expect(spread).toHaveAttribute(&#x27;data-preview&#x27;, &#x27;true&#x27;)
++  await page.keyboard.press(&#x27;Escape&#x27;)
++  await expect(spread).toHaveAttribute(&#x27;data-returning&#x27;, &#x27;true&#x27;)
++  const adjacent = spread.locator(&#x27;.home-book-1&#x27;)
++  await expect(adjacent).toHaveCSS(&#x27;transition-delay&#x27;, &#x27;0.22s, 0.38s, 0s&#x27;)
++  await expect(details).toBeHidden()
++  await expect(adjacent).toHaveCSS(&#x27;opacity&#x27;, &#x27;1&#x27;)
++
++  await page.mouse.move(0, 0)
++  await cover.hover()
++  await expect(details).toBeVisible()
++  await cover.click()
++  await expect(page).toHaveURL(new RegExp(href + &#x27;$&#x27;))
++
++  await page.setViewportSize({ width: 390, height: 760 })
++  await page.goto(&#x27;/&#x27;)
++  const center = spread.locator(&#x27;.home-book-2&#x27;)
++  await center.hover()
++  await expect(spread).not.toHaveAttribute(&#x27;data-preview&#x27;)
++  const mobileHref = await center.getAttribute(&#x27;href&#x27;)
++  await center.click()
++  await expect(page).toHaveURL(new RegExp(mobileHref + &#x27;$&#x27;))
++})
++
+ test(&#x27;abertura sorteia de novo no reload e mantém a escolha na navegação interna&#x27;, async ({ page }) =&gt; {
+   variedCatalog = true
+   await page.addInitScript(() =&gt; {
+diff --git a/docs/05-crud-livros.md b/docs/05-crud-livros.md
+index ccebbb3..0545161 100644
+--- a/docs/05-crud-livros.md
++++ b/docs/05-crud-livros.md
+@@ -34,9 +34,9 @@ Todas exigem token Bearer de `admin` ou `editor`.
+ | POST | `/api/v1/books/:id/block-access` | Admin suspende leitura e download com `reason` obrigatório (até 500 caracteres) |
+ | POST | `/api/v1/books/:id/unblock-access` | Admin libera a leitura de quem tem licença ativa |
+ 
+-O painel pode consultar `POST /api/v1/books/ebook-metadata` com o campo multipart `ebook`. A rota usa o mesmo limite e as mesmas permissões de upload de e-books. A análise preenche os campos vazios do rascunho quando o arquivo informa título, idioma, editora, ano ou ISBN válido. O autor aparece como sugestão para a equipe vincular ao catálogo.
++O painel pode consultar `POST /api/v1/books/ebook-metadata` com o campo multipart `ebook`. A rota usa o mesmo limite e as mesmas permissões de upload de e-books. A análise preenche os campos vazios do rascunho quando o arquivo informa título, idioma, editora, ano ou ISBN válido. O painel seleciona autores quando o nome do arquivo identifica um único cadastro existente, inclusive nomes no formato “Sobrenome, Nome”. Nomes ambíguos ou sem cadastro ficam para conferência.
+ 
+-A API também atualiza a contagem no envio do e-book quando é possível detectá-la. Ela conta as páginas do PDF e usa a contagem declarada, a paginação da edição ou o layout fixo do EPUB. Em EPUB fluido sem paginação declarada, a equipe pode informar o total da edição de referência.
++A API também atualiza a contagem no envio do e-book quando é possível detectá-la. Ela conta as páginas do PDF e usa a contagem declarada, a paginação da edição ou o layout fixo do EPUB. Se a navegação EPUB 3 não trouxer a lista de páginas, a análise também consulta o NCX disponível. Em EPUB fluido sem paginação declarada, a equipe pode informar o total da edição de referência.
+ 
+ Na criação, são obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price` e `status`. Os demais campos graváveis são `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds` e `categoryIds`.
+ 
+--- /dev/null
++++ b/apps/backend/app/services/catalog_text.ts
+@@ -0,0 +1,9 @@
++export function normalizeCatalogText(text: string) {
++  return text.normalize(&#x27;NFD&#x27;).replace(/\p{M}/gu, &#x27;&#x27;).toLowerCase().trim()
++}
++
++// Only pass SQL expressions defined by the application. User input is bound separately.
++export function normalizedCatalogColumn(column: string) {
++  return `lower(translate(${column}, &#x27;áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ&#x27;,
++    &#x27;aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN&#x27;))`
++}
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

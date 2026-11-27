@@ -187,7 +187,10 @@ test.beforeAll(async () => {
     if (path === '/api/v1/books/upload-limits') return send(200, { data: { ebookMaxSizeMb: 20 } })
     if (path === '/api/v1/books/ebook-metadata' && req.method === 'POST') {
       if (!text.includes('name="ebook"')) return send(422, { message: 'Arquivo ausente.' })
-      return send(200, { data: { title: 'O Alienista', pageCount: 72, authors: ['Machado de Assis'] } })
+      return send(200, { data: {
+        title: 'O Alienista', pageCount: 72, authors: ['Assis, Machado de', 'Nome a conferir'],
+        matchedAuthors: [{ id: 88, name: 'Machado de Assis' }], unresolvedAuthors: ['Nome a conferir'],
+      } })
     }
     if (path === '/api/v1/books/41/ebook' && req.method === 'POST') {
       if (!text.includes('name="ebook"') || !text.includes('%PDF-1.4'))
@@ -564,7 +567,9 @@ test('análise de e-book preenche páginas no rascunho e preserva título editad
   })
   await expect(form.getByLabel('Número de páginas')).toHaveValue('72')
   await expect(form.getByLabel('Título', { exact: true })).toHaveValue('Meu título')
-  await expect(form.getByRole('status').filter({ hasText: 'Machado de Assis' })).toBeVisible()
+  const selected = form.getByRole('list', { name: 'Autores selecionados' })
+  await expect(selected.getByRole('button', { name: 'Remover vínculo com Machado de Assis' })).toBeVisible()
+  await expect(form.getByRole('status').filter({ hasText: 'Confira em Autores: Nome a conferir' })).toBeVisible()
 })
 
 test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {
@@ -1139,6 +1144,50 @@ test('abertura varia o catálogo por visita e mantém escolha ao navegar', async
   await page.setViewportSize({ width: 390, height: 844 })
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.screenshot({ path: '.impeccable/avatar-abertura/mobile-home.png' })
+})
+
+test('prévia do leque desloca a capa no PC e preserva o toque no celular', async ({ page }) => {
+  variedCatalog = true
+  await page.setViewportSize({ width: 1273, height: 620 })
+  await page.goto('/')
+  const spread = page.locator('.home-book-spread')
+  const cover = spread.locator('.home-book-0')
+  await expect(cover).toBeVisible()
+  const initialX = (await cover.boundingBox())!.x
+  const href = await cover.getAttribute('href')
+  await cover.hover()
+  await expect(spread).toHaveAttribute('data-preview', 'true')
+  const artwork = cover.locator('.home-book-travel')
+  await expect.poll(async () => (await artwork.boundingBox())!.x).toBeGreaterThan(initialX + 200)
+  expect((await cover.boundingBox())!.x).toBeCloseTo(initialX, 0)
+  const details = page.getByRole('link', { name: 'Ver detalhes', exact: true })
+  await expect(details).toHaveAttribute('href', href!)
+  await expect(page.locator('.home-preview-synopsis')).toHaveText('Sinopse do catálogo real')
+  expect((await page.getByRole('heading', { name: 'Explore o catálogo' }).boundingBox())!.y)
+    .toBeGreaterThanOrEqual(620)
+  await details.hover()
+  await expect(spread).toHaveAttribute('data-preview', 'true')
+  await page.keyboard.press('Escape')
+  await expect(spread).toHaveAttribute('data-returning', 'true')
+  const adjacent = spread.locator('.home-book-1')
+  await expect(adjacent).toHaveCSS('transition-delay', '0.22s, 0.38s, 0s')
+  await expect(details).toBeHidden()
+  await expect(adjacent).toHaveCSS('opacity', '1')
+
+  await page.mouse.move(0, 0)
+  await cover.hover()
+  await expect(details).toBeVisible()
+  await cover.click()
+  await expect(page).toHaveURL(new RegExp(href + '$'))
+
+  await page.setViewportSize({ width: 390, height: 760 })
+  await page.goto('/')
+  const center = spread.locator('.home-book-2')
+  await center.hover()
+  await expect(spread).not.toHaveAttribute('data-preview')
+  const mobileHref = await center.getAttribute('href')
+  await center.click()
+  await expect(page).toHaveURL(new RegExp(mobileHref + '$'))
 })
 
 test('abertura sorteia de novo no reload e mantém a escolha na navegação interna', async ({ page }) => {

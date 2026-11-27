@@ -5,6 +5,7 @@ import Category from '#models/category'
 import drive from '@adonisjs/drive/services/main'
 import { BaseTransformer } from '@adonisjs/core/transformers'
 import BookService from '#services/book_service'
+import { normalizeCatalogText, normalizedCatalogColumn } from '#services/catalog_text'
 import BookTransformer, { toBookResource } from '#transformers/book_transformer'
 import {
   catalogSelectorValidator,
@@ -13,13 +14,7 @@ import {
 } from '#validators/commerce'
 
 type SelectorResource = { id: number; name: string; photoUrl?: string | null }
-// As colunas são constantes locais. O termo pesquisado sempre é passado como parâmetro.
-function normalized(column: string) {
-  return `lower(translate(${column}, 'áàâãäéèêëíìîïóòôõöúùûüçñÁÀÂÃÄÉÈÊËÍÌÎÏÓÒÔÕÖÚÙÛÜÇÑ',
-    'aaaaaeeeeiiiiooooouuuucnAAAAAEEEEIIIIOOOOOUUUUCN'))`
-}
-
-const searchText = normalized(`concat_ws(' ', books.title, books.subtitle,
+const searchText = normalizedCatalogColumn(`concat_ws(' ', books.title, books.subtitle,
   (SELECT string_agg(a.name, ' ') FROM author_book ab JOIN authors a ON a.id = ab.author_id WHERE ab.book_id = books.id),
   (SELECT string_agg(c.name, ' ') FROM category_book cb JOIN categories c ON c.id = cb.category_id WHERE cb.book_id = books.id)
 )`)
@@ -92,7 +87,7 @@ export default class CatalogController {
       })
     const query = Book.query().where('status', 'published').whereNull('deleted_at')
     if (filters.search) {
-      const term = filters.search.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+      const term = normalizeCatalogText(filters.search)
       const words = [...new Set(term.split(/\s+/))]
       for (const word of words) {
         const contains = `%${escapeLike(word)}%`
@@ -102,7 +97,7 @@ export default class CatalogController {
           if (nearby) builder.orWhereRaw(`${searchText} ~ ?`, [nearby])
         })
       }
-      const title = normalized('books.title')
+      const title = normalizedCatalogColumn('books.title')
       const phrase = escapeLike(term)
       query.orderByRaw(
         `CASE WHEN ${title} = ? THEN 0 WHEN ${title} LIKE ? THEN 1

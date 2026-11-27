@@ -34,9 +34,9 @@ Todas exigem token Bearer de `admin` ou `editor`.
 | POST | `/api/v1/books/:id/block-access` | Admin suspende leitura e download com `reason` obrigatório (até 500 caracteres) |
 | POST | `/api/v1/books/:id/unblock-access` | Admin libera a leitura de quem tem licença ativa |
 
-O painel pode consultar `POST /api/v1/books/ebook-metadata` com o campo multipart `ebook`. A rota usa o mesmo limite e as mesmas permissões de upload de e-books. A análise preenche os campos vazios do rascunho quando o arquivo informa título, idioma, editora, ano ou ISBN válido. O autor aparece como sugestão para a equipe vincular ao catálogo.
+O painel pode consultar `POST /api/v1/books/ebook-metadata` com o campo multipart `ebook`. A rota usa o mesmo limite e as mesmas permissões de upload de e-books. A análise preenche os campos vazios do rascunho quando o arquivo informa título, idioma, editora, ano ou ISBN válido. O painel seleciona autores quando o nome do arquivo identifica um único cadastro existente, inclusive nomes no formato “Sobrenome, Nome”. Nomes ambíguos ou sem cadastro ficam para conferência.
 
-A API também atualiza a contagem no envio do e-book quando é possível detectá-la. Ela conta as páginas do PDF e usa a contagem declarada, a paginação da edição ou o layout fixo do EPUB. Em EPUB fluido sem paginação declarada, a equipe pode informar o total da edição de referência.
+A API também atualiza a contagem no envio do e-book quando é possível detectá-la. Ela conta as páginas do PDF e usa a contagem declarada, a paginação da edição ou o layout fixo do EPUB. Se a navegação EPUB 3 não trouxer a lista de páginas, a análise também consulta o NCX disponível. Em EPUB fluido sem paginação declarada, a equipe pode informar o total da edição de referência.
 
 Na criação, são obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price` e `status`. Os demais campos graváveis são `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds` e `categoryIds`.
 

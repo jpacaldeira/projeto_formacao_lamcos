@@ -85,11 +85,13 @@ function readEpub(bytes: Uint8Array): EbookMetadata {
   const rendition = metas
     .find((node) => node.getAttribute('property') === 'rendition:layout')
     ?.textContent?.trim()
-  let count = pageCount(
-    metas
-      .find((node) => node.getAttribute('property') === 'schema:numberOfPages')
-      ?.textContent?.trim()
-  )
+  let count = metas.map((node) => {
+    if (node.getAttribute('property') === 'schema:numberOfPages')
+      return pageCount(node.textContent?.trim())
+    if (node.getAttribute('name') === 'schema:numberOfPages')
+      return pageCount(node.getAttribute('content')?.trim())
+    return undefined
+  }).find((value) => value !== undefined)
   if (!count && rendition === 'pre-paginated') {
     const items = Array.from(opf.getElementsByTagNameNS('*', 'itemref')).filter(
       (node) => node.getAttribute('linear') !== 'no'
@@ -106,9 +108,9 @@ function readEpub(bytes: Uint8Array): EbookMetadata {
     const items = Array.from(opf.getElementsByTagNameNS('*', 'item'))
     const nav = items.find((node) => node.getAttribute('properties')?.split(/\s+/).includes('nav'))
     const ncx = items.find((node) => node.getAttribute('media-type') === 'application/x-dtbncx+xml')
-    const navigation = nav ?? ncx
-    const href = navigation?.getAttribute('href')
-    if (href && !/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(href)) {
+    for (const navigation of [nav, ncx]) {
+      const href = navigation?.getAttribute('href')
+      if (!href || /^(?:[a-z][a-z\d+.-]*:|\/)/i.test(href)) continue
       let doc: ReturnType<typeof xmlEntry>
       try {
         doc = xmlEntry(
@@ -118,7 +120,7 @@ function readEpub(bytes: Uint8Array): EbookMetadata {
       } catch {
         // Se a navegação estiver ilegível, os campos válidos do OPF ainda servem como sugestões.
       }
-      if (nav) {
+      if (navigation === nav) {
         const list = Array.from(doc?.getElementsByTagNameNS('*', 'nav') ?? []).find((node) =>
           (node.getAttributeNS(epub, 'type') || node.getAttribute('epub:type'))
             ?.split(/\s+/)
@@ -127,8 +129,12 @@ function readEpub(bytes: Uint8Array): EbookMetadata {
         count = pageCount(list?.getElementsByTagNameNS('*', 'a').length)
       } else {
         const list = doc?.getElementsByTagNameNS('*', 'pageList').item(0)
+        const declared = Array.from(doc?.getElementsByTagNameNS('*', 'meta') ?? [])
+          .find((node) => node.getAttribute('name') === 'dtb:totalPageCount')
         count = pageCount(list?.getElementsByTagNameNS('*', 'pageTarget').length)
+          ?? pageCount(declared?.getAttribute('content')?.trim())
       }
+      if (count) break
     }
   }
   const authors = values('creator')

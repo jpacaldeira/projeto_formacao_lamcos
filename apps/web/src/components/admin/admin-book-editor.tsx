@@ -11,7 +11,12 @@ type Media = 'cover' | 'ebook'
 
 const metadataFields = ['title', 'publisher', 'isbn', 'language', 'pageCount', 'publicationYear'] as const
 type MetadataField = (typeof metadataFields)[number]
-type EbookSuggestion = Partial<Pick<AdminBook, MetadataField>> & { authors?: string[] }
+type EbookSuggestion = Partial<Pick<AdminBook, MetadataField>> & {
+  format?: 'pdf' | 'epub'
+  authors?: string[]
+  matchedAuthors?: Option[]
+  unresolvedAuthors?: string[]
+}
 
 function Relations({ label, endpoint, linked, ids, onChange }: {
   label: string
@@ -21,7 +26,11 @@ function Relations({ label, endpoint, linked, ids, onChange }: {
   onChange: (ids: number[]) => void
 }) {
   const [query, setQuery] = useState('')
-  const [names, setNames] = useState(() => Object.fromEntries(linked.map(({ id, name }) => [id, name])))
+  const [names, setNames] = useState<Record<number, string>>({})
+  const selectedNames: Record<number, string> = {
+    ...Object.fromEntries(linked.map(({ id, name }) => [id, name])),
+    ...names,
+  }
   const filters = query.trim() ? new URLSearchParams({ search: query.trim() }).toString() : ''
   const list = useAdminList<Option>(endpoint, filters, 10)
 
@@ -52,8 +61,9 @@ function Relations({ label, endpoint, linked, ids, onChange }: {
           {ids.map((id) => (
             <li key={id}>
               <Button type="button" variant="secondary" size="sm" className="text-left"
-                aria-label={`Remover vínculo com ${names[id] ?? `#${id}`}`} onClick={() => toggle({ id, name: names[id] }, false)}>
-                {names[id] ?? `#${id}`} <span aria-hidden>×</span>
+                aria-label={`Remover vínculo com ${selectedNames[id] ?? `#${id}`}`}
+                onClick={() => onChange(ids.filter((value) => value !== id))}>
+                {selectedNames[id] ?? `#${id}`} <span aria-hidden>×</span>
               </Button>
             </li>
           ))}
@@ -73,6 +83,8 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
   onDelete: () => void
 }) {
   const [authorIds, setAuthorIds] = useState(book.authorIds)
+  const [suggestedAuthors, setSuggestedAuthors] = useState<Option[]>([])
+  const suggestedAuthorIds = useRef<number[]>([])
   const [categoryIds, setCategoryIds] = useState(book.categoryIds)
   const [error, setError] = useState('')
   const [mediaError, setMediaError] = useState('')
@@ -136,11 +148,21 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
         input.value = String(suggestion[name] ?? '')
         suggestedFields.current[name] = input.value
       }
+      const matched = suggestion.matchedAuthors ?? []
+      const manualIds = authorIds.filter((id) => !suggestedAuthorIds.current.includes(id))
+      suggestedAuthorIds.current = matched.map(({ id }) => id).filter((id) => !manualIds.includes(id))
+      setAuthorIds([...manualIds, ...suggestedAuthorIds.current])
+      setSuggestedAuthors(matched)
       const pages = suggestion.pageCount
         ? suggestion.pageCount + (suggestion.pageCount === 1 ? ' página detectada.' : ' páginas detectadas.')
-        : 'O arquivo não informa o total de páginas. Preencha o campo pela edição de referência.'
-      const authors = suggestion.authors?.length ? ' Autoria no arquivo: ' + suggestion.authors.join(', ') + '.' : ''
-      setMediaNotice(pages + authors)
+        : suggestion.format === 'epub'
+          ? 'Este EPUB não traz uma paginação de referência. Informe as páginas da edição.'
+          : 'Não foi possível obter a contagem de páginas. Informe as páginas da edição.'
+      const messages = [pages]
+      if (matched.length) messages.push('Selecionados em Autores: ' + matched.map(({ name }) => name).join(', ') + '.')
+      const unresolved = suggestion.unresolvedAuthors ?? suggestion.authors ?? []
+      if (unresolved.length) messages.push('Confira em Autores: ' + unresolved.join(', ') + '.')
+      setMediaNotice(messages.join(' '))
     } catch (cause) {
       if (!controller.signal.aborted) setMediaError(adminError(cause, 'Não foi possível ler os dados do e-book.'))
     } finally {
@@ -380,7 +402,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
             <textarea name="synopsis" rows={3} defaultValue={book.synopsis} required />
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Relations label="Autores" endpoint="/catalog/authors" linked={book.authors ?? []} ids={authorIds} onChange={setAuthorIds} />
+            <Relations label="Autores" endpoint="/catalog/authors" linked={[...(book.authors ?? []), ...suggestedAuthors]} ids={authorIds} onChange={setAuthorIds} />
             <Relations label="Categorias" endpoint="/catalog/categories" linked={book.categories ?? []} ids={categoryIds} onChange={setCategoryIds} />
           </div>
         </fieldset>

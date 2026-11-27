@@ -1,0 +1,145 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_services_author_service_authorservice_matchnames",
+      "label": ".matchNames()"
+    },
+    {
+      "id": "apps_backend_app_services_catalog_text",
+      "label": "catalog_text.ts"
+    },
+    {
+      "id": "apps_backend_app_services_catalog_text_normalizecatalogtext",
+      "label": "normalizeCatalogText()"
+    },
+    {
+      "id": "apps_backend_app_services_catalog_text_normalizedcatalogcolumn",
+      "label": "normalizedCatalogColumn()"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_backend_app_controllers_catalog_controller_normalized",
+      "label": "normalized()"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_book_media_controller_bookmediacontroller_metadata",
+      "target": "apps_backend_app_services_author_service_authorservice_matchnames",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_catalog_controller_catalogcontroller_index",
+      "target": "apps_backend_app_services_catalog_text_normalizecatalogtext",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_catalog_controller_catalogcontroller_index",
+      "target": "apps_backend_app_services_catalog_text_normalizedcatalogcolumn",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_author_service_authorservice_matchnames",
+      "target": "apps_backend_app_services_catalog_text_normalizecatalogtext",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_author_service_authorservice_matchnames",
+      "target": "apps_backend_app_services_catalog_text_normalizedcatalogcolumn",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_catalog_text",
+      "target": "apps_backend_app_services_catalog_text_normalizecatalogtext",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_catalog_text",
+      "target": "apps_backend_app_services_catalog_text_normalizedcatalogcolumn",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_services_author_service_authorservice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_catalog_controller",
+      "target": "apps_backend_app_services_catalog_text_normalizecatalogtext",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_catalog_controller",
+      "target": "apps_backend_app_services_catalog_text_normalizedcatalogcolumn",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_author_service",
+      "target": "apps_backend_app_services_catalog_text_normalizecatalogtext",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_author_service",
+      "target": "apps_backend_app_services_catalog_text_normalizedcatalogcolumn",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_book_media_controller",
+      "target": "apps_backend_app_services_author_service",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_catalog_controller",
+      "target": "apps_backend_app_services_catalog_text",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_author_service",
+      "target": "apps_backend_app_services_catalog_text",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_functional_book_media_spec",
+      "target": "ref_fflate",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_services_author_service_authorservice",
+      "target": "apps_backend_app_services_author_service_authorservice_matchnames",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_backend_app_controllers_catalog_controller_catalogcontroller_index",
+      "target": "apps_backend_app_controllers_catalog_controller_normalized",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_catalog_controller",
+      "target": "apps_backend_app_controllers_catalog_controller_normalized",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "4 new nodes, 17 new edges, 1 node removed, 2 edges removed"
+}

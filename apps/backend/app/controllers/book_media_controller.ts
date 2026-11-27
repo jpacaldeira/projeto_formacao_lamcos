@@ -7,6 +7,7 @@ import drive from '@adonisjs/drive/services/main'
 import { ebookMaxSizeMb } from '#config/uploads'
 import { CommerceError, commerceError } from '#exceptions/commerce_error'
 import Book from '#models/book'
+import AuthorService from '#services/author_service'
 import { inspectEbook } from '#services/ebook_metadata'
 import BookService, { BookPublicationError } from '#services/book_service'
 import BookTransformer, { toBookResource } from '#transformers/book_transformer'
@@ -70,7 +71,9 @@ export default class BookMediaController {
       const { ebook } = await ctx.request.validateUsing(bookEbookValidator)
       const format = await fileExtension(ebook, 'ebook')
       if (!ebook.tmpPath || (format !== 'epub' && format !== 'pdf')) return this.invalidFile(ctx)
-      return { data: await inspectEbook(ebook.tmpPath, format) }
+      const metadata = await inspectEbook(ebook.tmpPath, format)
+      const authors = await AuthorService.matchNames(metadata.authors ?? [])
+      return { data: { ...metadata, ...authors } }
     } finally {
       for (const file of files) {
         if (!file.tmpPath) continue

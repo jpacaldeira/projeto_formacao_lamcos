@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
+import { strToU8, unzipSync, zipSync } from 'fflate'
 import { test } from '@japa/runner'
 import { truncateDatabase } from '../helpers/database.js'
 import drive from '@adonisjs/drive/services/main'
@@ -84,6 +85,42 @@ test.group('Arquivos de livros | API', (group) => {
     uploaded.assertBodyContains({ data: { pageCount: 72, hasEbook: true } })
     await book.refresh()
     assert.equal(book.pageCount, 72)
+  })
+
+  test('lê a contagem do NCX e só seleciona uma autoria inequívoca', async ({ client, assert }) => {
+    const { user } = await fixtures()
+    const match = await Author.create({ name: 'Júlia Lopes de Almeida' })
+    await Author.create({ name: 'João Dias' })
+    await Author.create({ name: 'João Dias' })
+    const entries = unzipSync(epub)
+    const file = Buffer.from(zipSync({
+      mimetype: [entries.mimetype, { level: 0 }],
+      'META-INF/container.xml': entries['META-INF/container.xml'],
+      'package.opf': strToU8(`<package xmlns="http://www.idpf.org/2007/opf">
+        <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+          <dc:title>Livro</dc:title><dc:creator>Almeida, Julia Lopes de</dc:creator>
+          <dc:creator>João Dias</dc:creator><dc:creator>Nome novo</dc:creator>
+        </metadata>
+        <manifest>
+          <item id="nav" href="nav.xhtml" properties="nav" media-type="application/xhtml+xml"/>
+          <item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+        </manifest>
+        <spine toc="ncx"/>
+      </package>`),
+      'nav.xhtml': strToU8('<html xmlns="http://www.w3.org/1999/xhtml"><body><nav/></body></html>'),
+      'toc.ncx': strToU8('<ncx><head><meta name="dtb:totalPageCount" content="95"/></head></ncx>'),
+    }))
+    const result = await client
+      .post('/api/v1/books/ebook-metadata')
+      .loginAs(user)
+      .file('ebook', file, { filename: 'livro.epub', contentType: 'application/epub+zip' })
+    result.assertStatus(200)
+    result.assertBodyContains({ data: {
+      pageCount: 95,
+      matchedAuthors: [{ id: match.id, name: 'Júlia Lopes de Almeida' }],
+      unresolvedAuthors: ['João Dias', 'Nome novo'],
+    } })
+    assert.lengthOf(result.body().data.matchedAuthors, 1)
   })
 
   test('identifica EPUB fluido sem inventar a quantidade de páginas', async ({
