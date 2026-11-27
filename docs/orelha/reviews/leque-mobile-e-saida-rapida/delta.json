@@ -1,0 +1,47 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_home_intro_centerbook",
+      "label": "centerBook()"
+    },
+    {
+      "id": "apps_web_src_components_home_intro_homeintro_centerinitialbook",
+      "label": "centerInitialBook()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_centerbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_homeintro_centerinitialbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro_centerinitialbook",
+      "target": "apps_web_src_components_home_intro_centerbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro",
+      "target": "apps_web_src_components_home_intro_centerbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_home_intro_homeintro",
+      "target": "apps_web_src_components_home_intro_homeintro_centerinitialbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "2 new nodes, 5 new edges"
+}

@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import { ArrowDown, ArrowRight } from 'lucide-react'
 import type { Book } from '@/lib/books'
 import { money } from '@/lib/utils'
@@ -15,11 +15,14 @@ const slots: Record<number, number[]> = {
   5: [0, 1, 2, 3, 4],
 }
 const previewViewport = '(min-width: 880px) and (min-height: 500px) and (hover: hover) and (pointer: fine)'
+const mobileViewport = '(max-width: 760px), (hover: none) and (pointer: coarse)'
+const returnDelayThreshold = 180
 
 type Preview = {
   bookId: number
   side: 'left' | 'right'
-  phase: 'pending' | 'open' | 'returning'
+  phase: 'pending' | 'open' | 'returning' | 'interrupted'
+  openedAt: number
   markerStart: number
   markerEnd: number
   x: number
@@ -27,11 +30,21 @@ type Preview = {
   scale: number
 }
 
+function centerBook(track: HTMLDivElement, index: number, behavior: ScrollBehavior) {
+  const book = track.children[index] as HTMLElement | undefined
+  if (!book) return
+  track.scrollTo({ left: book.offsetLeft + (book.offsetWidth - track.clientWidth) / 2, behavior })
+}
+
 export function HomeIntro({ selected }: { selected: readonly Book[] }) {
   const spread = useRef<HTMLDivElement>(null)
   const hoverTimer = useRef<number | undefined>(undefined)
+  const mobileSelectionTimer = useRef<number | undefined>(undefined)
   const escaped = useRef(false)
   const [preview, setPreview] = useState<Preview>()
+  const initialMobileIndex = Math.floor(selected.length / 2)
+  const [mobileIndex, setMobileIndex] = useState(initialMobileIndex)
+  const mobileBook = selected[mobileIndex] ?? selected[initialMobileIndex]
   const featured = selected.find((book) => book.id === preview?.bookId)
   const previewOpen = Boolean(featured && preview?.phase === 'open')
   const previewPending = Boolean(featured && preview?.phase === 'pending')
@@ -39,13 +52,57 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
 
   function cancelPendingPreview() {
     window.clearTimeout(hoverTimer.current)
-    setPreview((current) => current?.phase === 'pending' ? { ...current, phase: 'returning' } : current)
+    setPreview((current) => current?.phase === 'pending' ? { ...current, phase: 'interrupted' } : current)
   }
 
   const closePreview = useCallback(() => {
     window.clearTimeout(hoverTimer.current)
-    setPreview((current) => current && current.phase !== 'returning' ? { ...current, phase: 'returning' } : current)
+    const closedAt = performance.now()
+    setPreview((current) => {
+      if (!current || current.phase === 'returning' || current.phase === 'interrupted') return current
+      const settled = current.phase === 'open' && closedAt - current.openedAt >= returnDelayThreshold
+      return { ...current, phase: settled ? 'returning' : 'interrupted' }
+    })
   }, [])
+
+  const updateMobileBooks = useCallback((track: HTMLDivElement, immediate = false) => {
+    const books = Array.from(track.querySelectorAll<HTMLElement>('.home-book'))
+    if (!books.length) return
+    const center = track.scrollLeft + track.clientWidth / 2
+    const distances = books.map((book) => book.offsetLeft + book.offsetWidth / 2 - center)
+    const spacing = books.length > 1 ? distances[1] - distances[0] : books[0].offsetWidth
+    if (spacing <= 0) return
+
+    let closestIndex = 0
+    books.forEach((book, index) => {
+      const distance = distances[index]
+      const progress = Math.max(-1, Math.min(1, distance / spacing))
+      book.style.setProperty('--mobile-cover-tilt', progress.toFixed(3))
+      book.style.setProperty('--mobile-cover-depth', Math.abs(progress).toFixed(3))
+      if (Math.abs(distance) < Math.abs(distances[closestIndex])) closestIndex = index
+    })
+
+    window.clearTimeout(mobileSelectionTimer.current)
+    if (immediate) setMobileIndex(closestIndex)
+    else mobileSelectionTimer.current = window.setTimeout(() => setMobileIndex(closestIndex), 85)
+  }, [])
+
+  useLayoutEffect(() => {
+    const viewport = window.matchMedia(mobileViewport)
+    function centerInitialBook() {
+      const track = spread.current
+      window.clearTimeout(mobileSelectionTimer.current)
+      if (!viewport.matches || !track) return
+      centerBook(track, initialMobileIndex, 'instant')
+      updateMobileBooks(track, true)
+    }
+    centerInitialBook()
+    viewport.addEventListener('change', centerInitialBook)
+    return () => {
+      window.clearTimeout(mobileSelectionTimer.current)
+      viewport.removeEventListener('change', centerInitialBook)
+    }
+  }, [initialMobileIndex, selected.length, updateMobileBooks])
 
   useEffect(() => {
     window.addEventListener('resize', closePreview)
@@ -81,6 +138,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
       bookId,
       side,
       phase: viaPointer ? 'pending' : 'open',
+      openedAt: performance.now(),
       markerStart: bounds.left + bounds.width / 2 - stage.getBoundingClientRect().left,
       markerEnd,
       x: markerEnd - (link.offsetLeft + width / 2),
@@ -91,7 +149,8 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
     setPreview(next)
     if (viaPointer) {
       hoverTimer.current = window.setTimeout(() => {
-        setPreview((current) => current === next ? { ...next, phase: 'open' } : current)
+        const openedAt = performance.now()
+        setPreview((current) => current === next ? { ...next, phase: 'open', openedAt } : current)
       }, 200)
     }
   }
@@ -104,7 +163,9 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
       <div
         ref={spread}
         className="home-book-spread"
+        role="group"
         aria-label="Algumas histórias para descobrir"
+        onScroll={(event) => updateMobileBooks(event.currentTarget)}
         data-count={selected.length}
         data-preview={previewOpen || undefined}
         data-preview-pending={previewPending || undefined}
@@ -134,6 +195,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
               className={'home-book home-book-' + slot}
               aria-label={'Conhecer ' + book.title}
               aria-describedby={movement?.phase === 'open' ? 'home-preview-synopsis' : undefined}
+              data-mobile-position={index === mobileIndex ? 'center' : index < mobileIndex ? 'before' : 'after'}
               data-featured={movement?.phase === 'open' || undefined}
               data-returning={movement?.phase === 'returning' || undefined}
               onPointerEnter={(event) => {
@@ -181,6 +243,39 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
           </div>
         )}
       </div>
+      {mobileBook && (
+        <div className="home-mobile-preview">
+          {selected.length > 1 && (
+            <div className="home-mobile-controls" role="group" aria-label="Escolher um livro em destaque">
+              <span
+                className="home-mobile-indicator"
+                style={{ '--active-book-index': mobileIndex } as CSSProperties}
+                aria-hidden="true"
+              />
+              {selected.map((book, index) => (
+                <button
+                  key={book.id}
+                  type="button"
+                  aria-label={'Destacar ' + book.title}
+                  aria-pressed={index === mobileIndex}
+                  onClick={() => {
+                    if (!spread.current) return
+                    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                    centerBook(spread.current, index, reducedMotion ? 'instant' : 'smooth')
+                  }}
+                />
+              ))}
+            </div>
+          )}
+          <div className="home-mobile-details" role="status">
+            <p className="home-mobile-title">{mobileBook.title}</p>
+            <p className="home-mobile-byline">
+              <span>{mobileBook.author}</span>
+              <strong>{money(mobileBook.price)}</strong>
+            </p>
+          </div>
+        </div>
+      )}
       <a className="home-discover" href="#catalogo">
         Encontre sua próxima leitura
         <ArrowDown size={19} aria-hidden="true" />

@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — leque-mobile-e-saida-rapida</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: leque-mobile-e-saida-rapida</h1>
+<p>Base <code>8d55786c3f52</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-27T17:48:20Z">2026-11-27T17:48:20Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/previa-desktop-espelhada/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>2</div><div class="card"><b>Grafo base</b><br>1702 nós · 4245 relações</div><div class="card"><b>Grafo atual</b><br>1704 nós · 4250 relações</div><div class="card"><b>Delta estrutural</b><br>2 new nodes, 5 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/restored-storefront.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/home-intro.tsx</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/restored-storefront.css b/apps/web/src/app/restored-storefront.css
+index 1dbb59c..b3f0bf6 100644
+--- a/apps/web/src/app/restored-storefront.css
++++ b/apps/web/src/app/restored-storefront.css
+@@ -784,6 +784,9 @@
+   }
+ }
+ @media (min-width: 880px) and (max-height: 620px) {
++  .storefront-restored .home-book-2 {
++    --home-y: -5px;
++  }
+   .home-preview-synopsis {
+     -webkit-line-clamp: 2;
+   }
+@@ -791,14 +794,152 @@
+     font-size: clamp(26px, 5.7vh, 36px);
+   }
+ }
+-@media (max-width: 760px) {
+-  .storefront-restored .home-book-1 {
+-    --home-angle: -12deg;
+-    --home-y: 8px;
++.home-mobile-preview {
++  display: none;
++}
++
++@media (max-width: 760px), (hover: none) and (pointer: coarse) {
++  .storefront-restored .home-book-spread {
++    --mobile-cover-width: clamp(98px, min(43vw, 21.5svh), 178px);
++    --mobile-track-width: min(100%, 560px);
++    position: relative;
++    justify-content: flex-start;
++    gap: clamp(4px, 2vw, 14px);
++    width: var(--mobile-track-width);
++    height: auto;
++    padding: 10px calc((var(--mobile-track-width) - var(--mobile-cover-width)) / 2);
++    overflow-x: auto;
++    scrollbar-width: none;
++    scroll-snap-type: x mandatory;
++    mask-image: linear-gradient(90deg, transparent, black 7%, black 93%, transparent);
++  }
++  .storefront-restored .home-book-spread .home-book {
++    display: block;
++    flex: 0 0 var(--mobile-cover-width);
++    margin: 0;
++    z-index: auto;
++    transform: none;
++    scroll-snap-align: center;
++  }
++  .storefront-restored .home-book-spread .book-cover {
++    transform: none;
++  }
++  .home-book[data-mobile-position=&#x27;before&#x27;] {
++    --mobile-fallback-tilt: -1;
++    --mobile-fallback-depth: 1;
++  }
++  .home-book[data-mobile-position=&#x27;after&#x27;] {
++    --mobile-fallback-tilt: 1;
++    --mobile-fallback-depth: 1;
++  }
++  .home-book-spread .home-book-travel {
++    --cover-tilt: var(--mobile-cover-tilt, var(--mobile-fallback-tilt, 0));
++    --cover-depth: var(--mobile-cover-depth, var(--mobile-fallback-depth, 0));
++    transform-origin: top center;
++    /* Keep the upper edge aligned as the tilted corners move. */
++    transform: translateY(calc(var(--cover-depth) * clamp(8px, 1.4svh, 12px)))
++      rotate(calc(var(--cover-tilt) * 9deg)) scale(calc(1 - var(--cover-depth) * 0.14));
++    opacity: calc(1 - var(--cover-depth) * 0.28);
++  }
++  @media (prefers-reduced-motion: reduce) {
++    .home-book-spread .home-book-travel {
++      transform: none;
++      opacity: 1;
++    }
++  }
++  .home-mobile-preview {
++    display: grid;
++    justify-items: center;
++    width: min(100%, 410px);
++  }
++  .home-mobile-controls {
++    --book-control-width: 44px;
++    display: flex;
++    position: relative;
++    align-items: center;
++  }
++  .home-mobile-controls button {
++    display: grid;
++    place-items: center;
++    width: var(--book-control-width);
++    height: 44px;
++    border-radius: 8px;
++  }
++  .home-mobile-controls button::before {
++    content: &#x27;&#x27;;
++    width: 5px;
++    height: 5px;
++    border-radius: 50%;
++    background: var(--muted-foreground);
++    opacity: 0.42;
++  }
++  .home-mobile-controls button[aria-pressed=&#x27;true&#x27;]::before {
++    opacity: 0;
++  }
++  .home-mobile-indicator {
++    position: absolute;
++    inset-inline-start: calc((var(--book-control-width) - 24px) / 2);
++    width: 24px;
++    height: 3px;
++    border-radius: 999px;
++    background: color-mix(in srgb, var(--ring) 84%, var(--card));
++    pointer-events: none;
++    transform: translateX(calc(var(--active-book-index) * var(--book-control-width)));
++    transition: transform 280ms cubic-bezier(0.22, 0.8, 0.3, 1);
++  }
++  .home-mobile-details {
++    display: grid;
++    gap: 5px;
++    width: min(100% - 24px, 34ch);
++  }
++  .home-mobile-title {
++    display: -webkit-box;
++    -webkit-box-orient: vertical;
++    -webkit-line-clamp: 2;
++    min-block-size: 2lh;
++    align-content: end;
++    overflow: hidden;
++    color: var(--primary);
++    font-size: clamp(16px, 4.4vw, 20px);
++    font-weight: 600;
++    line-height: 1.2;
++    overflow-wrap: anywhere;
++  }
++  .home-mobile-byline {
++    display: flex;
++    justify-content: center;
++    align-items: baseline;
++    gap: 12px;
++    font-size: 14px;
++    color: var(--muted-foreground);
++  }
++  .home-mobile-byline span {
++    min-width: 0;
++    overflow: hidden;
++    text-overflow: ellipsis;
++    white-space: nowrap;
++  }
++  .home-mobile-byline strong {
++    color: var(--primary);
++    white-space: nowrap;
++    font-variant-numeric: tabular-nums;
++  }
++}
++@media (max-width: 760px) and (max-height: 650px) {
++  .home-intro {
++    padding-block: 8px;
++    gap: 5px;
++  }
++  .home-intro h1 {
++    font-size: clamp(28px, 6svh, 42px);
++  }
++  .storefront-restored .home-book-spread {
++    --mobile-cover-width: clamp(98px, min(40vw, 19svh), 124px);
++    padding-block: 6px;
+   }
+-  .storefront-restored .home-book-3 {
+-    --home-angle: 12deg;
+-    --home-y: 8px;
++  .home-mobile-title {
++    -webkit-line-clamp: 1;
++    min-block-size: 1lh;
+   }
+ }
+ @media (prefers-reduced-motion: reduce) {
+diff --git a/apps/web/src/components/home-intro.tsx b/apps/web/src/components/home-intro.tsx
+index cafce5f..a9b19ae 100644
+--- a/apps/web/src/components/home-intro.tsx
++++ b/apps/web/src/components/home-intro.tsx
+@@ -1,6 +1,6 @@
+ &#x27;use client&#x27;
+ import Link from &#x27;next/link&#x27;
+-import { useCallback, useEffect, useRef, useState, type CSSProperties } from &#x27;react&#x27;
++import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from &#x27;react&#x27;
+ import { ArrowDown, ArrowRight } from &#x27;lucide-react&#x27;
+ import type { Book } from &#x27;@/lib/books&#x27;
+ import { money } from &#x27;@/lib/utils&#x27;
+@@ -15,11 +15,14 @@ const slots: Record&lt;number, number[]&gt; = {
+   5: [0, 1, 2, 3, 4],
+ }
+ const previewViewport = &#x27;(min-width: 880px) and (min-height: 500px) and (hover: hover) and (pointer: fine)&#x27;
++const mobileViewport = &#x27;(max-width: 760px), (hover: none) and (pointer: coarse)&#x27;
++const returnDelayThreshold = 180
+ 
+ type Preview = {
+   bookId: number
+   side: &#x27;left&#x27; | &#x27;right&#x27;
+-  phase: &#x27;pending&#x27; | &#x27;open&#x27; | &#x27;returning&#x27;
++  phase: &#x27;pending&#x27; | &#x27;open&#x27; | &#x27;returning&#x27; | &#x27;interrupted&#x27;
++  openedAt: number
+   markerStart: number
+   markerEnd: number
+   x: number
+@@ -27,11 +30,21 @@ type Preview = {
+   scale: number
+ }
+ 
++function centerBook(track: HTMLDivElement, index: number, behavior: ScrollBehavior) {
++  const book = track.children[index] as HTMLElement | undefined
++  if (!book) return
++  track.scrollTo({ left: book.offsetLeft + (book.offsetWidth - track.clientWidth) / 2, behavior })
++}
++
+ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+   const spread = useRef&lt;HTMLDivElement&gt;(null)
+   const hoverTimer = useRef&lt;number | undefined&gt;(undefined)
++  const mobileSelectionTimer = useRef&lt;number | undefined&gt;(undefined)
+   const escaped = useRef(false)
+   const [preview, setPreview] = useState&lt;Preview&gt;()
++  const initialMobileIndex = Math.floor(selected.length / 2)
++  const [mobileIndex, setMobileIndex] = useState(initialMobileIndex)
++  const mobileBook = selected[mobileIndex] ?? selected[initialMobileIndex]
+   const featured = selected.find((book) =&gt; book.id === preview?.bookId)
+   const previewOpen = Boolean(featured &amp;&amp; preview?.phase === &#x27;open&#x27;)
+   const previewPending = Boolean(featured &amp;&amp; preview?.phase === &#x27;pending&#x27;)
+@@ -39,14 +52,58 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+ 
+   function cancelPendingPreview() {
+     window.clearTimeout(hoverTimer.current)
+-    setPreview((current) =&gt; current?.phase === &#x27;pending&#x27; ? { ...current, phase: &#x27;returning&#x27; } : current)
++    setPreview((current) =&gt; current?.phase === &#x27;pending&#x27; ? { ...current, phase: &#x27;interrupted&#x27; } : current)
+   }
+ 
+   const closePreview = useCallback(() =&gt; {
+     window.clearTimeout(hoverTimer.current)
+-    setPreview((current) =&gt; current &amp;&amp; current.phase !== &#x27;returning&#x27; ? { ...current, phase: &#x27;returning&#x27; } : current)
++    const closedAt = performance.now()
++    setPreview((current) =&gt; {
++      if (!current || current.phase === &#x27;returning&#x27; || current.phase === &#x27;interrupted&#x27;) return current
++      const settled = current.phase === &#x27;open&#x27; &amp;&amp; closedAt - current.openedAt &gt;= returnDelayThreshold
++      return { ...current, phase: settled ? &#x27;returning&#x27; : &#x27;interrupted&#x27; }
++    })
++  }, [])
++
++  const updateMobileBooks = useCallback((track: HTMLDivElement, immediate = false) =&gt; {
++    const books = Array.from(track.querySelectorAll&lt;HTMLElement&gt;(&#x27;.home-book&#x27;))
++    if (!books.length) return
++    const center = track.scrollLeft + track.clientWidth / 2
++    const distances = books.map((book) =&gt; book.offsetLeft + book.offsetWidth / 2 - center)
++    const spacing = books.length &gt; 1 ? distances[1] - distances[0] : books[0].offsetWidth
++    if (spacing &lt;= 0) return
++
++    let closestIndex = 0
++    books.forEach((book, index) =&gt; {
++      const distance = distances[index]
++      const progress = Math.max(-1, Math.min(1, distance / spacing))
++      book.style.setProperty(&#x27;--mobile-cover-tilt&#x27;, progress.toFixed(3))
++      book.style.setProperty(&#x27;--mobile-cover-depth&#x27;, Math.abs(progress).toFixed(3))
++      if (Math.abs(distance) &lt; Math.abs(distances[closestIndex])) closestIndex = index
++    })
++
++    window.clearTimeout(mobileSelectionTimer.current)
++    if (immediate) setMobileIndex(closestIndex)
++    else mobileSelectionTimer.current = window.setTimeout(() =&gt; setMobileIndex(closestIndex), 85)
+   }, [])
+ 
++  useLayoutEffect(() =&gt; {
++    const viewport = window.matchMedia(mobileViewport)
++    function centerInitialBook() {
++      const track = spread.current
++      window.clearTimeout(mobileSelectionTimer.current)
++      if (!viewport.matches || !track) return
++      centerBook(track, initialMobileIndex, &#x27;instant&#x27;)
++      updateMobileBooks(track, true)
++    }
++    centerInitialBook()
++    viewport.addEventListener(&#x27;change&#x27;, centerInitialBook)
++    return () =&gt; {
++      window.clearTimeout(mobileSelectionTimer.current)
++      viewport.removeEventListener(&#x27;change&#x27;, centerInitialBook)
++    }
++  }, [initialMobileIndex, selected.length, updateMobileBooks])
++
+   useEffect(() =&gt; {
+     window.addEventListener(&#x27;resize&#x27;, closePreview)
+     return () =&gt; {
+@@ -81,6 +138,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+       bookId,
+       side,
+       phase: viaPointer ? &#x27;pending&#x27; : &#x27;open&#x27;,
++      openedAt: performance.now(),
+       markerStart: bounds.left + bounds.width / 2 - stage.getBoundingClientRect().left,
+       markerEnd,
+       x: markerEnd - (link.offsetLeft + width / 2),
+@@ -91,7 +149,8 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+     setPreview(next)
+     if (viaPointer) {
+       hoverTimer.current = window.setTimeout(() =&gt; {
+-        setPreview((current) =&gt; current === next ? { ...next, phase: &#x27;open&#x27; } : current)
++        const openedAt = performance.now()
++        setPreview((current) =&gt; current === next ? { ...next, phase: &#x27;open&#x27;, openedAt } : current)
+       }, 200)
+     }
+   }
+@@ -104,7 +163,9 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+       &lt;div
+         ref={spread}
+         className=&quot;home-book-spread&quot;
++        role=&quot;group&quot;
+         aria-label=&quot;Algumas histórias para descobrir&quot;
++        onScroll={(event) =&gt; updateMobileBooks(event.currentTarget)}
+         data-count={selected.length}
+         data-preview={previewOpen || undefined}
+         data-preview-pending={previewPending || undefined}
+@@ -134,6 +195,7 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+               className={&#x27;home-book home-book-&#x27; + slot}
+               aria-label={&#x27;Conhecer &#x27; + book.title}
+               aria-describedby={movement?.phase === &#x27;open&#x27; ? &#x27;home-preview-synopsis&#x27; : undefined}
++              data-mobile-position={index === mobileIndex ? &#x27;center&#x27; : index &lt; mobileIndex ? &#x27;before&#x27; : &#x27;after&#x27;}
+               data-featured={movement?.phase === &#x27;open&#x27; || undefined}
+               data-returning={movement?.phase === &#x27;returning&#x27; || undefined}
+               onPointerEnter={(event) =&gt; {
+@@ -181,6 +243,39 @@ export function HomeIntro({ selected }: { selected: readonly Book[] }) {
+           &lt;/div&gt;
+         )}
+       &lt;/div&gt;
++      {mobileBook &amp;&amp; (
++        &lt;div className=&quot;home-mobile-preview&quot;&gt;
++          {selected.length &gt; 1 &amp;&amp; (
++            &lt;div className=&quot;home-mobile-controls&quot; role=&quot;group&quot; aria-label=&quot;Escolher um livro em destaque&quot;&gt;
++              &lt;span
++                className=&quot;home-mobile-indicator&quot;
++                style={{ &#x27;--active-book-index&#x27;: mobileIndex } as CSSProperties}
++                aria-hidden=&quot;true&quot;
++              /&gt;
++              {selected.map((book, index) =&gt; (
++                &lt;button
++                  key={book.id}
++                  type=&quot;button&quot;
++                  aria-label={&#x27;Destacar &#x27; + book.title}
++                  aria-pressed={index === mobileIndex}
++                  onClick={() =&gt; {
++                    if (!spread.current) return
++                    const reducedMotion = window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches
++                    centerBook(spread.current, index, reducedMotion ? &#x27;instant&#x27; : &#x27;smooth&#x27;)
++                  }}
++                /&gt;
++              ))}
++            &lt;/div&gt;
++          )}
++          &lt;div className=&quot;home-mobile-details&quot; role=&quot;status&quot;&gt;
++            &lt;p className=&quot;home-mobile-title&quot;&gt;{mobileBook.title}&lt;/p&gt;
++            &lt;p className=&quot;home-mobile-byline&quot;&gt;
++              &lt;span&gt;{mobileBook.author}&lt;/span&gt;
++              &lt;strong&gt;{money(mobileBook.price)}&lt;/strong&gt;
++            &lt;/p&gt;
++          &lt;/div&gt;
++        &lt;/div&gt;
++      )}
+       &lt;a className=&quot;home-discover&quot; href=&quot;#catalogo&quot;&gt;
+         Encontre sua próxima leitura
+         &lt;ArrowDown size={19} aria-hidden=&quot;true&quot; /&gt;
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>
