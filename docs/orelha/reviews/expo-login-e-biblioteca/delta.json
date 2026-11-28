@@ -1,0 +1,1037 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_mobile_metro_config_accountroutes",
+      "label": "accountRoutes"
+    },
+    {
+      "id": "apps_mobile_metro_config_apirelay",
+      "label": "apiRelay()"
+    },
+    {
+      "id": "apps_mobile_package_dependencies_expo_secure_store",
+      "label": "expo-secure-store@~58.0.3"
+    },
+    {
+      "id": "apps_mobile_src_app_biblioteca",
+      "label": "biblioteca.tsx"
+    },
+    {
+      "id": "apps_mobile_src_app_biblioteca_librarylist",
+      "label": "LibraryList()"
+    },
+    {
+      "id": "apps_mobile_src_app_biblioteca_librarylist_leave",
+      "label": "leave()"
+    },
+    {
+      "id": "apps_mobile_src_app_biblioteca_libraryscreen",
+      "label": "LibraryScreen()"
+    },
+    {
+      "id": "apps_mobile_src_app_biblioteca_readingstatus",
+      "label": "readingStatus()"
+    },
+    {
+      "id": "apps_mobile_src_app_biblioteca_request",
+      "label": "Request"
+    },
+    {
+      "id": "apps_mobile_src_app_biblioteca_result",
+      "label": "Result"
+    },
+    {
+      "id": "apps_mobile_src_app_biblioteca_styles",
+      "label": "styles"
+    },
+    {
+      "id": "apps_mobile_src_app_entrar",
+      "label": "entrar.tsx"
+    },
+    {
+      "id": "apps_mobile_src_app_entrar_loginscreen",
+      "label": "LoginScreen()"
+    },
+    {
+      "id": "apps_mobile_src_app_entrar_loginscreen_submit",
+      "label": "submit()"
+    },
+    {
+      "id": "apps_mobile_src_app_entrar_styles",
+      "label": "styles"
+    },
+    {
+      "id": "apps_mobile_src_lib_account",
+      "label": "account.ts"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_account",
+      "label": "Account"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_getlibrary",
+      "label": "getLibrary()"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_getprofile",
+      "label": "getProfile()"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_libraryentry",
+      "label": "LibraryEntry"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_login",
+      "label": "login()"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_logout",
+      "label": "logout()"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_session",
+      "label": "Session"
+    },
+    {
+      "id": "apps_mobile_src_lib_api",
+      "label": "api.ts"
+    },
+    {
+      "id": "apps_mobile_src_lib_api_apibase",
+      "label": "apiBase()"
+    },
+    {
+      "id": "apps_mobile_src_lib_api_apierror",
+      "label": "ApiError"
+    },
+    {
+      "id": "apps_mobile_src_lib_api_apierror_constructor",
+      "label": ".constructor()"
+    },
+    {
+      "id": "apps_mobile_src_lib_api_apipage",
+      "label": "ApiPage"
+    },
+    {
+      "id": "apps_mobile_src_lib_api_configuredapibase",
+      "label": "configuredApiBase"
+    },
+    {
+      "id": "apps_mobile_src_lib_api_requestapi",
+      "label": "requestApi()"
+    },
+    {
+      "id": "apps_mobile_src_lib_api_requestoptions",
+      "label": "RequestOptions"
+    },
+    {
+      "id": "apps_mobile_src_lib_session",
+      "label": "session.tsx"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessioncontext",
+      "label": "SessionContext"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessioncontextvalue",
+      "label": "SessionContextValue"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessionprovider",
+      "label": "SessionProvider()"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessionprovider_restore",
+      "label": "restore()"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessionprovider_retryrestore",
+      "label": "retryRestore()"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessionprovider_signin",
+      "label": "signIn()"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessionprovider_signout",
+      "label": "signOut()"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_usesession",
+      "label": "useSession()"
+    },
+    {
+      "id": "ref_expo_secure_store",
+      "label": "expo-secure-store"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_mobile_metro_config_catalogrelay",
+      "label": "catalogRelay()"
+    },
+    {
+      "id": "apps_mobile_src_lib_catalog_apibase",
+      "label": "apiBase()"
+    },
+    {
+      "id": "apps_mobile_src_lib_catalog_catalogpage",
+      "label": "CatalogPage"
+    },
+    {
+      "id": "apps_mobile_src_lib_catalog_get",
+      "label": "get()"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_mobile_src_app_biblioteca_librarylist",
+      "target": "apps_mobile_src_app_biblioteca_librarylist_leave",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_librarylist",
+      "target": "apps_mobile_src_app_biblioteca_readingstatus",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_librarylist",
+      "target": "apps_mobile_src_lib_account_getlibrary",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_librarylist",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_librarylist",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_librarylist",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_librarylist",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_libraryscreen",
+      "target": "apps_mobile_src_app_biblioteca_librarylist",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_libraryscreen",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_libraryscreen",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar_loginscreen",
+      "target": "apps_mobile_src_app_entrar_loginscreen_submit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar_loginscreen",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar_loginscreen",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout_rootlayout",
+      "target": "apps_mobile_src_lib_session_sessionprovider",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account_getlibrary",
+      "target": "apps_mobile_src_lib_api_requestapi",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account_logout",
+      "target": "apps_mobile_src_lib_api_requestapi",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api_requestapi",
+      "target": "apps_mobile_src_lib_api_apibase",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api_requestapi",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog_coversource",
+      "target": "apps_mobile_src_lib_api_apibase",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog_getcatalog",
+      "target": "apps_mobile_src_lib_api_requestapi",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_account_getprofile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_account_login",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_account_logout",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_restore",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_restore",
+      "target": "apps_mobile_src_lib_account_getprofile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_signin",
+      "target": "apps_mobile_src_lib_account_login",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_signin",
+      "target": "apps_mobile_src_lib_account_logout",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_signout",
+      "target": "apps_mobile_src_lib_account_logout",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_metro_config",
+      "target": "apps_mobile_metro_config_accountroutes",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_metro_config",
+      "target": "apps_mobile_metro_config_apirelay",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_package_dependencies",
+      "target": "apps_mobile_package_dependencies_expo_secure_store",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_app_biblioteca_librarylist",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_app_biblioteca_libraryscreen",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_app_biblioteca_readingstatus",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_app_biblioteca_request",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_app_biblioteca_result",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_app_biblioteca_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca_librarylist",
+      "target": "apps_mobile_src_app_biblioteca_librarylist_leave",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_app_entrar_loginscreen",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_app_entrar_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar_loginscreen",
+      "target": "apps_mobile_src_app_entrar_loginscreen_submit",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_account",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_getlibrary",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_getprofile",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_libraryentry",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_login",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_logout",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_session",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api",
+      "target": "apps_mobile_src_lib_api_apibase",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api",
+      "target": "apps_mobile_src_lib_api_apipage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api",
+      "target": "apps_mobile_src_lib_api_configuredapibase",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api",
+      "target": "apps_mobile_src_lib_api_requestapi",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api",
+      "target": "apps_mobile_src_lib_api_requestoptions",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_session_sessioncontext",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_session_sessioncontextvalue",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_session_sessionprovider",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_restore",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_retryrestore",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_signin",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_signout",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_package_dependencies_expo_secure_store",
+      "target": "ref_expo_secure_store",
+      "relation": "declares",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_package",
+      "target": "ref_expo_secure_store",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_account_getlibrary",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_account_libraryentry",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_account_session",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_theme_layout",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_theme_serif",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_ui_theme_layout",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_ui_theme_serif",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout",
+      "target": "apps_mobile_src_lib_session_sessionprovider",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_api_apipage",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_api_requestapi",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_catalog_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "apps_mobile_src_lib_api_apibase",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "apps_mobile_src_lib_api_apipage",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "apps_mobile_src_lib_api_requestapi",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_getprofile",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_login",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_logout",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_session",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_api_configuredapibase",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_account",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_catalog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_lib_session",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_book_cover",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_status",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "ref_expo_router",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "ref_react_native_safe_area_context",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_lib_session",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_ui_status",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "ref_expo_image",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "ref_expo_router",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "ref_react_native_safe_area_context",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_lib_session",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout",
+      "target": "apps_mobile_src_lib_session",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_catalog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api",
+      "target": "ref_expo_constants",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "ref_expo_secure_store",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_api_apierror",
+      "target": "apps_mobile_src_lib_api_apierror_constructor",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_retryrestore",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_signin",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_signout",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_mobile_src_lib_catalog_coversource",
+      "target": "apps_mobile_src_lib_catalog_apibase",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog_get",
+      "target": "apps_mobile_src_lib_catalog_apibase",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog_getcatalog",
+      "target": "apps_mobile_src_lib_catalog_get",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_metro_config",
+      "target": "apps_mobile_metro_config_catalogrelay",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "apps_mobile_src_lib_catalog_apibase",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "apps_mobile_src_lib_catalog_catalogpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "apps_mobile_src_lib_catalog_get",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "ref_expo_constants",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "41 new nodes, 132 new edges, 4 nodes removed, 9 edges removed"
+}

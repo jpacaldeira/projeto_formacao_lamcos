@@ -1,6 +1,8 @@
 # Orelha no Expo
 
-A primeira etapa do app mostra o catálogo público. A busca consulta o Adonis por livro, autor ou categoria. Toque numa capa para ver preço, sinopse, avaliação média e dados da edição.
+O app mostra o catálogo público e permite entrar com uma conta existente da Orelha. A busca consulta o Adonis por livro, autor ou categoria. Toque numa capa para ver preço, sinopse, avaliação média e dados da edição.
+
+Depois de entrar, abra **Meus livros** para ver as edições da conta, o progresso salvo e eventuais suspensões de acesso. Puxe a lista para baixo para atualizar. Toque num livro para ver os detalhes da edição e escolha **Ler livro** ou **Continuar leitura**. O leitor abre EPUB e PDF com acesso autenticado e salva o progresso na conta ao virar a página. O aplicativo nativo guarda o token no armazenamento seguro do aparelho. Na prévia web, a sessão dura enquanto a página está aberta.
 
 ## Abrir no celular
 
@@ -8,8 +10,8 @@ A primeira etapa do app mostra o catálogo público. A busca consulta o Adonis p
 2. No PowerShell, abra `apps/mobile` na worktree.
 3. Na primeira vez, rode `npm.cmd ci`.
 4. Rode `npm.cmd start` e escaneie o QR com o Expo Go compatível com SDK 58. No Android, use o leitor do Expo Go. Se o app avisar que a versão é incompatível, instale a versão SDK 58 em https://expo.dev/go. No iPhone, abra o QR com a câmera e use a mesma conta Expo no CLI e no celular.
-5. Conecte o celular e o PC à mesma rede Wi-Fi.
+5. Conecte o celular e o PC à mesma rede Wi-Fi privada. Use uma conta de demonstração no teste local pelo Metro.
 
-O Metro encaminha a lista, os detalhes e as capas públicas à API local. A porta do Metro precisa estar acessível na rede privada para o Expo Go. A API e o PostgreSQL podem ficar no endereço local do PC. Para apontar diretamente a outra instância da API, defina `EXPO_PUBLIC_API_URL` com a origem, por exemplo `https://api.exemplo.com`, antes de iniciar o Expo.
+O Metro encaminha a lista, os detalhes, as capas públicas, o login, a restauração de sessão, a saída a consulta da biblioteca e as rotas de leitura à API local. A prévia web abre o leitor quando usa o Metro na mesma origem. No Expo Go, a instância configurada da API precisa servir as rotas do leitor deste projeto. A porta do Metro precisa estar acessível na rede privada para o Expo Go. A API e o PostgreSQL podem ficar no endereço local do PC. Para apontar diretamente a outra instância da API, defina `EXPO_PUBLIC_API_URL` com a origem, por exemplo `https://api.exemplo.com`, antes de iniciar o Expo. Builds de produção exigem uma origem HTTPS.
 
 Use `npm.cmd run web` para abrir uma prévia no navegador e `npm.cmd run typecheck` para verificar o TypeScript.

@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { bookAuthors, coverSource, type Book } from '../lib/catalog'
 import { colors, serif } from './theme'
 
-export function BookCover({ book, style }: { book: Book; style?: ViewStyle }) {
+export function BookCover({ book, style, compact }: { book: Book; style?: ViewStyle; compact?: boolean }) {
   const uri = coverSource(book.coverUrl)
   const [failedBook, setFailedBook] = useState<Book>()
   return (
@@ -19,9 +19,11 @@ export function BookCover({ book, style }: { book: Book; style?: ViewStyle }) {
           onError={() => setFailedBook(book)}
         />
       ) : (
-        <View style={styles.paper}>
-          <Text style={styles.fallbackTitle} numberOfLines={4}>{book.title}</Text>
-          <Text style={styles.fallbackAuthor} numberOfLines={2}>{bookAuthors(book)}</Text>
+        <View style={[styles.paper, compact && styles.compactPaper]}>
+          <Text style={[styles.fallbackTitle, compact && styles.compactTitle]} numberOfLines={compact ? 2 : 4}>{book.title}</Text>
+          <Text style={[styles.fallbackAuthor, compact && styles.compactAuthor]} numberOfLines={compact ? 1 : 2}>
+            {bookAuthors(book)}
+          </Text>
         </View>
       )}
     </View>
@@ -36,4 +38,7 @@ const styles = StyleSheet.create({
   },
   fallbackTitle: { fontFamily: serif, fontSize: 20, lineHeight: 23, color: colors.ink },
   fallbackAuthor: { color: colors.ink, fontSize: 11, lineHeight: 15 },
+  compactPaper: { padding: 7, gap: 5 },
+  compactTitle: { fontSize: 12, lineHeight: 15 },
+  compactAuthor: { fontSize: 9, lineHeight: 12 },
 })

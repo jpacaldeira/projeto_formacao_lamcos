@@ -1,0 +1,1607 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — expo-login-e-biblioteca</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: expo-login-e-biblioteca</h1>
+<p>Base <code>4c91278515b9</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-28T04:13:50Z">2026-11-28T04:13:50Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/sobreposicao-do-leque-mobile/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>13</div><div class="card"><b>Grafo base</b><br>1711 nós · 4263 relações</div><div class="card"><b>Grafo atual</b><br>1748 nós · 4386 relações</div><div class="card"><b>Delta estrutural</b><br>41 new nodes, 132 new edges, 4 nodes removed, 9 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/mobile/metro.config.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/package-lock.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/package.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/_layout.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/app/biblioteca.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/app/entrar.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/index.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/lib/account.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/lib/api.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/catalog.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/lib/session.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/ui/book-cover.tsx</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/mobile/README.md b/apps/mobile/README.md
+index 252960f..1419b78 100644
+--- a/apps/mobile/README.md
++++ b/apps/mobile/README.md
+@@ -1,6 +1,8 @@
+ # Orelha no Expo
+ 
+-A primeira etapa do app mostra o catálogo público. A busca consulta o Adonis por livro, autor ou categoria. Toque numa capa para ver preço, sinopse, avaliação média e dados da edição.
++O app mostra o catálogo público e permite entrar com uma conta existente da Orelha. A busca consulta o Adonis por livro, autor ou categoria. Toque numa capa para ver preço, sinopse, avaliação média e dados da edição.
++
++Depois de entrar, abra **Meus livros** para ver as edições da conta, o progresso salvo e eventuais suspensões de acesso. Puxe a lista para baixo para atualizar. O aplicativo nativo guarda o token no armazenamento seguro do aparelho. Na prévia web, a sessão dura enquanto a página está aberta.
+ 
+ ## Abrir no celular
+ 
+@@ -8,8 +10,8 @@ A primeira etapa do app mostra o catálogo público. A busca consulta o Adonis p
+ 2. No PowerShell, abra `apps/mobile` na worktree.
+ 3. Na primeira vez, rode `npm.cmd ci`.
+ 4. Rode `npm.cmd start` e escaneie o QR com o Expo Go compatível com SDK 58. No Android, use o leitor do Expo Go. Se o app avisar que a versão é incompatível, instale a versão SDK 58 em https://expo.dev/go. No iPhone, abra o QR com a câmera e use a mesma conta Expo no CLI e no celular.
+-5. Conecte o celular e o PC à mesma rede Wi-Fi.
++5. Conecte o celular e o PC à mesma rede Wi-Fi privada. Use uma conta de demonstração no teste local pelo Metro.
+ 
+-O Metro encaminha a lista, os detalhes e as capas públicas à API local. A porta do Metro precisa estar acessível na rede privada para o Expo Go. A API e o PostgreSQL podem ficar no endereço local do PC. Para apontar diretamente a outra instância da API, defina `EXPO_PUBLIC_API_URL` com a origem, por exemplo `https://api.exemplo.com`, antes de iniciar o Expo.
++O Metro encaminha a lista, os detalhes, as capas públicas, o login, a restauração de sessão, a saída e a consulta da biblioteca à API local. A porta do Metro precisa estar acessível na rede privada para o Expo Go. A API e o PostgreSQL podem ficar no endereço local do PC. Para apontar diretamente a outra instância da API, defina `EXPO_PUBLIC_API_URL` com a origem, por exemplo `https://api.exemplo.com`, antes de iniciar o Expo. Builds de produção exigem uma origem HTTPS.
+ 
+ Use `npm.cmd run web` para abrir uma prévia no navegador e `npm.cmd run typecheck` para verificar o TypeScript.
+diff --git a/apps/mobile/metro.config.js b/apps/mobile/metro.config.js
+index f62fd34..2eddf48 100644
+--- a/apps/mobile/metro.config.js
++++ b/apps/mobile/metro.config.js
+@@ -7,7 +7,15 @@ const backend = &#x27;http://127.0.0.1:3333&#x27;
+ const prefix = &#x27;/orelha-dev&#x27;
+ const publicRead = /^\/(?:api\/v1\/catalog\/books(?:\/[1-9]\d*)?|uploads\/book-covers\/[\w.-]+)$/
+ 
+-async function catalogRelay(request, response, next) {
++const accountRoutes = new Map([
++  [&#x27;/api/v1/auth/login&#x27;, { method: &#x27;POST&#x27;, body: true }],
++  [&#x27;/api/v1/account/profile&#x27;, { method: &#x27;GET&#x27;, auth: true }],
++  [&#x27;/api/v1/account/logout&#x27;, { method: &#x27;POST&#x27;, auth: true }],
++  [&#x27;/api/v1/library&#x27;, { method: &#x27;GET&#x27;, auth: true }],
++])
++const maxLoginBytes = 8192
++
++async function apiRelay(request, response, next) {
+   if (!request.url?.startsWith(prefix + &#x27;/&#x27;)) return next()
+ 
+   let destination
+@@ -17,24 +25,55 @@ async function catalogRelay(request, response, next) {
+     response.writeHead(400).end()
+     return
+   }
+-  if (destination.origin !== backend || !publicRead.test(destination.pathname)) {
++  const route = accountRoutes.get(destination.pathname) ??
++    (publicRead.test(destination.pathname) ? { method: &#x27;GET&#x27; } : undefined)
++  if (destination.origin !== backend || !route) {
+     response.writeHead(404).end()
+     return
+   }
+-  if (request.method !== &#x27;GET&#x27;) {
+-    response.writeHead(405, { Allow: &#x27;GET&#x27; }).end()
++  if (request.method !== route.method) {
++    response.writeHead(405, { Allow: route.method }).end()
++    return
++  }
++  if (route.body &amp;&amp; request.headers[&#x27;content-type&#x27;]?.split(&#x27;;&#x27;, 1)[0].trim().toLowerCase() !== &#x27;application/json&#x27;) {
++    response.writeHead(415).end()
+     return
+   }
+ 
+   const controller = new AbortController()
+   response.on(&#x27;close&#x27;, () =&gt; controller.abort())
+   try {
++    const headers = {}
++    if (route.auth &amp;&amp; request.headers.authorization) {
++      headers.authorization = request.headers.authorization
++    }
++    let body
++    if (route.body) {
++      headers[&#x27;content-type&#x27;] = &#x27;application/json&#x27;
++      const chunks = []
++      let bytes = 0
++      for await (const chunk of request.iterator({ destroyOnReturn: false })) {
++        bytes += chunk.length
++        if (bytes &gt; maxLoginBytes) {
++          response.writeHead(413).end()
++          request.resume()
++          return
++        }
++        chunks.push(chunk)
++      }
++      body = Buffer.concat(chunks, bytes)
++    }
+     const upstream = await fetch(destination, {
++      method: route.method,
++      headers,
++      body,
+       redirect: &#x27;error&#x27;,
+       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(10000)]),
+     })
+-    const contentType = upstream.headers.get(&#x27;content-type&#x27;)
+-    if (contentType) response.setHeader(&#x27;content-type&#x27;, contentType)
++    for (const name of [&#x27;content-type&#x27;, &#x27;retry-after&#x27;, &#x27;x-request-id&#x27;]) {
++      const value = upstream.headers.get(name)
++      if (value) response.setHeader(name, value)
++    }
+     response.setHeader(&#x27;cache-control&#x27;, &#x27;no-store&#x27;)
+     response.statusCode = upstream.status
+     if (upstream.body) await pipeline(Readable.fromWeb(upstream.body), response)
+@@ -55,7 +94,7 @@ const enhance = config.server.enhanceMiddleware
+ config.server.enhanceMiddleware = (middleware, server) =&gt; {
+   const nextHandler = enhance?.(middleware, server) ?? middleware
+   return (request, response, next) =&gt; {
+-    void catalogRelay(request, response, () =&gt; nextHandler(request, response, next))
++    void apiRelay(request, response, () =&gt; nextHandler(request, response, next))
+   }
+ }
+ 
+diff --git a/apps/mobile/package-lock.json b/apps/mobile/package-lock.json
+index 4d29aef..cc8e33f 100644
+--- a/apps/mobile/package-lock.json
++++ b/apps/mobile/package-lock.json
+@@ -14,6 +14,7 @@
+         &quot;expo-image&quot;: &quot;~58.0.19&quot;,
+         &quot;expo-linking&quot;: &quot;~58.0.17&quot;,
+         &quot;expo-router&quot;: &quot;~58.0.33&quot;,
++        &quot;expo-secure-store&quot;: &quot;~58.0.3&quot;,
+         &quot;expo-status-bar&quot;: &quot;~58.0.5&quot;,
+         &quot;react&quot;: &quot;19.3.0&quot;,
+         &quot;react-dom&quot;: &quot;19.3.0&quot;,
+@@ -3783,6 +3784,15 @@
+         }
+       }
+     },
++    &quot;node_modules/expo-secure-store&quot;: {
++      &quot;version&quot;: &quot;58.0.3&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/expo-secure-store/-/expo-secure-store-58.0.3.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-RpubZfqJREEcwKbx3HFoWbtDd31t+yESMj7Ei5/mGQp5vViwUBzL4nUCZRLFyt+O690mT8We7dDtIUZeIk6LbQ==&quot;,
++      &quot;license&quot;: &quot;MIT&quot;,
++      &quot;peerDependencies&quot;: {
++        &quot;expo&quot;: &quot;*&quot;
++      }
++    },
+     &quot;node_modules/expo-server&quot;: {
+       &quot;version&quot;: &quot;58.1.0&quot;,
+       &quot;resolved&quot;: &quot;https://registry.npmjs.org/expo-server/-/expo-server-58.1.0.tgz&quot;,
+diff --git a/apps/mobile/package.json b/apps/mobile/package.json
+index a104a48..b3957ac 100644
+--- a/apps/mobile/package.json
++++ b/apps/mobile/package.json
+@@ -15,6 +15,7 @@
+     &quot;expo-image&quot;: &quot;~58.0.19&quot;,
+     &quot;expo-linking&quot;: &quot;~58.0.17&quot;,
+     &quot;expo-router&quot;: &quot;~58.0.33&quot;,
++    &quot;expo-secure-store&quot;: &quot;~58.0.3&quot;,
+     &quot;expo-status-bar&quot;: &quot;~58.0.5&quot;,
+     &quot;react&quot;: &quot;19.3.0&quot;,
+     &quot;react-dom&quot;: &quot;19.3.0&quot;,
+diff --git a/apps/mobile/src/app/_layout.tsx b/apps/mobile/src/app/_layout.tsx
+index 4e27a3f..69441b7 100644
+--- a/apps/mobile/src/app/_layout.tsx
++++ b/apps/mobile/src/app/_layout.tsx
+@@ -1,12 +1,13 @@
+ import { Stack } from &#x27;expo-router&#x27;
+ import { StatusBar } from &#x27;expo-status-bar&#x27;
++import { SessionProvider } from &#x27;../lib/session&#x27;
+ import { colors } from &#x27;../ui/theme&#x27;
+ 
+ export default function RootLayout() {
+   return (
+-    &lt;&gt;
++    &lt;SessionProvider&gt;
+       &lt;StatusBar style=&quot;light&quot; /&gt;
+       &lt;Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} /&gt;
+-    &lt;/&gt;
++    &lt;/SessionProvider&gt;
+   )
+ }
+diff --git a/apps/mobile/src/app/index.tsx b/apps/mobile/src/app/index.tsx
+index 931e8f4..159aa65 100644
+--- a/apps/mobile/src/app/index.tsx
++++ b/apps/mobile/src/app/index.tsx
+@@ -4,6 +4,7 @@ import { Link } from &#x27;expo-router&#x27;
+ import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from &#x27;react-native&#x27;
+ import { SafeAreaView, useSafeAreaInsets } from &#x27;react-native-safe-area-context&#x27;
+ import { bookAuthors, bookPrice, getCatalog, type Book } from &#x27;../lib/catalog&#x27;
++import { useSession } from &#x27;../lib/session&#x27;
+ import { BookCover } from &#x27;../ui/book-cover&#x27;
+ import { Status } from &#x27;../ui/status&#x27;
+ import { colors, layout, serif } from &#x27;../ui/theme&#x27;
+@@ -41,6 +42,7 @@ function BookLink({ book, featured, width }: { book: Book; featured?: boolean; w
+ }
+ 
+ export default function CatalogScreen() {
++  const { session } = useSession()
+   const window = useWindowDimensions()
+   const insets = useSafeAreaInsets()
+   const width = window.width - insets.left - insets.right
+@@ -103,13 +105,20 @@ export default function CatalogScreen() {
+         ListHeaderComponent={
+           &lt;View&gt;
+             &lt;View style={styles.brand}&gt;
+-              &lt;Image
+-                source={require(&#x27;../../assets/orelha-simbolo.svg&#x27;)}
+-                style={styles.mark}
+-                contentFit=&quot;contain&quot;
+-                accessible={false}
+-              /&gt;
+-              &lt;Text style={styles.brandName}&gt;Orelha&lt;/Text&gt;
++              &lt;View style={styles.wordmark}&gt;
++                &lt;Image
++                  source={require(&#x27;../../assets/orelha-simbolo.svg&#x27;)}
++                  style={styles.mark}
++                  contentFit=&quot;contain&quot;
++                  accessible={false}
++                /&gt;
++                &lt;Text style={styles.brandName}&gt;Orelha&lt;/Text&gt;
++              &lt;/View&gt;
++              &lt;Link href={session ? &#x27;/biblioteca&#x27; : &#x27;/entrar&#x27;} asChild&gt;
++                &lt;Pressable accessibilityRole=&quot;link&quot; style={({ pressed }) =&gt; [styles.accountLink, pressed &amp;&amp; styles.pressed]}&gt;
++                  &lt;Text style={styles.clearLabel}&gt;{session ? &#x27;Meus livros&#x27; : &#x27;Entrar&#x27;}&lt;/Text&gt;
++                &lt;/Pressable&gt;
++              &lt;/Link&gt;
+             &lt;/View&gt;
+             &lt;View style={styles.search}&gt;
+               &lt;TextInput
+@@ -172,7 +181,12 @@ export default function CatalogScreen() {
+ 
+ const styles = StyleSheet.create({
+   content: { paddingBottom: 30 },
+-  brand: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 10, minHeight: 57 },
++  brand: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, justifyContent: &#x27;space-between&#x27;, alignItems: &#x27;center&#x27;, gap: 8, minHeight: 57 },
++  wordmark: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 10 },
++  accountLink: {
++    minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 14,
++    borderWidth: 1, borderColor: colors.line, borderRadius: 12,
++  },
+   mark: { width: 30, height: 25 },
+   brandName: { color: colors.cream, fontSize: 24, fontWeight: &#x27;600&#x27;, letterSpacing: -0.7 },
+   search: {
+diff --git a/apps/mobile/src/lib/catalog.ts b/apps/mobile/src/lib/catalog.ts
+index 173712b..c25b293 100644
+--- a/apps/mobile/src/lib/catalog.ts
++++ b/apps/mobile/src/lib/catalog.ts
+@@ -1,5 +1,4 @@
+-import Constants from &#x27;expo-constants&#x27;
+-import { Platform } from &#x27;react-native&#x27;
++import { ApiError, apiBase, requestApi, type ApiPage } from &#x27;./api&#x27;
+ 
+ type NamedRelation = { id: number; name: string }
+ 
+@@ -22,19 +21,6 @@ export type Book = {
+   categories: NamedRelation[]
+ }
+ 
+-type CatalogPage = { data: Book[]; metadata: { currentPage: number; lastPage: number; total: number } }
+-
+-function apiBase() {
+-  const configured = process.env.EXPO_PUBLIC_API_URL?.trim()
+-  if (configured) return configured.replace(/\/+$/, &#x27;&#x27;)
+-  if (__DEV__) {
+-    if (Platform.OS === &#x27;web&#x27;) return &#x27;/orelha-dev&#x27;
+-    const host = Constants.expoConfig?.hostUri
+-    if (host) return &#x27;http://&#x27; + host + &#x27;/orelha-dev&#x27;
+-  }
+-  throw new Error(&#x27;Configure o endereço da API da Orelha.&#x27;)
+-}
+-
+ export function coverSource(path: string | null) {
+   if (!path) return undefined
+   if (/^https?:\/\//i.test(path)) return path
+@@ -42,24 +28,21 @@ export function coverSource(path: string | null) {
+   return undefined
+ }
+ 
+-async function get&lt;T&gt;(path: string, signal: AbortSignal): Promise&lt;T&gt; {
+-  const url = apiBase() + &#x27;/api/v1&#x27; + path
+-  const response = await fetch(url, { signal, headers: { Accept: &#x27;application/json&#x27; } }).catch(() =&gt; {
+-    throw new Error(&#x27;Confira a conexão com a API da Orelha e tente novamente.&#x27;)
+-  })
+-  if (response.status === 404) throw new Error(&#x27;Este livro não está disponível no catálogo.&#x27;)
+-  if (!response.ok) throw new Error(&#x27;Confira se a API da Orelha está rodando e tente novamente.&#x27;)
+-  return response.json() as Promise&lt;T&gt;
+-}
+-
+ export function getCatalog(search: string, page: number, signal: AbortSignal) {
+   const filter = search ? &#x27;&amp;search=&#x27; + encodeURIComponent(search) : &#x27;&#x27;
+-  return get&lt;CatalogPage&gt;(&#x27;/catalog/books?page=&#x27; + page + &#x27;&amp;perPage=24&#x27; + filter, signal)
++  return requestApi&lt;ApiPage&lt;Book&gt;&gt;(&#x27;/catalog/books?page=&#x27; + page + &#x27;&amp;perPage=24&#x27; + filter, { signal })
+ }
+ 
+ export async function getBook(id: number, signal: AbortSignal) {
+-  const result = await get&lt;{ data: Book }&gt;(&#x27;/catalog/books/&#x27; + id, signal)
+-  return result.data
++  try {
++    const result = await requestApi&lt;{ data: Book }&gt;(&#x27;/catalog/books/&#x27; + id, { signal })
++    return result.data
++  } catch (error) {
++    if (error instanceof ApiError &amp;&amp; error.status === 404) {
++      throw new Error(&#x27;Este livro não está disponível no catálogo.&#x27;)
++    }
++    throw error
++  }
+ }
+ 
+ const currency = new Intl.NumberFormat(&#x27;pt-BR&#x27;, { style: &#x27;currency&#x27;, currency: &#x27;BRL&#x27; })
+diff --git a/apps/mobile/src/ui/book-cover.tsx b/apps/mobile/src/ui/book-cover.tsx
+index e46d67c..e9b332d 100644
+--- a/apps/mobile/src/ui/book-cover.tsx
++++ b/apps/mobile/src/ui/book-cover.tsx
+@@ -4,7 +4,7 @@ import { StyleSheet, Text, View, type ViewStyle } from &#x27;react-native&#x27;
+ import { bookAuthors, coverSource, type Book } from &#x27;../lib/catalog&#x27;
+ import { colors, serif } from &#x27;./theme&#x27;
+ 
+-export function BookCover({ book, style }: { book: Book; style?: ViewStyle }) {
++export function BookCover({ book, style, compact }: { book: Book; style?: ViewStyle; compact?: boolean }) {
+   const uri = coverSource(book.coverUrl)
+   const [failedBook, setFailedBook] = useState&lt;Book&gt;()
+   return (
+@@ -19,9 +19,11 @@ export function BookCover({ book, style }: { book: Book; style?: ViewStyle }) {
+           onError={() =&gt; setFailedBook(book)}
+         /&gt;
+       ) : (
+-        &lt;View style={styles.paper}&gt;
+-          &lt;Text style={styles.fallbackTitle} numberOfLines={4}&gt;{book.title}&lt;/Text&gt;
+-          &lt;Text style={styles.fallbackAuthor} numberOfLines={2}&gt;{bookAuthors(book)}&lt;/Text&gt;
++        &lt;View style={[styles.paper, compact &amp;&amp; styles.compactPaper]}&gt;
++          &lt;Text style={[styles.fallbackTitle, compact &amp;&amp; styles.compactTitle]} numberOfLines={compact ? 2 : 4}&gt;{book.title}&lt;/Text&gt;
++          &lt;Text style={[styles.fallbackAuthor, compact &amp;&amp; styles.compactAuthor]} numberOfLines={compact ? 1 : 2}&gt;
++            {bookAuthors(book)}
++          &lt;/Text&gt;
+         &lt;/View&gt;
+       )}
+     &lt;/View&gt;
+@@ -36,4 +38,7 @@ const styles = StyleSheet.create({
+   },
+   fallbackTitle: { fontFamily: serif, fontSize: 20, lineHeight: 23, color: colors.ink },
+   fallbackAuthor: { color: colors.ink, fontSize: 11, lineHeight: 15 },
++  compactPaper: { padding: 7, gap: 5 },
++  compactTitle: { fontSize: 12, lineHeight: 15 },
++  compactAuthor: { fontSize: 9, lineHeight: 12 },
+ })
+--- /dev/null
++++ b/apps/mobile/src/app/biblioteca.tsx
+@@ -0,0 +1,199 @@
++import { useEffect, useState } from &#x27;react&#x27;
+
++import { Link, Redirect } from &#x27;expo-router&#x27;
+
++import { FlatList, Pressable, StyleSheet, Text, View } from &#x27;react-native&#x27;
+
++import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
+
++import { getLibrary, type LibraryEntry, type Session } from &#x27;../lib/account&#x27;
+
++import { ApiError } from &#x27;../lib/api&#x27;
+
++import { bookAuthors } from &#x27;../lib/catalog&#x27;
+
++import { useSession } from &#x27;../lib/session&#x27;
+
++import { BookCover } from &#x27;../ui/book-cover&#x27;
+
++import { Status } from &#x27;../ui/status&#x27;
+
++import { colors, layout, serif } from &#x27;../ui/theme&#x27;
+
++
+
++type Request = { page: number }
+
++type Result = { request: Request; entries: LibraryEntry[]; lastPage: number }
+
++
+
++function readingStatus({ book, progress }: LibraryEntry) {
+
++  if (book.accessSuspended) return &#x27;Acesso suspenso&#x27;
+
++  const percentage = progress?.percentage ?? 0
+
++  if (percentage &gt;= 100) return &#x27;Concluído&#x27;
+
++  if (percentage &gt; 0) return Math.round(percentage) + &#x27;% lido&#x27;
+
++  return &#x27;Leitura não iniciada&#x27;
+
++}
+
++
+
++function LibraryList({ session }: { session: Session }) {
+
++  const { expireSession, signOut } = useSession()
+
++  const [request, setRequest] = useState&lt;Request&gt;({ page: 1 })
+
++  const [result, setResult] = useState&lt;Result&gt;()
+
++  const [failure, setFailure] = useState&lt;{ request: Request; message: string }&gt;()
+
++  const [leaving, setLeaving] = useState(false)
+
++  const [logoutError, setLogoutError] = useState&lt;string&gt;()
+
++
+
++  useEffect(() =&gt; {
+
++    const controller = new AbortController()
+
++    getLibrary(session.token, request.page, controller.signal)
+
++      .then(({ data, metadata }) =&gt; {
+
++        if (controller.signal.aborted) return
+
++        setResult((current) =&gt; {
+
++          const previous = request.page &gt; 1 ? current?.entries ?? [] : []
+
++          const entries = new Map([...previous, ...data].map((entry) =&gt; [entry.id, entry]))
+
++          return { request, entries: [...entries.values()], lastPage: metadata.lastPage }
+
++        })
+
++      })
+
++      .catch(async (error: unknown) =&gt; {
+
++        if (controller.signal.aborted) return
+
++        if (error instanceof ApiError &amp;&amp; error.status === 401) {
+
++          try {
+
++            await expireSession()
+
++          } catch {
+
++            setFailure({ request, message: &#x27;Sessão expirada. Tente sair da conta e entrar novamente.&#x27; })
+
++          }
+
++          return
+
++        }
+
++        const message = error instanceof Error ? error.message : &#x27;Confira a conexão e tente novamente.&#x27;
+
++        setFailure({ request, message })
+
++      })
+
++    return () =&gt; controller.abort()
+
++  }, [expireSession, request, session.token])
+
++
+
++  async function leave() {
+
++    setLeaving(true)
+
++    setLogoutError(undefined)
+
++    try {
+
++      await signOut()
+
++    } catch {
+
++      setLogoutError(&#x27;Não foi possível encerrar a sessão. Tente novamente.&#x27;)
+
++    } finally {
+
++      setLeaving(false)
+
++    }
+
++  }
+
++
+
++  const entries = result?.entries ?? []
+
++  const error = failure?.request === request ? failure.message : undefined
+
++  const loading = result?.request !== request &amp;&amp; !error
+
++  const retry = () =&gt; setRequest({ ...request })
+
++
+
++  return (
+
++    &lt;FlatList
+
++      data={entries}
+
++      keyExtractor={(entry) =&gt; String(entry.id)}
+
++      contentContainerStyle={[layout.frame, styles.content]}
+
++      ItemSeparatorComponent={() =&gt; &lt;View style={styles.divider} /&gt;}
+
++      onRefresh={() =&gt; setRequest({ page: 1 })}
+
++      refreshing={Boolean(result &amp;&amp; loading &amp;&amp; request.page === 1)}
+
++      ListHeaderComponent={
+
++        &lt;View style={styles.header}&gt;
+
++          &lt;View style={styles.toolbar}&gt;
+
++            &lt;Link href=&quot;/&quot; asChild&gt;
+
++              &lt;Pressable accessibilityRole=&quot;link&quot; style={styles.action}&gt;
+
++                &lt;Text style={styles.actionText}&gt;‹  Catálogo&lt;/Text&gt;
+
++              &lt;/Pressable&gt;
+
++            &lt;/Link&gt;
+
++            &lt;Pressable
+
++              accessibilityRole=&quot;button&quot;
+
++              accessibilityState={{ disabled: leaving, busy: leaving }}
+
++              disabled={leaving}
+
++              onPress={() =&gt; void leave()}
+
++              style={styles.action}
+
++            &gt;
+
++              &lt;Text style={styles.actionText}&gt;{leaving ? &#x27;Saindo…&#x27; : &#x27;Sair&#x27;}&lt;/Text&gt;
+
++            &lt;/Pressable&gt;
+
++          &lt;/View&gt;
+
++          &lt;Text accessibilityRole=&quot;header&quot; style={styles.title}&gt;Meus livros&lt;/Text&gt;
+
++          &lt;Text style={styles.account}&gt;{session.user.fullName || session.user.email}&lt;/Text&gt;
+
++          {logoutError &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={styles.error}&gt;{logoutError}&lt;/Text&gt;}
+
++        &lt;/View&gt;
+
++      }
+
++      renderItem={({ item }) =&gt; (
+
++        &lt;View style={styles.entry}&gt;
+
++          &lt;BookCover book={item.book} style={styles.cover} compact /&gt;
+
++          &lt;View style={styles.entryCopy}&gt;
+
++            &lt;Text style={styles.bookTitle} numberOfLines={2}&gt;{item.book.title}&lt;/Text&gt;
+
++            &lt;Text style={styles.author} numberOfLines={2}&gt;{bookAuthors(item.book)}&lt;/Text&gt;
+
++            &lt;View style={styles.metadata}&gt;
+
++              {item.book.format &amp;&amp; &lt;Text style={styles.format}&gt;{item.book.format.toUpperCase()}&lt;/Text&gt;}
+
++              &lt;Text style={[styles.progress, item.book.accessSuspended &amp;&amp; styles.error]}&gt;{readingStatus(item)}&lt;/Text&gt;
+
++            &lt;/View&gt;
+
++          &lt;/View&gt;
+
++        &lt;/View&gt;
+
++      )}
+
++      ListEmptyComponent={loading ? (
+
++        &lt;Status title=&quot;Carregando sua biblioteca&quot; loading /&gt;
+
++      ) : error ? (
+
++        &lt;Status title=&quot;Biblioteca indisponível&quot; message={error} retry={retry} /&gt;
+
++      ) : (
+
++        &lt;View style={styles.empty}&gt;
+
++          &lt;Status title=&quot;Sua biblioteca está vazia&quot; message=&quot;Os livros da sua conta aparecerão aqui.&quot; /&gt;
+
++          &lt;Link href=&quot;/&quot; asChild&gt;
+
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={styles.more}&gt;
+
++              &lt;Text style={styles.actionText}&gt;Ver catálogo&lt;/Text&gt;
+
++            &lt;/Pressable&gt;
+
++          &lt;/Link&gt;
+
++        &lt;/View&gt;
+
++      )}
+
++      ListFooterComponent={entries.length &gt; 0 ? (
+
++        &lt;View style={styles.footer}&gt;
+
++          {error ? (
+
++            &lt;Status title=&quot;Consulta interrompida&quot; message={error} retry={retry} /&gt;
+
++          ) : loading &amp;&amp; request.page &gt; 1 ? (
+
++            &lt;Status title=&quot;Carregando mais livros&quot; loading /&gt;
+
++          ) : result &amp;&amp; request.page &lt; result.lastPage &amp;&amp; (
+
++            &lt;Pressable accessibilityRole=&quot;button&quot; onPress={() =&gt; setRequest({ page: request.page + 1 })} style={styles.more}&gt;
+
++              &lt;Text style={styles.actionText}&gt;Carregar mais livros&lt;/Text&gt;
+
++            &lt;/Pressable&gt;
+
++          )}
+
++        &lt;/View&gt;
+
++      ) : undefined}
+
++    /&gt;
+
++  )
+
++}
+
++
+
++export default function LibraryScreen() {
+
++  const { session, restoring, restoreError, retryRestore } = useSession()
+
++  if (!session &amp;&amp; !restoring &amp;&amp; !restoreError) return &lt;Redirect href=&quot;/entrar&quot; /&gt;
+
++
+
++  return (
+
++    &lt;SafeAreaView style={layout.screen}&gt;
+
++      {session ? (
+
++        &lt;LibraryList key={session.user.id} session={session} /&gt;
+
++      ) : (
+
++        &lt;View style={layout.frame}&gt;
+
++          &lt;Link href=&quot;/&quot; asChild&gt;
+
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={styles.action}&gt;
+
++              &lt;Text style={styles.actionText}&gt;‹  Catálogo&lt;/Text&gt;
+
++            &lt;/Pressable&gt;
+
++          &lt;/Link&gt;
+
++          {restoring
+
++            ? &lt;Status title=&quot;Recuperando sua sessão&quot; loading /&gt;
+
++            : &lt;Status title=&quot;Sessão indisponível&quot; message={restoreError ?? undefined} retry={retryRestore} /&gt;}
+
++        &lt;/View&gt;
+
++      )}
+
++    &lt;/SafeAreaView&gt;
+
++  )
+
++}
+
++
+
++const styles = StyleSheet.create({
+
++  content: { maxWidth: 720, paddingBottom: 28 },
+
++  header: { marginBottom: 16 },
+
++  toolbar: { flexDirection: &#x27;row&#x27;, justifyContent: &#x27;space-between&#x27;, gap: 12, marginBottom: 16 },
+
++  action: { minHeight: 48, minWidth: 48, justifyContent: &#x27;center&#x27;, alignItems: &#x27;flex-start&#x27; },
+
++  actionText: { color: colors.cream, fontSize: 15, fontWeight: &#x27;600&#x27; },
+
++  title: { color: colors.cream, fontFamily: serif, fontSize: 36, letterSpacing: -0.6 },
+
++  account: { color: colors.muted, fontSize: 15, marginTop: 6 },
+
++  entry: { flexDirection: &#x27;row&#x27;, gap: 15, alignItems: &#x27;center&#x27;, paddingVertical: 14 },
+
++  cover: { width: 68, flexShrink: 0 },
+
++  entryCopy: { flex: 1, minWidth: 0, gap: 4 },
+
++  bookTitle: { color: colors.cream, fontSize: 17, lineHeight: 22, fontWeight: &#x27;600&#x27; },
+
++  author: { color: colors.muted, fontSize: 14, lineHeight: 19 },
+
++  metadata: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, alignItems: &#x27;center&#x27;, gap: 10, marginTop: 5 },
+
++  format: { color: colors.muted, fontSize: 12, fontWeight: &#x27;600&#x27;, letterSpacing: 0.35 },
+
++  progress: { color: colors.text, fontSize: 13, lineHeight: 19 },
+
++  error: { color: colors.error, fontSize: 14, lineHeight: 20 },
+
++  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+
++  footer: { alignItems: &#x27;center&#x27; },
+
++  empty: { alignItems: &#x27;center&#x27; },
+
++  more: {
+
++    justifyContent: &#x27;center&#x27;, minHeight: 48, marginTop: 10, paddingHorizontal: 16,
+
++    borderRadius: 12, borderWidth: 1, borderColor: colors.line,
+
++  },
+
++})
+
+--- /dev/null
++++ b/apps/mobile/src/app/entrar.tsx
+@@ -0,0 +1,170 @@
++import { useCallback, useRef, useState, type ComponentRef } from &#x27;react&#x27;
+
++import { Image } from &#x27;expo-image&#x27;
+
++import { Link, Redirect, useFocusEffect } from &#x27;expo-router&#x27;
+
++import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from &#x27;react-native&#x27;
+
++import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
+
++import { useSession } from &#x27;../lib/session&#x27;
+
++import { Status } from &#x27;../ui/status&#x27;
+
++import { colors, layout, serif } from &#x27;../ui/theme&#x27;
+
++
+
++export default function LoginScreen() {
+
++  const { session, restoring, restoreError, retryRestore, signIn } = useSession()
+
++  const passwordInput = useRef&lt;ComponentRef&lt;typeof TextInput&gt;&gt;(null)
+
++  const submitting = useRef&lt;AbortController | null&gt;(null)
+
++  const [email, setEmail] = useState(&#x27;&#x27;)
+
++  const [password, setPassword] = useState(&#x27;&#x27;)
+
++  const [showPassword, setShowPassword] = useState(false)
+
++  const [busy, setBusy] = useState(false)
+
++  const [error, setError] = useState&lt;string&gt;()
+
++
+
++  useFocusEffect(useCallback(() =&gt; () =&gt; {
+
++    submitting.current?.abort()
+
++    setBusy(false)
+
++  }, []))
+
++
+
++  async function submit() {
+
++    if (submitting.current) return
+
++    if (!email.trim() || !password) {
+
++      setError(&#x27;Preencha o e-mail e a senha.&#x27;)
+
++      return
+
++    }
+
++
+
++    const attempt = new AbortController()
+
++    submitting.current = attempt
+
++    setBusy(true)
+
++    setError(undefined)
+
++    try {
+
++      await signIn(email.trim(), password, attempt.signal)
+
++      if (!attempt.signal.aborted) setPassword(&#x27;&#x27;)
+
++    } catch (failure) {
+
++      if (!attempt.signal.aborted) {
+
++        setError(failure instanceof Error ? failure.message : &#x27;Não foi possível entrar. Tente novamente.&#x27;)
+
++      }
+
++    } finally {
+
++      submitting.current = null
+
++      if (!attempt.signal.aborted) setBusy(false)
+
++    }
+
++  }
+
++
+
++  if (session) return &lt;Redirect href=&quot;/biblioteca&quot; /&gt;
+
++
+
++  return (
+
++    &lt;SafeAreaView style={layout.screen}&gt;
+
++      &lt;KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === &#x27;ios&#x27; ? &#x27;padding&#x27; : undefined}&gt;
+
++        &lt;ScrollView
+
++          keyboardShouldPersistTaps=&quot;handled&quot;
+
++          contentContainerStyle={[layout.frame, styles.content]}
+
++        &gt;
+
++          &lt;Link href=&quot;/&quot; asChild&gt;
+
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={styles.back}&gt;
+
++              &lt;Text style={styles.backText}&gt;‹  Catálogo&lt;/Text&gt;
+
++            &lt;/Pressable&gt;
+
++          &lt;/Link&gt;
+
++          {restoring ? (
+
++            &lt;Status title=&quot;Recuperando sua sessão&quot; loading /&gt;
+
++          ) : restoreError ? (
+
++            &lt;Status title=&quot;Sessão indisponível&quot; message={restoreError} retry={retryRestore} /&gt;
+
++          ) : (
+
++            &lt;View style={styles.form}&gt;
+
++              &lt;View style={styles.intro}&gt;
+
++                &lt;Image
+
++                  source={require(&#x27;../../assets/orelha-simbolo.svg&#x27;)}
+
++                  style={styles.mark}
+
++                  contentFit=&quot;contain&quot;
+
++                  accessible={false}
+
++                /&gt;
+
++                &lt;Text accessibilityRole=&quot;header&quot; style={styles.title}&gt;Entre na Orelha&lt;/Text&gt;
+
++                &lt;Text style={styles.description}&gt;Acesse os livros e o progresso da sua conta.&lt;/Text&gt;
+
++              &lt;/View&gt;
+
++              &lt;View style={styles.field}&gt;
+
++                &lt;Text style={styles.label}&gt;E-mail&lt;/Text&gt;
+
++                &lt;TextInput
+
++                  accessibilityLabel=&quot;E-mail&quot;
+
++                  autoCapitalize=&quot;none&quot;
+
++                  autoComplete=&quot;email&quot;
+
++                  keyboardType=&quot;email-address&quot;
+
++                  autoCorrect={false}
+
++                  editable={!busy}
+
++                  maxLength={254}
+
++                  value={email}
+
++                  onChangeText={setEmail}
+
++                  returnKeyType=&quot;next&quot;
+
++                  submitBehavior=&quot;submit&quot;
+
++                  onSubmitEditing={() =&gt; passwordInput.current?.focus()}
+
++                  style={styles.input}
+
++                /&gt;
+
++              &lt;/View&gt;
+
++              &lt;View style={styles.field}&gt;
+
++                &lt;Text style={styles.label}&gt;Senha&lt;/Text&gt;
+
++                &lt;View style={styles.passwordRow}&gt;
+
++                  &lt;TextInput
+
++                    ref={passwordInput}
+
++                    accessibilityLabel=&quot;Senha&quot;
+
++                    autoCapitalize=&quot;none&quot;
+
++                    autoComplete=&quot;current-password&quot;
+
++                    secureTextEntry={!showPassword}
+
++                    editable={!busy}
+
++                    value={password}
+
++                    onChangeText={setPassword}
+
++                    returnKeyType=&quot;go&quot;
+
++                    onSubmitEditing={() =&gt; void submit()}
+
++                    style={styles.password}
+
++                  /&gt;
+
++                  &lt;Pressable
+
++                    accessibilityRole=&quot;button&quot;
+
++                    accessibilityLabel={showPassword ? &#x27;Ocultar senha&#x27; : &#x27;Mostrar senha&#x27;}
+
++                    onPress={() =&gt; setShowPassword((visible) =&gt; !visible)}
+
++                    style={styles.toggle}
+
++                  &gt;
+
++                    &lt;Text style={styles.backText}&gt;{showPassword ? &#x27;Ocultar&#x27; : &#x27;Mostrar&#x27;}&lt;/Text&gt;
+
++                  &lt;/Pressable&gt;
+
++                &lt;/View&gt;
+
++              &lt;/View&gt;
+
++              {error &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={styles.error}&gt;{error}&lt;/Text&gt;}
+
++              &lt;Pressable
+
++                accessibilityRole=&quot;button&quot;
+
++                accessibilityState={{ disabled: busy, busy }}
+
++                disabled={busy}
+
++                onPress={() =&gt; void submit()}
+
++                style={({ pressed }) =&gt; [styles.submit, (pressed || busy) &amp;&amp; styles.pressed]}
+
++              &gt;
+
++                &lt;Text style={styles.submitText}&gt;{busy ? &#x27;Entrando…&#x27; : &#x27;Entrar&#x27;}&lt;/Text&gt;
+
++              &lt;/Pressable&gt;
+
++            &lt;/View&gt;
+
++          )}
+
++        &lt;/ScrollView&gt;
+
++      &lt;/KeyboardAvoidingView&gt;
+
++    &lt;/SafeAreaView&gt;
+
++  )
+
++}
+
++
+
++const styles = StyleSheet.create({
+
++  fill: { flex: 1 },
+
++  content: { flexGrow: 1, maxWidth: 520, paddingBottom: 32 },
+
++  back: { alignSelf: &#x27;flex-start&#x27;, minHeight: 48, justifyContent: &#x27;center&#x27;, paddingEnd: 12 },
+
++  backText: { color: colors.cream, fontSize: 15, fontWeight: &#x27;600&#x27; },
+
++  form: { flexGrow: 1, justifyContent: &#x27;center&#x27;, gap: 18, paddingVertical: 24 },
+
++  intro: { gap: 6, marginBottom: 8 },
+
++  mark: { width: 42, height: 35, marginBottom: 6 },
+
++  title: { color: colors.cream, fontFamily: serif, fontSize: 36, letterSpacing: -0.7 },
+
++  description: { color: colors.muted, fontSize: 16, lineHeight: 23 },
+
++  field: { gap: 8 },
+
++  label: { color: colors.text, fontSize: 15, fontWeight: &#x27;600&#x27; },
+
++  input: {
+
++    minHeight: 54, borderRadius: 12, borderWidth: 1, borderColor: colors.line,
+
++    backgroundColor: colors.recess, color: colors.text, fontSize: 16, paddingHorizontal: 14,
+
++  },
+
++  passwordRow: {
+
++    minHeight: 54, flexDirection: &#x27;row&#x27;, alignItems: &#x27;stretch&#x27;, borderWidth: 1,
+
++    borderColor: colors.line, borderRadius: 12, backgroundColor: colors.recess,
+
++  },
+
++  password: { flex: 1, minWidth: 0, color: colors.text, fontSize: 16, paddingHorizontal: 14 },
+
++  toggle: { minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 12 },
+
++  error: { color: colors.error, fontSize: 15, lineHeight: 21 },
+
++  submit: {
+
++    minHeight: 54, justifyContent: &#x27;center&#x27;, alignItems: &#x27;center&#x27;, paddingHorizontal: 16,
+
++    backgroundColor: colors.cream, borderRadius: 12, marginTop: 4,
+
++  },
+
++  submitText: { color: colors.ink, fontSize: 16, fontWeight: &#x27;700&#x27; },
+
++  pressed: { opacity: 0.82 },
+
++})
+
+--- /dev/null
++++ b/apps/mobile/src/lib/account.ts
+@@ -0,0 +1,43 @@
++import { ApiError, requestApi, type ApiPage } from &#x27;./api&#x27;
+
++import type { Book } from &#x27;./catalog&#x27;
+
++
+
++export type Account = { id: number; fullName: string | null; email: string }
+
++export type Session = { token: string; user: Account }
+
++
+
++export type LibraryEntry = {
+
++  id: number
+
++  book: Book &amp; { accessSuspended: boolean }
+
++  progress: { percentage: number } | null
+
++}
+
++
+
++export async function login(email: string, password: string, signal: AbortSignal) {
+
++  try {
+
++    const result = await requestApi&lt;{ data: Session }&gt;(&#x27;/auth/login&#x27;, {
+
++      method: &#x27;POST&#x27;,
+
++      body: { email, password },
+
++      signal,
+
++    })
+
++    return result.data
+
++  } catch (error) {
+
++    if (error instanceof ApiError &amp;&amp; error.status === 401) {
+
++      throw new Error(&#x27;E-mail ou senha inválidos.&#x27;)
+
++    }
+
++    if (error instanceof ApiError &amp;&amp; error.status === 429) {
+
++      throw new Error(&#x27;Muitas tentativas. Aguarde um momento e tente novamente.&#x27;)
+
++    }
+
++    throw error
+
++  }
+
++}
+
++
+
++export async function getProfile(token: string, signal: AbortSignal) {
+
++  const result = await requestApi&lt;{ data: Account }&gt;(&#x27;/account/profile&#x27;, { token, signal })
+
++  return result.data
+
++}
+
++
+
++export function logout(token: string) {
+
++  return requestApi&lt;{ message: string }&gt;(&#x27;/account/logout&#x27;, { method: &#x27;POST&#x27;, token })
+
++}
+
++
+
++export function getLibrary(token: string, page: number, signal: AbortSignal) {
+
++  return requestApi&lt;ApiPage&lt;LibraryEntry&gt;&gt;(&#x27;/library?page=&#x27; + page + &#x27;&amp;perPage=24&#x27;, { token, signal })
+
++}
+
+--- /dev/null
++++ b/apps/mobile/src/lib/api.ts
+@@ -0,0 +1,65 @@
++import Constants from &#x27;expo-constants&#x27;
+
++import { Platform } from &#x27;react-native&#x27;
+
++
+
++export const configuredApiBase = process.env.EXPO_PUBLIC_API_URL?.trim().replace(/\/+$/, &#x27;&#x27;)
+
++
+
++export function apiBase() {
+
++  if (configuredApiBase) {
+
++    if (!__DEV__ &amp;&amp; !configuredApiBase.toLowerCase().startsWith(&#x27;https://&#x27;)) {
+
++      throw new Error(&#x27;Configure um endereço HTTPS para a API da Orelha.&#x27;)
+
++    }
+
++    return configuredApiBase
+
++  }
+
++  if (__DEV__) {
+
++    if (Platform.OS === &#x27;web&#x27;) return &#x27;/orelha-dev&#x27;
+
++    const host = Constants.expoConfig?.hostUri
+
++    if (host) return &#x27;http://&#x27; + host + &#x27;/orelha-dev&#x27;
+
++  }
+
++  throw new Error(&#x27;Configure o endereço da API da Orelha.&#x27;)
+
++}
+
++
+
++export class ApiError extends Error {
+
++  constructor(public readonly status: number, message: string) {
+
++    super(message)
+
++    this.name = &#x27;ApiError&#x27;
+
++  }
+
++}
+
++
+
++type RequestOptions = {
+
++  method?: &#x27;GET&#x27; | &#x27;POST&#x27;
+
++  token?: string
+
++  body?: object
+
++  signal?: AbortSignal
+
++}
+
++
+
++export type ApiPage&lt;T&gt; = {
+
++  data: T[]
+
++  metadata: { currentPage: number; lastPage: number; total: number }
+
++}
+
++
+
++export async function requestApi&lt;T&gt;(path: string, options: RequestOptions = {}): Promise&lt;T&gt; {
+
++  const { body, method = &#x27;GET&#x27;, signal, token } = options
+
++  const url = apiBase() + &#x27;/api/v1&#x27; + path
+
++  const response = await fetch(url, {
+
++    method,
+
++    signal,
+
++    headers: {
+
++      Accept: &#x27;application/json&#x27;,
+
++      ...(token &amp;&amp; { Authorization: &#x27;Bearer &#x27; + token }),
+
++      ...(body &amp;&amp; { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; }),
+
++    },
+
++    body: body ? JSON.stringify(body) : undefined,
+
++  }).catch((error: unknown) =&gt; {
+
++    if (signal?.aborted) throw error
+
++    throw new ApiError(0, &#x27;Confira a conexão com a API da Orelha e tente novamente.&#x27;)
+
++  })
+
++
+
++  if (!response.ok) {
+
++    const error: { message?: unknown } | null = await response.json().catch(() =&gt; null)
+
++    const message = response.status &lt; 500 &amp;&amp; typeof error?.message === &#x27;string&#x27;
+
++      ? error.message
+
++      : &#x27;A API da Orelha está indisponível. Tente novamente em instantes.&#x27;
+
++    throw new ApiError(response.status, message)
+
++  }
+
++  return response.json() as Promise&lt;T&gt;
+
++}
+
+--- /dev/null
++++ b/apps/mobile/src/lib/session.tsx
+@@ -0,0 +1,134 @@
++import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from &#x27;react&#x27;
+
++import * as SecureStore from &#x27;expo-secure-store&#x27;
+
++import { Platform } from &#x27;react-native&#x27;
+
++import { getProfile, login, logout, type Session } from &#x27;./account&#x27;
+
++import { ApiError, configuredApiBase } from &#x27;./api&#x27;
+
++
+
++const storageKey = &#x27;orelha.session&#x27;
+
++const storageOrigin = configuredApiBase || &#x27;metro-local&#x27;
+
++const nativeStorage = Platform.OS !== &#x27;web&#x27;
+
++
+
++type SessionContextValue = {
+
++  session: Session | null
+
++  restoring: boolean
+
++  restoreError: string | null
+
++  retryRestore: () =&gt; void
+
++  signIn: (email: string, password: string, signal: AbortSignal) =&gt; Promise&lt;void&gt;
+
++  signOut: () =&gt; Promise&lt;void&gt;
+
++  expireSession: () =&gt; Promise&lt;void&gt;
+
++}
+
++
+
++const SessionContext = createContext&lt;SessionContextValue | null&gt;(null)
+
++
+
++export function SessionProvider({ children }: PropsWithChildren) {
+
++  const [session, setSession] = useState&lt;Session | null&gt;(null)
+
++  const [restoring, setRestoring] = useState(nativeStorage)
+
++  const [restoreError, setRestoreError] = useState&lt;string | null&gt;(null)
+
++  const [attempt, setAttempt] = useState(0)
+
++  const authenticating = useRef(false)
+
++  const clearing = useRef&lt;Promise&lt;void&gt; | null&gt;(null)
+
++
+
++  useEffect(() =&gt; {
+
++    if (!nativeStorage) return
+
++    const controller = new AbortController()
+
++
+
++    async function restore() {
+
++      try {
+
++        const value = await SecureStore.getItemAsync(storageKey)
+
++        if (!value || controller.signal.aborted) return
+
++        const stored = JSON.parse(value) as { origin?: unknown; token?: unknown } | null
+
++        if (!stored || stored.origin !== storageOrigin || typeof stored.token !== &#x27;string&#x27;) return
+
++        const token = stored.token
+
++        const user = await getProfile(token, controller.signal)
+
++        if (!controller.signal.aborted) setSession({ token, user })
+
++      } catch (error) {
+
++        if (controller.signal.aborted) return
+
++        if (error instanceof ApiError &amp;&amp; error.status === 401) {
+
++          await SecureStore.deleteItemAsync(storageKey)
+
++        } else {
+
++          setRestoreError(&#x27;Não foi possível recuperar sua sessão. Confira a conexão e tente novamente.&#x27;)
+
++        }
+
++      }
+
++    }
+
++
+
++    void restore()
+
++      .catch(() =&gt; {
+
++        if (!controller.signal.aborted) setRestoreError(&#x27;Não foi possível acessar a sessão salva no aparelho.&#x27;)
+
++      })
+
++      .finally(() =&gt; {
+
++        if (!controller.signal.aborted) setRestoring(false)
+
++      })
+
++
+
++    return () =&gt; controller.abort()
+
++  }, [attempt])
+
++
+
++  function retryRestore() {
+
++    setRestoreError(null)
+
++    setRestoring(true)
+
++    setAttempt((value) =&gt; value + 1)
+
++  }
+
++
+
++  async function signIn(email: string, password: string, signal: AbortSignal) {
+
++    if (authenticating.current) throw new Error(&#x27;Já há uma tentativa em andamento. Tente novamente em instantes.&#x27;)
+
++    authenticating.current = true
+
++    try {
+
++      const authenticated = await login(email, password, signal)
+
++      try {
+
++        if (nativeStorage &amp;&amp; !signal.aborted) {
+
++          await SecureStore.setItemAsync(storageKey, JSON.stringify({
+
++            origin: storageOrigin,
+
++            token: authenticated.token,
+
++          }))
+
++        }
+
++      } catch {
+
++        void logout(authenticated.token).catch(() =&gt; undefined)
+
++        throw new Error(&#x27;Não foi possível salvar sua sessão neste aparelho.&#x27;)
+
++      }
+
++      if (signal.aborted) {
+
++        void logout(authenticated.token).catch(() =&gt; undefined)
+
++        await expireSession()
+
++        return
+
++      }
+
++      setSession(authenticated)
+
++    } finally {
+
++      authenticating.current = false
+
++    }
+
++  }
+
++
+
++  const expireSession = useCallback(() =&gt; {
+
++    if (!clearing.current) {
+
++      clearing.current = (async () =&gt; {
+
++        try {
+
++          if (nativeStorage) await SecureStore.deleteItemAsync(storageKey)
+
++        } finally {
+
++          setSession(null)
+
++        }
+
++      })().finally(() =&gt; {
+
++        clearing.current = null
+
++      })
+
++    }
+
++    return clearing.current
+
++  }, [])
+
++
+
++  async function signOut() {
+
++    if (!session) return
+
++    try {
+
++      await logout(session.token)
+
++    } catch (error) {
+
++      if (!(error instanceof ApiError &amp;&amp; error.status === 401)) throw error
+
++    }
+
++    await expireSession()
+
++  }
+
++
+
++  return (
+
++    &lt;SessionContext.Provider value={{ session, restoring, restoreError, retryRestore, signIn, signOut, expireSession }}&gt;
+
++      {children}
+
++    &lt;/SessionContext.Provider&gt;
+
++  )
+
++}
+
++
+
++export function useSession() {
+
++  const context = useContext(SessionContext)
+
++  if (!context) throw new Error(&#x27;SessionProvider ausente.&#x27;)
+
++  return context
+
++}
+
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

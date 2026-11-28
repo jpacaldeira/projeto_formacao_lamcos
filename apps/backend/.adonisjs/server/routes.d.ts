@@ -10,6 +10,9 @@ export type ScannedRoutes = {
     'panel.styles': { paramsTuple?: []; params?: {} }
     'panel.script': { paramsTuple?: []; params?: {} }
     'reader_panel.index': { paramsTuple?: []; params?: {} }
+    'reader_panel.mobile': { paramsTuple?: []; params?: {} }
+    'reader_panel.mobile_script': { paramsTuple?: []; params?: {} }
+    'reader_panel.mobile_styles': { paramsTuple?: []; params?: {} }
     'reader_panel.styles': { paramsTuple?: []; params?: {} }
     'reader_panel.script': { paramsTuple?: []; params?: {} }
     'reader_panel.epub': { paramsTuple?: []; params?: {} }
@@ -104,6 +107,9 @@ export type ScannedRoutes = {
     'panel.styles': { paramsTuple?: []; params?: {} }
     'panel.script': { paramsTuple?: []; params?: {} }
     'reader_panel.index': { paramsTuple?: []; params?: {} }
+    'reader_panel.mobile': { paramsTuple?: []; params?: {} }
+    'reader_panel.mobile_script': { paramsTuple?: []; params?: {} }
+    'reader_panel.mobile_styles': { paramsTuple?: []; params?: {} }
     'reader_panel.styles': { paramsTuple?: []; params?: {} }
     'reader_panel.script': { paramsTuple?: []; params?: {} }
     'reader_panel.epub': { paramsTuple?: []; params?: {} }
@@ -152,6 +158,9 @@ export type ScannedRoutes = {
     'panel.styles': { paramsTuple?: []; params?: {} }
     'panel.script': { paramsTuple?: []; params?: {} }
     'reader_panel.index': { paramsTuple?: []; params?: {} }
+    'reader_panel.mobile': { paramsTuple?: []; params?: {} }
+    'reader_panel.mobile_script': { paramsTuple?: []; params?: {} }
+    'reader_panel.mobile_styles': { paramsTuple?: []; params?: {} }
     'reader_panel.styles': { paramsTuple?: []; params?: {} }
     'reader_panel.script': { paramsTuple?: []; params?: {} }
     'reader_panel.epub': { paramsTuple?: []; params?: {} }

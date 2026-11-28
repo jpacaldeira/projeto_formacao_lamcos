@@ -29,18 +29,19 @@ globalThis.OrelhaReader = (() => {
   }
 
   async function pdf(options) {
-    const library = options.pdfLibrary || (await import('/leitor/engine/pdf.mjs'))
+    const assets = options.assetBase || '/leitor'
+    const library = options.pdfLibrary || (await import(assets + '/engine/pdf.mjs'))
     if (options.signal?.aborted) throw new Error('Abertura cancelada.')
-    library.GlobalWorkerOptions.workerSrc = '/leitor/engine/pdf.worker.mjs'
+    library.GlobalWorkerOptions.workerSrc = assets + '/engine/pdf.worker.mjs'
     const task = library.getDocument({
       url: options.url,
       httpHeaders: options.headers,
       withCredentials: false,
       isEvalSupported: false,
-      cMapUrl: '/leitor/pdf-assets/cmaps/',
+      cMapUrl: assets + '/pdf-assets/cmaps/',
       cMapPacked: true,
-      standardFontDataUrl: '/leitor/pdf-assets/standard_fonts/',
-      wasmUrl: '/leitor/pdf-assets/wasm/',
+      standardFontDataUrl: assets + '/pdf-assets/standard_fonts/',
+      wasmUrl: assets + '/pdf-assets/wasm/',
     })
     let document
     let destroyed = false
@@ -137,7 +138,7 @@ globalThis.OrelhaReader = (() => {
     if (options.signal?.aborted) throw new Error('Abertura cancelada.')
     let rendition
     let destroyed = false
-    const height = 520
+    const height = options.fitHeight ? Math.max(120, options.host.clientHeight) : 520
     const book = ePub(undefined, {
       replacements: 'blobUrl',
       requestMethod: async (url) => {

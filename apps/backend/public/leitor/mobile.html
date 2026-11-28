@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Leitura · Orelha</title>
+    <link rel="stylesheet" href="./mobile.css" />
+    <script src="./fflate.js" defer></script>
+    <script src="./epub-reader.js" defer></script>
+    <script src="./engine/jszip.min.js" defer></script>
+    <script src="./engine/epub.min.js" defer></script>
+    <script src="./engine/reader-engine.js" defer></script>
+    <script src="./mobile.js" defer></script>
+  </head>
+  <body>
+    <main id="reader" data-format="">
+      <div id="viewport">
+        <div id="content"></div>
+        <canvas id="pdf" hidden></canvas>
+        <p id="notice" role="status">Abrindo o livro…</p>
+      </div>
+      <footer aria-label="Navegação da leitura">
+        <button type="button" id="previous" aria-label="Página anterior" disabled>‹</button>
+        <div id="position" aria-live="polite">
+          <span id="page-label">Carregando</span>
+          <span id="percentage"></span>
+        </div>
+        <button type="button" id="next" aria-label="Próxima página" disabled>›</button>
+      </footer>
+    </main>
+  </body>
+</html>

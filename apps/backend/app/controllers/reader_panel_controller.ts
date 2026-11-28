@@ -12,6 +12,22 @@ export default class ReaderPanelController {
     return this.asset(response, 'index.html', 'text/html; charset=utf-8')
   }
 
+  mobile({ response }: HttpContext) {
+    response.header('X-Frame-Options', 'SAMEORIGIN').header(
+      'Content-Security-Policy',
+      "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self' blob:; frame-src 'self' blob:; connect-src 'self' blob: data:; base-uri 'none'; form-action 'none'; frame-ancestors 'self'"
+    )
+    return this.asset(response, 'mobile.html', 'text/html; charset=utf-8')
+  }
+
+  mobileScript({ response }: HttpContext) {
+    return this.asset(response, 'mobile.js', 'text/javascript; charset=utf-8')
+  }
+
+  mobileStyles({ response }: HttpContext) {
+    return this.asset(response, 'mobile.css', 'text/css; charset=utf-8')
+  }
+
   styles({ response }: HttpContext) {
     return this.asset(response, 'styles.css', 'text/css; charset=utf-8')
   }
