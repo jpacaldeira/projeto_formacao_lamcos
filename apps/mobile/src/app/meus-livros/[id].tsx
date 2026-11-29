@@ -25,7 +25,7 @@ function OwnedBook({ id, token }: { id: number; token: string }) {
     }).catch((failure: unknown) => {
       if (controller.signal.aborted) return
       if (failure instanceof ApiError && failure.status === 401) {
-        void expireSession().catch(() => undefined)
+        void expireSession(token).catch(() => undefined)
         return
       }
       setError(failure instanceof Error ? failure.message : 'Tente abrir o livro novamente.')

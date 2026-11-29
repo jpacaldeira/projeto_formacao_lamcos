@@ -4,6 +4,7 @@ import { Link } from 'expo-router'
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { bookAuthors, bookPrice, getCatalog, type Book } from '../lib/catalog'
+import { useCart } from '../lib/cart'
 import { useSession } from '../lib/session'
 import { BookCover } from '../ui/book-cover'
 import { Status } from '../ui/status'
@@ -43,6 +44,7 @@ function BookLink({ book, featured, width }: { book: Book; featured?: boolean; w
 
 export default function CatalogScreen() {
   const { session } = useSession()
+  const { bookIds } = useCart()
   const window = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const width = window.width - insets.left - insets.right
@@ -114,11 +116,18 @@ export default function CatalogScreen() {
                 />
                 <Text style={styles.brandName}>Orelha</Text>
               </View>
-              <Link href={session ? '/biblioteca' : '/entrar'} asChild>
-                <Pressable accessibilityRole="link" style={({ pressed }) => [styles.accountLink, pressed && styles.pressed]}>
-                  <Text style={styles.clearLabel}>{session ? 'Meus livros' : 'Entrar'}</Text>
-                </Pressable>
-              </Link>
+              <View style={styles.headerActions}>
+                <Link href="/carrinho" asChild>
+                  <Pressable accessibilityRole="link" style={({ pressed }) => [styles.accountLink, pressed && styles.pressed]}>
+                    <Text style={styles.clearLabel}>Carrinho{bookIds.length ? ' (' + bookIds.length + ')' : ''}</Text>
+                  </Pressable>
+                </Link>
+                <Link href={session ? '/conta' : '/entrar'} asChild>
+                  <Pressable accessibilityRole="link" style={({ pressed }) => [styles.accountLink, pressed && styles.pressed]}>
+                    <Text style={styles.clearLabel}>{session ? 'Minha conta' : 'Entrar'}</Text>
+                  </Pressable>
+                </Link>
+              </View>
             </View>
             <View style={styles.search}>
               <TextInput
@@ -183,6 +192,7 @@ const styles = StyleSheet.create({
   content: { paddingBottom: 30 },
   brand: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: 57 },
   wordmark: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  headerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   accountLink: {
     minHeight: 48, justifyContent: 'center', paddingHorizontal: 14,
     borderWidth: 1, borderColor: colors.line, borderRadius: 12,

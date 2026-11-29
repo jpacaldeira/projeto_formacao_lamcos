@@ -1,15 +1,18 @@
 import { useEffect, useState } from 'react'
-import { useLocalSearchParams, useRouter } from 'expo-router'
+import { Link, useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { cartLimit, useCart } from '../../lib/cart'
 import { bookAuthors, bookPrice, bookRating, getBook, type Book } from '../../lib/catalog'
 import { BookCover } from '../../ui/book-cover'
+import { checkoutStyles as checkout } from '../../ui/checkout'
 import { Status } from '../../ui/status'
 import { colors, layout, serif } from '../../ui/theme'
 
 type BookResult = { book: Book } | { error: string }
 
 function BookDetail({ id }: { id: number }) {
+  const { bookIds, add, ready, readError } = useCart()
   const { width, fontScale } = useWindowDimensions()
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<BookResult>()
@@ -36,6 +39,7 @@ function BookDetail({ id }: { id: number }) {
     }} />
   }
   const { book } = result
+  const inCart = bookIds.includes(id)
   const stacked = fontScale >= 1.45 || width < 340
   const specification = [
     ...(book.format ? [{ label: 'Formato', value: book.format.toUpperCase() }] : []),
@@ -65,6 +69,27 @@ function BookDetail({ id }: { id: number }) {
       <View style={styles.offer}>
         <Text style={styles.digital}>Edição digital</Text>
         <Text style={styles.price}>{bookPrice(book)}</Text>
+      </View>
+      <View style={styles.buy}>
+        {inCart ? (
+          <Link href="/carrinho" asChild>
+            <Pressable accessibilityRole="link" style={checkout.primary}>
+              <Text style={checkout.primaryText}>Ver carrinho</Text>
+            </Pressable>
+          </Link>
+        ) : readError && book.hasEbook ? (
+          <Link href="/carrinho" asChild>
+            <Pressable accessibilityRole="link" style={checkout.secondary}>
+              <Text style={checkout.linkText}>Recuperar carrinho</Text>
+            </Pressable>
+          </Link>
+        ) : book.hasEbook ? (
+          <Pressable accessibilityRole="button" accessibilityState={{ disabled: !ready || bookIds.length >= cartLimit }}
+            disabled={!ready || bookIds.length >= cartLimit} onPress={() => add(id)}
+            style={({ pressed }) => [checkout.primary, pressed && checkout.pressed, (!ready || bookIds.length >= cartLimit) && checkout.disabled]}>
+            <Text style={checkout.primaryText}>{bookIds.length >= cartLimit ? 'Carrinho cheio' : 'Adicionar ao carrinho'}</Text>
+          </Pressable>
+        ) : <Text style={checkout.muted}>Arquivo indisponível para compra.</Text>}
       </View>
       <View style={styles.section}>
         <Text accessibilityRole="header" style={styles.sectionTitle}>Sinopse</Text>
@@ -124,6 +149,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: 12, alignItems: 'center',
     flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6,
   },
+  buy: { marginTop: 12 },
   digital: { color: colors.muted, fontSize: 13 },
   price: { color: colors.cream, fontWeight: '700', fontSize: 23 },
   section: { marginTop: 23, borderTopWidth: 1, borderColor: colors.line, paddingTop: 18, gap: 10 },

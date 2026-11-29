@@ -1,17 +1,24 @@
 import { useCallback, useRef, useState, type ComponentRef } from 'react'
 import { Image } from 'expo-image'
-import { Link, Redirect, useFocusEffect } from 'expo-router'
+import { Link, Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { accountError } from '../lib/account'
+import { libraryBookId } from '../lib/reader'
 import { useSession } from '../lib/session'
 import { Status } from '../ui/status'
 import { colors, layout, serif } from '../ui/theme'
 
 export default function LoginScreen() {
-  const { session, restoring, restoreError, retryRestore, signIn } = useSession()
+  const { session, restoring, restoreError, retryRestore, signIn, createAccount } = useSession()
+  const { next, pedido, origem } = useLocalSearchParams<{ next?: string; pedido?: string; origem?: string }>()
+  const confirmationInput = useRef<ComponentRef<typeof TextInput>>(null)
   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null)
   const submitting = useRef<AbortController | null>(null)
+  const [creating, setCreating] = useState(false)
+  const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
+  const [confirmation, setConfirmation] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -29,16 +36,33 @@ export default function LoginScreen() {
       return
     }
 
+    if (creating && !fullName.trim()) {
+      setError('Informe seu nome.')
+      return
+    }
+    if (creating && (password.length < 8 || password.length > 32 || password !== confirmation)) {
+      setError(password.length < 8 || password.length > 32
+        ? 'Use de 8 a 32 caracteres na senha.'
+        : 'As senhas precisam ser iguais.')
+      return
+    }
+
     const attempt = new AbortController()
     submitting.current = attempt
     setBusy(true)
     setError(undefined)
     try {
-      await signIn(email.trim(), password, attempt.signal)
+      if (creating) {
+        await createAccount({
+          fullName: fullName.trim(), email: email.trim(), password, passwordConfirmation: confirmation,
+        }, attempt.signal)
+      } else {
+        await signIn(email.trim(), password, attempt.signal)
+      }
       if (!attempt.signal.aborted) setPassword('')
     } catch (failure) {
       if (!attempt.signal.aborted) {
-        setError(failure instanceof Error ? failure.message : 'Não foi possível entrar. Tente novamente.')
+        setError(accountError(failure, creating ? 'Não foi possível criar a conta.' : 'Não foi possível entrar.'))
       }
     } finally {
       submitting.current = null
@@ -46,7 +70,16 @@ export default function LoginScreen() {
     }
   }
 
-  if (session) return <Redirect href="/biblioteca" />
+  if (session) {
+    const orderId = libraryBookId(pedido)
+    if (next === 'pedido' && orderId) {
+      return <Redirect href={{ pathname: '/pedidos/[id]', params: { id: String(orderId), ...(origem === 'historico' && { origem }) } }} />
+    }
+    if (next === 'carrinho') return <Redirect href="/carrinho" />
+    if (next === 'pedidos') return <Redirect href="/pedidos" />
+    if (next === 'conta') return <Redirect href="/conta" />
+    return <Redirect href="/biblioteca" />
+  }
 
   return (
     <SafeAreaView style={layout.screen}>
@@ -55,9 +88,9 @@ export default function LoginScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={[layout.frame, styles.content]}
         >
-          <Link href="/" asChild>
+          <Link href={next === 'carrinho' ? '/carrinho' : '/'} dismissTo asChild>
             <Pressable accessibilityRole="link" style={styles.back}>
-              <Text style={styles.backText}>‹  Catálogo</Text>
+              <Text style={styles.backText}>{next === 'carrinho' ? '‹  Carrinho' : '‹  Catálogo'}</Text>
             </Pressable>
           </Link>
           {restoring ? (
@@ -73,9 +106,18 @@ export default function LoginScreen() {
                   contentFit="contain"
                   accessible={false}
                 />
-                <Text accessibilityRole="header" style={styles.title}>Entre na Orelha</Text>
-                <Text style={styles.description}>Acesse os livros e o progresso da sua conta.</Text>
+                <Text accessibilityRole="header" style={styles.title}>{creating ? 'Crie sua conta' : 'Entre na Orelha'}</Text>
+                <Text style={styles.description}>{creating
+                  ? 'Crie sua biblioteca e guarde seu progresso de leitura.'
+                  : 'Acesse os livros e o progresso da sua conta.'}</Text>
               </View>
+              {creating && (
+                <View style={styles.field}>
+                  <Text style={styles.label}>Nome</Text>
+                  <TextInput accessibilityLabel="Nome" autoComplete="name" editable={!busy} maxLength={255}
+                    value={fullName} onChangeText={setFullName} style={styles.input} />
+                </View>
+              )}
               <View style={styles.field}>
                 <Text style={styles.label}>E-mail</Text>
                 <TextInput
@@ -101,13 +143,14 @@ export default function LoginScreen() {
                     ref={passwordInput}
                     accessibilityLabel="Senha"
                     autoCapitalize="none"
-                    autoComplete="current-password"
+                    autoComplete={creating ? 'new-password' : 'current-password'}
                     secureTextEntry={!showPassword}
                     editable={!busy}
                     value={password}
                     onChangeText={setPassword}
-                    returnKeyType="go"
-                    onSubmitEditing={() => void submit()}
+                    returnKeyType={creating ? 'next' : 'go'}
+                    submitBehavior={creating ? 'submit' : 'blurAndSubmit'}
+                    onSubmitEditing={() => creating ? confirmationInput.current?.focus() : void submit()}
                     style={styles.password}
                   />
                   <Pressable
@@ -120,6 +163,16 @@ export default function LoginScreen() {
                   </Pressable>
                 </View>
               </View>
+              {creating && (
+                <View style={styles.field}>
+                  <Text style={styles.description}>De 8 a 32 caracteres.</Text>
+                  <Text style={styles.label}>Confirme a senha</Text>
+                  <TextInput ref={confirmationInput} accessibilityLabel="Confirme a senha"
+                    autoCapitalize="none" autoComplete="new-password" secureTextEntry={!showPassword}
+                    editable={!busy} value={confirmation} onChangeText={setConfirmation}
+                    returnKeyType="go" onSubmitEditing={() => void submit()} style={styles.input} />
+                </View>
+              )}
               {error && <Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
               <Pressable
                 accessibilityRole="button"
@@ -128,7 +181,18 @@ export default function LoginScreen() {
                 onPress={() => void submit()}
                 style={({ pressed }) => [styles.submit, (pressed || busy) && styles.pressed]}
               >
-                <Text style={styles.submitText}>{busy ? 'Entrando…' : 'Entrar'}</Text>
+                <Text style={styles.submitText}>{creating
+                  ? (busy ? 'Criando conta…' : 'Criar conta')
+                  : (busy ? 'Entrando…' : 'Entrar')}</Text>
+              </Pressable>
+              <Pressable accessibilityRole="button" disabled={busy} style={styles.switchMode} onPress={() => {
+                setCreating(!creating)
+                setPassword('')
+                setConfirmation('')
+                setShowPassword(false)
+                setError(undefined)
+              }}>
+                <Text style={styles.backText}>{creating ? 'Já tenho conta' : 'Criar conta'}</Text>
               </Pressable>
             </View>
           )}
@@ -166,5 +230,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.cream, borderRadius: 12, marginTop: 4,
   },
   submitText: { color: colors.ink, fontSize: 16, fontWeight: '700' },
+  switchMode: { minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   pressed: { opacity: 0.82 },
 })

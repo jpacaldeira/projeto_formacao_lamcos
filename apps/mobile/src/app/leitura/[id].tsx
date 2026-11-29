@@ -41,7 +41,7 @@ function ReadingContent({ id, token }: { id: number; token: string }) {
     }).catch((error: unknown) => {
       if (controller.signal.aborted) return
       if (error instanceof ApiError && error.status === 401) {
-        void expireSession().catch(() => undefined)
+        void expireSession(token).catch(() => undefined)
         return
       }
       setFailure(error instanceof Error ? error.message : 'Tente abrir o livro novamente.')
@@ -58,7 +58,7 @@ function ReadingContent({ id, token }: { id: number; token: string }) {
     } catch (error) {
       if (!mounted.current || sequence !== writeSequence.current) return
       if (error instanceof ApiError && error.status === 401) {
-        void expireSession().catch(() => undefined)
+        void expireSession(token).catch(() => undefined)
         return
       }
       setProgress('failed')
@@ -82,7 +82,9 @@ function ReadingContent({ id, token }: { id: number; token: string }) {
         key={attempt}
         {...source.surface}
         onEvent={(event) => {
-          if (event.kind === 'error') {
+          if (event.kind === 'session-expired') {
+            void expireSession(token).catch(() => undefined)
+          } else if (event.kind === 'error') {
             setFailure(event.message)
           } else if (event.kind === 'warning') {
             setWarning(event.message)

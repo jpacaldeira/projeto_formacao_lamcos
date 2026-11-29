@@ -1,8 +1,12 @@
-/* global OrelhaReader */
+/* global OrelhaReader, OrelhaAnnotations */
 const reader = document.querySelector('#reader')
 const viewport = document.querySelector('#viewport')
 const content = document.querySelector('#content')
 const canvas = document.querySelector('#pdf')
+const pdfPage = document.querySelector('#pdf-page')
+const pdfText = document.querySelector('#pdf-text')
+const pdfHighlights = document.querySelector('#pdf-highlights')
+const annotationsDialog = document.querySelector('#annotations')
 const notice = document.querySelector('#notice')
 const previous = document.querySelector('#previous')
 const next = document.querySelector('#next')
@@ -14,6 +18,7 @@ const controller = new AbortController()
 
 let opening = false
 let engine
+let annotations
 let locationState
 let pendingTurn = false
 let rendering = false
@@ -29,6 +34,7 @@ function send(message) {
 function updateControls() {
   previous.disabled = !engine || rendering || locationState?.atStart === true
   next.disabled = !engine || rendering || locationState?.atEnd === true
+  annotations?.updateControls()
 }
 
 function presentLocation(position) {
@@ -39,7 +45,8 @@ function presentLocation(position) {
   if (pendingTurn && position.position !== lastPosition) {
     pendingTurn = false
     if (reader.dataset.format === 'pdf') viewport.scrollTop = 0
-    send({ kind: 'location', position: position.position, percentage: position.percentage })
+    const anchor = position.page ? 'page:' + position.page : position.position
+    send({ kind: 'location', position: anchor, percentage: position.percentage })
   }
   updateControls()
 }
@@ -60,7 +67,7 @@ async function open({ file, format, token, position }) {
 
   opening = true
   reader.dataset.format = format
-  canvas.hidden = format !== 'pdf'
+  pdfPage.hidden = format !== 'pdf'
   try {
     engine = await OrelhaReader.open({
       url: url.href,
@@ -69,6 +76,10 @@ async function open({ file, format, token, position }) {
       position: typeof position === 'string' ? position : undefined,
       host: format === 'pdf' ? viewport : content,
       canvas,
+      textLayer: pdfText,
+      highlightsLayer: pdfHighlights,
+      onSelection: (excerpt) => annotations?.selected(excerpt),
+      onKeyDown: navigateWithKeyboard,
       signal: controller.signal,
       assetBase,
       fitHeight: true,
@@ -76,6 +87,17 @@ async function open({ file, format, token, position }) {
       onWarning: (message) => send({ kind: 'warning', message }),
     })
     notice.hidden = true
+    annotations = OrelhaAnnotations.setup({
+      endpoint: url.origin + url.pathname.replace(/\/file$/, '/annotations'),
+      token,
+      format,
+      engine,
+      signal: controller.signal,
+      position: () => locationState,
+      jump,
+      canJump: () => !rendering,
+      onExpired: () => send({ kind: 'session-expired' }),
+    })
     updateControls()
   } catch {
     send({ kind: 'error', message: 'Não foi possível abrir o arquivo. Reabra o livro para tentar novamente.' })
@@ -114,16 +136,17 @@ function scheduleResize() {
   })
 }
 
-async function turn(forward) {
-  if ((forward ? next : previous).disabled) return
+async function move(action, error) {
+  if (!engine || rendering) return
   rendering = true
   pendingTurn = true
+  engine.clearSelection()
   updateControls()
   try {
-    await (forward ? engine.next() : engine.previous())
+    await action()
   } catch {
     pendingTurn = false
-    send({ kind: 'error', message: 'Não foi possível trocar de página. Reabra o livro para renovar o acesso.' })
+    send(error)
   } finally {
     rendering = false
     updateControls()
@@ -131,15 +154,41 @@ async function turn(forward) {
   }
 }
 
-window.addEventListener('message', receive)
-document.addEventListener('message', receive)
-previous.addEventListener('click', () => void turn(false))
-next.addEventListener('click', () => void turn(true))
-document.addEventListener('keydown', (event) => {
+function turn(forward) {
+  if ((forward ? next : previous).disabled) return
+  return move(() => forward ? engine.next() : engine.previous(), {
+    kind: 'error', message: 'Não foi possível trocar de página. Reabra o livro para renovar o acesso.',
+  })
+}
+
+function jump(item) {
+  if (rendering) return false
+  const position = item.startPosition
+  const target = reader.dataset.format === 'pdf' ? OrelhaReader.pdfAnchor(position)?.page
+    : position.startsWith('epubcfi(') ? position : undefined
+  if (!target || (typeof target === 'number' && target > locationState?.total)) {
+    send({ kind: 'warning', message: 'A marcação não está disponível nesta edição.' })
+    return true
+  }
+  void move(() => engine.go(target, item.type === 'highlight' ? item : undefined), {
+    kind: 'warning', message: 'A marcação não está disponível nesta edição.',
+  })
+  return true
+}
+
+function navigateWithKeyboard(event) {
+  if (annotationsDialog.open || event.defaultPrevented ||
+      event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return
   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
     event.preventDefault()
     void turn(event.key === 'ArrowRight')
   }
-})
+}
+
+window.addEventListener('message', receive)
+document.addEventListener('message', receive)
+previous.addEventListener('click', () => void turn(false))
+next.addEventListener('click', () => void turn(true))
+document.addEventListener('keydown', navigateWithKeyboard)
 new ResizeObserver(scheduleResize).observe(viewport)
 window.addEventListener('pagehide', () => controller.abort(), { once: true })

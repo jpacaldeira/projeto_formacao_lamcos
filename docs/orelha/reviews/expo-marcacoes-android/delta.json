@@ -1,0 +1,544 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_mobileannotations",
+      "label": ".mobileAnnotations()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations",
+      "label": "mobile-annotations.js"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup",
+      "label": "setup()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup_activebookmark",
+      "label": "activeBookmark()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup_anchor",
+      "label": "anchor()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup_announce",
+      "label": "announce()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup_fetchitems",
+      "label": "fetchItems()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup_load",
+      "label": "load()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup_mutate",
+      "label": "mutate()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup_renderitems",
+      "label": "renderItems()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup_request",
+      "label": "request()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotations_setup_updatecontrols",
+      "label": "updateControls()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_annotationsdialog",
+      "label": "annotationsDialog"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_jump",
+      "label": "jump()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_move",
+      "label": "move()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_navigatewithkeyboard",
+      "label": "navigateWithKeyboard()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_pdfhighlights",
+      "label": "pdfHighlights"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_pdfpage",
+      "label": "pdfPage"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_pdftext",
+      "label": "pdfText"
+    },
+    {
+      "id": "apps_backend_public_leitor_reader_engine_epubhighlightrange",
+      "label": "epubHighlightRange()"
+    },
+    {
+      "id": "apps_backend_public_leitor_reader_engine_pdf_painthighlights",
+      "label": "paintHighlights()"
+    },
+    {
+      "id": "apps_backend_public_leitor_reader_engine_pdfanchor",
+      "label": "pdfAnchor()"
+    },
+    {
+      "id": "apps_backend_public_leitor_reader_engine_pdfhighlightrange",
+      "label": "pdfHighlightRange()"
+    },
+    {
+      "id": "apps_backend_public_leitor_reader_engine_selectedrange",
+      "label": "selectedRange()"
+    },
+    {
+      "id": "apps_backend_public_leitor_reader_engine_watchselection",
+      "label": "watchSelection()"
+    },
+    {
+      "id": "apps_mobile_app_android_package",
+      "label": "package"
+    },
+    {
+      "id": "apps_mobile_app_expo_android",
+      "label": "android"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_mobileannotations",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_asset",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_activebookmark",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_anchor",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_announce",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_load",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_mutate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_request",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_updatecontrols",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_activebookmark",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_anchor",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_fetchitems",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_request",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_load",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_announce",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_load",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_fetchitems",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_load",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_renderitems",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_load",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_updatecontrols",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_mutate",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_announce",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_mutate",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_fetchitems",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_mutate",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_renderitems",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_mutate",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_updatecontrols",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_renderitems",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_mutate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_renderitems",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_request",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_renderitems",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_updatecontrols",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup_updatecontrols",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_activebookmark",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_jump",
+      "target": "apps_backend_public_leitor_mobile_move",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_jump",
+      "target": "apps_backend_public_leitor_mobile_send",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_move",
+      "target": "apps_backend_public_leitor_mobile_scheduleresize",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_move",
+      "target": "apps_backend_public_leitor_mobile_send",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_move",
+      "target": "apps_backend_public_leitor_mobile_updatecontrols",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_navigatewithkeyboard",
+      "target": "apps_backend_public_leitor_mobile_turn",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_turn",
+      "target": "apps_backend_public_leitor_mobile_move",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_epub",
+      "target": "apps_backend_public_leitor_reader_engine_selectedrange",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_epub",
+      "target": "apps_backend_public_leitor_reader_engine_watchselection",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_pdf",
+      "target": "apps_backend_public_leitor_reader_engine_selectedrange",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_pdf",
+      "target": "apps_backend_public_leitor_reader_engine_watchselection",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_pdf_display",
+      "target": "apps_backend_public_leitor_reader_engine_pdf_painthighlights",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_pdf_display",
+      "target": "apps_backend_public_leitor_reader_engine_pdfanchor",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_pdf_painthighlights",
+      "target": "apps_backend_public_leitor_reader_engine_pdfhighlightrange",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_pdfhighlightrange",
+      "target": "apps_backend_public_leitor_reader_engine_pdfanchor",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_annotationsdialog",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_jump",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_move",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_navigatewithkeyboard",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_pdfhighlights",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_pdfpage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_pdftext",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_activebookmark",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_anchor",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_announce",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_fetchitems",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_load",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_mutate",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_renderitems",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_request",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_public_leitor_mobile_annotations_setup_updatecontrols",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine",
+      "target": "apps_backend_public_leitor_reader_engine_epubhighlightrange",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine",
+      "target": "apps_backend_public_leitor_reader_engine_pdfanchor",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine",
+      "target": "apps_backend_public_leitor_reader_engine_pdfhighlightrange",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine",
+      "target": "apps_backend_public_leitor_reader_engine_selectedrange",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine",
+      "target": "apps_backend_public_leitor_reader_engine_watchselection",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_pdf",
+      "target": "apps_backend_public_leitor_reader_engine_pdf_painthighlights",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_app_expo",
+      "target": "apps_mobile_app_expo_android",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_app_expo_android",
+      "target": "apps_mobile_app_android_package",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller",
+      "target": "apps_backend_app_controllers_reader_panel_controller_readerpanelcontroller_mobileannotations",
+      "relation": "method",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_navigatewithkeyboard",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_annotations_setup",
+      "target": "apps_backend_app_validators_annotation_color",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_open",
+      "target": "apps_backend_public_leitor_mobile_jump",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_open",
+      "target": "apps_backend_public_leitor_mobile_navigatewithkeyboard",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_pdf_painthighlights",
+      "target": "apps_backend_tests_functional_annotations_spec_page",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_backend_public_leitor_mobile_turn",
+      "target": "apps_backend_public_leitor_mobile_scheduleresize",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_turn",
+      "target": "apps_backend_public_leitor_mobile_send",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_turn",
+      "target": "apps_backend_public_leitor_mobile_updatecontrols",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "27 new nodes, 68 new edges, 3 edges removed"
+}

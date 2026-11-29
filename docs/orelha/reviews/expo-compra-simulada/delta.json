@@ -1,0 +1,1227 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_mobile_metro_config_orderroutes",
+      "label": "orderRoutes"
+    },
+    {
+      "id": "apps_mobile_package_dependencies_react_native_async_storage_async_storage",
+      "label": "@react-native-async-storage/async-storage@^2.2.0"
+    },
+    {
+      "id": "apps_mobile_src_app_carrinho",
+      "label": "carrinho.tsx"
+    },
+    {
+      "id": "apps_mobile_src_app_carrinho_cartscreen",
+      "label": "CartScreen()"
+    },
+    {
+      "id": "apps_mobile_src_app_carrinho_cartscreen_continuecheckout",
+      "label": "continueCheckout()"
+    },
+    {
+      "id": "apps_mobile_src_app_carrinho_line",
+      "label": "Line"
+    },
+    {
+      "id": "apps_mobile_src_app_carrinho_styles",
+      "label": "styles"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_id",
+      "label": "pedidos/[id].tsx"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "label": "OrderContent()"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_id_ordercontent_choose",
+      "label": "choose()"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_id_orderscreen",
+      "label": "OrderScreen()"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_id_paymentlabel",
+      "label": "paymentLabel()"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_id_styles",
+      "label": "styles"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart",
+      "label": "cart.tsx"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_cart",
+      "label": "Cart"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_cartcontext",
+      "label": "CartContext"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_cartcontextvalue",
+      "label": "CartContextValue"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_cartlimit",
+      "label": "cartLimit"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_cartprovider",
+      "label": "CartProvider()"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_cartprovider_add",
+      "label": "add()"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_cartprovider_rememberorder",
+      "label": "rememberOrder()"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_cartprovider_remove",
+      "label": "remove()"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_cartprovider_retryread",
+      "label": "retryRead()"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_empty",
+      "label": "empty"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_isid",
+      "label": "isId()"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_restore",
+      "label": "restore()"
+    },
+    {
+      "id": "apps_mobile_src_lib_cart_usecart",
+      "label": "useCart()"
+    },
+    {
+      "id": "apps_mobile_src_lib_catalog_formatmoney",
+      "label": "formatMoney()"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce",
+      "label": "lib/commerce.ts"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_canbuy",
+      "label": "canBuy()"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_creating",
+      "label": "creating"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_getownorder",
+      "label": "getOwnOrder()"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_openorder",
+      "label": "openOrder()"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_order",
+      "label": "Order"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_orderstatus",
+      "label": "OrderStatus"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_orderstatuslabel",
+      "label": "orderStatusLabel"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_outcome",
+      "label": "Outcome"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_paymentmethod",
+      "label": "PaymentMethod"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_updateorder",
+      "label": "updateOrder()"
+    },
+    {
+      "id": "apps_mobile_src_ui_checkout",
+      "label": "checkout.ts"
+    },
+    {
+      "id": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "label": "checkoutStyles"
+    },
+    {
+      "id": "ref_react_native_async_storage_async_storage",
+      "label": "@react-native-async-storage/async-storage"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_app_carrinho_cartscreen_continuecheckout",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_lib_catalog_getbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_lib_commerce_canbuy",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_lib_commerce_openorder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen_continuecheckout",
+      "target": "apps_mobile_src_lib_cart_cartprovider_rememberorder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen_continuecheckout",
+      "target": "apps_mobile_src_lib_commerce_openorder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar_loginscreen",
+      "target": "apps_mobile_src_lib_reader_librarybookid",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout_rootlayout",
+      "target": "apps_mobile_src_lib_cart_cartprovider",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id_bookdetail",
+      "target": "apps_mobile_src_lib_cart_cartprovider_add",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id_bookdetail",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_app_pedidos_id_ordercontent_choose",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_app_pedidos_id_paymentlabel",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_lib_catalog_getbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_lib_commerce_getownorder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_lib_commerce_updateorder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_lib_reader_getlibrarybook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent_choose",
+      "target": "apps_mobile_src_lib_commerce_getownorder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent_choose",
+      "target": "apps_mobile_src_lib_commerce_updateorder",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_orderscreen",
+      "target": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_orderscreen",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_orderscreen",
+      "target": "apps_mobile_src_lib_commerce_canbuy",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_orderscreen",
+      "target": "apps_mobile_src_lib_reader_librarybookid",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_orderscreen",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_orderscreen",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_paymentlabel",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_mobile_src_lib_cart_restore",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider_add",
+      "target": "apps_mobile_src_lib_cart_isid",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_restore",
+      "target": "apps_mobile_src_lib_cart_isid",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog_bookprice",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog_getbook",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce_getownorder",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_metro_config",
+      "target": "apps_mobile_metro_config_orderroutes",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_package_dependencies",
+      "target": "apps_mobile_package_dependencies_react_native_async_storage_async_storage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_app_carrinho_cartscreen",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_app_carrinho_line",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_app_carrinho_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_app_carrinho_cartscreen_continuecheckout",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_app_pedidos_id_orderscreen",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_app_pedidos_id_paymentlabel",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_app_pedidos_id_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id_ordercontent",
+      "target": "apps_mobile_src_app_pedidos_id_ordercontent_choose",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_cart_cart",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_cart_cartcontext",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_cart_cartcontextvalue",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_cart_cartlimit",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_cart_cartprovider",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_cart_empty",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_cart_isid",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_cart_restore",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_mobile_src_lib_cart_cartprovider_add",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_mobile_src_lib_cart_cartprovider_rememberorder",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_mobile_src_lib_cart_cartprovider_remove",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_mobile_src_lib_cart_cartprovider_retryread",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_catalog",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_canbuy",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_creating",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_getownorder",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_openorder",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_order",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_orderstatus",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_orderstatuslabel",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_outcome",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_paymentmethod",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_updateorder",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_checkout",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_package_dependencies_react_native_async_storage_async_storage",
+      "target": "ref_react_native_async_storage_async_storage",
+      "relation": "declares",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_package",
+      "target": "ref_react_native_async_storage_async_storage",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_catalog_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_catalog_getbook",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_commerce_canbuy",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_commerce_openorder",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_commerce_paymentmethod",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_theme_layout",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_lib_reader_librarybookid",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout",
+      "target": "apps_mobile_src_lib_cart_cartprovider",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id",
+      "target": "apps_mobile_src_lib_cart_cartlimit",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_account_session",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_cart_usecart",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_catalog_getbook",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_commerce_canbuy",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_commerce_getownorder",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_commerce_order",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_commerce_orderstatuslabel",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_commerce_outcome",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_commerce_updateorder",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_reader_getlibrarybook",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_reader_librarybookid",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_ui_theme_layout",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_api_configuredapibase",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_account_account",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_account_session",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_api_apipage",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_api_requestapi",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_checkout",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_checkout",
+      "target": "apps_mobile_src_ui_theme_serif",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_cart",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_catalog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_commerce",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_lib_session",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_book_cover",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_checkout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_status",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "ref_expo_router",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "ref_react_native_safe_area_context",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_lib_reader",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_lib_cart",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout",
+      "target": "apps_mobile_src_lib_cart",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id",
+      "target": "apps_mobile_src_lib_cart",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id",
+      "target": "apps_mobile_src_ui_checkout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_account",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_cart",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_catalog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_commerce",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_reader",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_lib_session",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_ui_checkout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_ui_status",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "ref_expo_router",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_id",
+      "target": "ref_react_native_safe_area_context",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart",
+      "target": "ref_react_native_async_storage_async_storage",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_account",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_checkout",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_checkout",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen_continuecheckout",
+      "target": "apps_web_src_lib_utils_installments",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_mobile_src_lib_cart_cartprovider_add",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_mobile_src_lib_cart_cartprovider_rememberorder",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_mobile_src_lib_cart_cartprovider_remove",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_mobile_src_lib_cart_cartprovider_retryread",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_cartprovider",
+      "target": "apps_web_src_components_book_card_bookcard_key",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_cart_restore",
+      "target": "apps_mobile_src_lib_cart_isid",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "42 new nodes, 175 new edges"
+}

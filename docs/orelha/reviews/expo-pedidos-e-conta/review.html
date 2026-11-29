@@ -1,0 +1,1974 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — expo-pedidos-e-conta</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: expo-pedidos-e-conta</h1>
+<p>Base <code>342bc08eb75d</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-28T23:11:50Z">2026-11-28T23:11:50Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/expo-compra-simulada/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>22</div><div class="card"><b>Grafo base</b><br>1846 nós · 4724 relações</div><div class="card"><b>Grafo atual</b><br>1876 nós · 4845 relações</div><div class="card"><b>Delta estrutural</b><br>30 new nodes, 122 new edges, 1 edge removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/mobile/metro.config.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/package-lock.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/package.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/README.md</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/_layout.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/biblioteca.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/app/carrinho.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/app/conta.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/entrar.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/index.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/leitura/[id].tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/livros/[id].tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/meus-livros/[id].tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/app/pedidos/[id].tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/app/pedidos/index.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/account.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/api.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/lib/cart.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/catalog.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/lib/commerce.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/session.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/ui/checkout.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/mobile/README.md b/apps/mobile/README.md
+index 8635495..298981e 100644
+--- a/apps/mobile/README.md
++++ b/apps/mobile/README.md
+@@ -1,9 +1,13 @@
+ # Orelha no Expo
+ 
+-O app mostra o catálogo público e permite entrar com uma conta existente da Orelha. A busca consulta o Adonis por livro, autor ou categoria. Toque numa capa para ver preço, sinopse, avaliação média e dados da edição.
++O app mostra o catálogo público e permite entrar ou criar uma conta de leitor na Orelha. A busca consulta o Adonis por livro, autor ou categoria. Toque numa capa para ver preço, sinopse, avaliação média e dados da edição.
+ 
+ Depois de entrar, abra **Meus livros** para ver as edições da conta, o progresso salvo e eventuais suspensões de acesso. Puxe a lista para baixo para atualizar. Toque num livro para ver os detalhes da edição e escolha **Ler livro** ou **Continuar leitura**. O leitor abre EPUB e PDF com acesso autenticado e salva o progresso na conta ao virar a página. O aplicativo nativo guarda o token no armazenamento seguro do aparelho. Na prévia web, a sessão dura enquanto a página está aberta.
+ 
++Na página de um livro, adicione-o ao carrinho. Entre com sua conta para revisar o pedido e escolher Pix ou cartão em até três parcelas sem juros. O pagamento é simulado. Depois de aprovar, os livros entram em **Meus livros**. Se deixar um pedido pendente, dá para retomá-lo pelo carrinho.
++
++Em **Minha conta**, edite o nome e a visibilidade do perfil e atualize o e-mail ou a senha. A API encerra as sessões após trocar o e-mail ou a senha. Em **Meus pedidos**, consulte o histórico e abra o resumo de cada compra, inclusive as que aguardam pagamento.
++
+ ## Abrir no celular
+ 
+ 1. Suba a API local da Orelha em `http://127.0.0.1:3333`.
+@@ -12,6 +16,6 @@ Depois de entrar, abra **Meus livros** para ver as edições da conta, o progres
+ 4. Rode `npm.cmd start` e escaneie o QR com o Expo Go compatível com SDK 58. No Android, use o leitor do Expo Go. Se o app avisar que a versão é incompatível, instale a versão SDK 58 em https://expo.dev/go. No iPhone, abra o QR com a câmera e use a mesma conta Expo no CLI e no celular.
+ 5. Conecte o celular e o PC à mesma rede Wi-Fi privada. Use uma conta de demonstração no teste local pelo Metro.
+ 
+-O Metro encaminha a lista, os detalhes, as capas públicas, o login, a restauração de sessão, a saída a consulta da biblioteca e as rotas de leitura à API local. A prévia web abre o leitor quando usa o Metro na mesma origem. No Expo Go, a instância configurada da API precisa servir as rotas do leitor deste projeto. A porta do Metro precisa estar acessível na rede privada para o Expo Go. A API e o PostgreSQL podem ficar no endereço local do PC. Para apontar diretamente a outra instância da API, defina `EXPO_PUBLIC_API_URL` com a origem, por exemplo `https://api.exemplo.com`, antes de iniciar o Expo. Builds de produção exigem uma origem HTTPS.
++O Metro encaminha a lista, os detalhes, as capas públicas, o cadastro, o login, a edição de conta, a saída, a biblioteca e as rotas de compra e leitura à API local. A prévia web abre o leitor quando usa o Metro na mesma origem. No Expo Go, a instância configurada da API precisa servir as rotas do leitor deste projeto. A porta do Metro precisa estar acessível na rede privada para o Expo Go. A API e o PostgreSQL podem ficar no endereço local do PC. Para apontar diretamente a outra instância da API, defina `EXPO_PUBLIC_API_URL` com a origem, por exemplo `https://api.exemplo.com`, antes de iniciar o Expo. Builds de produção exigem uma origem HTTPS.
+ 
+ Use `npm.cmd run web` para abrir uma prévia no navegador e `npm.cmd run typecheck` para verificar o TypeScript.
+diff --git a/apps/mobile/metro.config.js b/apps/mobile/metro.config.js
+index 7cc821f..8626667 100644
+--- a/apps/mobile/metro.config.js
++++ b/apps/mobile/metro.config.js
+@@ -9,9 +9,13 @@ const publicRead = /^\/(?:api\/v1\/catalog\/books(?:\/[1-9]\d*)?|uploads\/book-c
+ 
+ const readerAssets = /^\/leitor\/(?:mobile(?:\.js|\.css)?|fflate\.js|epub-reader\.js|engine\/(?:reader-engine\.js|pdf(?:\.worker|\.renderer)?\.mjs|epub\.min\.js|jszip\.min\.js)|pdf-assets\/(?:cmaps|standard_fonts|wasm)\/[\w.-]+\.(?:bcmap|pfb|ttf|wasm))$/
+ const libraryPath = /^\/api\/v1\/library\/[1-9]\d*(?:\/(access|file|progress))?$/
++const orderPath = /^\/api\/v1\/orders\/[1-9]\d*(?:\/(simulate-payment|cancel))?$/
+ const accountRoutes = new Map([
++  [&#x27;/api/v1/orders&#x27;, { methods: [&#x27;GET&#x27;, &#x27;POST&#x27;], auth: true, body: &#x27;POST&#x27; }],
+   [&#x27;/api/v1/auth/login&#x27;, { methods: [&#x27;POST&#x27;], body: true }],
+-  [&#x27;/api/v1/account/profile&#x27;, { methods: [&#x27;GET&#x27;], auth: true }],
++  [&#x27;/api/v1/auth/signup&#x27;, { methods: [&#x27;POST&#x27;], body: true }],
++  [&#x27;/api/v1/account/profile&#x27;, { methods: [&#x27;GET&#x27;, &#x27;PATCH&#x27;], auth: true, body: &#x27;PATCH&#x27; }],
++  [&#x27;/api/v1/account/password&#x27;, { methods: [&#x27;POST&#x27;], auth: true, body: true }],
+   [&#x27;/api/v1/account/logout&#x27;, { methods: [&#x27;POST&#x27;], auth: true }],
+   [&#x27;/api/v1/library&#x27;, { methods: [&#x27;GET&#x27;], auth: true }],
+ ])
+@@ -21,6 +25,11 @@ const readingRoutes = {
+   file: { methods: [&#x27;GET&#x27;, &#x27;HEAD&#x27;], auth: true, file: true },
+   progress: { methods: [&#x27;PUT&#x27;], auth: true, body: true },
+ }
++const orderRoutes = {
++  details: { methods: [&#x27;GET&#x27;], auth: true },
++  &#x27;simulate-payment&#x27;: { methods: [&#x27;POST&#x27;], auth: true, body: true },
++  cancel: { methods: [&#x27;POST&#x27;], auth: true },
++}
+ const maxJsonBytes = 16384
+ 
+ async function apiRelay(request, response, next) {
+@@ -34,8 +43,10 @@ async function apiRelay(request, response, next) {
+     return
+   }
+   const readerRoute = libraryPath.exec(destination.pathname)
++  const orderRoute = orderPath.exec(destination.pathname)
+   const route = accountRoutes.get(destination.pathname) ??
+     (readerRoute ? readingRoutes[readerRoute[1] || &#x27;details&#x27;] : undefined) ??
++    (orderRoute ? orderRoutes[orderRoute[1] || &#x27;details&#x27;] : undefined) ??
+     (publicRead.test(destination.pathname) || readerAssets.test(destination.pathname) ? { methods: [&#x27;GET&#x27;] } : undefined)
+   if (destination.origin !== backend || !route) {
+     response.writeHead(404).end()
+@@ -45,7 +56,8 @@ async function apiRelay(request, response, next) {
+     response.writeHead(405, { Allow: route.methods.join(&#x27;, &#x27;) }).end()
+     return
+   }
+-  if (route.body &amp;&amp; request.headers[&#x27;content-type&#x27;]?.split(&#x27;;&#x27;, 1)[0].trim().toLowerCase() !== &#x27;application/json&#x27;) {
++  const hasBody = route.body === true || route.body === request.method
++  if (hasBody &amp;&amp; request.headers[&#x27;content-type&#x27;]?.split(&#x27;;&#x27;, 1)[0].trim().toLowerCase() !== &#x27;application/json&#x27;) {
+     response.writeHead(415).end()
+     return
+   }
+@@ -62,7 +74,7 @@ async function apiRelay(request, response, next) {
+       if (request.headers.range) headers.range = request.headers.range
+     }
+     let body
+-    if (route.body) {
++    if (hasBody) {
+       headers[&#x27;content-type&#x27;] = &#x27;application/json&#x27;
+       const chunks = []
+       let bytes = 0
+diff --git a/apps/mobile/package-lock.json b/apps/mobile/package-lock.json
+index c5088d0..5722c0d 100644
+--- a/apps/mobile/package-lock.json
++++ b/apps/mobile/package-lock.json
+@@ -8,6 +8,7 @@
+       &quot;name&quot;: &quot;@orelha/mobile&quot;,
+       &quot;version&quot;: &quot;0.1.0&quot;,
+       &quot;dependencies&quot;: {
++        &quot;@react-native-async-storage/async-storage&quot;: &quot;^2.2.0&quot;,
+         &quot;expo&quot;: &quot;~58.1.0&quot;,
+         &quot;expo-constants&quot;: &quot;~58.0.16&quot;,
+         &quot;expo-font&quot;: &quot;~58.0.12&quot;,
+@@ -2221,6 +2222,18 @@
+         }
+       }
+     },
++    &quot;node_modules/@react-native-async-storage/async-storage&quot;: {
++      &quot;version&quot;: &quot;2.2.0&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/@react-native-async-storage/async-storage/-/async-storage-2.2.0.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-gvRvjR5JAaUZF8tv2Kcq/Gbt3JHwbKFYfmb445rhOj6NUMx3qPLixmDx5pZAyb9at1bYvJ4/eTUipU5aki45xw==&quot;,
++      &quot;license&quot;: &quot;MIT&quot;,
++      &quot;dependencies&quot;: {
++        &quot;merge-options&quot;: &quot;^3.0.4&quot;
++      },
++      &quot;peerDependencies&quot;: {
++        &quot;react-native&quot;: &quot;^0.0.0-0 || &gt;=0.65 &lt;1.0&quot;
++      }
++    },
+     &quot;node_modules/@react-native/asset-utils&quot;: {
+       &quot;version&quot;: &quot;0.88.1&quot;,
+       &quot;resolved&quot;: &quot;https://registry.npmjs.org/@react-native/asset-utils/-/asset-utils-0.88.1.tgz&quot;,
+@@ -4397,6 +4410,15 @@
+         &quot;node&quot;: &quot;&gt;=0.12.0&quot;
+       }
+     },
++    &quot;node_modules/is-plain-obj&quot;: {
++      &quot;version&quot;: &quot;2.1.0&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/is-plain-obj/-/is-plain-obj-2.1.0.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-YWnfyRwxL/+SsrWYfOpUtz5b3YD+nyfkHvjbcanzk8zgyO4ASD67uVMRt8k5bM4lLMDnXfriRhOpemw+NfT1eA==&quot;,
++      &quot;license&quot;: &quot;MIT&quot;,
++      &quot;engines&quot;: {
++        &quot;node&quot;: &quot;&gt;=8&quot;
++      }
++    },
+     &quot;node_modules/is-wsl&quot;: {
+       &quot;version&quot;: &quot;2.2.0&quot;,
+       &quot;resolved&quot;: &quot;https://registry.npmjs.org/is-wsl/-/is-wsl-2.2.0.tgz&quot;,
+@@ -4965,6 +4987,18 @@
+       &quot;integrity&quot;: &quot;sha512-zYiwtZUcYyXKo/np96AGZAckk+FWWsUdJ3cHGGmld7+AhvcWmQyGCYUh1hc4Q/pkOhb65dQR/pqCyK0cOaHz4Q==&quot;,
+       &quot;license&quot;: &quot;MIT&quot;
+     },
++    &quot;node_modules/merge-options&quot;: {
++      &quot;version&quot;: &quot;3.0.4&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/merge-options/-/merge-options-3.0.4.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-2Sug1+knBjkaMsMgf1ctR1Ujx+Ayku4EdJN4Z+C2+JzoeF7A3OZ9KM2GY0CpQS51NR61LTurMJrRKPhSs3ZRTQ==&quot;,
++      &quot;license&quot;: &quot;MIT&quot;,
++      &quot;dependencies&quot;: {
++        &quot;is-plain-obj&quot;: &quot;^2.1.0&quot;
++      },
++      &quot;engines&quot;: {
++        &quot;node&quot;: &quot;&gt;=10&quot;
++      }
++    },
+     &quot;node_modules/merge-stream&quot;: {
+       &quot;version&quot;: &quot;2.0.0&quot;,
+       &quot;resolved&quot;: &quot;https://registry.npmjs.org/merge-stream/-/merge-stream-2.0.0.tgz&quot;,
+diff --git a/apps/mobile/package.json b/apps/mobile/package.json
+index 4cc0466..bd243ee 100644
+--- a/apps/mobile/package.json
++++ b/apps/mobile/package.json
+@@ -9,6 +9,7 @@
+     &quot;typecheck&quot;: &quot;tsc --noEmit&quot;
+   },
+   &quot;dependencies&quot;: {
++    &quot;@react-native-async-storage/async-storage&quot;: &quot;^2.2.0&quot;,
+     &quot;expo&quot;: &quot;~58.1.0&quot;,
+     &quot;expo-constants&quot;: &quot;~58.0.16&quot;,
+     &quot;expo-font&quot;: &quot;~58.0.12&quot;,
+diff --git a/apps/mobile/src/app/_layout.tsx b/apps/mobile/src/app/_layout.tsx
+index 69441b7..87a458f 100644
+--- a/apps/mobile/src/app/_layout.tsx
++++ b/apps/mobile/src/app/_layout.tsx
+@@ -1,13 +1,16 @@
+ import { Stack } from &#x27;expo-router&#x27;
+ import { StatusBar } from &#x27;expo-status-bar&#x27;
++import { CartProvider } from &#x27;../lib/cart&#x27;
+ import { SessionProvider } from &#x27;../lib/session&#x27;
+ import { colors } from &#x27;../ui/theme&#x27;
+ 
+ export default function RootLayout() {
+   return (
+     &lt;SessionProvider&gt;
+-      &lt;StatusBar style=&quot;light&quot; /&gt;
+-      &lt;Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} /&gt;
++      &lt;CartProvider&gt;
++        &lt;StatusBar style=&quot;light&quot; /&gt;
++        &lt;Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} /&gt;
++      &lt;/CartProvider&gt;
+     &lt;/SessionProvider&gt;
+   )
+ }
+diff --git a/apps/mobile/src/app/biblioteca.tsx b/apps/mobile/src/app/biblioteca.tsx
+index d55f007..7821265 100644
+--- a/apps/mobile/src/app/biblioteca.tsx
++++ b/apps/mobile/src/app/biblioteca.tsx
+@@ -50,7 +50,7 @@ function LibraryList({ session }: { session: Session }) {
+         if (controller.signal.aborted) return
+         if (error instanceof ApiError &amp;&amp; error.status === 401) {
+           try {
+-            await expireSession()
++            await expireSession(session.token)
+           } catch {
+             setFailure({ request, message: &#x27;Sessão expirada. Tente sair da conta e entrar novamente.&#x27; })
+           }
+@@ -95,6 +95,11 @@ function LibraryList({ session }: { session: Session }) {
+                 &lt;Text style={styles.actionText}&gt;‹  Catálogo&lt;/Text&gt;
+               &lt;/Pressable&gt;
+             &lt;/Link&gt;
++            &lt;Link href=&quot;/conta&quot; asChild&gt;
++              &lt;Pressable accessibilityRole=&quot;link&quot; style={styles.action}&gt;
++                &lt;Text style={styles.actionText}&gt;Minha conta&lt;/Text&gt;
++              &lt;/Pressable&gt;
++            &lt;/Link&gt;
+             &lt;Pressable
+               accessibilityRole=&quot;button&quot;
+               accessibilityState={{ disabled: leaving, busy: leaving }}
+@@ -183,7 +188,7 @@ export default function LibraryScreen() {
+ const styles = StyleSheet.create({
+   content: { maxWidth: 720, paddingBottom: 28 },
+   header: { marginBottom: 16 },
+-  toolbar: { flexDirection: &#x27;row&#x27;, justifyContent: &#x27;space-between&#x27;, gap: 12, marginBottom: 16 },
++  toolbar: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, justifyContent: &#x27;space-between&#x27;, gap: 12, marginBottom: 16 },
+   action: { minHeight: 48, minWidth: 48, justifyContent: &#x27;center&#x27;, alignItems: &#x27;flex-start&#x27; },
+   actionText: { color: colors.cream, fontSize: 15, fontWeight: &#x27;600&#x27; },
+   title: { color: colors.cream, fontFamily: serif, fontSize: 36, letterSpacing: -0.6 },
+diff --git a/apps/mobile/src/app/entrar.tsx b/apps/mobile/src/app/entrar.tsx
+index 26a975a..b858350 100644
+--- a/apps/mobile/src/app/entrar.tsx
++++ b/apps/mobile/src/app/entrar.tsx
+@@ -1,17 +1,24 @@
+ import { useCallback, useRef, useState, type ComponentRef } from &#x27;react&#x27;
+ import { Image } from &#x27;expo-image&#x27;
+-import { Link, Redirect, useFocusEffect } from &#x27;expo-router&#x27;
++import { Link, Redirect, useFocusEffect, useLocalSearchParams } from &#x27;expo-router&#x27;
+ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from &#x27;react-native&#x27;
+ import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import { accountError } from &#x27;../lib/account&#x27;
++import { libraryBookId } from &#x27;../lib/reader&#x27;
+ import { useSession } from &#x27;../lib/session&#x27;
+ import { Status } from &#x27;../ui/status&#x27;
+ import { colors, layout, serif } from &#x27;../ui/theme&#x27;
+ 
+ export default function LoginScreen() {
+-  const { session, restoring, restoreError, retryRestore, signIn } = useSession()
++  const { session, restoring, restoreError, retryRestore, signIn, createAccount } = useSession()
++  const { next, pedido, origem } = useLocalSearchParams&lt;{ next?: string; pedido?: string; origem?: string }&gt;()
++  const confirmationInput = useRef&lt;ComponentRef&lt;typeof TextInput&gt;&gt;(null)
+   const passwordInput = useRef&lt;ComponentRef&lt;typeof TextInput&gt;&gt;(null)
+   const submitting = useRef&lt;AbortController | null&gt;(null)
++  const [creating, setCreating] = useState(false)
++  const [fullName, setFullName] = useState(&#x27;&#x27;)
+   const [email, setEmail] = useState(&#x27;&#x27;)
++  const [confirmation, setConfirmation] = useState(&#x27;&#x27;)
+   const [password, setPassword] = useState(&#x27;&#x27;)
+   const [showPassword, setShowPassword] = useState(false)
+   const [busy, setBusy] = useState(false)
+@@ -29,16 +36,33 @@ export default function LoginScreen() {
+       return
+     }
+ 
++    if (creating &amp;&amp; !fullName.trim()) {
++      setError(&#x27;Informe seu nome.&#x27;)
++      return
++    }
++    if (creating &amp;&amp; (password.length &lt; 8 || password.length &gt; 32 || password !== confirmation)) {
++      setError(password.length &lt; 8 || password.length &gt; 32
++        ? &#x27;Use de 8 a 32 caracteres na senha.&#x27;
++        : &#x27;As senhas precisam ser iguais.&#x27;)
++      return
++    }
++
+     const attempt = new AbortController()
+     submitting.current = attempt
+     setBusy(true)
+     setError(undefined)
+     try {
+-      await signIn(email.trim(), password, attempt.signal)
++      if (creating) {
++        await createAccount({
++          fullName: fullName.trim(), email: email.trim(), password, passwordConfirmation: confirmation,
++        }, attempt.signal)
++      } else {
++        await signIn(email.trim(), password, attempt.signal)
++      }
+       if (!attempt.signal.aborted) setPassword(&#x27;&#x27;)
+     } catch (failure) {
+       if (!attempt.signal.aborted) {
+-        setError(failure instanceof Error ? failure.message : &#x27;Não foi possível entrar. Tente novamente.&#x27;)
++        setError(accountError(failure, creating ? &#x27;Não foi possível criar a conta.&#x27; : &#x27;Não foi possível entrar.&#x27;))
+       }
+     } finally {
+       submitting.current = null
+@@ -46,7 +70,16 @@ export default function LoginScreen() {
+     }
+   }
+ 
+-  if (session) return &lt;Redirect href=&quot;/biblioteca&quot; /&gt;
++  if (session) {
++    const orderId = libraryBookId(pedido)
++    if (next === &#x27;pedido&#x27; &amp;&amp; orderId) {
++      return &lt;Redirect href={{ pathname: &#x27;/pedidos/[id]&#x27;, params: { id: String(orderId), ...(origem === &#x27;historico&#x27; &amp;&amp; { origem }) } }} /&gt;
++    }
++    if (next === &#x27;carrinho&#x27;) return &lt;Redirect href=&quot;/carrinho&quot; /&gt;
++    if (next === &#x27;pedidos&#x27;) return &lt;Redirect href=&quot;/pedidos&quot; /&gt;
++    if (next === &#x27;conta&#x27;) return &lt;Redirect href=&quot;/conta&quot; /&gt;
++    return &lt;Redirect href=&quot;/biblioteca&quot; /&gt;
++  }
+ 
+   return (
+     &lt;SafeAreaView style={layout.screen}&gt;
+@@ -55,9 +88,9 @@ export default function LoginScreen() {
+           keyboardShouldPersistTaps=&quot;handled&quot;
+           contentContainerStyle={[layout.frame, styles.content]}
+         &gt;
+-          &lt;Link href=&quot;/&quot; asChild&gt;
++          &lt;Link href={next === &#x27;carrinho&#x27; ? &#x27;/carrinho&#x27; : &#x27;/&#x27;} dismissTo asChild&gt;
+             &lt;Pressable accessibilityRole=&quot;link&quot; style={styles.back}&gt;
+-              &lt;Text style={styles.backText}&gt;‹  Catálogo&lt;/Text&gt;
++              &lt;Text style={styles.backText}&gt;{next === &#x27;carrinho&#x27; ? &#x27;‹  Carrinho&#x27; : &#x27;‹  Catálogo&#x27;}&lt;/Text&gt;
+             &lt;/Pressable&gt;
+           &lt;/Link&gt;
+           {restoring ? (
+@@ -73,9 +106,18 @@ export default function LoginScreen() {
+                   contentFit=&quot;contain&quot;
+                   accessible={false}
+                 /&gt;
+-                &lt;Text accessibilityRole=&quot;header&quot; style={styles.title}&gt;Entre na Orelha&lt;/Text&gt;
+-                &lt;Text style={styles.description}&gt;Acesse os livros e o progresso da sua conta.&lt;/Text&gt;
++                &lt;Text accessibilityRole=&quot;header&quot; style={styles.title}&gt;{creating ? &#x27;Crie sua conta&#x27; : &#x27;Entre na Orelha&#x27;}&lt;/Text&gt;
++                &lt;Text style={styles.description}&gt;{creating
++                  ? &#x27;Crie sua biblioteca e guarde seu progresso de leitura.&#x27;
++                  : &#x27;Acesse os livros e o progresso da sua conta.&#x27;}&lt;/Text&gt;
+               &lt;/View&gt;
++              {creating &amp;&amp; (
++                &lt;View style={styles.field}&gt;
++                  &lt;Text style={styles.label}&gt;Nome&lt;/Text&gt;
++                  &lt;TextInput accessibilityLabel=&quot;Nome&quot; autoComplete=&quot;name&quot; editable={!busy} maxLength={255}
++                    value={fullName} onChangeText={setFullName} style={styles.input} /&gt;
++                &lt;/View&gt;
++              )}
+               &lt;View style={styles.field}&gt;
+                 &lt;Text style={styles.label}&gt;E-mail&lt;/Text&gt;
+                 &lt;TextInput
+@@ -101,13 +143,14 @@ export default function LoginScreen() {
+                     ref={passwordInput}
+                     accessibilityLabel=&quot;Senha&quot;
+                     autoCapitalize=&quot;none&quot;
+-                    autoComplete=&quot;current-password&quot;
++                    autoComplete={creating ? &#x27;new-password&#x27; : &#x27;current-password&#x27;}
+                     secureTextEntry={!showPassword}
+                     editable={!busy}
+                     value={password}
+                     onChangeText={setPassword}
+-                    returnKeyType=&quot;go&quot;
+-                    onSubmitEditing={() =&gt; void submit()}
++                    returnKeyType={creating ? &#x27;next&#x27; : &#x27;go&#x27;}
++                    submitBehavior={creating ? &#x27;submit&#x27; : &#x27;blurAndSubmit&#x27;}
++                    onSubmitEditing={() =&gt; creating ? confirmationInput.current?.focus() : void submit()}
+                     style={styles.password}
+                   /&gt;
+                   &lt;Pressable
+@@ -120,6 +163,16 @@ export default function LoginScreen() {
+                   &lt;/Pressable&gt;
+                 &lt;/View&gt;
+               &lt;/View&gt;
++              {creating &amp;&amp; (
++                &lt;View style={styles.field}&gt;
++                  &lt;Text style={styles.description}&gt;De 8 a 32 caracteres.&lt;/Text&gt;
++                  &lt;Text style={styles.label}&gt;Confirme a senha&lt;/Text&gt;
++                  &lt;TextInput ref={confirmationInput} accessibilityLabel=&quot;Confirme a senha&quot;
++                    autoCapitalize=&quot;none&quot; autoComplete=&quot;new-password&quot; secureTextEntry={!showPassword}
++                    editable={!busy} value={confirmation} onChangeText={setConfirmation}
++                    returnKeyType=&quot;go&quot; onSubmitEditing={() =&gt; void submit()} style={styles.input} /&gt;
++                &lt;/View&gt;
++              )}
+               {error &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={styles.error}&gt;{error}&lt;/Text&gt;}
+               &lt;Pressable
+                 accessibilityRole=&quot;button&quot;
+@@ -128,7 +181,18 @@ export default function LoginScreen() {
+                 onPress={() =&gt; void submit()}
+                 style={({ pressed }) =&gt; [styles.submit, (pressed || busy) &amp;&amp; styles.pressed]}
+               &gt;
+-                &lt;Text style={styles.submitText}&gt;{busy ? &#x27;Entrando…&#x27; : &#x27;Entrar&#x27;}&lt;/Text&gt;
++                &lt;Text style={styles.submitText}&gt;{creating
++                  ? (busy ? &#x27;Criando conta…&#x27; : &#x27;Criar conta&#x27;)
++                  : (busy ? &#x27;Entrando…&#x27; : &#x27;Entrar&#x27;)}&lt;/Text&gt;
++              &lt;/Pressable&gt;
++              &lt;Pressable accessibilityRole=&quot;button&quot; disabled={busy} style={styles.switchMode} onPress={() =&gt; {
++                setCreating(!creating)
++                setPassword(&#x27;&#x27;)
++                setConfirmation(&#x27;&#x27;)
++                setShowPassword(false)
++                setError(undefined)
++              }}&gt;
++                &lt;Text style={styles.backText}&gt;{creating ? &#x27;Já tenho conta&#x27; : &#x27;Criar conta&#x27;}&lt;/Text&gt;
+               &lt;/Pressable&gt;
+             &lt;/View&gt;
+           )}
+@@ -166,5 +230,6 @@ const styles = StyleSheet.create({
+     backgroundColor: colors.cream, borderRadius: 12, marginTop: 4,
+   },
+   submitText: { color: colors.ink, fontSize: 16, fontWeight: &#x27;700&#x27; },
++  switchMode: { minHeight: 48, alignItems: &#x27;center&#x27;, justifyContent: &#x27;center&#x27; },
+   pressed: { opacity: 0.82 },
+ })
+diff --git a/apps/mobile/src/app/index.tsx b/apps/mobile/src/app/index.tsx
+index 159aa65..d294b56 100644
+--- a/apps/mobile/src/app/index.tsx
++++ b/apps/mobile/src/app/index.tsx
+@@ -4,6 +4,7 @@ import { Link } from &#x27;expo-router&#x27;
+ import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from &#x27;react-native&#x27;
+ import { SafeAreaView, useSafeAreaInsets } from &#x27;react-native-safe-area-context&#x27;
+ import { bookAuthors, bookPrice, getCatalog, type Book } from &#x27;../lib/catalog&#x27;
++import { useCart } from &#x27;../lib/cart&#x27;
+ import { useSession } from &#x27;../lib/session&#x27;
+ import { BookCover } from &#x27;../ui/book-cover&#x27;
+ import { Status } from &#x27;../ui/status&#x27;
+@@ -43,6 +44,7 @@ function BookLink({ book, featured, width }: { book: Book; featured?: boolean; w
+ 
+ export default function CatalogScreen() {
+   const { session } = useSession()
++  const { bookIds } = useCart()
+   const window = useWindowDimensions()
+   const insets = useSafeAreaInsets()
+   const width = window.width - insets.left - insets.right
+@@ -114,11 +116,18 @@ export default function CatalogScreen() {
+                 /&gt;
+                 &lt;Text style={styles.brandName}&gt;Orelha&lt;/Text&gt;
+               &lt;/View&gt;
+-              &lt;Link href={session ? &#x27;/biblioteca&#x27; : &#x27;/entrar&#x27;} asChild&gt;
+-                &lt;Pressable accessibilityRole=&quot;link&quot; style={({ pressed }) =&gt; [styles.accountLink, pressed &amp;&amp; styles.pressed]}&gt;
+-                  &lt;Text style={styles.clearLabel}&gt;{session ? &#x27;Meus livros&#x27; : &#x27;Entrar&#x27;}&lt;/Text&gt;
+-                &lt;/Pressable&gt;
+-              &lt;/Link&gt;
++              &lt;View style={styles.headerActions}&gt;
++                &lt;Link href=&quot;/carrinho&quot; asChild&gt;
++                  &lt;Pressable accessibilityRole=&quot;link&quot; style={({ pressed }) =&gt; [styles.accountLink, pressed &amp;&amp; styles.pressed]}&gt;
++                    &lt;Text style={styles.clearLabel}&gt;Carrinho{bookIds.length ? &#x27; (&#x27; + bookIds.length + &#x27;)&#x27; : &#x27;&#x27;}&lt;/Text&gt;
++                  &lt;/Pressable&gt;
++                &lt;/Link&gt;
++                &lt;Link href={session ? &#x27;/conta&#x27; : &#x27;/entrar&#x27;} asChild&gt;
++                  &lt;Pressable accessibilityRole=&quot;link&quot; style={({ pressed }) =&gt; [styles.accountLink, pressed &amp;&amp; styles.pressed]}&gt;
++                    &lt;Text style={styles.clearLabel}&gt;{session ? &#x27;Minha conta&#x27; : &#x27;Entrar&#x27;}&lt;/Text&gt;
++                  &lt;/Pressable&gt;
++                &lt;/Link&gt;
++              &lt;/View&gt;
+             &lt;/View&gt;
+             &lt;View style={styles.search}&gt;
+               &lt;TextInput
+@@ -183,6 +192,7 @@ const styles = StyleSheet.create({
+   content: { paddingBottom: 30 },
+   brand: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, justifyContent: &#x27;space-between&#x27;, alignItems: &#x27;center&#x27;, gap: 8, minHeight: 57 },
+   wordmark: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 10 },
++  headerActions: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 8 },
+   accountLink: {
+     minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 14,
+     borderWidth: 1, borderColor: colors.line, borderRadius: 12,
+diff --git a/apps/mobile/src/app/leitura/[id].tsx b/apps/mobile/src/app/leitura/[id].tsx
+index 33348d7..95b2447 100644
+--- a/apps/mobile/src/app/leitura/[id].tsx
++++ b/apps/mobile/src/app/leitura/[id].tsx
+@@ -41,7 +41,7 @@ function ReadingContent({ id, token }: { id: number; token: string }) {
+     }).catch((error: unknown) =&gt; {
+       if (controller.signal.aborted) return
+       if (error instanceof ApiError &amp;&amp; error.status === 401) {
+-        void expireSession().catch(() =&gt; undefined)
++        void expireSession(token).catch(() =&gt; undefined)
+         return
+       }
+       setFailure(error instanceof Error ? error.message : &#x27;Tente abrir o livro novamente.&#x27;)
+@@ -58,7 +58,7 @@ function ReadingContent({ id, token }: { id: number; token: string }) {
+     } catch (error) {
+       if (!mounted.current || sequence !== writeSequence.current) return
+       if (error instanceof ApiError &amp;&amp; error.status === 401) {
+-        void expireSession().catch(() =&gt; undefined)
++        void expireSession(token).catch(() =&gt; undefined)
+         return
+       }
+       setProgress(&#x27;failed&#x27;)
+diff --git a/apps/mobile/src/app/livros/[id].tsx b/apps/mobile/src/app/livros/[id].tsx
+index d9b07ad..8e49687 100644
+--- a/apps/mobile/src/app/livros/[id].tsx
++++ b/apps/mobile/src/app/livros/[id].tsx
+@@ -1,15 +1,18 @@
+ import { useEffect, useState } from &#x27;react&#x27;
+-import { useLocalSearchParams, useRouter } from &#x27;expo-router&#x27;
++import { Link, useLocalSearchParams, useRouter } from &#x27;expo-router&#x27;
+ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from &#x27;react-native&#x27;
+ import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import { cartLimit, useCart } from &#x27;../../lib/cart&#x27;
+ import { bookAuthors, bookPrice, bookRating, getBook, type Book } from &#x27;../../lib/catalog&#x27;
+ import { BookCover } from &#x27;../../ui/book-cover&#x27;
++import { checkoutStyles as checkout } from &#x27;../../ui/checkout&#x27;
+ import { Status } from &#x27;../../ui/status&#x27;
+ import { colors, layout, serif } from &#x27;../../ui/theme&#x27;
+ 
+ type BookResult = { book: Book } | { error: string }
+ 
+ function BookDetail({ id }: { id: number }) {
++  const { bookIds, add, ready, readError } = useCart()
+   const { width, fontScale } = useWindowDimensions()
+   const [attempt, setAttempt] = useState(0)
+   const [result, setResult] = useState&lt;BookResult&gt;()
+@@ -36,6 +39,7 @@ function BookDetail({ id }: { id: number }) {
+     }} /&gt;
+   }
+   const { book } = result
++  const inCart = bookIds.includes(id)
+   const stacked = fontScale &gt;= 1.45 || width &lt; 340
+   const specification = [
+     ...(book.format ? [{ label: &#x27;Formato&#x27;, value: book.format.toUpperCase() }] : []),
+@@ -66,6 +70,27 @@ function BookDetail({ id }: { id: number }) {
+         &lt;Text style={styles.digital}&gt;Edição digital&lt;/Text&gt;
+         &lt;Text style={styles.price}&gt;{bookPrice(book)}&lt;/Text&gt;
+       &lt;/View&gt;
++      &lt;View style={styles.buy}&gt;
++        {inCart ? (
++          &lt;Link href=&quot;/carrinho&quot; asChild&gt;
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={checkout.primary}&gt;
++              &lt;Text style={checkout.primaryText}&gt;Ver carrinho&lt;/Text&gt;
++            &lt;/Pressable&gt;
++          &lt;/Link&gt;
++        ) : readError &amp;&amp; book.hasEbook ? (
++          &lt;Link href=&quot;/carrinho&quot; asChild&gt;
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={checkout.secondary}&gt;
++              &lt;Text style={checkout.linkText}&gt;Recuperar carrinho&lt;/Text&gt;
++            &lt;/Pressable&gt;
++          &lt;/Link&gt;
++        ) : book.hasEbook ? (
++          &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityState={{ disabled: !ready || bookIds.length &gt;= cartLimit }}
++            disabled={!ready || bookIds.length &gt;= cartLimit} onPress={() =&gt; add(id)}
++            style={({ pressed }) =&gt; [checkout.primary, pressed &amp;&amp; checkout.pressed, (!ready || bookIds.length &gt;= cartLimit) &amp;&amp; checkout.disabled]}&gt;
++            &lt;Text style={checkout.primaryText}&gt;{bookIds.length &gt;= cartLimit ? &#x27;Carrinho cheio&#x27; : &#x27;Adicionar ao carrinho&#x27;}&lt;/Text&gt;
++          &lt;/Pressable&gt;
++        ) : &lt;Text style={checkout.muted}&gt;Arquivo indisponível para compra.&lt;/Text&gt;}
++      &lt;/View&gt;
+       &lt;View style={styles.section}&gt;
+         &lt;Text accessibilityRole=&quot;header&quot; style={styles.sectionTitle}&gt;Sinopse&lt;/Text&gt;
+         &lt;Text style={styles.description}&gt;{book.synopsis || &#x27;Sinopse indisponível.&#x27;}&lt;/Text&gt;
+@@ -124,6 +149,7 @@ const styles = StyleSheet.create({
+     backgroundColor: colors.surface, borderRadius: 12, alignItems: &#x27;center&#x27;,
+     flexDirection: &#x27;row&#x27;, justifyContent: &#x27;space-between&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 6,
+   },
++  buy: { marginTop: 12 },
+   digital: { color: colors.muted, fontSize: 13 },
+   price: { color: colors.cream, fontWeight: &#x27;700&#x27;, fontSize: 23 },
+   section: { marginTop: 23, borderTopWidth: 1, borderColor: colors.line, paddingTop: 18, gap: 10 },
+diff --git a/apps/mobile/src/app/meus-livros/[id].tsx b/apps/mobile/src/app/meus-livros/[id].tsx
+index f0f0ba7..5d2a995 100644
+--- a/apps/mobile/src/app/meus-livros/[id].tsx
++++ b/apps/mobile/src/app/meus-livros/[id].tsx
+@@ -25,7 +25,7 @@ function OwnedBook({ id, token }: { id: number; token: string }) {
+     }).catch((failure: unknown) =&gt; {
+       if (controller.signal.aborted) return
+       if (failure instanceof ApiError &amp;&amp; failure.status === 401) {
+-        void expireSession().catch(() =&gt; undefined)
++        void expireSession(token).catch(() =&gt; undefined)
+         return
+       }
+       setError(failure instanceof Error ? failure.message : &#x27;Tente abrir o livro novamente.&#x27;)
+diff --git a/apps/mobile/src/lib/account.ts b/apps/mobile/src/lib/account.ts
+index fa363bf..2b28682 100644
+--- a/apps/mobile/src/lib/account.ts
++++ b/apps/mobile/src/lib/account.ts
+@@ -1,8 +1,21 @@
+ import { ApiError, requestApi, type ApiPage } from &#x27;./api&#x27;
+ import type { Book } from &#x27;./catalog&#x27;
+ 
+-export type Account = { id: number; fullName: string | null; email: string }
++export type Account = {
++  id: number
++  fullName: string | null
++  email: string
++  role: &#x27;reader&#x27; | &#x27;editor&#x27; | &#x27;support&#x27; | &#x27;admin&#x27;
++  isPublic: boolean
++  showReadCount: boolean
++}
+ export type Session = { token: string; user: Account }
++export type Signup = { fullName: string; email: string; password: string; passwordConfirmation: string }
++export type ProfileChanges = Partial&lt;Pick&lt;Account, &#x27;fullName&#x27; | &#x27;isPublic&#x27; | &#x27;showReadCount&#x27;&gt;&gt; | {
++  email: string
++  currentPassword: string
++}
++export type PasswordChange = { currentPassword: string; password: string; passwordConfirmation: string }
+ 
+ export type LibraryEntry = {
+   id: number
+@@ -34,6 +47,41 @@ export async function getProfile(token: string, signal: AbortSignal) {
+   return result.data
+ }
+ 
++export async function signup(input: Signup, signal: AbortSignal) {
++  const result = await requestApi&lt;{ data: Session }&gt;(&#x27;/auth/signup&#x27;, {
++    method: &#x27;POST&#x27;, body: input, signal,
++  })
++  const { token } = result.data
++  try {
++    return { token, user: await getProfile(token, signal) }
++  } catch (error) {
++    void logout(token).catch(() =&gt; undefined)
++    if (signal.aborted) throw error
++    throw new Error(&#x27;Conta criada. Use “Já tenho conta” para entrar.&#x27;)
++  }
++}
++
++export async function updateProfile(token: string, input: ProfileChanges) {
++  const result = await requestApi&lt;{ data: Account }&gt;(&#x27;/account/profile&#x27;, {
++    method: &#x27;PATCH&#x27;, body: input, token,
++  })
++  return result.data
++}
++
++export async function updatePassword(token: string, input: PasswordChange) {
++  await requestApi&lt;void&gt;(&#x27;/account/password&#x27;, { method: &#x27;POST&#x27;, body: input, token })
++}
++
++export function accountError(error: unknown, fallback: string) {
++  if (error instanceof ApiError) {
++    if (error.fields.some(({ field, rule }) =&gt; field === &#x27;email&#x27; &amp;&amp; rule === &#x27;database.unique&#x27;)) {
++      return &#x27;Este e-mail já está em uso.&#x27;
++    }
++    if (error.fields.some(({ field }) =&gt; field === &#x27;email&#x27;)) return &#x27;Informe um e-mail válido.&#x27;
++  }
++  return error instanceof Error ? error.message : fallback
++}
++
+ export function logout(token: string) {
+   return requestApi&lt;{ message: string }&gt;(&#x27;/account/logout&#x27;, { method: &#x27;POST&#x27;, token })
+ }
+diff --git a/apps/mobile/src/lib/api.ts b/apps/mobile/src/lib/api.ts
+index 9866516..4fd91e4 100644
+--- a/apps/mobile/src/lib/api.ts
++++ b/apps/mobile/src/lib/api.ts
+@@ -19,14 +19,18 @@ export function apiBase() {
+ }
+ 
+ export class ApiError extends Error {
+-  constructor(public readonly status: number, message: string) {
++  constructor(
++    public readonly status: number,
++    message: string,
++    public readonly fields: { field: string; rule: string }[] = [],
++  ) {
+     super(message)
+     this.name = &#x27;ApiError&#x27;
+   }
+ }
+ 
+ type RequestOptions = {
+-  method?: &#x27;GET&#x27; | &#x27;POST&#x27; | &#x27;PUT&#x27;
++  method?: &#x27;GET&#x27; | &#x27;POST&#x27; | &#x27;PUT&#x27; | &#x27;PATCH&#x27;
+   token?: string
+   body?: object
+   signal?: AbortSignal
+@@ -55,11 +59,16 @@ export async function requestApi&lt;T&gt;(path: string, options: RequestOptions = {}):
+   })
+ 
+   if (!response.ok) {
+-    const error: { message?: unknown } | null = await response.json().catch(() =&gt; null)
++    const error: { message?: unknown; fields?: unknown } | null = await response.json().catch(() =&gt; null)
+     const message = response.status &lt; 500 &amp;&amp; typeof error?.message === &#x27;string&#x27;
+       ? error.message
+       : &#x27;A API da Orelha está indisponível. Tente novamente em instantes.&#x27;
+-    throw new ApiError(response.status, message)
++    const fields = Array.isArray(error?.fields) ? error.fields.filter((field) =&gt;
++      field &amp;&amp; typeof field.field === &#x27;string&#x27; &amp;&amp; typeof field.rule === &#x27;string&#x27;,
++    ) : []
++    throw new ApiError(response.status, message, fields)
+   }
++
++  if (response.status === 204) return undefined as T
+   return response.json() as Promise&lt;T&gt;
+ }
+diff --git a/apps/mobile/src/lib/catalog.ts b/apps/mobile/src/lib/catalog.ts
+index c25b293..fe8403a 100644
+--- a/apps/mobile/src/lib/catalog.ts
++++ b/apps/mobile/src/lib/catalog.ts
+@@ -16,6 +16,7 @@ export type Book = {
+   promoPrice: number | null
+   format: &#x27;pdf&#x27; | &#x27;epub&#x27; | null
+   coverUrl: string | null
++  hasEbook: boolean
+   averageRating: number | null
+   authors: NamedRelation[]
+   categories: NamedRelation[]
+@@ -39,7 +40,7 @@ export async function getBook(id: number, signal: AbortSignal) {
+     return result.data
+   } catch (error) {
+     if (error instanceof ApiError &amp;&amp; error.status === 404) {
+-      throw new Error(&#x27;Este livro não está disponível no catálogo.&#x27;)
++      throw new ApiError(404, &#x27;Este livro não está disponível no catálogo.&#x27;)
+     }
+     throw error
+   }
+@@ -48,9 +49,13 @@ export async function getBook(id: number, signal: AbortSignal) {
+ const currency = new Intl.NumberFormat(&#x27;pt-BR&#x27;, { style: &#x27;currency&#x27;, currency: &#x27;BRL&#x27; })
+ const rating = new Intl.NumberFormat(&#x27;pt-BR&#x27;, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+ 
++export function formatMoney(amount: number) {
++  return currency.format(amount)
++}
++
+ export function bookPrice(book: Book) {
+   const price = book.promoPrice ?? book.price
+-  return price === 0 ? &#x27;Grátis&#x27; : currency.format(price)
++  return price === 0 ? &#x27;Grátis&#x27; : formatMoney(price)
+ }
+ 
+ export function bookAuthors(book: Book) {
+diff --git a/apps/mobile/src/lib/session.tsx b/apps/mobile/src/lib/session.tsx
+index 205dd14..4a0170c 100644
+--- a/apps/mobile/src/lib/session.tsx
++++ b/apps/mobile/src/lib/session.tsx
+@@ -1,7 +1,10 @@
+ import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from &#x27;react&#x27;
+ import * as SecureStore from &#x27;expo-secure-store&#x27;
+ import { Platform } from &#x27;react-native&#x27;
+-import { getProfile, login, logout, type Session } from &#x27;./account&#x27;
++import {
++  getProfile, login, logout, signup, updatePassword, updateProfile,
++  type PasswordChange, type ProfileChanges, type Session, type Signup,
++} from &#x27;./account&#x27;
+ import { ApiError, configuredApiBase } from &#x27;./api&#x27;
+ 
+ const storageKey = &#x27;orelha.session&#x27;
+@@ -14,8 +17,11 @@ type SessionContextValue = {
+   restoreError: string | null
+   retryRestore: () =&gt; void
+   signIn: (email: string, password: string, signal: AbortSignal) =&gt; Promise&lt;void&gt;
++  createAccount: (input: Signup, signal: AbortSignal) =&gt; Promise&lt;void&gt;
++  saveProfile: (input: ProfileChanges) =&gt; Promise&lt;void&gt;
++  changePassword: (input: PasswordChange) =&gt; Promise&lt;void&gt;
+   signOut: () =&gt; Promise&lt;void&gt;
+-  expireSession: () =&gt; Promise&lt;void&gt;
++  expireSession: (token: string) =&gt; Promise&lt;void&gt;
+ }
+ 
+ const SessionContext = createContext&lt;SessionContextValue | null&gt;(null)
+@@ -25,6 +31,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
+   const [restoring, setRestoring] = useState(nativeStorage)
+   const [restoreError, setRestoreError] = useState&lt;string | null&gt;(null)
+   const [attempt, setAttempt] = useState(0)
++  const activeToken = useRef&lt;string | null&gt;(null)
+   const authenticating = useRef(false)
+   const clearing = useRef&lt;Promise&lt;void&gt; | null&gt;(null)
+ 
+@@ -40,7 +47,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
+         if (!stored || stored.origin !== storageOrigin || typeof stored.token !== &#x27;string&#x27;) return
+         const token = stored.token
+         const user = await getProfile(token, controller.signal)
+-        if (!controller.signal.aborted) setSession({ token, user })
++        if (!controller.signal.aborted) {
++          activeToken.current = token
++          setSession({ token, user })
++        }
+       } catch (error) {
+         if (controller.signal.aborted) return
+         if (error instanceof ApiError &amp;&amp; error.status === 401) {
+@@ -68,13 +78,19 @@ export function SessionProvider({ children }: PropsWithChildren) {
+     setAttempt((value) =&gt; value + 1)
+   }
+ 
+-  async function signIn(email: string, password: string, signal: AbortSignal) {
++  async function authenticate(request: () =&gt; Promise&lt;Session&gt;, signal: AbortSignal) {
+     if (authenticating.current) throw new Error(&#x27;Já há uma tentativa em andamento. Tente novamente em instantes.&#x27;)
+     authenticating.current = true
+     try {
+-      const authenticated = await login(email, password, signal)
++      await clearing.current?.catch(() =&gt; undefined)
++      if (signal.aborted) return
++      const authenticated = await request()
++      if (signal.aborted) {
++        void logout(authenticated.token).catch(() =&gt; undefined)
++        return
++      }
+       try {
+-        if (nativeStorage &amp;&amp; !signal.aborted) {
++        if (nativeStorage) {
+           await SecureStore.setItemAsync(storageKey, JSON.stringify({
+             origin: storageOrigin,
+             token: authenticated.token,
+@@ -86,21 +102,32 @@ export function SessionProvider({ children }: PropsWithChildren) {
+       }
+       if (signal.aborted) {
+         void logout(authenticated.token).catch(() =&gt; undefined)
+-        await expireSession()
++        if (nativeStorage) await SecureStore.deleteItemAsync(storageKey)
+         return
+       }
++      activeToken.current = authenticated.token
+       setSession(authenticated)
+     } finally {
+       authenticating.current = false
+     }
+   }
+ 
+-  const expireSession = useCallback(() =&gt; {
++  function signIn(email: string, password: string, signal: AbortSignal) {
++    return authenticate(() =&gt; login(email, password, signal), signal)
++  }
++
++  function createAccount(input: Signup, signal: AbortSignal) {
++    return authenticate(() =&gt; signup(input, signal), signal)
++  }
++
++  const expireSession = useCallback(async (token: string) =&gt; {
++    if (activeToken.current !== token) return
+     if (!clearing.current) {
+       clearing.current = (async () =&gt; {
+         try {
+           if (nativeStorage) await SecureStore.deleteItemAsync(storageKey)
+         } finally {
++          activeToken.current = null
+           setSession(null)
+         }
+       })().finally(() =&gt; {
+@@ -110,6 +137,22 @@ export function SessionProvider({ children }: PropsWithChildren) {
+     return clearing.current
+   }, [])
+ 
++  async function saveProfile(input: ProfileChanges) {
++    if (!session) return
++    const next = await updateProfile(session.token, input)
++    if (next.email !== session.user.email) {
++      await expireSession(session.token)
++      return
++    }
++    setSession((current) =&gt; current?.token === session.token ? { ...current, user: next } : current)
++  }
++
++  async function changePassword(input: PasswordChange) {
++    if (!session) return
++    await updatePassword(session.token, input)
++    await expireSession(session.token)
++  }
++
+   async function signOut() {
+     if (!session) return
+     try {
+@@ -117,11 +160,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
+     } catch (error) {
+       if (!(error instanceof ApiError &amp;&amp; error.status === 401)) throw error
+     }
+-    await expireSession()
++    await expireSession(session.token)
+   }
+ 
+   return (
+-    &lt;SessionContext.Provider value={{ session, restoring, restoreError, retryRestore, signIn, signOut, expireSession }}&gt;
++    &lt;SessionContext.Provider value={{ session, restoring, restoreError, retryRestore, signIn, createAccount, saveProfile, changePassword, signOut, expireSession }}&gt;
+       {children}
+     &lt;/SessionContext.Provider&gt;
+   )
+--- /dev/null
++++ b/apps/mobile/src/app/carrinho.tsx
+@@ -0,0 +1,203 @@
++import { useCallback, useEffect, useRef, useState } from &#x27;react&#x27;
++import { Link, useFocusEffect, useRouter } from &#x27;expo-router&#x27;
++import { Pressable, ScrollView, StyleSheet, Text, View } from &#x27;react-native&#x27;
++import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import { ApiError } from &#x27;../lib/api&#x27;
++import { useCart } from &#x27;../lib/cart&#x27;
++import { bookAuthors, bookPrice, formatMoney, getBook, type Book } from &#x27;../lib/catalog&#x27;
++import { canBuy, openOrder, type PaymentMethod } from &#x27;../lib/commerce&#x27;
++import { useSession } from &#x27;../lib/session&#x27;
++import { BookCover } from &#x27;../ui/book-cover&#x27;
++import { checkoutStyles as shared } from &#x27;../ui/checkout&#x27;
++import { Status } from &#x27;../ui/status&#x27;
++import { colors, layout } from &#x27;../ui/theme&#x27;
++
++type Line = { id: number; book: Book | null }
++
++export default function CartScreen() {
++  const router = useRouter()
++  const { session, restoring, expireSession } = useSession()
++  const { bookIds, orders, ready, readError, retryRead, remove, rememberOrder, storageError } = useCart()
++  const [attempt, setAttempt] = useState(0)
++  const [result, setResult] = useState&lt;{ ids: number[]; lines: Line[] }&gt;()
++  const [loadError, setLoadError] = useState&lt;{ ids: number[]; message: string }&gt;()
++  const [submitError, setSubmitError] = useState&lt;string&gt;()
++  const [payment, setPayment] = useState&lt;PaymentMethod&gt;(&#x27;pix&#x27;)
++  const [installments, setInstallments] = useState(1)
++  const [busy, setBusy] = useState(false)
++  const pending = useRef(false)
++  const visible = useRef(false)
++  const orderId = session ? orders[session.user.id] : undefined
++
++  useFocusEffect(useCallback(() =&gt; {
++    visible.current = true
++    return () =&gt; { visible.current = false }
++  }, []))
++
++  useEffect(() =&gt; {
++    if (!ready || !bookIds.length) return
++    const controller = new AbortController()
++    Promise.all(bookIds.map(async (id): Promise&lt;Line&gt; =&gt; {
++      try {
++        const book = await getBook(id, controller.signal)
++        return { id, book: book.hasEbook ? book : null }
++      } catch (error) {
++        if (error instanceof ApiError &amp;&amp; error.status === 404) return { id, book: null }
++        throw error
++      }
++    })).then((lines) =&gt; {
++      if (!controller.signal.aborted) setResult({ ids: bookIds, lines })
++    }).catch((error: unknown) =&gt; {
++      if (!controller.signal.aborted) {
++        setLoadError({ ids: bookIds, message: error instanceof Error ? error.message : &#x27;Tente novamente.&#x27; })
++      }
++    })
++    return () =&gt; controller.abort()
++  }, [attempt, bookIds, ready])
++
++  const lines = result?.ids === bookIds ? result.lines : undefined
++  const failure = loadError?.ids === bookIds ? loadError.message : undefined
++  const unavailable = lines?.some(({ book }) =&gt; !book)
++  const total = (lines?.reduce((sum, { book }) =&gt;
++    sum + (book ? Math.round((book.promoPrice ?? book.price) * 100) : 0), 0) ?? 0) / 100
++  const buyer = session &amp;&amp; canBuy(session.user)
++
++  async function continueCheckout() {
++    if (!session || !buyer || !lines?.length || unavailable || pending.current || orderId) return
++    pending.current = true
++    setBusy(true)
++    setSubmitError(undefined)
++    try {
++      const order = await openOrder(session, bookIds, payment, installments)
++      rememberOrder(session.user.id, order.id)
++      if (visible.current) router.push({ pathname: &#x27;/pedidos/[id]&#x27;, params: { id: String(order.id) } })
++    } catch (error) {
++      if (error instanceof ApiError &amp;&amp; error.status === 401) {
++        void expireSession(session.token).catch(() =&gt; undefined)
++      } else if (visible.current) {
++        setSubmitError(error instanceof Error ? error.message : &#x27;Não foi possível gerar o pedido.&#x27;)
++      }
++    } finally {
++      pending.current = false
++      setBusy(false)
++    }
++  }
++
++  return (
++    &lt;SafeAreaView style={layout.screen}&gt;
++      &lt;ScrollView contentContainerStyle={[layout.frame, shared.content]}&gt;
++        &lt;Link href=&quot;/&quot; dismissTo asChild&gt;
++          &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.back}&gt;&lt;Text style={shared.linkText}&gt;‹  Catálogo&lt;/Text&gt;&lt;/Pressable&gt;
++        &lt;/Link&gt;
++        &lt;Text accessibilityRole=&quot;header&quot; style={shared.title}&gt;Seu carrinho&lt;/Text&gt;
++        {storageError &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;O carrinho fica disponível nesta sessão, mas não foi possível salvá-lo no aparelho.&lt;/Text&gt;}
++        {orderId &amp;&amp; (
++          &lt;Link href={{ pathname: &#x27;/pedidos/[id]&#x27;, params: { id: String(orderId) } }} asChild&gt;
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.primary}&gt;
++              &lt;Text style={shared.primaryText}&gt;Retomar pedido&lt;/Text&gt;
++            &lt;/Pressable&gt;
++          &lt;/Link&gt;
++        )}
++        {readError ? &lt;Status title=&quot;Não foi possível recuperar seu carrinho&quot; retry={retryRead} /&gt;
++          : !ready ? &lt;Status title=&quot;Carregando carrinho&quot; loading /&gt;
++          : !bookIds.length ? (
++            &lt;View style={shared.section}&gt;
++              &lt;Status title=&quot;Seu carrinho está vazio&quot; /&gt;
++              &lt;Link href=&quot;/&quot; dismissTo asChild&gt;
++                &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.secondary}&gt;
++                  &lt;Text style={shared.linkText}&gt;Explorar catálogo&lt;/Text&gt;
++                &lt;/Pressable&gt;
++              &lt;/Link&gt;
++            &lt;/View&gt;
++          ) : failure ? (
++            &lt;Status title=&quot;Não foi possível carregar o carrinho&quot; message={failure} retry={() =&gt; {
++              setLoadError(undefined)
++              setResult(undefined)
++              setAttempt((value) =&gt; value + 1)
++            }} /&gt;
++          ) : !lines ? &lt;Status title=&quot;Conferindo os livros&quot; loading /&gt; : (
++            &lt;&gt;
++              &lt;View style={shared.section}&gt;
++                {lines.map(({ id, book }) =&gt; (
++                  &lt;View key={id} style={styles.item}&gt;
++                    {book &amp;&amp; &lt;BookCover book={book} style={styles.cover} compact /&gt;}
++                    &lt;View style={styles.itemCopy}&gt;
++                      &lt;Text style={shared.sectionTitle}&gt;{book?.title ?? &#x27;Livro indisponível&#x27;}&lt;/Text&gt;
++                      {book &amp;&amp; &lt;Text style={shared.muted}&gt;{bookAuthors(book)} · {bookPrice(book)}&lt;/Text&gt;}
++                      &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityLabel={book ? &#x27;Remover &#x27; + book.title : &#x27;Remover livro indisponível&#x27;}
++                        disabled={busy} onPress={() =&gt; { setSubmitError(undefined); remove(id) }} style={styles.remove}&gt;
++                        &lt;Text style={shared.linkText}&gt;Remover&lt;/Text&gt;
++                      &lt;/Pressable&gt;
++                    &lt;/View&gt;
++                  &lt;/View&gt;
++                ))}
++              &lt;/View&gt;
++
++              {!orderId &amp;&amp; (
++                &lt;View style={shared.surface}&gt;
++                  &lt;View style={shared.total}&gt;
++                    &lt;Text style={shared.sectionTitle}&gt;Total estimado&lt;/Text&gt;
++                    &lt;Text style={shared.totalValue}&gt;{formatMoney(total)}&lt;/Text&gt;
++                  &lt;/View&gt;
++                  &lt;Text style={shared.muted}&gt;Pagamento simulado, sem cobrança.&lt;/Text&gt;
++                  {unavailable ? &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;Remova os livros indisponíveis para continuar.&lt;/Text&gt;
++                    : restoring ? &lt;Text style={shared.muted}&gt;Recuperando sua conta…&lt;/Text&gt;
++                      : !session ? (
++                        &lt;Link href={{ pathname: &#x27;/entrar&#x27;, params: { next: &#x27;carrinho&#x27; } }} replace asChild&gt;
++                          &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.primary}&gt;
++                            &lt;Text style={shared.primaryText}&gt;Entrar para continuar&lt;/Text&gt;
++                          &lt;/Pressable&gt;
++                        &lt;/Link&gt;
++                      ) : !buyer ? &lt;Text style={shared.error}&gt;Sua conta não pode fazer compras.&lt;/Text&gt; : (
++                        &lt;&gt;
++                          &lt;Text style={shared.sectionTitle}&gt;Forma de pagamento&lt;/Text&gt;
++                          &lt;View style={styles.options}&gt;
++                            {([&#x27;pix&#x27;, &#x27;card&#x27;] as const).map((method) =&gt; (
++                              &lt;Pressable key={method} accessibilityRole=&quot;radio&quot; accessibilityState={{ checked: payment === method, disabled: busy }}
++                                disabled={busy} onPress={() =&gt; { setPayment(method); setSubmitError(undefined) }}
++                                style={[shared.secondary, styles.option, payment === method &amp;&amp; styles.selected]}&gt;
++                                &lt;Text style={shared.linkText}&gt;{method === &#x27;pix&#x27; ? &#x27;Pix&#x27; : &#x27;Cartão&#x27;}&lt;/Text&gt;
++                              &lt;/Pressable&gt;
++                            ))}
++                          &lt;/View&gt;
++                          {payment === &#x27;card&#x27; &amp;&amp; (
++                            &lt;View style={shared.section}&gt;
++                              &lt;Text style={shared.muted}&gt;Parcelamento sem juros&lt;/Text&gt;
++                              &lt;View style={styles.options}&gt;
++                                {[1, 2, 3].map((count) =&gt; (
++                                  &lt;Pressable key={count} accessibilityRole=&quot;radio&quot; accessibilityLabel={count + &#x27; parcelas&#x27;}
++                                    accessibilityState={{ checked: installments === count, disabled: busy }}
++                                    disabled={busy} onPress={() =&gt; { setInstallments(count); setSubmitError(undefined) }}
++                                    style={[shared.secondary, styles.option, installments === count &amp;&amp; styles.selected]}&gt;
++                                    &lt;Text style={shared.linkText}&gt;{count}×&lt;/Text&gt;
++                                  &lt;/Pressable&gt;
++                                ))}
++                              &lt;/View&gt;
++                            &lt;/View&gt;
++                          )}
++                          {submitError &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;{submitError}&lt;/Text&gt;}
++                          &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityState={{ busy, disabled: busy }}
++                            disabled={busy} onPress={() =&gt; void continueCheckout()}
++                            style={[shared.primary, busy &amp;&amp; shared.disabled]}&gt;
++                            &lt;Text style={shared.primaryText}&gt;{busy ? &#x27;Preparando…&#x27; : &#x27;Revisar pedido&#x27;}&lt;/Text&gt;
++                          &lt;/Pressable&gt;
++                        &lt;/&gt;
++                      )}
++                &lt;/View&gt;
++              )}
++            &lt;/&gt;
++          )}
++      &lt;/ScrollView&gt;
++    &lt;/SafeAreaView&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  item: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 14, paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line },
++  cover: { width: 62, flexShrink: 0 },
++  itemCopy: { flex: 1, minWidth: 0, gap: 5 },
++  remove: { minHeight: 48, alignSelf: &#x27;flex-start&#x27;, justifyContent: &#x27;center&#x27;, paddingEnd: 12 },
++  options: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 8 },
++  option: { flexGrow: 1, minWidth: 65 },
++  selected: { backgroundColor: colors.recess, borderColor: colors.cream },
++})
+--- /dev/null
++++ b/apps/mobile/src/app/conta.tsx
+@@ -0,0 +1,263 @@
++import { useRef, useState } from &#x27;react&#x27;
++import { Link, Redirect } from &#x27;expo-router&#x27;
++import {
++  KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
++  type TextInputProps,
++} from &#x27;react-native&#x27;
++import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import { accountError, type Session } from &#x27;../lib/account&#x27;
++import { ApiError } from &#x27;../lib/api&#x27;
++import { canBuy } from &#x27;../lib/commerce&#x27;
++import { useSession } from &#x27;../lib/session&#x27;
++import { checkoutStyles as shared } from &#x27;../ui/checkout&#x27;
++import { Status } from &#x27;../ui/status&#x27;
++import { colors, layout, serif } from &#x27;../ui/theme&#x27;
++
++type Section = &#x27;profile&#x27; | &#x27;email&#x27; | &#x27;password&#x27;
++
++function Field({ label, ...props }: TextInputProps &amp; { label: string }) {
++  return (
++    &lt;View style={styles.field}&gt;
++      &lt;Text style={shared.linkText}&gt;{label}&lt;/Text&gt;
++      &lt;TextInput {...props} accessibilityLabel={label} selectionColor={colors.cream} style={styles.input} /&gt;
++    &lt;/View&gt;
++  )
++}
++
++function PrivacySwitch({ label, value, disabled, onChange }: {
++  label: string
++  value: boolean
++  disabled: boolean
++  onChange: (value: boolean) =&gt; void
++}) {
++  return (
++    &lt;View style={styles.setting}&gt;
++      &lt;Text style={styles.settingLabel}&gt;{label}&lt;/Text&gt;
++      &lt;Switch accessibilityLabel={label} value={value} disabled={disabled} onValueChange={onChange}
++        trackColor={{ false: colors.line, true: &#x27;#897b9d&#x27; }} thumbColor={colors.cream} /&gt;
++    &lt;/View&gt;
++  )
++}
++
++function AccountForm({ session, section, onSaving }: {
++  session: Session
++  section: Section
++  onSaving: (busy: boolean) =&gt; void
++}) {
++  const { saveProfile, changePassword, expireSession } = useSession()
++  const { user } = session
++  const [name, setName] = useState(user.fullName ?? &#x27;&#x27;)
++  const [isPublic, setPublic] = useState(user.isPublic)
++  const [showReadCount, setShowReadCount] = useState(user.showReadCount)
++  const [email, setEmail] = useState(user.email)
++  const [currentPassword, setCurrentPassword] = useState(&#x27;&#x27;)
++  const [password, setPassword] = useState(&#x27;&#x27;)
++  const [confirmation, setConfirmation] = useState(&#x27;&#x27;)
++  const [error, setError] = useState&lt;string&gt;()
++  const [notice, setNotice] = useState&lt;string&gt;()
++  const [busy, setBusy] = useState(false)
++  const saving = useRef(false)
++
++  const profile = section === &#x27;profile&#x27;
++  const changeEmail = section === &#x27;email&#x27;
++  const editingCredentials = !profile
++  const dirty = profile
++    ? name.trim() !== (user.fullName ?? &#x27;&#x27;) || isPublic !== user.isPublic || showReadCount !== user.showReadCount
++    : changeEmail ? email.trim() !== user.email &amp;&amp; !!currentPassword : !!(currentPassword &amp;&amp; password &amp;&amp; confirmation)
++  const disabled = busy || !dirty
++  const action = profile ? &#x27;Salvar perfil&#x27; : changeEmail ? &#x27;Atualizar e-mail&#x27; : &#x27;Alterar senha&#x27;
++
++  async function submit() {
++    if (disabled || saving.current) return
++    setNotice(undefined)
++    if (profile &amp;&amp; name !== (user.fullName ?? &#x27;&#x27;) &amp;&amp; !name.trim()) {
++      setError(&#x27;Informe seu nome.&#x27;)
++      return
++    }
++    if (changeEmail &amp;&amp; !email.trim()) {
++      setError(&#x27;Informe o novo e-mail.&#x27;)
++      return
++    }
++    if (section === &#x27;password&#x27; &amp;&amp; (password.length &lt; 8 || password.length &gt; 32 || password !== confirmation)) {
++      setError(password.length &lt; 8 || password.length &gt; 32
++        ? &#x27;Use de 8 a 32 caracteres na nova senha.&#x27;
++        : &#x27;As senhas precisam ser iguais.&#x27;)
++      return
++    }
++    setError(undefined)
++    saving.current = true
++    setBusy(true)
++    onSaving(true)
++    try {
++      if (profile) {
++        await saveProfile({
++          ...(name.trim() !== (user.fullName ?? &#x27;&#x27;) &amp;&amp; { fullName: name.trim() }),
++          ...(isPublic !== user.isPublic &amp;&amp; { isPublic }),
++          ...(showReadCount !== user.showReadCount &amp;&amp; { showReadCount }),
++        })
++        setNotice(&#x27;Perfil atualizado.&#x27;)
++      } else if (changeEmail) {
++        await saveProfile({ email: email.trim(), currentPassword })
++      } else {
++        await changePassword({ currentPassword, password, passwordConfirmation: confirmation })
++      }
++    } catch (failure) {
++      if (failure instanceof ApiError &amp;&amp; failure.status === 401) {
++        void expireSession(session.token).catch(() =&gt; undefined)
++      } else {
++        setError(accountError(failure, &#x27;Não foi possível salvar. Tente novamente.&#x27;))
++      }
++    } finally {
++      saving.current = false
++      setBusy(false)
++      onSaving(false)
++    }
++  }
++
++  return (
++    &lt;View style={shared.surface}&gt;
++      &lt;Text accessibilityRole=&quot;header&quot; style={shared.sectionTitle}&gt;
++        {profile ? &#x27;Dados do perfil&#x27; : changeEmail ? &#x27;E-mail da conta&#x27; : &#x27;Senha da conta&#x27;}
++      &lt;/Text&gt;
++      {profile &amp;&amp; (
++        &lt;&gt;
++          &lt;Field label=&quot;Nome&quot; autoComplete=&quot;name&quot; value={name} onChangeText={setName} maxLength={255} editable={!busy} /&gt;
++          {user.role === &#x27;reader&#x27; &amp;&amp; (
++            &lt;View style={shared.section}&gt;
++              &lt;PrivacySwitch label=&quot;Perfil público&quot; value={isPublic} disabled={busy} onChange={setPublic} /&gt;
++              {isPublic &amp;&amp; (
++                &lt;PrivacySwitch label=&quot;Mostrar livros concluídos no perfil&quot;
++                  value={showReadCount} disabled={busy} onChange={setShowReadCount} /&gt;
++              )}
++            &lt;/View&gt;
++          )}
++        &lt;/&gt;
++      )}
++      {changeEmail &amp;&amp; (
++        &lt;Field label=&quot;Novo e-mail&quot; autoComplete=&quot;email&quot; keyboardType=&quot;email-address&quot; autoCapitalize=&quot;none&quot;
++          autoCorrect={false} value={email} onChangeText={setEmail} maxLength={254} editable={!busy} /&gt;
++      )}
++      {editingCredentials &amp;&amp; (
++        &lt;Field label=&quot;Senha atual&quot; autoComplete=&quot;current-password&quot; secureTextEntry
++          value={currentPassword} onChangeText={setCurrentPassword} editable={!busy} /&gt;
++      )}
++      {section === &#x27;password&#x27; &amp;&amp; (
++        &lt;&gt;
++          &lt;Field label=&quot;Nova senha&quot; autoComplete=&quot;new-password&quot; secureTextEntry
++            value={password} onChangeText={setPassword} maxLength={32} editable={!busy} /&gt;
++          &lt;Text style={shared.muted}&gt;De 8 a 32 caracteres.&lt;/Text&gt;
++          &lt;Field label=&quot;Confirme a nova senha&quot; autoComplete=&quot;new-password&quot; secureTextEntry
++            value={confirmation} onChangeText={setConfirmation} maxLength={32} editable={!busy} /&gt;
++        &lt;/&gt;
++      )}
++      {editingCredentials &amp;&amp; (
++        &lt;Text style={shared.muted}&gt;Você precisará entrar de novo após salvar.&lt;/Text&gt;
++      )}
++      {error &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;{error}&lt;/Text&gt;}
++      {notice &amp;&amp; &lt;Text accessibilityLiveRegion=&quot;polite&quot; style={shared.linkText}&gt;{notice}&lt;/Text&gt;}
++      &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityState={{ disabled, busy }} disabled={disabled}
++        onPress={() =&gt; void submit()} style={[shared.primary, disabled &amp;&amp; shared.disabled]}&gt;
++        &lt;Text style={shared.primaryText}&gt;{busy ? &#x27;Salvando…&#x27; : action}&lt;/Text&gt;
++      &lt;/Pressable&gt;
++    &lt;/View&gt;
++  )
++}
++
++function AccountContent({ session }: { session: Session }) {
++  const { signOut } = useSession()
++  const [section, setSection] = useState&lt;Section&gt;(&#x27;profile&#x27;)
++  const [saving, setSaving] = useState(false)
++  const [leaving, setLeaving] = useState(false)
++  const [logoutError, setLogoutError] = useState&lt;string&gt;()
++
++  async function leave() {
++    if (leaving) return
++    setLeaving(true)
++    setLogoutError(undefined)
++    try {
++      await signOut()
++    } catch {
++      setLogoutError(&#x27;Não foi possível encerrar a sessão. Tente novamente.&#x27;)
++    } finally {
++      setLeaving(false)
++    }
++  }
++
++  return (
++    &lt;&gt;
++      &lt;View style={styles.identity}&gt;
++        &lt;Text accessibilityRole=&quot;header&quot; style={shared.title}&gt;Minha conta&lt;/Text&gt;
++        {session.user.fullName &amp;&amp; &lt;Text style={styles.name}&gt;{session.user.fullName}&lt;/Text&gt;}
++        &lt;Text style={shared.muted}&gt;{session.user.email}&lt;/Text&gt;
++      &lt;/View&gt;
++      &lt;View style={styles.shortcuts}&gt;
++        &lt;Link href=&quot;/biblioteca&quot; asChild&gt;
++          &lt;Pressable accessibilityRole=&quot;link&quot; style={StyleSheet.flatten([shared.secondary, styles.shortcut])}&gt;
++            &lt;Text style={shared.linkText}&gt;Meus livros&lt;/Text&gt;
++          &lt;/Pressable&gt;
++        &lt;/Link&gt;
++        {canBuy(session.user) &amp;&amp; (
++          &lt;Link href=&quot;/pedidos&quot; asChild&gt;
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={StyleSheet.flatten([shared.secondary, styles.shortcut])}&gt;
++              &lt;Text style={shared.linkText}&gt;Meus pedidos&lt;/Text&gt;
++            &lt;/Pressable&gt;
++          &lt;/Link&gt;
++        )}
++      &lt;/View&gt;
++      &lt;View style={styles.tabs}&gt;
++        {([[&#x27;profile&#x27;, &#x27;Perfil&#x27;], [&#x27;email&#x27;, &#x27;E-mail&#x27;], [&#x27;password&#x27;, &#x27;Senha&#x27;]] as const).map(([id, label]) =&gt; (
++          &lt;Pressable key={id} accessibilityRole=&quot;tab&quot; accessibilityState={{ selected: section === id, disabled: saving }} disabled={saving}
++            onPress={() =&gt; setSection(id)} style={[styles.tab, section === id &amp;&amp; styles.selected]}&gt;
++            &lt;Text style={section === id ? shared.linkText : shared.muted}&gt;{label}&lt;/Text&gt;
++          &lt;/Pressable&gt;
++        ))}
++      &lt;/View&gt;
++      &lt;AccountForm key={section} session={session} section={section} onSaving={setSaving} /&gt;
++      {logoutError &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;{logoutError}&lt;/Text&gt;}
++      &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityState={{ disabled: leaving || saving, busy: leaving }}
++        disabled={leaving || saving} onPress={() =&gt; void leave()} style={shared.back}&gt;
++        &lt;Text style={shared.error}&gt;{leaving ? &#x27;Saindo…&#x27; : &#x27;Sair da conta&#x27;}&lt;/Text&gt;
++      &lt;/Pressable&gt;
++    &lt;/&gt;
++  )
++}
++
++export default function AccountScreen() {
++  const { session, restoring, restoreError, retryRestore } = useSession()
++  if (!session &amp;&amp; !restoring &amp;&amp; !restoreError) {
++    return &lt;Redirect href={{ pathname: &#x27;/entrar&#x27;, params: { next: &#x27;conta&#x27; } }} /&gt;
++  }
++
++  return (
++    &lt;SafeAreaView style={layout.screen}&gt;
++      &lt;KeyboardAvoidingView style={styles.fill} behavior={Platform.OS === &#x27;ios&#x27; ? &#x27;padding&#x27; : undefined}&gt;
++        &lt;ScrollView keyboardShouldPersistTaps=&quot;handled&quot; contentContainerStyle={[layout.frame, shared.content]}&gt;
++          &lt;Link href=&quot;/&quot; dismissTo asChild&gt;
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.back}&gt;&lt;Text style={shared.linkText}&gt;‹  Catálogo&lt;/Text&gt;&lt;/Pressable&gt;
++          &lt;/Link&gt;
++          {restoring ? &lt;Status title=&quot;Recuperando sua sessão&quot; loading /&gt;
++            : restoreError ? &lt;Status title=&quot;Sessão indisponível&quot; message={restoreError} retry={retryRestore} /&gt;
++              : session &amp;&amp; &lt;AccountContent key={session.user.id} session={session} /&gt;}
++        &lt;/ScrollView&gt;
++      &lt;/KeyboardAvoidingView&gt;
++    &lt;/SafeAreaView&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  fill: { flex: 1 },
++  identity: { gap: 6 },
++  name: { color: colors.text, fontFamily: serif, fontSize: 23 },
++  shortcuts: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 10 },
++  shortcut: { flexGrow: 1 },
++  tabs: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, borderBottomWidth: 1, borderColor: colors.line },
++  tab: { minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 16, borderBottomWidth: 2, borderColor: &#x27;transparent&#x27; },
++  selected: { borderColor: colors.cream },
++  field: { gap: 8 },
++  input: {
++    minHeight: 52, borderRadius: 12, borderWidth: 1, borderColor: colors.line,
++    backgroundColor: colors.recess, color: colors.text, fontSize: 16, paddingHorizontal: 14,
++  },
++  setting: { flexDirection: &#x27;row&#x27;, gap: 12, alignItems: &#x27;center&#x27;, minHeight: 48 },
++  settingLabel: { flex: 1, color: colors.text, fontSize: 15 },
++})
+--- /dev/null
++++ b/apps/mobile/src/app/pedidos/[id].tsx
+@@ -0,0 +1,197 @@
++import { useEffect, useRef, useState } from &#x27;react&#x27;
++import { Link, Redirect, useLocalSearchParams } from &#x27;expo-router&#x27;
++import { Pressable, ScrollView, StyleSheet, Text, View } from &#x27;react-native&#x27;
++import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import type { Session } from &#x27;../../lib/account&#x27;
++import { ApiError } from &#x27;../../lib/api&#x27;
++import { useCart } from &#x27;../../lib/cart&#x27;
++import { formatMoney, getBook } from &#x27;../../lib/catalog&#x27;
++import { canBuy, getOwnOrder, orderStatusLabel, updateOrder, type Order, type Outcome } from &#x27;../../lib/commerce&#x27;
++import { getLibraryBook, libraryBookId } from &#x27;../../lib/reader&#x27;
++import { useSession } from &#x27;../../lib/session&#x27;
++import { checkoutStyles as shared } from &#x27;../../ui/checkout&#x27;
++import { Status } from &#x27;../../ui/status&#x27;
++import { colors, layout } from &#x27;../../ui/theme&#x27;
++
++function paymentLabel(order: Order) {
++  if (order.paymentMethod === &#x27;pix&#x27;) return &#x27;Pix à vista&#x27;
++  const amounts = order.payments.map((cents) =&gt; formatMoney(cents / 100))
++  if (amounts.length &lt;= 1) return &#x27;Cartão à vista&#x27;
++  return amounts.every((amount) =&gt; amount === amounts[0])
++    ? &#x27;Cartão · &#x27; + amounts.length + &#x27;× de &#x27; + amounts[0] + &#x27; sem juros&#x27;
++    : &#x27;Cartão · &#x27; + amounts.join(&#x27; + &#x27;) + &#x27; sem juros&#x27;
++}
++
++function OrderContent({ id, session, history }: { id: number; session: Session; history: boolean }) {
++  const { ready, finishOrder } = useCart()
++  const { expireSession } = useSession()
++  const [order, setOrder] = useState&lt;Order&gt;()
++  const [titles, setTitles] = useState&lt;Record&lt;number, string&gt;&gt;({})
++  const [failure, setFailure] = useState&lt;string&gt;()
++  const [actionError, setActionError] = useState&lt;string&gt;()
++  const [attempt, setAttempt] = useState(0)
++  const [busy, setBusy] = useState(false)
++  const pendingAction = useRef(false)
++
++  useEffect(() =&gt; {
++    const controller = new AbortController()
++    getOwnOrder(id, session, controller.signal).then((value) =&gt; {
++      if (controller.signal.aborted) return
++      setOrder(value)
++    }).catch((error: unknown) =&gt; {
++      if (controller.signal.aborted) return
++      if (error instanceof ApiError &amp;&amp; error.status === 401) {
++        void expireSession(session.token).catch(() =&gt; undefined)
++        return
++      }
++      if (error instanceof ApiError &amp;&amp; error.status === 404) finishOrder(session.user.id, id, [])
++      setFailure(error instanceof Error ? error.message : &#x27;Tente consultar o pedido novamente.&#x27;)
++    })
++    return () =&gt; controller.abort()
++  }, [attempt, expireSession, finishOrder, id, session])
++
++  useEffect(() =&gt; {
++    if (!ready || !order || order.status === &#x27;pending&#x27;) return
++    const purchased = order.status === &#x27;paid&#x27; ? order.items.map(({ bookId }) =&gt; bookId) : []
++    finishOrder(session.user.id, order.id, purchased)
++  }, [finishOrder, order, ready, session.user.id])
++
++  useEffect(() =&gt; {
++    if (!order) return
++    const controller = new AbortController()
++    Promise.all(order.items.map(async ({ bookId }) =&gt; {
++      try {
++        if (order.status === &#x27;paid&#x27;) {
++          const entry = await getLibraryBook(bookId, session.token, controller.signal).catch(() =&gt; null)
++          if (entry) return [bookId, entry.book.title] as const
++        }
++        return [bookId, (await getBook(bookId, controller.signal)).title] as const
++      } catch {
++        return [bookId, &#x27;Livro #&#x27; + bookId] as const
++      }
++    })).then((books) =&gt; {
++      if (!controller.signal.aborted) setTitles(Object.fromEntries(books))
++    })
++    return () =&gt; controller.abort()
++  }, [order, session])
++
++  async function choose(action: Outcome | &#x27;cancel&#x27;) {
++    if (pendingAction.current || order?.status !== &#x27;pending&#x27;) return
++    pendingAction.current = true
++    setBusy(true)
++    setActionError(undefined)
++    try {
++      const updated = await updateOrder(id, session, action)
++      if (updated.status !== &#x27;pending&#x27;) {
++        finishOrder(session.user.id, updated.id, updated.status === &#x27;paid&#x27; ? updated.items.map(({ bookId }) =&gt; bookId) : [])
++      }
++      setOrder(updated)
++    } catch (error) {
++      if (error instanceof ApiError &amp;&amp; error.status === 401) {
++        void expireSession(session.token).catch(() =&gt; undefined)
++      } else {
++        const updated = await getOwnOrder(id, session).catch(() =&gt; undefined)
++        if (updated &amp;&amp; updated.status !== &#x27;pending&#x27;) {
++          finishOrder(session.user.id, id, updated.status === &#x27;paid&#x27; ? updated.items.map(({ bookId }) =&gt; bookId) : [])
++          setOrder(updated)
++        } else {
++          setActionError(error instanceof Error ? error.message : &#x27;Não foi possível concluir a operação.&#x27;)
++        }
++      }
++    } finally {
++      pendingAction.current = false
++      setBusy(false)
++    }
++  }
++
++  if (failure) return &lt;Status title=&quot;Pedido indisponível&quot; message={failure} retry={() =&gt; {
++    setFailure(undefined)
++    setAttempt((value) =&gt; value + 1)
++  }} /&gt;
++  if (!order) return &lt;Status title=&quot;Carregando pedido&quot; loading /&gt;
++
++  return (
++    &lt;&gt;
++      &lt;View style={shared.section}&gt;
++        &lt;Text accessibilityRole=&quot;header&quot; style={shared.title}&gt;{orderStatusLabel[order.status]}&lt;/Text&gt;
++        &lt;Text style={shared.muted}&gt;{order.orderNumber}&lt;/Text&gt;
++      &lt;/View&gt;
++      &lt;View style={shared.surface}&gt;
++        &lt;Text accessibilityRole=&quot;header&quot; style={shared.sectionTitle}&gt;Resumo do pedido&lt;/Text&gt;
++        {order.items.map((item) =&gt; (
++          &lt;View key={item.id} style={styles.item}&gt;
++            &lt;Text style={styles.itemTitle}&gt;{titles[item.bookId] ?? &#x27;Livro #&#x27; + item.bookId}&lt;/Text&gt;
++            &lt;Text style={shared.muted}&gt;{formatMoney(item.unitPrice)}&lt;/Text&gt;
++          &lt;/View&gt;
++        ))}
++        &lt;View style={[shared.total, styles.total]}&gt;
++          &lt;Text style={shared.sectionTitle}&gt;Total&lt;/Text&gt;
++          &lt;Text style={shared.totalValue}&gt;{formatMoney(order.totalAmount)}&lt;/Text&gt;
++        &lt;/View&gt;
++        &lt;Text style={shared.muted}&gt;{paymentLabel(order)}&lt;/Text&gt;
++      &lt;/View&gt;
++      {order.status === &#x27;pending&#x27; ? (
++        &lt;View style={shared.section}&gt;
++          &lt;Text style={shared.muted}&gt;Pagamento simulado, sem cobrança.&lt;/Text&gt;
++          {actionError &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;{actionError}&lt;/Text&gt;}
++          &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityState={{ busy, disabled: busy }} disabled={busy}
++            onPress={() =&gt; void choose(&#x27;approved&#x27;)}
++            style={[shared.primary, busy &amp;&amp; shared.disabled]}&gt;
++            &lt;Text style={shared.primaryText}&gt;{busy ? &#x27;Processando…&#x27; : &#x27;Simular pagamento aprovado&#x27;}&lt;/Text&gt;
++          &lt;/Pressable&gt;
++          &lt;Pressable accessibilityRole=&quot;button&quot; disabled={busy} onPress={() =&gt; void choose(&#x27;refused&#x27;)} style={[shared.secondary, busy &amp;&amp; shared.disabled]}&gt;
++            &lt;Text style={shared.linkText}&gt;Simular recusa&lt;/Text&gt;
++          &lt;/Pressable&gt;
++          &lt;Pressable accessibilityRole=&quot;button&quot; disabled={busy} onPress={() =&gt; void choose(&#x27;cancel&#x27;)} style={[shared.secondary, busy &amp;&amp; shared.disabled]}&gt;
++            &lt;Text style={shared.linkText}&gt;Cancelar pedido&lt;/Text&gt;
++          &lt;/Pressable&gt;
++        &lt;/View&gt;
++      ) : order.status === &#x27;paid&#x27; ? (
++        &lt;Link href=&quot;/biblioteca&quot; dismissTo asChild&gt;
++          &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.primary}&gt;&lt;Text style={shared.primaryText}&gt;Abrir Meus livros&lt;/Text&gt;&lt;/Pressable&gt;
++        &lt;/Link&gt;
++      ) : (
++        &lt;Link href={history ? &#x27;/pedidos&#x27; : &#x27;/carrinho&#x27;} dismissTo asChild&gt;
++          &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.primary}&gt;
++            &lt;Text style={shared.primaryText}&gt;{history ? &#x27;Voltar aos pedidos&#x27; : &#x27;Voltar ao carrinho&#x27;}&lt;/Text&gt;
++          &lt;/Pressable&gt;
++        &lt;/Link&gt;
++      )}
++    &lt;/&gt;
++  )
++}
++
++export default function OrderScreen() {
++  const { id: routeId, origem } = useLocalSearchParams&lt;{ id?: string; origem?: string }&gt;()
++  const history = origem === &#x27;historico&#x27;
++  const id = libraryBookId(routeId)
++  const { session, restoring, restoreError, retryRestore } = useSession()
++  const { ready, readError, retryRead } = useCart()
++  if (id &amp;&amp; !session &amp;&amp; !restoring &amp;&amp; !restoreError) {
++    return &lt;Redirect href={{ pathname: &#x27;/entrar&#x27;, params: { next: &#x27;pedido&#x27;, pedido: String(id), ...(history &amp;&amp; { origem: &#x27;historico&#x27; }) } }} /&gt;
++  }
++
++  return (
++    &lt;SafeAreaView style={layout.screen}&gt;
++      &lt;ScrollView contentContainerStyle={[layout.frame, shared.content]}&gt;
++        &lt;Link href={history ? &#x27;/pedidos&#x27; : &#x27;/carrinho&#x27;} dismissTo asChild&gt;
++          &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.back}&gt;
++            &lt;Text style={shared.linkText}&gt;{history ? &#x27;‹  Meus pedidos&#x27; : &#x27;‹  Carrinho&#x27;}&lt;/Text&gt;
++          &lt;/Pressable&gt;
++        &lt;/Link&gt;
++        {restoring ? &lt;Status title=&quot;Recuperando sua sessão&quot; loading /&gt;
++          : restoreError ? &lt;Status title=&quot;Sessão indisponível&quot; message={restoreError} retry={retryRestore} /&gt;
++            : !history &amp;&amp; readError ? &lt;Status title=&quot;Não foi possível recuperar seu carrinho&quot; retry={retryRead} /&gt;
++              : !history &amp;&amp; !ready ? &lt;Status title=&quot;Carregando carrinho&quot; loading /&gt;
++                : session &amp;&amp; id &amp;&amp; canBuy(session.user) ? &lt;OrderContent key={id} id={id} session={session} history={history} /&gt;
++                  : &lt;Status title=&quot;Pedido indisponível&quot; /&gt;}
++      &lt;/ScrollView&gt;
++    &lt;/SafeAreaView&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  item: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;baseline&#x27;, gap: 12 },
++  itemTitle: { flex: 1, color: colors.text, fontSize: 15 },
++  total: { borderTopWidth: 1, borderColor: colors.line, paddingTop: 12 },
++})
+--- /dev/null
++++ b/apps/mobile/src/app/pedidos/index.tsx
+@@ -0,0 +1,138 @@
++import { useCallback, useEffect, useRef, useState } from &#x27;react&#x27;
++import { Link, Redirect, useFocusEffect } from &#x27;expo-router&#x27;
++import { FlatList, Pressable, StyleSheet, Text, View } from &#x27;react-native&#x27;
++import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import type { Session } from &#x27;../../lib/account&#x27;
++import { ApiError } from &#x27;../../lib/api&#x27;
++import { formatMoney } from &#x27;../../lib/catalog&#x27;
++import { canBuy, getOrderHistory, orderStatusLabel, type Order } from &#x27;../../lib/commerce&#x27;
++import { useSession } from &#x27;../../lib/session&#x27;
++import { checkoutStyles as shared } from &#x27;../../ui/checkout&#x27;
++import { Status } from &#x27;../../ui/status&#x27;
++import { colors, layout } from &#x27;../../ui/theme&#x27;
++
++type Request = { page: number }
++type Result = { request: Request; orders: Order[]; lastPage: number }
++const orderDate = new Intl.DateTimeFormat(&#x27;pt-BR&#x27;, { dateStyle: &#x27;medium&#x27; })
++
++function OrderHistory({ session }: { session: Session }) {
++  const { expireSession } = useSession()
++  const [request, setRequest] = useState&lt;Request&gt;({ page: 1 })
++  const [result, setResult] = useState&lt;Result&gt;()
++  const [failure, setFailure] = useState&lt;{ request: Request; message: string }&gt;()
++  const visited = useRef(false)
++
++  useFocusEffect(useCallback(() =&gt; {
++    if (visited.current) setRequest({ page: 1 })
++    visited.current = true
++  }, []))
++
++  useEffect(() =&gt; {
++    const controller = new AbortController()
++    getOrderHistory(session, request.page, controller.signal).then(({ data, metadata }) =&gt; {
++      if (controller.signal.aborted) return
++      setResult((previous) =&gt; {
++        const earlier = request.page &gt; 1 ? previous?.orders ?? [] : []
++        const orders = new Map([...earlier, ...data].map((order) =&gt; [order.id, order]))
++        return { request, orders: [...orders.values()], lastPage: metadata.lastPage }
++      })
++    }).catch((error: unknown) =&gt; {
++      if (controller.signal.aborted) return
++      if (error instanceof ApiError &amp;&amp; error.status === 401) {
++        void expireSession(session.token).catch(() =&gt; undefined)
++        return
++      }
++      setFailure({ request, message: error instanceof Error ? error.message : &#x27;Confira a conexão e tente novamente.&#x27; })
++    })
++    return () =&gt; controller.abort()
++  }, [expireSession, request, session])
++
++  const orders = result?.orders ?? []
++  const error = failure?.request === request ? failure.message : undefined
++  const loading = result?.request !== request &amp;&amp; !error
++  const retry = () =&gt; setRequest({ ...request })
++  const failureState = error ? &lt;Status title=&quot;Não foi possível consultar os pedidos&quot; message={error} retry={retry} /&gt; : undefined
++
++  return (
++    &lt;FlatList
++      data={orders}
++      keyExtractor={(order) =&gt; String(order.id)}
++      onRefresh={() =&gt; setRequest({ page: 1 })}
++      refreshing={Boolean(result &amp;&amp; loading &amp;&amp; request.page === 1)}
++      contentContainerStyle={[layout.frame, shared.content]}
++      ListHeaderComponent={&lt;OrderHeader /&gt;}
++      renderItem={({ item }) =&gt; (
++        &lt;Link href={{ pathname: &#x27;/pedidos/[id]&#x27;, params: { id: String(item.id), origem: &#x27;historico&#x27; } }} asChild&gt;
++          &lt;Pressable accessibilityRole=&quot;link&quot; style={({ pressed }) =&gt; [styles.order, pressed &amp;&amp; shared.pressed]}&gt;
++            &lt;View style={styles.row}&gt;
++              &lt;Text style={shared.sectionTitle}&gt;{item.orderNumber}&lt;/Text&gt;
++              &lt;Text style={styles.amount}&gt;{formatMoney(item.totalAmount)}&lt;/Text&gt;
++            &lt;/View&gt;
++            &lt;View style={styles.row}&gt;
++              &lt;Text style={shared.muted}&gt;{orderDate.format(new Date(item.createdAt))} · {item.paymentMethod === &#x27;pix&#x27; ? &#x27;Pix&#x27; : &#x27;Cartão&#x27;}&lt;/Text&gt;
++              &lt;Text style={item.status === &#x27;paid&#x27; || item.status === &#x27;pending&#x27; ? shared.linkText : shared.muted}&gt;
++                {orderStatusLabel[item.status]}
++              &lt;/Text&gt;
++            &lt;/View&gt;
++            {item.status === &#x27;pending&#x27; &amp;&amp; &lt;Text style={shared.linkText}&gt;Retomar pedido ›&lt;/Text&gt;}
++          &lt;/Pressable&gt;
++        &lt;/Link&gt;
++      )}
++      ListEmptyComponent={error ? failureState
++        : loading ? &lt;Status title=&quot;Buscando seus pedidos&quot; loading /&gt;
++          : (
++            &lt;View style={styles.empty}&gt;
++              &lt;Status title=&quot;Você ainda não tem pedidos&quot; /&gt;
++              &lt;Link href=&quot;/&quot; dismissTo asChild&gt;
++                &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.secondary}&gt;&lt;Text style={shared.linkText}&gt;Explorar catálogo&lt;/Text&gt;&lt;/Pressable&gt;
++              &lt;/Link&gt;
++            &lt;/View&gt;
++          )}
++      ListFooterComponent={orders.length ? error ? failureState
++        : loading &amp;&amp; request.page &gt; 1 ? &lt;Status title=&quot;Carregando mais pedidos&quot; loading /&gt;
++          : result &amp;&amp; request.page &lt; result.lastPage ? (
++            &lt;Pressable accessibilityRole=&quot;button&quot; disabled={loading} onPress={() =&gt; setRequest({ page: request.page + 1 })}
++              style={[shared.secondary, loading &amp;&amp; shared.disabled]}&gt;
++              &lt;Text style={shared.linkText}&gt;Carregar mais pedidos&lt;/Text&gt;
++            &lt;/Pressable&gt;
++          ) : undefined : undefined}
++    /&gt;
++  )
++}
++
++function OrderHeader() {
++  return (
++    &lt;View style={shared.section}&gt;
++      &lt;Link href=&quot;/conta&quot; dismissTo asChild&gt;
++        &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.back}&gt;&lt;Text style={shared.linkText}&gt;‹  Minha conta&lt;/Text&gt;&lt;/Pressable&gt;
++      &lt;/Link&gt;
++      &lt;Text accessibilityRole=&quot;header&quot; style={shared.title}&gt;Meus pedidos&lt;/Text&gt;
++    &lt;/View&gt;
++  )
++}
++
++export default function OrdersScreen() {
++  const { session, restoring, restoreError, retryRestore } = useSession()
++  if (!session &amp;&amp; !restoring &amp;&amp; !restoreError) {
++    return &lt;Redirect href={{ pathname: &#x27;/entrar&#x27;, params: { next: &#x27;pedidos&#x27; } }} /&gt;
++  }
++  return (
++    &lt;SafeAreaView style={layout.screen}&gt;
++      {session &amp;&amp; canBuy(session.user) ? &lt;OrderHistory key={session.user.id} session={session} /&gt; : (
++        &lt;View style={layout.frame}&gt;
++          &lt;OrderHeader /&gt;
++          {restoring ? &lt;Status title=&quot;Recuperando sua sessão&quot; loading /&gt;
++            : restoreError ? &lt;Status title=&quot;Sessão indisponível&quot; message={restoreError} retry={retryRestore} /&gt;
++              : &lt;Status title=&quot;Pedidos indisponíveis para esta conta&quot; /&gt;}
++        &lt;/View&gt;
++      )}
++    &lt;/SafeAreaView&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  order: { paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line, gap: 7 },
++  row: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, justifyContent: &#x27;space-between&#x27;, alignItems: &#x27;baseline&#x27;, columnGap: 16, rowGap: 4 },
++  amount: { color: colors.cream, fontSize: 17, fontWeight: &#x27;700&#x27;, fontVariant: [&#x27;tabular-nums&#x27;] },
++  empty: { alignItems: &#x27;center&#x27; },
++})
+--- /dev/null
++++ b/apps/mobile/src/lib/cart.tsx
+@@ -0,0 +1,119 @@
++import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from &#x27;react&#x27;
++import AsyncStorage from &#x27;@react-native-async-storage/async-storage&#x27;
++import { configuredApiBase } from &#x27;./api&#x27;
++
++export const cartLimit = 100
++const key = &#x27;orelha.cart.&#x27; + (configuredApiBase || &#x27;metro-local&#x27;)
++
++type Cart = { bookIds: number[]; orders: Record&lt;string, number&gt; }
++type CartContextValue = Cart &amp; {
++  ready: boolean
++  readError: boolean
++  retryRead: () =&gt; void
++  storageError: boolean
++  add: (id: number) =&gt; void
++  remove: (id: number) =&gt; void
++  rememberOrder: (userId: number, orderId: number) =&gt; void
++  finishOrder: (userId: number, orderId: number, purchased: number[]) =&gt; void
++}
++
++const CartContext = createContext&lt;CartContextValue | null&gt;(null)
++const empty: Cart = { bookIds: [], orders: {} }
++
++function isId(value: unknown): value is number {
++  return typeof value === &#x27;number&#x27; &amp;&amp; Number.isInteger(value) &amp;&amp; value &gt; 0 &amp;&amp; value &lt;= 2_147_483_647
++}
++
++function restore(raw: string | null): Cart {
++  if (!raw) return empty
++  const value = JSON.parse(raw) as Partial&lt;Cart&gt; | null
++  return {
++    bookIds: [...new Set(Array.isArray(value?.bookIds) ? value.bookIds.filter(isId) : [])].slice(0, cartLimit),
++    orders: Object.fromEntries(Object.entries(value?.orders ?? {}).filter(([user, id]) =&gt; /^\d+$/.test(user) &amp;&amp; isId(id))),
++  }
++}
++
++export function CartProvider({ children }: PropsWithChildren) {
++  const [cart, setCart] = useState(empty)
++  const [ready, setReady] = useState(false)
++  const [readError, setReadError] = useState(false)
++  const [attempt, setAttempt] = useState(0)
++  const [storageError, setStorageError] = useState(false)
++  const current = useRef(cart)
++  const writes = useRef&lt;Promise&lt;void&gt;&gt;(Promise.resolve())
++  const hydrated = useRef(false)
++
++  useEffect(() =&gt; {
++    let active = true
++    void AsyncStorage.getItem(key).then((value) =&gt; {
++      if (!active) return
++      current.current = restore(value)
++      setCart(current.current)
++      hydrated.current = true
++      setReady(true)
++    }).catch(() =&gt; {
++      if (active) setReadError(true)
++    })
++    return () =&gt; { active = false }
++  }, [attempt])
++
++  function retryRead() {
++    setReadError(false)
++    setAttempt((value) =&gt; value + 1)
++  }
++
++  const update = useCallback((change: (value: Cart) =&gt; Cart) =&gt; {
++    if (!hydrated.current) return
++    const next = change(current.current)
++    if (next === current.current) return
++    current.current = next
++    setCart(next)
++    writes.current = writes.current.then(async () =&gt; {
++      try {
++        await AsyncStorage.setItem(key, JSON.stringify(next))
++        setStorageError(false)
++      } catch {
++        setStorageError(true)
++      }
++    })
++  }, [])
++
++  function add(id: number) {
++    update((value) =&gt; {
++      if (!isId(id) || value.bookIds.includes(id) || value.bookIds.length &gt;= cartLimit) return value
++      return { ...value, bookIds: [...value.bookIds, id] }
++    })
++  }
++
++  function remove(id: number) {
++    update((value) =&gt; ({ ...value, bookIds: value.bookIds.filter((bookId) =&gt; bookId !== id) }))
++  }
++
++  function rememberOrder(userId: number, orderId: number) {
++    update((value) =&gt; value.orders[userId] === orderId
++      ? value
++      : { ...value, orders: { ...value.orders, [userId]: orderId } })
++  }
++
++  const finishOrder = useCallback((userId: number, orderId: number, purchased: number[]) =&gt; {
++    update((value) =&gt; {
++      if (value.orders[userId] !== orderId) return value
++      const orders = { ...value.orders }
++      delete orders[userId]
++      const bookIds = value.bookIds.filter((id) =&gt; !purchased.includes(id))
++      return { bookIds, orders }
++    })
++  }, [update])
++
++  return (
++    &lt;CartContext.Provider value={{ ...cart, ready, readError, retryRead, storageError, add, remove, rememberOrder, finishOrder }}&gt;
++      {children}
++    &lt;/CartContext.Provider&gt;
++  )
++}
++
++export function useCart() {
++  const value = useContext(CartContext)
++  if (!value) throw new Error(&#x27;CartProvider ausente.&#x27;)
++  return value
++}
+--- /dev/null
++++ b/apps/mobile/src/lib/commerce.ts
+@@ -0,0 +1,89 @@
++import { ApiError, requestApi, type ApiPage } from &#x27;./api&#x27;
++import type { Account, Session } from &#x27;./account&#x27;
++
++export type PaymentMethod = &#x27;pix&#x27; | &#x27;card&#x27;
++export type Outcome = &#x27;approved&#x27; | &#x27;refused&#x27;
++export type OrderStatus = &#x27;pending&#x27; | &#x27;paid&#x27; | &#x27;refused&#x27; | &#x27;cancelled&#x27; | &#x27;refunded&#x27;
++
++export type Order = {
++  id: number
++  userId: number
++  orderNumber: string
++  status: OrderStatus
++  createdAt: string
++  paymentMethod: PaymentMethod
++  paymentInstallments: number
++  payments: number[]
++  totalAmount: number
++  items: { id: number; bookId: number; unitPrice: number }[]
++}
++
++const creating = new Set&lt;number&gt;()
++
++export function canBuy(account: Account) {
++  return account.role === &#x27;reader&#x27; || account.role === &#x27;admin&#x27;
++}
++
++export async function openOrder(session: Session, bookIds: number[], payment: PaymentMethod, installments: number) {
++  const { token, user } = session
++  if (creating.has(user.id)) throw new Error(&#x27;Já estamos preparando um pedido. Aguarde um instante.&#x27;)
++  creating.add(user.id)
++  try {
++    const count = payment === &#x27;pix&#x27; ? 1 : installments
++    const ids = new Set(bookIds)
++    let page = 1
++    while (true) {
++      const found = await requestApi&lt;ApiPage&lt;Order&gt;&gt;(
++        &#x27;/orders?status=pending&amp;perPage=100&amp;userId=&#x27; + user.id + &#x27;&amp;page=&#x27; + page,
++        { token },
++      )
++      const existing = found.data.find((order) =&gt;
++        order.userId === user.id &amp;&amp; order.paymentMethod === payment &amp;&amp; order.paymentInstallments === count &amp;&amp;
++        order.items.length === ids.size &amp;&amp; order.items.every(({ bookId }) =&gt; ids.has(bookId)),
++      )
++      if (existing) return existing
++      if (page &gt;= found.metadata.lastPage) break
++      page++
++    }
++    const result = await requestApi&lt;{ data: Order }&gt;(&#x27;/orders&#x27;, {
++      method: &#x27;POST&#x27;,
++      body: { bookIds, paymentMethod: payment, ...(payment === &#x27;card&#x27; &amp;&amp; { paymentInstallments: count }) },
++      token,
++    })
++    return result.data
++  } finally {
++    creating.delete(user.id)
++  }
++}
++
++export async function getOrderHistory(session: Session, page: number, signal: AbortSignal) {
++  const { user, token } = session
++  const result = await requestApi&lt;ApiPage&lt;Order&gt;&gt;(&#x27;/orders?perPage=20&amp;userId=&#x27; + user.id + &#x27;&amp;page=&#x27; + page, {
++    token, signal,
++  })
++  return { ...result, data: result.data.filter(({ userId }) =&gt; userId === user.id) }
++}
++
++export async function getOwnOrder(id: number, session: Session, signal?: AbortSignal) {
++  const result = await requestApi&lt;{ data: Order }&gt;(&#x27;/orders/&#x27; + id, { token: session.token, signal })
++  if (result.data.userId !== session.user.id) throw new ApiError(404, &#x27;Pedido não encontrado na sua conta.&#x27;)
++  return result.data
++}
++
++export async function updateOrder(id: number, session: Session, action: Outcome | &#x27;cancel&#x27;) {
++  const cancelled = action === &#x27;cancel&#x27;
++  const result = await requestApi&lt;{ data: Order }&gt;(&#x27;/orders/&#x27; + id + (cancelled ? &#x27;/cancel&#x27; : &#x27;/simulate-payment&#x27;), {
++    method: &#x27;POST&#x27;,
++    token: session.token,
++    ...(cancelled ? {} : { body: { outcome: action } }),
++  })
++  return result.data
++}
++
++export const orderStatusLabel: Record&lt;OrderStatus, string&gt; = {
++  pending: &#x27;Aguardando pagamento&#x27;,
++  paid: &#x27;Pagamento aprovado&#x27;,
++  refused: &#x27;Pagamento recusado&#x27;,
++  cancelled: &#x27;Pedido cancelado&#x27;,
++  refunded: &#x27;Pedido reembolsado&#x27;,
++}
+--- /dev/null
++++ b/apps/mobile/src/ui/checkout.ts
+@@ -0,0 +1,27 @@
++import { StyleSheet } from &#x27;react-native&#x27;
+
++import { colors, serif } from &#x27;./theme&#x27;
+
++
+
++export const checkoutStyles = StyleSheet.create({
+
++  content: { maxWidth: 680, paddingBottom: 34, gap: 20 },
+
++  back: { minHeight: 48, alignSelf: &#x27;flex-start&#x27;, justifyContent: &#x27;center&#x27;, paddingEnd: 12 },
+
++  linkText: { color: colors.cream, fontSize: 15, fontWeight: &#x27;600&#x27; },
+
++  title: { color: colors.cream, fontFamily: serif, fontSize: 35, letterSpacing: -0.6 },
+
++  section: { gap: 12 },
+
++  sectionTitle: { color: colors.cream, fontSize: 18, fontWeight: &#x27;600&#x27; },
+
++  surface: { backgroundColor: colors.surface, padding: 16, borderRadius: 14, gap: 12 },
+
++  muted: { color: colors.muted, fontSize: 15, lineHeight: 21 },
+
++  error: { color: colors.error, fontSize: 15, lineHeight: 21 },
+
++  total: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;baseline&#x27;, justifyContent: &#x27;space-between&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 8 },
+
++  totalValue: { color: colors.cream, fontSize: 24, fontWeight: &#x27;700&#x27; },
+
++  primary: {
+
++    minHeight: 52, justifyContent: &#x27;center&#x27;, alignItems: &#x27;center&#x27;, paddingHorizontal: 14, paddingVertical: 8,
+
++    backgroundColor: colors.cream, borderRadius: 12,
+
++  },
+
++  primaryText: { color: colors.ink, fontSize: 16, fontWeight: &#x27;700&#x27;, textAlign: &#x27;center&#x27; },
+
++  secondary: {
+
++    minHeight: 48, justifyContent: &#x27;center&#x27;, alignItems: &#x27;center&#x27;, paddingHorizontal: 14, paddingVertical: 8,
+
++    borderWidth: 1, borderColor: colors.line, borderRadius: 12,
+
++  },
+
++  pressed: { opacity: 0.82 },
+
++  disabled: { opacity: 0.55 },
+
++})
+
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

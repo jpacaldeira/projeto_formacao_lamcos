@@ -24,6 +24,10 @@ export default class ReaderPanelController {
     return this.asset(response, 'mobile.js', 'text/javascript; charset=utf-8')
   }
 
+  mobileAnnotations({ response }: HttpContext) {
+    return this.asset(response, 'mobile-annotations.js', 'text/javascript; charset=utf-8')
+  }
+
   mobileStyles({ response }: HttpContext) {
     return this.asset(response, 'mobile.css', 'text/css; charset=utf-8')
   }

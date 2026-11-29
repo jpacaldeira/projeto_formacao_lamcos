@@ -16,6 +16,7 @@ export type Book = {
   promoPrice: number | null
   format: 'pdf' | 'epub' | null
   coverUrl: string | null
+  hasEbook: boolean
   averageRating: number | null
   authors: NamedRelation[]
   categories: NamedRelation[]
@@ -39,7 +40,7 @@ export async function getBook(id: number, signal: AbortSignal) {
     return result.data
   } catch (error) {
     if (error instanceof ApiError && error.status === 404) {
-      throw new Error('Este livro não está disponível no catálogo.')
+      throw new ApiError(404, 'Este livro não está disponível no catálogo.')
     }
     throw error
   }
@@ -48,9 +49,13 @@ export async function getBook(id: number, signal: AbortSignal) {
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const rating = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 
+export function formatMoney(amount: number) {
+  return currency.format(amount)
+}
+
 export function bookPrice(book: Book) {
   const price = book.promoPrice ?? book.price
-  return price === 0 ? 'Grátis' : currency.format(price)
+  return price === 0 ? 'Grátis' : formatMoney(price)
 }
 
 export function bookAuthors(book: Book) {

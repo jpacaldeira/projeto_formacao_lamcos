@@ -1,0 +1,868 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_mobile_src_app_conta",
+      "label": "conta.tsx"
+    },
+    {
+      "id": "apps_mobile_src_app_conta_accountcontent",
+      "label": "AccountContent()"
+    },
+    {
+      "id": "apps_mobile_src_app_conta_accountcontent_leave",
+      "label": "leave()"
+    },
+    {
+      "id": "apps_mobile_src_app_conta_accountform",
+      "label": "AccountForm()"
+    },
+    {
+      "id": "apps_mobile_src_app_conta_accountform_submit",
+      "label": "submit()"
+    },
+    {
+      "id": "apps_mobile_src_app_conta_accountscreen",
+      "label": "AccountScreen()"
+    },
+    {
+      "id": "apps_mobile_src_app_conta_field",
+      "label": "Field()"
+    },
+    {
+      "id": "apps_mobile_src_app_conta_privacyswitch",
+      "label": "PrivacySwitch()"
+    },
+    {
+      "id": "apps_mobile_src_app_conta_section",
+      "label": "Section"
+    },
+    {
+      "id": "apps_mobile_src_app_conta_styles",
+      "label": "styles"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_index",
+      "label": "pedidos/index.tsx"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_index_orderdate",
+      "label": "orderDate"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_index_orderheader",
+      "label": "OrderHeader()"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_index_orderhistory",
+      "label": "OrderHistory()"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_index_ordersscreen",
+      "label": "OrdersScreen()"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_index_request",
+      "label": "Request"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_index_result",
+      "label": "Result"
+    },
+    {
+      "id": "apps_mobile_src_app_pedidos_index_styles",
+      "label": "styles"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_accounterror",
+      "label": "accountError()"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_passwordchange",
+      "label": "PasswordChange"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_profilechanges",
+      "label": "ProfileChanges"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_signup",
+      "label": "Signup"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_signup_4e3d91444d2d",
+      "label": "signup()"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_updatepassword",
+      "label": "updatePassword()"
+    },
+    {
+      "id": "apps_mobile_src_lib_account_updateprofile",
+      "label": "updateProfile()"
+    },
+    {
+      "id": "apps_mobile_src_lib_commerce_getorderhistory",
+      "label": "getOrderHistory()"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessionprovider_authenticate",
+      "label": "authenticate()"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessionprovider_changepassword",
+      "label": "changePassword()"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessionprovider_createaccount",
+      "label": "createAccount()"
+    },
+    {
+      "id": "apps_mobile_src_lib_session_sessionprovider_saveprofile",
+      "label": "saveProfile()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_mobile_src_app_conta_accountcontent",
+      "target": "apps_mobile_src_app_conta_accountcontent_leave",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountcontent",
+      "target": "apps_mobile_src_app_conta_accountform",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountcontent",
+      "target": "apps_mobile_src_lib_commerce_canbuy",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountcontent",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountform",
+      "target": "apps_mobile_src_app_conta_accountform_submit",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountform",
+      "target": "apps_mobile_src_app_conta_field",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountform",
+      "target": "apps_mobile_src_app_conta_privacyswitch",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountform",
+      "target": "apps_mobile_src_lib_account_accounterror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountform",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountform_submit",
+      "target": "apps_mobile_src_lib_account_accounterror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountform_submit",
+      "target": "apps_mobile_src_lib_session_sessionprovider_saveprofile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountscreen",
+      "target": "apps_mobile_src_app_conta_accountcontent",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountscreen",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountscreen",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar_loginscreen",
+      "target": "apps_mobile_src_lib_account_accounterror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar_loginscreen_submit",
+      "target": "apps_mobile_src_lib_account_accounterror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar_loginscreen_submit",
+      "target": "apps_mobile_src_lib_session_sessionprovider_createaccount",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_orderhistory",
+      "target": "apps_mobile_src_app_pedidos_index_orderheader",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_orderhistory",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_orderhistory",
+      "target": "apps_mobile_src_lib_commerce_getorderhistory",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_orderhistory",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_orderhistory",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_ordersscreen",
+      "target": "apps_mobile_src_app_pedidos_index_orderheader",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_ordersscreen",
+      "target": "apps_mobile_src_app_pedidos_index_orderhistory",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_ordersscreen",
+      "target": "apps_mobile_src_lib_commerce_canbuy",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_ordersscreen",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_ordersscreen",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account_signup_4e3d91444d2d",
+      "target": "apps_mobile_src_lib_account_getprofile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account_signup_4e3d91444d2d",
+      "target": "apps_mobile_src_lib_account_logout",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_account_signup_4e3d91444d2d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_account_updatepassword",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_account_updateprofile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_authenticate",
+      "target": "apps_mobile_src_lib_account_logout",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_changepassword",
+      "target": "apps_mobile_src_lib_account_updatepassword",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_createaccount",
+      "target": "apps_mobile_src_lib_account_signup_4e3d91444d2d",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_createaccount",
+      "target": "apps_mobile_src_lib_session_sessionprovider_authenticate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_saveprofile",
+      "target": "apps_mobile_src_lib_account_updateprofile",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_signin",
+      "target": "apps_mobile_src_lib_session_sessionprovider_authenticate",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_app_conta_accountcontent",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_app_conta_accountform",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_app_conta_accountscreen",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_app_conta_field",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_app_conta_privacyswitch",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_app_conta_section",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_app_conta_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountcontent",
+      "target": "apps_mobile_src_app_conta_accountcontent_leave",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountform",
+      "target": "apps_mobile_src_app_conta_accountform_submit",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_app_pedidos_index_orderdate",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_app_pedidos_index_orderheader",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_app_pedidos_index_orderhistory",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_app_pedidos_index_ordersscreen",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_app_pedidos_index_request",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_app_pedidos_index_result",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_app_pedidos_index_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_accounterror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_passwordchange",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_profilechanges",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_signup",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_signup_4e3d91444d2d",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_updatepassword",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_account",
+      "target": "apps_mobile_src_lib_account_updateprofile",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_commerce",
+      "target": "apps_mobile_src_lib_commerce_getorderhistory",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_authenticate",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_changepassword",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_createaccount",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_saveprofile",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_lib_account_accounterror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_lib_account_session",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_lib_commerce_canbuy",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_theme_layout",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_theme_serif",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_lib_account_accounterror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_account_session",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_api_apierror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_commerce_canbuy",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_commerce_getorderhistory",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_commerce_order",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_commerce_orderstatuslabel",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_session_usesession",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_ui_status_status",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_ui_theme_layout",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_passwordchange",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_profilechanges",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_signup",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_signup_4e3d91444d2d",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_updatepassword",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session",
+      "target": "apps_mobile_src_lib_account_updateprofile",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_lib_account",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_lib_commerce",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_lib_session",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_checkout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_status",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "ref_expo_router",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "ref_react_native_safe_area_context",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_entrar",
+      "target": "apps_mobile_src_lib_account",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_account",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_api",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_catalog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_commerce",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_lib_session",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_ui_checkout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_ui_status",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "ref_expo_router",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "ref_react_native_safe_area_context",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_changepassword",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_createaccount",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider",
+      "target": "apps_mobile_src_lib_session_sessionprovider_saveprofile",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_mobile_src_lib_session_sessionprovider_signin",
+      "target": "apps_mobile_src_lib_account_logout",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "30 new nodes, 122 new edges, 1 edge removed"
+}

@@ -1,7 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react'
 import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
-import { getProfile, login, logout, type Session } from './account'
+import {
+  getProfile, login, logout, signup, updatePassword, updateProfile,
+  type PasswordChange, type ProfileChanges, type Session, type Signup,
+} from './account'
 import { ApiError, configuredApiBase } from './api'
 
 const storageKey = 'orelha.session'
@@ -14,8 +17,11 @@ type SessionContextValue = {
   restoreError: string | null
   retryRestore: () => void
   signIn: (email: string, password: string, signal: AbortSignal) => Promise<void>
+  createAccount: (input: Signup, signal: AbortSignal) => Promise<void>
+  saveProfile: (input: ProfileChanges) => Promise<void>
+  changePassword: (input: PasswordChange) => Promise<void>
   signOut: () => Promise<void>
-  expireSession: () => Promise<void>
+  expireSession: (token: string) => Promise<void>
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null)
@@ -25,6 +31,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const [restoring, setRestoring] = useState(nativeStorage)
   const [restoreError, setRestoreError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
+  const activeToken = useRef<string | null>(null)
   const authenticating = useRef(false)
   const clearing = useRef<Promise<void> | null>(null)
 
@@ -40,7 +47,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
         if (!stored || stored.origin !== storageOrigin || typeof stored.token !== 'string') return
         const token = stored.token
         const user = await getProfile(token, controller.signal)
-        if (!controller.signal.aborted) setSession({ token, user })
+        if (!controller.signal.aborted) {
+          activeToken.current = token
+          setSession({ token, user })
+        }
       } catch (error) {
         if (controller.signal.aborted) return
         if (error instanceof ApiError && error.status === 401) {
@@ -68,13 +78,19 @@ export function SessionProvider({ children }: PropsWithChildren) {
     setAttempt((value) => value + 1)
   }
 
-  async function signIn(email: string, password: string, signal: AbortSignal) {
+  async function authenticate(request: () => Promise<Session>, signal: AbortSignal) {
     if (authenticating.current) throw new Error('Já há uma tentativa em andamento. Tente novamente em instantes.')
     authenticating.current = true
     try {
-      const authenticated = await login(email, password, signal)
+      await clearing.current?.catch(() => undefined)
+      if (signal.aborted) return
+      const authenticated = await request()
+      if (signal.aborted) {
+        void logout(authenticated.token).catch(() => undefined)
+        return
+      }
       try {
-        if (nativeStorage && !signal.aborted) {
+        if (nativeStorage) {
           await SecureStore.setItemAsync(storageKey, JSON.stringify({
             origin: storageOrigin,
             token: authenticated.token,
@@ -86,21 +102,32 @@ export function SessionProvider({ children }: PropsWithChildren) {
       }
       if (signal.aborted) {
         void logout(authenticated.token).catch(() => undefined)
-        await expireSession()
+        if (nativeStorage) await SecureStore.deleteItemAsync(storageKey)
         return
       }
+      activeToken.current = authenticated.token
       setSession(authenticated)
     } finally {
       authenticating.current = false
     }
   }
 
-  const expireSession = useCallback(() => {
+  function signIn(email: string, password: string, signal: AbortSignal) {
+    return authenticate(() => login(email, password, signal), signal)
+  }
+
+  function createAccount(input: Signup, signal: AbortSignal) {
+    return authenticate(() => signup(input, signal), signal)
+  }
+
+  const expireSession = useCallback(async (token: string) => {
+    if (activeToken.current !== token) return
     if (!clearing.current) {
       clearing.current = (async () => {
         try {
           if (nativeStorage) await SecureStore.deleteItemAsync(storageKey)
         } finally {
+          activeToken.current = null
           setSession(null)
         }
       })().finally(() => {
@@ -110,6 +137,22 @@ export function SessionProvider({ children }: PropsWithChildren) {
     return clearing.current
   }, [])
 
+  async function saveProfile(input: ProfileChanges) {
+    if (!session) return
+    const next = await updateProfile(session.token, input)
+    if (next.email !== session.user.email) {
+      await expireSession(session.token)
+      return
+    }
+    setSession((current) => current?.token === session.token ? { ...current, user: next } : current)
+  }
+
+  async function changePassword(input: PasswordChange) {
+    if (!session) return
+    await updatePassword(session.token, input)
+    await expireSession(session.token)
+  }
+
   async function signOut() {
     if (!session) return
     try {
@@ -117,11 +160,11 @@ export function SessionProvider({ children }: PropsWithChildren) {
     } catch (error) {
       if (!(error instanceof ApiError && error.status === 401)) throw error
     }
-    await expireSession()
+    await expireSession(session.token)
   }
 
   return (
-    <SessionContext.Provider value={{ session, restoring, restoreError, retryRestore, signIn, signOut, expireSession }}>
+    <SessionContext.Provider value={{ session, restoring, restoreError, retryRestore, signIn, createAccount, saveProfile, changePassword, signOut, expireSession }}>
       {children}
     </SessionContext.Provider>
   )

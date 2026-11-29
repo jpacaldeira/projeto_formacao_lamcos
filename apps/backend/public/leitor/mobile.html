@@ -10,23 +10,50 @@
     <script src="./engine/jszip.min.js" defer></script>
     <script src="./engine/epub.min.js" defer></script>
     <script src="./engine/reader-engine.js" defer></script>
+    <script src="./mobile-annotations.js" defer></script>
     <script src="./mobile.js" defer></script>
   </head>
   <body>
     <main id="reader" data-format="">
       <div id="viewport">
         <div id="content"></div>
-        <canvas id="pdf" hidden></canvas>
+        <div id="pdf-page" hidden>
+          <canvas id="pdf" aria-hidden="true"></canvas>
+          <div id="pdf-highlights" aria-hidden="true"></div>
+          <div id="pdf-text"></div>
+        </div>
         <p id="notice" role="status">Abrindo o livro…</p>
       </div>
       <footer aria-label="Navegação da leitura">
         <button type="button" id="previous" aria-label="Página anterior" disabled>‹</button>
-        <div id="position" aria-live="polite">
-          <span id="page-label">Carregando</span>
-          <span id="percentage"></span>
+        <div id="reading-tools">
+          <div id="position" aria-live="polite">
+            <span id="page-label">Carregando</span>
+            <span id="percentage"></span>
+          </div>
+          <button type="button" id="annotations-open" aria-haspopup="dialog" disabled>Marcações</button>
         </div>
         <button type="button" id="next" aria-label="Próxima página" disabled>›</button>
       </footer>
+      <p id="annotation-inline-status" role="status"></p>
+      <button type="button" id="highlight" hidden>Destacar seleção</button>
     </main>
+    <dialog id="annotations" aria-labelledby="annotations-title">
+      <div class="annotation-heading">
+        <h1 id="annotations-title">Marcações</h1>
+        <button type="button" id="annotations-close" autofocus>Fechar</button>
+      </div>
+      <p id="annotation-status" role="status"></p>
+      <button type="button" id="annotation-retry" hidden>Tentar novamente</button>
+      <button type="button" id="bookmark">Marcar esta página</button>
+      <section aria-labelledby="bookmarks-title">
+        <h2 id="bookmarks-title">Marcadores</h2>
+        <ul id="bookmarks"></ul>
+      </section>
+      <section aria-labelledby="highlights-title">
+        <h2 id="highlights-title">Destaques</h2>
+        <ul id="highlights"></ul>
+      </section>
+    </dialog>
   </body>
 </html>

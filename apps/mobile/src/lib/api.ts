@@ -19,14 +19,18 @@ export function apiBase() {
 }
 
 export class ApiError extends Error {
-  constructor(public readonly status: number, message: string) {
+  constructor(
+    public readonly status: number,
+    message: string,
+    public readonly fields: { field: string; rule: string }[] = [],
+  ) {
     super(message)
     this.name = 'ApiError'
   }
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PUT'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH'
   token?: string
   body?: object
   signal?: AbortSignal
@@ -55,11 +59,16 @@ export async function requestApi<T>(path: string, options: RequestOptions = {}):
   })
 
   if (!response.ok) {
-    const error: { message?: unknown } | null = await response.json().catch(() => null)
+    const error: { message?: unknown; fields?: unknown } | null = await response.json().catch(() => null)
     const message = response.status < 500 && typeof error?.message === 'string'
       ? error.message
       : 'A API da Orelha está indisponível. Tente novamente em instantes.'
-    throw new ApiError(response.status, message)
+    const fields = Array.isArray(error?.fields) ? error.fields.filter((field) =>
+      field && typeof field.field === 'string' && typeof field.rule === 'string',
+    ) : []
+    throw new ApiError(response.status, message, fields)
   }
+
+  if (response.status === 204) return undefined as T
   return response.json() as Promise<T>
 }

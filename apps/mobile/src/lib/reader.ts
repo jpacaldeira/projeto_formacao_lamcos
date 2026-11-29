@@ -20,6 +20,7 @@ type ReaderLaunch = {
 type ReaderEvent =
   | ({ kind: 'location' } & ReadingPosition)
   | { kind: 'error' | 'warning'; message: string }
+  | { kind: 'session-expired' }
 
 export type ReaderSurfaceProps = {
   uri: string
@@ -92,6 +93,7 @@ export function parseReaderEvent(payload: string): ReaderEvent | undefined {
   try {
     const event: unknown = JSON.parse(payload)
     if (!event || typeof event !== 'object' || !('kind' in event)) return undefined
+    if (event.kind === 'session-expired') return { kind: event.kind }
     if (event.kind === 'location' && 'position' in event && 'percentage' in event &&
       typeof event.position === 'string' && event.position.trim() && event.position.length <= 2048 &&
       typeof event.percentage === 'number' && Number.isFinite(event.percentage) &&

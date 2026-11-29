@@ -7,11 +7,16 @@ const backend = 'http://127.0.0.1:3333'
 const prefix = '/orelha-dev'
 const publicRead = /^\/(?:api\/v1\/catalog\/books(?:\/[1-9]\d*)?|uploads\/book-covers\/[\w.-]+)$/
 
-const readerAssets = /^\/leitor\/(?:mobile(?:\.js|\.css)?|fflate\.js|epub-reader\.js|engine\/(?:reader-engine\.js|pdf(?:\.worker|\.renderer)?\.mjs|epub\.min\.js|jszip\.min\.js)|pdf-assets\/(?:cmaps|standard_fonts|wasm)\/[\w.-]+\.(?:bcmap|pfb|ttf|wasm))$/
+const readerAssets = /^\/leitor\/(?:mobile(?:\.js|\.css|-annotations\.js)?|fflate\.js|epub-reader\.js|engine\/(?:reader-engine\.js|pdf(?:\.worker|\.renderer)?\.mjs|epub\.min\.js|jszip\.min\.js)|pdf-assets\/(?:cmaps|standard_fonts|wasm)\/[\w.-]+\.(?:bcmap|pfb|ttf|wasm))$/
 const libraryPath = /^\/api\/v1\/library\/[1-9]\d*(?:\/(access|file|progress))?$/
+const annotationPath = /^\/api\/v1\/library\/[1-9]\d*\/annotations(?:\/([1-9]\d*))?$/
+const orderPath = /^\/api\/v1\/orders\/[1-9]\d*(?:\/(simulate-payment|cancel))?$/
 const accountRoutes = new Map([
+  ['/api/v1/orders', { methods: ['GET', 'POST'], auth: true, body: 'POST' }],
   ['/api/v1/auth/login', { methods: ['POST'], body: true }],
-  ['/api/v1/account/profile', { methods: ['GET'], auth: true }],
+  ['/api/v1/auth/signup', { methods: ['POST'], body: true }],
+  ['/api/v1/account/profile', { methods: ['GET', 'PATCH'], auth: true, body: 'PATCH' }],
+  ['/api/v1/account/password', { methods: ['POST'], auth: true, body: true }],
   ['/api/v1/account/logout', { methods: ['POST'], auth: true }],
   ['/api/v1/library', { methods: ['GET'], auth: true }],
 ])
@@ -21,7 +26,14 @@ const readingRoutes = {
   file: { methods: ['GET', 'HEAD'], auth: true, file: true },
   progress: { methods: ['PUT'], auth: true, body: true },
 }
+const orderRoutes = {
+  details: { methods: ['GET'], auth: true },
+  'simulate-payment': { methods: ['POST'], auth: true, body: true },
+  cancel: { methods: ['POST'], auth: true },
+}
 const maxJsonBytes = 16384
+// Um destaque pode conter até 10 mil caracteres, incluindo caracteres multibyte.
+const maxAnnotationJsonBytes = 65536
 
 async function apiRelay(request, response, next) {
   if (!request.url?.startsWith(prefix + '/')) return next()
@@ -34,8 +46,13 @@ async function apiRelay(request, response, next) {
     return
   }
   const readerRoute = libraryPath.exec(destination.pathname)
+  const orderRoute = orderPath.exec(destination.pathname)
+  const annotationRoute = annotationPath.exec(destination.pathname)
   const route = accountRoutes.get(destination.pathname) ??
     (readerRoute ? readingRoutes[readerRoute[1] || 'details'] : undefined) ??
+    (annotationRoute ? (annotationRoute[1] ? { methods: ['DELETE'], auth: true }
+      : { methods: ['GET', 'POST'], auth: true, body: 'POST' }) : undefined) ??
+    (orderRoute ? orderRoutes[orderRoute[1] || 'details'] : undefined) ??
     (publicRead.test(destination.pathname) || readerAssets.test(destination.pathname) ? { methods: ['GET'] } : undefined)
   if (destination.origin !== backend || !route) {
     response.writeHead(404).end()
@@ -45,7 +62,8 @@ async function apiRelay(request, response, next) {
     response.writeHead(405, { Allow: route.methods.join(', ') }).end()
     return
   }
-  if (route.body && request.headers['content-type']?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
+  const hasBody = route.body === true || route.body === request.method
+  if (hasBody && request.headers['content-type']?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
     response.writeHead(415).end()
     return
   }
@@ -62,13 +80,13 @@ async function apiRelay(request, response, next) {
       if (request.headers.range) headers.range = request.headers.range
     }
     let body
-    if (route.body) {
+    if (hasBody) {
       headers['content-type'] = 'application/json'
       const chunks = []
       let bytes = 0
       for await (const chunk of request.iterator({ destroyOnReturn: false })) {
         bytes += chunk.length
-        if (bytes > maxJsonBytes) {
+        if (bytes > (annotationRoute ? maxAnnotationJsonBytes : maxJsonBytes)) {
           response.writeHead(413).end()
           request.resume()
           return

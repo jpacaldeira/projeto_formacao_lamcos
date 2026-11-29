@@ -1,0 +1,1023 @@
+diff --git a/apps/mobile/README.md b/apps/mobile/README.md
+index 8635495..67927a0 100644
+--- a/apps/mobile/README.md
++++ b/apps/mobile/README.md
+@@ -4,6 +4,8 @@ O app mostra o catálogo público e permite entrar com uma conta existente da Or
+ 
+ Depois de entrar, abra **Meus livros** para ver as edições da conta, o progresso salvo e eventuais suspensões de acesso. Puxe a lista para baixo para atualizar. Toque num livro para ver os detalhes da edição e escolha **Ler livro** ou **Continuar leitura**. O leitor abre EPUB e PDF com acesso autenticado e salva o progresso na conta ao virar a página. O aplicativo nativo guarda o token no armazenamento seguro do aparelho. Na prévia web, a sessão dura enquanto a página está aberta.
+ 
++Na página de um livro, adicione-o ao carrinho. Entre com sua conta para revisar o pedido e escolher Pix ou cartão em até três parcelas sem juros. O pagamento é simulado. Depois de aprovar, os livros entram em **Meus livros**. Se deixar um pedido pendente, dá para retomá-lo pelo carrinho.
++
+ ## Abrir no celular
+ 
+ 1. Suba a API local da Orelha em `http://127.0.0.1:3333`.
+@@ -12,6 +14,6 @@ Depois de entrar, abra **Meus livros** para ver as edições da conta, o progres
+ 4. Rode `npm.cmd start` e escaneie o QR com o Expo Go compatível com SDK 58. No Android, use o leitor do Expo Go. Se o app avisar que a versão é incompatível, instale a versão SDK 58 em https://expo.dev/go. No iPhone, abra o QR com a câmera e use a mesma conta Expo no CLI e no celular.
+ 5. Conecte o celular e o PC à mesma rede Wi-Fi privada. Use uma conta de demonstração no teste local pelo Metro.
+ 
+-O Metro encaminha a lista, os detalhes, as capas públicas, o login, a restauração de sessão, a saída a consulta da biblioteca e as rotas de leitura à API local. A prévia web abre o leitor quando usa o Metro na mesma origem. No Expo Go, a instância configurada da API precisa servir as rotas do leitor deste projeto. A porta do Metro precisa estar acessível na rede privada para o Expo Go. A API e o PostgreSQL podem ficar no endereço local do PC. Para apontar diretamente a outra instância da API, defina `EXPO_PUBLIC_API_URL` com a origem, por exemplo `https://api.exemplo.com`, antes de iniciar o Expo. Builds de produção exigem uma origem HTTPS.
++O Metro encaminha a lista, os detalhes, as capas públicas, o login, a restauração de sessão, a saída, a biblioteca e as rotas de compra e leitura à API local. A prévia web abre o leitor quando usa o Metro na mesma origem. No Expo Go, a instância configurada da API precisa servir as rotas do leitor deste projeto. A porta do Metro precisa estar acessível na rede privada para o Expo Go. A API e o PostgreSQL podem ficar no endereço local do PC. Para apontar diretamente a outra instância da API, defina `EXPO_PUBLIC_API_URL` com a origem, por exemplo `https://api.exemplo.com`, antes de iniciar o Expo. Builds de produção exigem uma origem HTTPS.
+ 
+ Use `npm.cmd run web` para abrir uma prévia no navegador e `npm.cmd run typecheck` para verificar o TypeScript.
+diff --git a/apps/mobile/metro.config.js b/apps/mobile/metro.config.js
+index 7cc821f..87be604 100644
+--- a/apps/mobile/metro.config.js
++++ b/apps/mobile/metro.config.js
+@@ -9,7 +9,9 @@ const publicRead = /^\/(?:api\/v1\/catalog\/books(?:\/[1-9]\d*)?|uploads\/book-c
+ 
+ const readerAssets = /^\/leitor\/(?:mobile(?:\.js|\.css)?|fflate\.js|epub-reader\.js|engine\/(?:reader-engine\.js|pdf(?:\.worker|\.renderer)?\.mjs|epub\.min\.js|jszip\.min\.js)|pdf-assets\/(?:cmaps|standard_fonts|wasm)\/[\w.-]+\.(?:bcmap|pfb|ttf|wasm))$/
+ const libraryPath = /^\/api\/v1\/library\/[1-9]\d*(?:\/(access|file|progress))?$/
++const orderPath = /^\/api\/v1\/orders\/[1-9]\d*(?:\/(simulate-payment|cancel))?$/
+ const accountRoutes = new Map([
++  ['/api/v1/orders', { methods: ['GET', 'POST'], auth: true, body: 'POST' }],
+   ['/api/v1/auth/login', { methods: ['POST'], body: true }],
+   ['/api/v1/account/profile', { methods: ['GET'], auth: true }],
+   ['/api/v1/account/logout', { methods: ['POST'], auth: true }],
+@@ -21,6 +23,11 @@ const readingRoutes = {
+   file: { methods: ['GET', 'HEAD'], auth: true, file: true },
+   progress: { methods: ['PUT'], auth: true, body: true },
+ }
++const orderRoutes = {
++  details: { methods: ['GET'], auth: true },
++  'simulate-payment': { methods: ['POST'], auth: true, body: true },
++  cancel: { methods: ['POST'], auth: true },
++}
+ const maxJsonBytes = 16384
+ 
+ async function apiRelay(request, response, next) {
+@@ -34,8 +41,10 @@ async function apiRelay(request, response, next) {
+     return
+   }
+   const readerRoute = libraryPath.exec(destination.pathname)
++  const orderRoute = orderPath.exec(destination.pathname)
+   const route = accountRoutes.get(destination.pathname) ??
+     (readerRoute ? readingRoutes[readerRoute[1] || 'details'] : undefined) ??
++    (orderRoute ? orderRoutes[orderRoute[1] || 'details'] : undefined) ??
+     (publicRead.test(destination.pathname) || readerAssets.test(destination.pathname) ? { methods: ['GET'] } : undefined)
+   if (destination.origin !== backend || !route) {
+     response.writeHead(404).end()
+@@ -45,7 +54,8 @@ async function apiRelay(request, response, next) {
+     response.writeHead(405, { Allow: route.methods.join(', ') }).end()
+     return
+   }
+-  if (route.body && request.headers['content-type']?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
++  const hasBody = route.body === true || route.body === request.method
++  if (hasBody && request.headers['content-type']?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
+     response.writeHead(415).end()
+     return
+   }
+@@ -62,7 +72,7 @@ async function apiRelay(request, response, next) {
+       if (request.headers.range) headers.range = request.headers.range
+     }
+     let body
+-    if (route.body) {
++    if (hasBody) {
+       headers['content-type'] = 'application/json'
+       const chunks = []
+       let bytes = 0
+diff --git a/apps/mobile/package-lock.json b/apps/mobile/package-lock.json
+index c5088d0..5722c0d 100644
+--- a/apps/mobile/package-lock.json
++++ b/apps/mobile/package-lock.json
+@@ -8,6 +8,7 @@
+       "name": "@orelha/mobile",
+       "version": "0.1.0",
+       "dependencies": {
++        "@react-native-async-storage/async-storage": "^2.2.0",
+         "expo": "~58.1.0",
+         "expo-constants": "~58.0.16",
+         "expo-font": "~58.0.12",
+@@ -2221,6 +2222,18 @@
+         }
+       }
+     },
++    "node_modules/@react-native-async-storage/async-storage": {
++      "version": "2.2.0",
++      "resolved": "https://registry.npmjs.org/@react-native-async-storage/async-storage/-/async-storage-2.2.0.tgz",
++      "integrity": "sha512-gvRvjR5JAaUZF8tv2Kcq/Gbt3JHwbKFYfmb445rhOj6NUMx3qPLixmDx5pZAyb9at1bYvJ4/eTUipU5aki45xw==",
++      "license": "MIT",
++      "dependencies": {
++        "merge-options": "^3.0.4"
++      },
++      "peerDependencies": {
++        "react-native": "^0.0.0-0 || >=0.65 <1.0"
++      }
++    },
+     "node_modules/@react-native/asset-utils": {
+       "version": "0.88.1",
+       "resolved": "https://registry.npmjs.org/@react-native/asset-utils/-/asset-utils-0.88.1.tgz",
+@@ -4397,6 +4410,15 @@
+         "node": ">=0.12.0"
+       }
+     },
++    "node_modules/is-plain-obj": {
++      "version": "2.1.0",
++      "resolved": "https://registry.npmjs.org/is-plain-obj/-/is-plain-obj-2.1.0.tgz",
++      "integrity": "sha512-YWnfyRwxL/+SsrWYfOpUtz5b3YD+nyfkHvjbcanzk8zgyO4ASD67uVMRt8k5bM4lLMDnXfriRhOpemw+NfT1eA==",
++      "license": "MIT",
++      "engines": {
++        "node": ">=8"
++      }
++    },
+     "node_modules/is-wsl": {
+       "version": "2.2.0",
+       "resolved": "https://registry.npmjs.org/is-wsl/-/is-wsl-2.2.0.tgz",
+@@ -4965,6 +4987,18 @@
+       "integrity": "sha512-zYiwtZUcYyXKo/np96AGZAckk+FWWsUdJ3cHGGmld7+AhvcWmQyGCYUh1hc4Q/pkOhb65dQR/pqCyK0cOaHz4Q==",
+       "license": "MIT"
+     },
++    "node_modules/merge-options": {
++      "version": "3.0.4",
++      "resolved": "https://registry.npmjs.org/merge-options/-/merge-options-3.0.4.tgz",
++      "integrity": "sha512-2Sug1+knBjkaMsMgf1ctR1Ujx+Ayku4EdJN4Z+C2+JzoeF7A3OZ9KM2GY0CpQS51NR61LTurMJrRKPhSs3ZRTQ==",
++      "license": "MIT",
++      "dependencies": {
++        "is-plain-obj": "^2.1.0"
++      },
++      "engines": {
++        "node": ">=10"
++      }
++    },
+     "node_modules/merge-stream": {
+       "version": "2.0.0",
+       "resolved": "https://registry.npmjs.org/merge-stream/-/merge-stream-2.0.0.tgz",
+diff --git a/apps/mobile/package.json b/apps/mobile/package.json
+index 4cc0466..bd243ee 100644
+--- a/apps/mobile/package.json
++++ b/apps/mobile/package.json
+@@ -9,6 +9,7 @@
+     "typecheck": "tsc --noEmit"
+   },
+   "dependencies": {
++    "@react-native-async-storage/async-storage": "^2.2.0",
+     "expo": "~58.1.0",
+     "expo-constants": "~58.0.16",
+     "expo-font": "~58.0.12",
+diff --git a/apps/mobile/src/app/_layout.tsx b/apps/mobile/src/app/_layout.tsx
+index 69441b7..87a458f 100644
+--- a/apps/mobile/src/app/_layout.tsx
++++ b/apps/mobile/src/app/_layout.tsx
+@@ -1,13 +1,16 @@
+ import { Stack } from 'expo-router'
+ import { StatusBar } from 'expo-status-bar'
++import { CartProvider } from '../lib/cart'
+ import { SessionProvider } from '../lib/session'
+ import { colors } from '../ui/theme'
+ 
+ export default function RootLayout() {
+   return (
+     <SessionProvider>
+-      <StatusBar style="light" />
+-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
++      <CartProvider>
++        <StatusBar style="light" />
++        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
++      </CartProvider>
+     </SessionProvider>
+   )
+ }
+diff --git a/apps/mobile/src/app/entrar.tsx b/apps/mobile/src/app/entrar.tsx
+index 26a975a..9579e5e 100644
+--- a/apps/mobile/src/app/entrar.tsx
++++ b/apps/mobile/src/app/entrar.tsx
+@@ -1,14 +1,16 @@
+ import { useCallback, useRef, useState, type ComponentRef } from 'react'
+ import { Image } from 'expo-image'
+-import { Link, Redirect, useFocusEffect } from 'expo-router'
++import { Link, Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router'
+ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+ import { SafeAreaView } from 'react-native-safe-area-context'
++import { libraryBookId } from '../lib/reader'
+ import { useSession } from '../lib/session'
+ import { Status } from '../ui/status'
+ import { colors, layout, serif } from '../ui/theme'
+ 
+ export default function LoginScreen() {
+   const { session, restoring, restoreError, retryRestore, signIn } = useSession()
++  const { next, pedido } = useLocalSearchParams<{ next?: string; pedido?: string }>()
+   const passwordInput = useRef<ComponentRef<typeof TextInput>>(null)
+   const submitting = useRef<AbortController | null>(null)
+   const [email, setEmail] = useState('')
+@@ -46,7 +48,13 @@ export default function LoginScreen() {
+     }
+   }
+ 
+-  if (session) return <Redirect href="/biblioteca" />
++  if (session) {
++    const orderId = libraryBookId(pedido)
++    if (next === 'pedido' && orderId) {
++      return <Redirect href={{ pathname: '/pedidos/[id]', params: { id: String(orderId) } }} />
++    }
++    return <Redirect href={next === 'carrinho' ? '/carrinho' : '/biblioteca'} />
++  }
+ 
+   return (
+     <SafeAreaView style={layout.screen}>
+diff --git a/apps/mobile/src/app/index.tsx b/apps/mobile/src/app/index.tsx
+index 159aa65..35cc5e0 100644
+--- a/apps/mobile/src/app/index.tsx
++++ b/apps/mobile/src/app/index.tsx
+@@ -4,6 +4,7 @@ import { Link } from 'expo-router'
+ import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
+ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { bookAuthors, bookPrice, getCatalog, type Book } from '../lib/catalog'
++import { useCart } from '../lib/cart'
+ import { useSession } from '../lib/session'
+ import { BookCover } from '../ui/book-cover'
+ import { Status } from '../ui/status'
+@@ -43,6 +44,7 @@ function BookLink({ book, featured, width }: { book: Book; featured?: boolean; w
+ 
+ export default function CatalogScreen() {
+   const { session } = useSession()
++  const { bookIds } = useCart()
+   const window = useWindowDimensions()
+   const insets = useSafeAreaInsets()
+   const width = window.width - insets.left - insets.right
+@@ -114,11 +116,18 @@ export default function CatalogScreen() {
+                 />
+                 <Text style={styles.brandName}>Orelha</Text>
+               </View>
+-              <Link href={session ? '/biblioteca' : '/entrar'} asChild>
+-                <Pressable accessibilityRole="link" style={({ pressed }) => [styles.accountLink, pressed && styles.pressed]}>
+-                  <Text style={styles.clearLabel}>{session ? 'Meus livros' : 'Entrar'}</Text>
+-                </Pressable>
+-              </Link>
++              <View style={styles.headerActions}>
++                <Link href="/carrinho" asChild>
++                  <Pressable accessibilityRole="link" style={({ pressed }) => [styles.accountLink, pressed && styles.pressed]}>
++                    <Text style={styles.clearLabel}>Carrinho{bookIds.length ? ' (' + bookIds.length + ')' : ''}</Text>
++                  </Pressable>
++                </Link>
++                <Link href={session ? '/biblioteca' : '/entrar'} asChild>
++                  <Pressable accessibilityRole="link" style={({ pressed }) => [styles.accountLink, pressed && styles.pressed]}>
++                    <Text style={styles.clearLabel}>{session ? 'Meus livros' : 'Entrar'}</Text>
++                  </Pressable>
++                </Link>
++              </View>
+             </View>
+             <View style={styles.search}>
+               <TextInput
+@@ -183,6 +192,7 @@ const styles = StyleSheet.create({
+   content: { paddingBottom: 30 },
+   brand: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: 57 },
+   wordmark: { flexDirection: 'row', alignItems: 'center', gap: 10 },
++  headerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+   accountLink: {
+     minHeight: 48, justifyContent: 'center', paddingHorizontal: 14,
+     borderWidth: 1, borderColor: colors.line, borderRadius: 12,
+diff --git a/apps/mobile/src/app/livros/[id].tsx b/apps/mobile/src/app/livros/[id].tsx
+index d9b07ad..8e49687 100644
+--- a/apps/mobile/src/app/livros/[id].tsx
++++ b/apps/mobile/src/app/livros/[id].tsx
+@@ -1,15 +1,18 @@
+ import { useEffect, useState } from 'react'
+-import { useLocalSearchParams, useRouter } from 'expo-router'
++import { Link, useLocalSearchParams, useRouter } from 'expo-router'
+ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+ import { SafeAreaView } from 'react-native-safe-area-context'
++import { cartLimit, useCart } from '../../lib/cart'
+ import { bookAuthors, bookPrice, bookRating, getBook, type Book } from '../../lib/catalog'
+ import { BookCover } from '../../ui/book-cover'
++import { checkoutStyles as checkout } from '../../ui/checkout'
+ import { Status } from '../../ui/status'
+ import { colors, layout, serif } from '../../ui/theme'
+ 
+ type BookResult = { book: Book } | { error: string }
+ 
+ function BookDetail({ id }: { id: number }) {
++  const { bookIds, add, ready, readError } = useCart()
+   const { width, fontScale } = useWindowDimensions()
+   const [attempt, setAttempt] = useState(0)
+   const [result, setResult] = useState<BookResult>()
+@@ -36,6 +39,7 @@ function BookDetail({ id }: { id: number }) {
+     }} />
+   }
+   const { book } = result
++  const inCart = bookIds.includes(id)
+   const stacked = fontScale >= 1.45 || width < 340
+   const specification = [
+     ...(book.format ? [{ label: 'Formato', value: book.format.toUpperCase() }] : []),
+@@ -66,6 +70,27 @@ function BookDetail({ id }: { id: number }) {
+         <Text style={styles.digital}>Edição digital</Text>
+         <Text style={styles.price}>{bookPrice(book)}</Text>
+       </View>
++      <View style={styles.buy}>
++        {inCart ? (
++          <Link href="/carrinho" asChild>
++            <Pressable accessibilityRole="link" style={checkout.primary}>
++              <Text style={checkout.primaryText}>Ver carrinho</Text>
++            </Pressable>
++          </Link>
++        ) : readError && book.hasEbook ? (
++          <Link href="/carrinho" asChild>
++            <Pressable accessibilityRole="link" style={checkout.secondary}>
++              <Text style={checkout.linkText}>Recuperar carrinho</Text>
++            </Pressable>
++          </Link>
++        ) : book.hasEbook ? (
++          <Pressable accessibilityRole="button" accessibilityState={{ disabled: !ready || bookIds.length >= cartLimit }}
++            disabled={!ready || bookIds.length >= cartLimit} onPress={() => add(id)}
++            style={({ pressed }) => [checkout.primary, pressed && checkout.pressed, (!ready || bookIds.length >= cartLimit) && checkout.disabled]}>
++            <Text style={checkout.primaryText}>{bookIds.length >= cartLimit ? 'Carrinho cheio' : 'Adicionar ao carrinho'}</Text>
++          </Pressable>
++        ) : <Text style={checkout.muted}>Arquivo indisponível para compra.</Text>}
++      </View>
+       <View style={styles.section}>
+         <Text accessibilityRole="header" style={styles.sectionTitle}>Sinopse</Text>
+         <Text style={styles.description}>{book.synopsis || 'Sinopse indisponível.'}</Text>
+@@ -124,6 +149,7 @@ const styles = StyleSheet.create({
+     backgroundColor: colors.surface, borderRadius: 12, alignItems: 'center',
+     flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6,
+   },
++  buy: { marginTop: 12 },
+   digital: { color: colors.muted, fontSize: 13 },
+   price: { color: colors.cream, fontWeight: '700', fontSize: 23 },
+   section: { marginTop: 23, borderTopWidth: 1, borderColor: colors.line, paddingTop: 18, gap: 10 },
+diff --git a/apps/mobile/src/lib/account.ts b/apps/mobile/src/lib/account.ts
+index fa363bf..4ad5d5f 100644
+--- a/apps/mobile/src/lib/account.ts
++++ b/apps/mobile/src/lib/account.ts
+@@ -1,7 +1,12 @@
+ import { ApiError, requestApi, type ApiPage } from './api'
+ import type { Book } from './catalog'
+ 
+-export type Account = { id: number; fullName: string | null; email: string }
++export type Account = {
++  id: number
++  fullName: string | null
++  email: string
++  role: 'reader' | 'editor' | 'support' | 'admin'
++}
+ export type Session = { token: string; user: Account }
+ 
+ export type LibraryEntry = {
+diff --git a/apps/mobile/src/lib/catalog.ts b/apps/mobile/src/lib/catalog.ts
+index c25b293..fe8403a 100644
+--- a/apps/mobile/src/lib/catalog.ts
++++ b/apps/mobile/src/lib/catalog.ts
+@@ -16,6 +16,7 @@ export type Book = {
+   promoPrice: number | null
+   format: 'pdf' | 'epub' | null
+   coverUrl: string | null
++  hasEbook: boolean
+   averageRating: number | null
+   authors: NamedRelation[]
+   categories: NamedRelation[]
+@@ -39,7 +40,7 @@ export async function getBook(id: number, signal: AbortSignal) {
+     return result.data
+   } catch (error) {
+     if (error instanceof ApiError && error.status === 404) {
+-      throw new Error('Este livro não está disponível no catálogo.')
++      throw new ApiError(404, 'Este livro não está disponível no catálogo.')
+     }
+     throw error
+   }
+@@ -48,9 +49,13 @@ export async function getBook(id: number, signal: AbortSignal) {
+ const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+ const rating = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+ 
++export function formatMoney(amount: number) {
++  return currency.format(amount)
++}
++
+ export function bookPrice(book: Book) {
+   const price = book.promoPrice ?? book.price
+-  return price === 0 ? 'Grátis' : currency.format(price)
++  return price === 0 ? 'Grátis' : formatMoney(price)
+ }
+ 
+ export function bookAuthors(book: Book) {
+--- /dev/null
++++ b/apps/mobile/src/app/carrinho.tsx
+@@ -0,0 +1,203 @@
++import { useCallback, useEffect, useRef, useState } from 'react'
++import { Link, useFocusEffect, useRouter } from 'expo-router'
++import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
++import { SafeAreaView } from 'react-native-safe-area-context'
++import { ApiError } from '../lib/api'
++import { useCart } from '../lib/cart'
++import { bookAuthors, bookPrice, formatMoney, getBook, type Book } from '../lib/catalog'
++import { canBuy, openOrder, type PaymentMethod } from '../lib/commerce'
++import { useSession } from '../lib/session'
++import { BookCover } from '../ui/book-cover'
++import { checkoutStyles as shared } from '../ui/checkout'
++import { Status } from '../ui/status'
++import { colors, layout } from '../ui/theme'
++
++type Line = { id: number; book: Book | null }
++
++export default function CartScreen() {
++  const router = useRouter()
++  const { session, restoring, expireSession } = useSession()
++  const { bookIds, orders, ready, readError, retryRead, remove, rememberOrder, storageError } = useCart()
++  const [attempt, setAttempt] = useState(0)
++  const [result, setResult] = useState<{ ids: number[]; lines: Line[] }>()
++  const [loadError, setLoadError] = useState<{ ids: number[]; message: string }>()
++  const [submitError, setSubmitError] = useState<string>()
++  const [payment, setPayment] = useState<PaymentMethod>('pix')
++  const [installments, setInstallments] = useState(1)
++  const [busy, setBusy] = useState(false)
++  const pending = useRef(false)
++  const visible = useRef(false)
++  const orderId = session ? orders[session.user.id] : undefined
++
++  useFocusEffect(useCallback(() => {
++    visible.current = true
++    return () => { visible.current = false }
++  }, []))
++
++  useEffect(() => {
++    if (!ready || !bookIds.length) return
++    const controller = new AbortController()
++    Promise.all(bookIds.map(async (id): Promise<Line> => {
++      try {
++        const book = await getBook(id, controller.signal)
++        return { id, book: book.hasEbook ? book : null }
++      } catch (error) {
++        if (error instanceof ApiError && error.status === 404) return { id, book: null }
++        throw error
++      }
++    })).then((lines) => {
++      if (!controller.signal.aborted) setResult({ ids: bookIds, lines })
++    }).catch((error: unknown) => {
++      if (!controller.signal.aborted) {
++        setLoadError({ ids: bookIds, message: error instanceof Error ? error.message : 'Tente novamente.' })
++      }
++    })
++    return () => controller.abort()
++  }, [attempt, bookIds, ready])
++
++  const lines = result?.ids === bookIds ? result.lines : undefined
++  const failure = loadError?.ids === bookIds ? loadError.message : undefined
++  const unavailable = lines?.some(({ book }) => !book)
++  const total = (lines?.reduce((sum, { book }) =>
++    sum + (book ? Math.round((book.promoPrice ?? book.price) * 100) : 0), 0) ?? 0) / 100
++  const buyer = session && canBuy(session.user)
++
++  async function continueCheckout() {
++    if (!session || !buyer || !lines?.length || unavailable || pending.current || orderId) return
++    pending.current = true
++    setBusy(true)
++    setSubmitError(undefined)
++    try {
++      const order = await openOrder(session, bookIds, payment, installments)
++      rememberOrder(session.user.id, order.id)
++      if (visible.current) router.push({ pathname: '/pedidos/[id]', params: { id: String(order.id) } })
++    } catch (error) {
++      if (error instanceof ApiError && error.status === 401) {
++        void expireSession().catch(() => undefined)
++      } else if (visible.current) {
++        setSubmitError(error instanceof Error ? error.message : 'Não foi possível gerar o pedido.')
++      }
++    } finally {
++      pending.current = false
++      setBusy(false)
++    }
++  }
++
++  return (
++    <SafeAreaView style={layout.screen}>
++      <ScrollView contentContainerStyle={[layout.frame, shared.content]}>
++        <Link href="/" dismissTo asChild>
++          <Pressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>‹  Catálogo</Text></Pressable>
++        </Link>
++        <Text accessibilityRole="header" style={shared.title}>Seu carrinho</Text>
++        {storageError && <Text accessibilityRole="alert" style={shared.error}>O carrinho fica disponível nesta sessão, mas não foi possível salvá-lo no aparelho.</Text>}
++        {orderId && (
++          <Link href={{ pathname: '/pedidos/[id]', params: { id: String(orderId) } }} asChild>
++            <Pressable accessibilityRole="link" style={shared.primary}>
++              <Text style={shared.primaryText}>Retomar pedido</Text>
++            </Pressable>
++          </Link>
++        )}
++        {readError ? <Status title="Não foi possível recuperar seu carrinho" retry={retryRead} />
++          : !ready ? <Status title="Carregando carrinho" loading />
++          : !bookIds.length ? (
++            <View style={shared.section}>
++              <Status title="Seu carrinho está vazio" />
++              <Link href="/" dismissTo asChild>
++                <Pressable accessibilityRole="link" style={shared.secondary}>
++                  <Text style={shared.linkText}>Explorar catálogo</Text>
++                </Pressable>
++              </Link>
++            </View>
++          ) : failure ? (
++            <Status title="Não foi possível carregar o carrinho" message={failure} retry={() => {
++              setLoadError(undefined)
++              setResult(undefined)
++              setAttempt((value) => value + 1)
++            }} />
++          ) : !lines ? <Status title="Conferindo os livros" loading /> : (
++            <>
++              <View style={shared.section}>
++                {lines.map(({ id, book }) => (
++                  <View key={id} style={styles.item}>
++                    {book && <BookCover book={book} style={styles.cover} compact />}
++                    <View style={styles.itemCopy}>
++                      <Text style={shared.sectionTitle}>{book?.title ?? 'Livro indisponível'}</Text>
++                      {book && <Text style={shared.muted}>{bookAuthors(book)} · {bookPrice(book)}</Text>}
++                      <Pressable accessibilityRole="button" accessibilityLabel={book ? 'Remover ' + book.title : 'Remover livro indisponível'}
++                        disabled={busy} onPress={() => { setSubmitError(undefined); remove(id) }} style={styles.remove}>
++                        <Text style={shared.linkText}>Remover</Text>
++                      </Pressable>
++                    </View>
++                  </View>
++                ))}
++              </View>
++
++              {!orderId && (
++                <View style={shared.surface}>
++                  <View style={shared.total}>
++                    <Text style={shared.sectionTitle}>Total estimado</Text>
++                    <Text style={shared.totalValue}>{formatMoney(total)}</Text>
++                  </View>
++                  <Text style={shared.muted}>Pagamento simulado, sem cobrança.</Text>
++                  {unavailable ? <Text accessibilityRole="alert" style={shared.error}>Remova os livros indisponíveis para continuar.</Text>
++                    : restoring ? <Text style={shared.muted}>Recuperando sua conta…</Text>
++                      : !session ? (
++                        <Link href={{ pathname: '/entrar', params: { next: 'carrinho' } }} replace asChild>
++                          <Pressable accessibilityRole="link" style={shared.primary}>
++                            <Text style={shared.primaryText}>Entrar para continuar</Text>
++                          </Pressable>
++                        </Link>
++                      ) : !buyer ? <Text style={shared.error}>Sua conta não pode fazer compras.</Text> : (
++                        <>
++                          <Text style={shared.sectionTitle}>Forma de pagamento</Text>
++                          <View style={styles.options}>
++                            {(['pix', 'card'] as const).map((method) => (
++                              <Pressable key={method} accessibilityRole="radio" accessibilityState={{ checked: payment === method, disabled: busy }}
++                                disabled={busy} onPress={() => { setPayment(method); setSubmitError(undefined) }}
++                                style={[shared.secondary, styles.option, payment === method && styles.selected]}>
++                                <Text style={shared.linkText}>{method === 'pix' ? 'Pix' : 'Cartão'}</Text>
++                              </Pressable>
++                            ))}
++                          </View>
++                          {payment === 'card' && (
++                            <View style={shared.section}>
++                              <Text style={shared.muted}>Parcelamento sem juros</Text>
++                              <View style={styles.options}>
++                                {[1, 2, 3].map((count) => (
++                                  <Pressable key={count} accessibilityRole="radio" accessibilityLabel={count + ' parcelas'}
++                                    accessibilityState={{ checked: installments === count, disabled: busy }}
++                                    disabled={busy} onPress={() => { setInstallments(count); setSubmitError(undefined) }}
++                                    style={[shared.secondary, styles.option, installments === count && styles.selected]}>
++                                    <Text style={shared.linkText}>{count}×</Text>
++                                  </Pressable>
++                                ))}
++                              </View>
++                            </View>
++                          )}
++                          {submitError && <Text accessibilityRole="alert" style={shared.error}>{submitError}</Text>}
++                          <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: busy }}
++                            disabled={busy} onPress={() => void continueCheckout()}
++                            style={[shared.primary, busy && shared.disabled]}>
++                            <Text style={shared.primaryText}>{busy ? 'Preparando…' : 'Revisar pedido'}</Text>
++                          </Pressable>
++                        </>
++                      )}
++                </View>
++              )}
++            </>
++          )}
++      </ScrollView>
++    </SafeAreaView>
++  )
++}
++
++const styles = StyleSheet.create({
++  item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line },
++  cover: { width: 62, flexShrink: 0 },
++  itemCopy: { flex: 1, minWidth: 0, gap: 5 },
++  remove: { minHeight: 48, alignSelf: 'flex-start', justifyContent: 'center', paddingEnd: 12 },
++  options: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
++  option: { flexGrow: 1, minWidth: 65 },
++  selected: { backgroundColor: colors.recess, borderColor: colors.cream },
++})
+--- /dev/null
++++ b/apps/mobile/src/app/pedidos/[id].tsx
+@@ -0,0 +1,190 @@
++import { useEffect, useRef, useState } from 'react'
++import { Link, Redirect, useLocalSearchParams } from 'expo-router'
++import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
++import { SafeAreaView } from 'react-native-safe-area-context'
++import type { Session } from '../../lib/account'
++import { ApiError } from '../../lib/api'
++import { useCart } from '../../lib/cart'
++import { formatMoney, getBook } from '../../lib/catalog'
++import { canBuy, getOwnOrder, orderStatusLabel, updateOrder, type Order, type Outcome } from '../../lib/commerce'
++import { getLibraryBook, libraryBookId } from '../../lib/reader'
++import { useSession } from '../../lib/session'
++import { checkoutStyles as shared } from '../../ui/checkout'
++import { Status } from '../../ui/status'
++import { colors, layout } from '../../ui/theme'
++
++function paymentLabel(order: Order) {
++  if (order.paymentMethod === 'pix') return 'Pix à vista'
++  const amounts = order.payments.map((cents) => formatMoney(cents / 100))
++  if (amounts.length <= 1) return 'Cartão à vista'
++  return amounts.every((amount) => amount === amounts[0])
++    ? 'Cartão · ' + amounts.length + '× de ' + amounts[0] + ' sem juros'
++    : 'Cartão · ' + amounts.join(' + ') + ' sem juros'
++}
++
++function OrderContent({ id, session }: { id: number; session: Session }) {
++  const { finishOrder } = useCart()
++  const { expireSession } = useSession()
++  const [order, setOrder] = useState<Order>()
++  const [titles, setTitles] = useState<Record<number, string>>({})
++  const [failure, setFailure] = useState<string>()
++  const [actionError, setActionError] = useState<string>()
++  const [attempt, setAttempt] = useState(0)
++  const [busy, setBusy] = useState(false)
++  const pendingAction = useRef(false)
++
++  useEffect(() => {
++    const controller = new AbortController()
++    getOwnOrder(id, session, controller.signal).then((value) => {
++      if (controller.signal.aborted) return
++      setOrder(value)
++    }).catch((error: unknown) => {
++      if (controller.signal.aborted) return
++      if (error instanceof ApiError && error.status === 401) {
++        void expireSession().catch(() => undefined)
++        return
++      }
++      if (error instanceof ApiError && error.status === 404) finishOrder(session.user.id, id, [])
++      setFailure(error instanceof Error ? error.message : 'Tente consultar o pedido novamente.')
++    })
++    return () => controller.abort()
++  }, [attempt, expireSession, finishOrder, id, session])
++
++  useEffect(() => {
++    if (!order) return
++    if (order.status !== 'pending') {
++      const purchased = order.status === 'paid' ? order.items.map(({ bookId }) => bookId) : []
++      finishOrder(session.user.id, order.id, purchased)
++    }
++    const controller = new AbortController()
++    Promise.all(order.items.map(async ({ bookId }) => {
++      try {
++        if (order.status === 'paid') {
++          const entry = await getLibraryBook(bookId, session.token, controller.signal)
++          return [bookId, entry.book.title] as const
++        }
++        return [bookId, (await getBook(bookId, controller.signal)).title] as const
++      } catch {
++        return [bookId, 'Livro #' + bookId] as const
++      }
++    })).then((books) => {
++      if (!controller.signal.aborted) setTitles(Object.fromEntries(books))
++    })
++    return () => controller.abort()
++  }, [finishOrder, order, session])
++
++  async function choose(action: Outcome | 'cancel') {
++    if (pendingAction.current || order?.status !== 'pending') return
++    pendingAction.current = true
++    setBusy(true)
++    setActionError(undefined)
++    try {
++      const updated = await updateOrder(id, session, action)
++      if (updated.status !== 'pending') {
++        finishOrder(session.user.id, updated.id, updated.status === 'paid' ? updated.items.map(({ bookId }) => bookId) : [])
++      }
++      setOrder(updated)
++    } catch (error) {
++      if (error instanceof ApiError && error.status === 401) {
++        void expireSession().catch(() => undefined)
++      } else {
++        const updated = await getOwnOrder(id, session).catch(() => undefined)
++        if (updated && updated.status !== 'pending') {
++          finishOrder(session.user.id, id, updated.status === 'paid' ? updated.items.map(({ bookId }) => bookId) : [])
++          setOrder(updated)
++        } else {
++          setActionError(error instanceof Error ? error.message : 'Não foi possível concluir a operação.')
++        }
++      }
++    } finally {
++      pendingAction.current = false
++      setBusy(false)
++    }
++  }
++
++  if (failure) return <Status title="Pedido indisponível" message={failure} retry={() => {
++    setFailure(undefined)
++    setAttempt((value) => value + 1)
++  }} />
++  if (!order) return <Status title="Carregando pedido" loading />
++
++  return (
++    <>
++      <View style={shared.section}>
++        <Text accessibilityRole="header" style={shared.title}>{orderStatusLabel[order.status]}</Text>
++        <Text style={shared.muted}>{order.orderNumber}</Text>
++      </View>
++      <View style={shared.surface}>
++        <Text accessibilityRole="header" style={shared.sectionTitle}>Resumo do pedido</Text>
++        {order.items.map((item) => (
++          <View key={item.id} style={styles.item}>
++            <Text style={styles.itemTitle}>{titles[item.bookId] ?? 'Livro #' + item.bookId}</Text>
++            <Text style={shared.muted}>{formatMoney(item.unitPrice)}</Text>
++          </View>
++        ))}
++        <View style={[shared.total, styles.total]}>
++          <Text style={shared.sectionTitle}>Total</Text>
++          <Text style={shared.totalValue}>{formatMoney(order.totalAmount)}</Text>
++        </View>
++        <Text style={shared.muted}>{paymentLabel(order)}</Text>
++      </View>
++      {order.status === 'pending' ? (
++        <View style={shared.section}>
++          <Text style={shared.muted}>Pagamento simulado, sem cobrança.</Text>
++          {actionError && <Text accessibilityRole="alert" style={shared.error}>{actionError}</Text>}
++          <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: busy }} disabled={busy}
++            onPress={() => void choose('approved')}
++            style={[shared.primary, busy && shared.disabled]}>
++            <Text style={shared.primaryText}>{busy ? 'Processando…' : 'Simular pagamento aprovado'}</Text>
++          </Pressable>
++          <Pressable accessibilityRole="button" disabled={busy} onPress={() => void choose('refused')} style={[shared.secondary, busy && shared.disabled]}>
++            <Text style={shared.linkText}>Simular recusa</Text>
++          </Pressable>
++          <Pressable accessibilityRole="button" disabled={busy} onPress={() => void choose('cancel')} style={[shared.secondary, busy && shared.disabled]}>
++            <Text style={shared.linkText}>Cancelar pedido</Text>
++          </Pressable>
++        </View>
++      ) : order.status === 'paid' ? (
++        <Link href="/biblioteca" dismissTo asChild>
++          <Pressable accessibilityRole="link" style={shared.primary}><Text style={shared.primaryText}>Abrir Meus livros</Text></Pressable>
++        </Link>
++      ) : (
++        <Link href="/carrinho" dismissTo asChild>
++          <Pressable accessibilityRole="link" style={shared.primary}><Text style={shared.primaryText}>Voltar ao carrinho</Text></Pressable>
++        </Link>
++      )}
++    </>
++  )
++}
++
++export default function OrderScreen() {
++  const { id: routeId } = useLocalSearchParams<{ id?: string }>()
++  const id = libraryBookId(routeId)
++  const { session, restoring, restoreError, retryRestore } = useSession()
++  const { ready, readError, retryRead } = useCart()
++  if (id && !session && !restoring && !restoreError) {
++    return <Redirect href={{ pathname: '/entrar', params: { next: 'pedido', pedido: String(id) } }} />
++  }
++
++  return (
++    <SafeAreaView style={layout.screen}>
++      <ScrollView contentContainerStyle={[layout.frame, shared.content]}>
++        <Link href="/carrinho" dismissTo asChild>
++          <Pressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>‹  Carrinho</Text></Pressable>
++        </Link>
++        {restoring ? <Status title="Recuperando sua sessão" loading />
++          : restoreError ? <Status title="Sessão indisponível" message={restoreError} retry={retryRestore} />
++            : readError ? <Status title="Não foi possível recuperar seu carrinho" retry={retryRead} />
++              : !ready ? <Status title="Carregando carrinho" loading />
++                : session && id && canBuy(session.user) ? <OrderContent key={id} id={id} session={session} />
++                  : <Status title="Pedido indisponível" />}
++      </ScrollView>
++    </SafeAreaView>
++  )
++}
++
++const styles = StyleSheet.create({
++  item: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
++  itemTitle: { flex: 1, color: colors.text, fontSize: 15 },
++  total: { borderTopWidth: 1, borderColor: colors.line, paddingTop: 12 },
++})
+--- /dev/null
++++ b/apps/mobile/src/lib/cart.tsx
+@@ -0,0 +1,119 @@
++import { createContext, useCallback, useContext, useEffect, useRef, useState, type PropsWithChildren } from 'react'
++import AsyncStorage from '@react-native-async-storage/async-storage'
++import { configuredApiBase } from './api'
++
++export const cartLimit = 100
++const key = 'orelha.cart.' + (configuredApiBase || 'metro-local')
++
++type Cart = { bookIds: number[]; orders: Record<string, number> }
++type CartContextValue = Cart & {
++  ready: boolean
++  readError: boolean
++  retryRead: () => void
++  storageError: boolean
++  add: (id: number) => void
++  remove: (id: number) => void
++  rememberOrder: (userId: number, orderId: number) => void
++  finishOrder: (userId: number, orderId: number, purchased: number[]) => void
++}
++
++const CartContext = createContext<CartContextValue | null>(null)
++const empty: Cart = { bookIds: [], orders: {} }
++
++function isId(value: unknown): value is number {
++  return typeof value === 'number' && Number.isInteger(value) && value > 0 && value <= 2_147_483_647
++}
++
++function restore(raw: string | null): Cart {
++  if (!raw) return empty
++  const value = JSON.parse(raw) as Partial<Cart> | null
++  return {
++    bookIds: [...new Set(Array.isArray(value?.bookIds) ? value.bookIds.filter(isId) : [])].slice(0, cartLimit),
++    orders: Object.fromEntries(Object.entries(value?.orders ?? {}).filter(([user, id]) => /^\d+$/.test(user) && isId(id))),
++  }
++}
++
++export function CartProvider({ children }: PropsWithChildren) {
++  const [cart, setCart] = useState(empty)
++  const [ready, setReady] = useState(false)
++  const [readError, setReadError] = useState(false)
++  const [attempt, setAttempt] = useState(0)
++  const [storageError, setStorageError] = useState(false)
++  const current = useRef(cart)
++  const writes = useRef<Promise<void>>(Promise.resolve())
++  const hydrated = useRef(false)
++
++  useEffect(() => {
++    let active = true
++    void AsyncStorage.getItem(key).then((value) => {
++      if (!active) return
++      current.current = restore(value)
++      setCart(current.current)
++      hydrated.current = true
++      setReady(true)
++    }).catch(() => {
++      if (active) setReadError(true)
++    })
++    return () => { active = false }
++  }, [attempt])
++
++  function retryRead() {
++    setReadError(false)
++    setAttempt((value) => value + 1)
++  }
++
++  const update = useCallback((change: (value: Cart) => Cart) => {
++    if (!hydrated.current) return
++    const next = change(current.current)
++    if (next === current.current) return
++    current.current = next
++    setCart(next)
++    writes.current = writes.current.then(async () => {
++      try {
++        await AsyncStorage.setItem(key, JSON.stringify(next))
++        setStorageError(false)
++      } catch {
++        setStorageError(true)
++      }
++    })
++  }, [])
++
++  function add(id: number) {
++    update((value) => {
++      if (!isId(id) || value.bookIds.includes(id) || value.bookIds.length >= cartLimit) return value
++      return { ...value, bookIds: [...value.bookIds, id] }
++    })
++  }
++
++  function remove(id: number) {
++    update((value) => ({ ...value, bookIds: value.bookIds.filter((bookId) => bookId !== id) }))
++  }
++
++  function rememberOrder(userId: number, orderId: number) {
++    update((value) => value.orders[userId] === orderId
++      ? value
++      : { ...value, orders: { ...value.orders, [userId]: orderId } })
++  }
++
++  const finishOrder = useCallback((userId: number, orderId: number, purchased: number[]) => {
++    update((value) => {
++      if (value.orders[userId] !== orderId) return value
++      const orders = { ...value.orders }
++      delete orders[userId]
++      const bookIds = value.bookIds.filter((id) => !purchased.includes(id))
++      return { bookIds, orders }
++    })
++  }, [update])
++
++  return (
++    <CartContext.Provider value={{ ...cart, ready, readError, retryRead, storageError, add, remove, rememberOrder, finishOrder }}>
++      {children}
++    </CartContext.Provider>
++  )
++}
++
++export function useCart() {
++  const value = useContext(CartContext)
++  if (!value) throw new Error('CartProvider ausente.')
++  return value
++}
+--- /dev/null
++++ b/apps/mobile/src/lib/commerce.ts
+@@ -0,0 +1,80 @@
++import { ApiError, requestApi, type ApiPage } from './api'
++import type { Account, Session } from './account'
++
++export type PaymentMethod = 'pix' | 'card'
++export type Outcome = 'approved' | 'refused'
++export type OrderStatus = 'pending' | 'paid' | 'refused' | 'cancelled' | 'refunded'
++
++export type Order = {
++  id: number
++  userId: number
++  orderNumber: string
++  status: OrderStatus
++  paymentMethod: PaymentMethod
++  paymentInstallments: number
++  payments: number[]
++  totalAmount: number
++  items: { id: number; bookId: number; unitPrice: number }[]
++}
++
++const creating = new Set<number>()
++
++export function canBuy(account: Account) {
++  return account.role === 'reader' || account.role === 'admin'
++}
++
++export async function openOrder(session: Session, bookIds: number[], payment: PaymentMethod, installments: number) {
++  const { token, user } = session
++  if (creating.has(user.id)) throw new Error('Já estamos preparando um pedido. Aguarde um instante.')
++  creating.add(user.id)
++  try {
++    const count = payment === 'pix' ? 1 : installments
++    const ids = new Set(bookIds)
++    let page = 1
++    while (true) {
++      const found = await requestApi<ApiPage<Order>>(
++        '/orders?status=pending&perPage=100&userId=' + user.id + '&page=' + page,
++        { token },
++      )
++      const existing = found.data.find((order) =>
++        order.userId === user.id && order.paymentMethod === payment && order.paymentInstallments === count &&
++        order.items.length === ids.size && order.items.every(({ bookId }) => ids.has(bookId)),
++      )
++      if (existing) return existing
++      if (page >= found.metadata.lastPage) break
++      page++
++    }
++    const result = await requestApi<{ data: Order }>('/orders', {
++      method: 'POST',
++      body: { bookIds, paymentMethod: payment, ...(payment === 'card' && { paymentInstallments: count }) },
++      token,
++    })
++    return result.data
++  } finally {
++    creating.delete(user.id)
++  }
++}
++
++export async function getOwnOrder(id: number, session: Session, signal?: AbortSignal) {
++  const result = await requestApi<{ data: Order }>('/orders/' + id, { token: session.token, signal })
++  if (result.data.userId !== session.user.id) throw new ApiError(404, 'Pedido não encontrado na sua conta.')
++  return result.data
++}
++
++export async function updateOrder(id: number, session: Session, action: Outcome | 'cancel') {
++  const cancelled = action === 'cancel'
++  const result = await requestApi<{ data: Order }>('/orders/' + id + (cancelled ? '/cancel' : '/simulate-payment'), {
++    method: 'POST',
++    token: session.token,
++    ...(cancelled ? {} : { body: { outcome: action } }),
++  })
++  return result.data
++}
++
++export const orderStatusLabel: Record<OrderStatus, string> = {
++  pending: 'Aguardando pagamento',
++  paid: 'Pagamento aprovado',
++  refused: 'Pagamento recusado',
++  cancelled: 'Pedido cancelado',
++  refunded: 'Pedido reembolsado',
++}
+--- /dev/null
++++ b/apps/mobile/src/ui/checkout.ts
+@@ -0,0 +1,27 @@
++import { StyleSheet } from 'react-native'
++import { colors, serif } from './theme'
++
++export const checkoutStyles = StyleSheet.create({
++  content: { maxWidth: 680, paddingBottom: 34, gap: 20 },
++  back: { minHeight: 48, alignSelf: 'flex-start', justifyContent: 'center', paddingEnd: 12 },
++  linkText: { color: colors.cream, fontSize: 15, fontWeight: '600' },
++  title: { color: colors.cream, fontFamily: serif, fontSize: 35, letterSpacing: -0.6 },
++  section: { gap: 12 },
++  sectionTitle: { color: colors.cream, fontSize: 18, fontWeight: '600' },
++  surface: { backgroundColor: colors.surface, padding: 16, borderRadius: 14, gap: 12 },
++  muted: { color: colors.muted, fontSize: 15, lineHeight: 21 },
++  error: { color: colors.error, fontSize: 15, lineHeight: 21 },
++  total: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 },
++  totalValue: { color: colors.cream, fontSize: 24, fontWeight: '700' },
++  primary: {
++    minHeight: 52, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8,
++    backgroundColor: colors.cream, borderRadius: 12,
++  },
++  primaryText: { color: colors.ink, fontSize: 16, fontWeight: '700', textAlign: 'center' },
++  secondary: {
++    minHeight: 48, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 14, paddingVertical: 8,
++    borderWidth: 1, borderColor: colors.line, borderRadius: 12,
++  },
++  pressed: { opacity: 0.82 },
++  disabled: { opacity: 0.55 },
++})

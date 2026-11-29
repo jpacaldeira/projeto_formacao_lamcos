@@ -3,6 +3,80 @@ globalThis.OrelhaReader = (() => {
   const clampPage = (position, total) =>
     Math.max(1, Math.min(total, Number.isInteger(Number(position)) ? Number(position) : 1))
 
+  function pdfAnchor(position) {
+    const match = /^(?:page:)?([1-9]\d*)(?::text:(\d+))?$/.exec(String(position))
+    if (!match) return null
+    const page = Number(match[1])
+    const offset = match[2] === undefined ? null : Number(match[2])
+    return Number.isSafeInteger(page) && (offset === null || Number.isSafeInteger(offset))
+      ? { page, offset }
+      : null
+  }
+
+  function selectedRange(selection, root) {
+    if (!selection?.rangeCount || selection.isCollapsed) return null
+    const range = selection.getRangeAt(0)
+    if (!root.contains(range.startContainer) || !root.contains(range.endContainer)) return null
+    const text = range.toString().trim()
+    return text && text.length <= 10000 ? { range, text } : null
+  }
+
+  function watchSelection(doc, capture, publish, signal) {
+    doc.addEventListener('selectionchange', () => {
+      const selection = doc.getSelection()
+      if (selection?.rangeCount && !selection.isCollapsed) publish(capture(selection))
+      else if (doc.hasFocus()) publish(null)
+    }, { signal })
+    doc.addEventListener('pointerdown', (event) => {
+      if (!event.defaultPrevented) publish(null)
+    }, { signal })
+  }
+
+  function pdfHighlightRange(layer, page, item) {
+    const from = pdfAnchor(item.startPosition)
+    const to = pdfAnchor(item.endPosition)
+    if (from?.page !== page || to?.page !== page) return null
+
+    const doc = layer.ownerDocument
+    const range = doc.createRange()
+    if (from.offset === null && to.offset === null) {
+      range.selectNodeContents(layer)
+      return range
+    }
+    if (from.offset === null || to.offset === null || from.offset >= to.offset) return null
+    const walker = doc.createTreeWalker(layer, NodeFilter.SHOW_TEXT)
+    let offset = 0
+    let foundStart = false
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const end = offset + node.length
+      if (!foundStart && from.offset < end) {
+        range.setStart(node, from.offset - offset)
+        foundStart = true
+      }
+      if (foundStart && to.offset <= end) {
+        range.setEnd(node, to.offset - offset)
+        return range
+      }
+      offset = end
+    }
+    return null
+  }
+
+  async function epubHighlightRange(book, item) {
+    const start = item.startPosition
+    const end = item.endPosition
+    if (!start.startsWith('epubcfi(') || !end?.startsWith('epubcfi(')) return null
+    const section = book.spine.get(start)
+    if (!section || section !== book.spine.get(end)) return null
+    const range = await book.getRange(start)
+    if (start !== end) {
+      const last = await book.getRange(end)
+      if (range.startContainer.ownerDocument !== last.endContainer.ownerDocument) return null
+      range.setEnd(last.endContainer, last.endOffset)
+    }
+    return range.collapsed ? null : start === end ? start : section.cfiFromRange(range)
+  }
+
   function protectChapter(document) {
     for (const node of document.querySelectorAll(
       'script, iframe, object, embed, form, base, meta[http-equiv]'
@@ -46,10 +120,62 @@ globalThis.OrelhaReader = (() => {
     let document
     let destroyed = false
     let page = 1
+    const { textLayer, highlightsLayer, onSelection } = options
+    let textTask
+    let highlights = []
+    let textReady = false
+
+    function paintHighlights() {
+      if (!highlightsLayer) return
+      highlightsLayer.replaceChildren()
+      if (!textReady) return
+      const origin = highlightsLayer.getBoundingClientRect()
+      const parts = highlightsLayer.ownerDocument.createDocumentFragment()
+      for (const item of highlights) {
+        const range = pdfHighlightRange(textLayer, page, item)
+        if (!range) continue
+        const seen = new Set()
+        for (const rect of range.getClientRects()) {
+          if (!rect.width || !rect.height) continue
+          const left = rect.left - origin.left
+          const top = rect.top - origin.top
+          const key = [left, top, rect.width, rect.height].join(':')
+          if (seen.has(key)) continue
+          seen.add(key)
+          const mark = highlightsLayer.ownerDocument.createElement('span')
+          Object.assign(mark.style, {
+            left: left + 'px', top: top + 'px', width: rect.width + 'px', height: rect.height + 'px',
+            backgroundColor: item.color,
+          })
+          parts.append(mark)
+        }
+      }
+      highlightsLayer.append(parts)
+    }
+
+    if (textLayer && onSelection) {
+      const doc = textLayer.ownerDocument
+      watchSelection(doc, (selection) => {
+        const excerpt = textReady && selectedRange(selection, textLayer)
+        if (!excerpt) return null
+        const { range, text } = excerpt
+        const prefix = doc.createRange()
+        prefix.selectNodeContents(textLayer)
+        prefix.setEnd(range.startContainer, range.startOffset)
+        const raw = range.toString()
+        const start = prefix.toString().length + raw.length - raw.trimStart().length
+        return {
+          startPosition: 'page:' + page + ':text:' + start,
+          endPosition: 'page:' + page + ':text:' + (start + text.length),
+          highlightedText: text,
+        }
+      }, onSelection, options.signal)
+    }
     options.signal?.addEventListener(
       'abort',
       () => {
         destroyed = true
+        textTask?.cancel()
         void task.destroy()
       },
       { once: true }
@@ -58,7 +184,11 @@ globalThis.OrelhaReader = (() => {
       document = await task.promise
       async function display(position) {
         if (destroyed) return
-        page = clampPage(position, document.numPages)
+        page = clampPage(pdfAnchor(position)?.page, document.numPages)
+        textReady = false
+        onSelection?.(null)
+        textLayer?.replaceChildren()
+        paintHighlights()
         const leaf = await document.getPage(page)
         const initial = leaf.getViewport({ scale: 1 })
         const width = Math.max(250, Math.min(options.host.clientWidth - 16, 1000))
@@ -76,6 +206,19 @@ globalThis.OrelhaReader = (() => {
           viewport,
           transform: ratio === 1 ? null : [ratio, 0, 0, ratio, 0, 0],
         }).promise
+        if (textLayer && !destroyed) {
+          try {
+            textLayer.style.setProperty('--total-scale-factor', String(viewport.scale * viewport.userUnit))
+            textTask = new library.TextLayer({
+              textContentSource: leaf.streamTextContent(), container: textLayer, viewport,
+            })
+            await textTask.render()
+            textReady = !destroyed
+            paintHighlights()
+          } catch {
+            textLayer.replaceChildren()
+          }
+        }
         if (!destroyed)
           options.onLocation({
             position: String(page),
@@ -91,11 +234,28 @@ globalThis.OrelhaReader = (() => {
       return {
         next: () => display(page + 1),
         previous: () => display(page - 1),
-        go: display,
+        async go(target, highlight) {
+          await display(target)
+          if (!textLayer || destroyed) return
+          const range = highlight && textReady && pdfHighlightRange(textLayer, page, highlight)
+          const rect = range && Array.from(range.getClientRects()).find((box) => box.width && box.height)
+          options.host.scrollTop = rect
+            ? options.host.scrollTop + rect.top - options.host.getBoundingClientRect().top - 24
+            : 0
+        },
         resize: () => display(page),
+        setHighlights(items) {
+          highlights = items
+          paintHighlights()
+        },
+        clearSelection() {
+          textLayer?.ownerDocument.getSelection()?.removeAllRanges()
+          onSelection?.(null)
+        },
         chapters: [],
         destroy() {
           destroyed = true
+          textTask?.cancel()
           void task.destroy()
         },
       }
@@ -182,7 +342,24 @@ globalThis.OrelhaReader = (() => {
         allowScriptedContent: false,
         allowPopups: false,
       })
+      const selectionDocuments = new WeakSet()
       rendition.hooks.content.register((contents) => {
+        if (options.onSelection && !selectionDocuments.has(contents.document)) {
+          selectionDocuments.add(contents.document)
+          watchSelection(contents.document, (selection) => {
+            const excerpt = selectedRange(selection, contents.document.body)
+            if (!excerpt) return null
+            try {
+              const cfi = contents.cfiFromRange(excerpt.range)
+              return { startPosition: cfi, endPosition: cfi, highlightedText: excerpt.text }
+            } catch {
+              return null
+            }
+          }, options.onSelection, options.signal)
+          if (options.onKeyDown) {
+            contents.document.addEventListener('keydown', options.onKeyDown, { signal: options.signal })
+          }
+        }
         contents.document.addEventListener(
           'click',
           (event) => {
@@ -193,8 +370,10 @@ globalThis.OrelhaReader = (() => {
         // Retornar a promise faz o epub.js esperar antes de medir/paginar.
         return settleLayout(contents)
       })
+      let visibleRange
       function located(location) {
         if (destroyed || !location?.start?.cfi) return
+        visibleRange = location
         const start = location.start
         const total = Math.max(1, book.spine.length)
         const page = start.displayed?.page || 1
@@ -242,12 +421,74 @@ globalThis.OrelhaReader = (() => {
       const settled = pageWidth(options.host)
       if (!destroyed && settled !== width) rendition.resize(settled, height)
       located(rendition.currentLocation())
+      let readerWidth = settled
+      let readerHeight = height
+      let highlightVersion = 0
+      const applied = new Map()
+      const cfi = new ePub.CFI()
       return {
+        containsPosition(position) {
+          const start = visibleRange?.start?.cfi
+          const end = visibleRange?.end?.cfi
+          if (position === start) return true
+          if (!end || !position.startsWith('epubcfi(')) return false
+          try {
+            return cfi.compare(start, position) <= 0 && cfi.compare(position, end) <= 0
+          } catch {
+            return false
+          }
+        },
+        async setHighlights(items) {
+          const version = ++highlightVersion
+          const next = new Map()
+          for (const item of items) {
+            if (destroyed || version !== highlightVersion) return
+            try {
+              const range = await epubHighlightRange(book, item)
+              if (range && !next.has(range)) next.set(range, item.color)
+            } catch {
+              // Marks on a replaced edition may refer to missing text.
+            }
+          }
+          if (destroyed || version !== highlightVersion) return
+          for (const [range, color] of applied) {
+            if (next.get(range) === color) continue
+            rendition.annotations.remove(range, 'highlight')
+            applied.delete(range)
+          }
+          for (const [range, color] of next) {
+            if (applied.get(range) === color) continue
+            rendition.annotations.highlight(range, undefined, undefined, 'orelha-epub-highlight', {
+              fill: color, 'fill-opacity': '0.4', 'pointer-events': 'none',
+            })
+            applied.set(range, color)
+          }
+        },
+        clearSelection() {
+          for (const contents of rendition.getContents()) contents.document.getSelection()?.removeAllRanges()
+          options.onSelection?.(null)
+        },
         next: () => rendition.next(),
         previous: () => rendition.prev(),
         go: (target) => rendition.display(target),
-        resize: () =>
-          rendition.resize(pageWidth(options.host), options.host.clientHeight || height),
+        resize() {
+          const width = pageWidth(options.host)
+          const hostHeight = options.host.clientHeight || height
+          if (!options.onSelection) return rendition.resize(width, hostHeight)
+          if (width === readerWidth && hostHeight === readerHeight) return
+          readerWidth = width
+          readerHeight = hostHeight
+          return new Promise((resolve) => {
+            const complete = () => {
+              clearTimeout(timeout)
+              rendition.off('relocated', complete)
+              resolve()
+            }
+            const timeout = setTimeout(complete, 1500)
+            rendition.on('relocated', complete)
+            rendition.resize(width, hostHeight, visibleRange?.start?.cfi)
+          })
+        },
         chapters,
         destroy() {
           destroyed = true
@@ -265,6 +506,7 @@ globalThis.OrelhaReader = (() => {
   return {
     open: (options) => (options.format === 'pdf' ? pdf(options) : epub(options)),
     clampPage,
+    pdfAnchor,
     protectChapter,
   }
 })()

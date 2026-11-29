@@ -50,7 +50,7 @@ function LibraryList({ session }: { session: Session }) {
         if (controller.signal.aborted) return
         if (error instanceof ApiError && error.status === 401) {
           try {
-            await expireSession()
+            await expireSession(session.token)
           } catch {
             setFailure({ request, message: 'Sessão expirada. Tente sair da conta e entrar novamente.' })
           }
@@ -93,6 +93,11 @@ function LibraryList({ session }: { session: Session }) {
             <Link href="/" asChild>
               <Pressable accessibilityRole="link" style={styles.action}>
                 <Text style={styles.actionText}>‹  Catálogo</Text>
+              </Pressable>
+            </Link>
+            <Link href="/conta" asChild>
+              <Pressable accessibilityRole="link" style={styles.action}>
+                <Text style={styles.actionText}>Minha conta</Text>
               </Pressable>
             </Link>
             <Pressable
@@ -183,7 +188,7 @@ export default function LibraryScreen() {
 const styles = StyleSheet.create({
   content: { maxWidth: 720, paddingBottom: 28 },
   header: { marginBottom: 16 },
-  toolbar: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, marginBottom: 16 },
+  toolbar: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12, marginBottom: 16 },
   action: { minHeight: 48, minWidth: 48, justifyContent: 'center', alignItems: 'flex-start' },
   actionText: { color: colors.cream, fontSize: 15, fontWeight: '600' },
   title: { color: colors.cream, fontFamily: serif, fontSize: 36, letterSpacing: -0.6 },
