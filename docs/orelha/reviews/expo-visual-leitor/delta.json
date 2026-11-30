@@ -1,0 +1,555 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_public_leitor_mobile_appearance",
+      "label": "appearance"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_appearancefields",
+      "label": "appearanceFields"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_changeappearance",
+      "label": "changeAppearance()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_chapterlist",
+      "label": "chapterList"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_epubappearance",
+      "label": "epubAppearance()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_gotopage",
+      "label": "goToPage()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_meter",
+      "label": "meter"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_pageform",
+      "label": "pageForm"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_pageinput",
+      "label": "pageInput"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_panel",
+      "label": "panel"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_progressinput",
+      "label": "progressInput"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_restoreappearance",
+      "label": "restoreAppearance()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_restoretoolfocus",
+      "label": "restoreToolFocus()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_showpanel",
+      "label": "showPanel()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_showprogress",
+      "label": "showProgress()"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_sizeinput",
+      "label": "sizeInput"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_sizevalue",
+      "label": "sizeValue"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_spacinginput",
+      "label": "spacingInput"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_themes",
+      "label": "themes"
+    },
+    {
+      "id": "apps_backend_public_leitor_mobile_tools",
+      "label": "tools"
+    },
+    {
+      "id": "apps_backend_public_leitor_reader_engine_epub_getcontents",
+      "label": "getContents()"
+    },
+    {
+      "id": "apps_backend_public_leitor_reader_engine_epub_getcontents_collect",
+      "label": "collect()"
+    },
+    {
+      "id": "apps_backend_public_leitor_reader_engine_epub_stylechapter",
+      "label": "styleChapter()"
+    },
+    {
+      "id": "apps_mobile_src_app_index_featuredshelf",
+      "label": "FeaturedShelf()"
+    },
+    {
+      "id": "apps_mobile_src_app_leitura_id_readerheader",
+      "label": "ReaderHeader()"
+    },
+    {
+      "id": "apps_mobile_src_app_leitura_id_toolbuttons",
+      "label": "ToolButtons"
+    },
+    {
+      "id": "apps_mobile_src_lib_reader_appearance",
+      "label": "Appearance"
+    },
+    {
+      "id": "apps_mobile_src_lib_reader_loadreaderappearance",
+      "label": "loadReaderAppearance()"
+    },
+    {
+      "id": "apps_mobile_src_lib_reader_parseappearance",
+      "label": "parseAppearance()"
+    },
+    {
+      "id": "apps_mobile_src_lib_reader_readercommand",
+      "label": "ReaderCommand"
+    },
+    {
+      "id": "apps_mobile_src_lib_reader_readertool",
+      "label": "ReaderTool"
+    },
+    {
+      "id": "apps_mobile_src_lib_reader_savereaderappearance",
+      "label": "saveReaderAppearance()"
+    },
+    {
+      "id": "apps_mobile_src_lib_reader_themes",
+      "label": "themes"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_changeappearance",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_gotopage",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_move",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_showpanel",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_updatecontrols",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_changeappearance",
+      "target": "apps_backend_public_leitor_mobile_epubappearance",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_changeappearance",
+      "target": "apps_backend_public_leitor_mobile_scheduleresize",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_changeappearance",
+      "target": "apps_backend_public_leitor_mobile_send",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_changeappearance",
+      "target": "apps_backend_public_leitor_mobile_showprogress",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_changeappearance",
+      "target": "apps_backend_public_leitor_mobile_updatecontrols",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_gotopage",
+      "target": "apps_backend_public_leitor_mobile_move",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_open",
+      "target": "apps_backend_public_leitor_mobile_epubappearance",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_open",
+      "target": "apps_backend_public_leitor_mobile_restoreappearance",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_presentlocation",
+      "target": "apps_backend_public_leitor_mobile_showprogress",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_receive",
+      "target": "apps_backend_public_leitor_mobile_showpanel",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile_restoretoolfocus",
+      "target": "apps_backend_public_leitor_mobile_send",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_epub_getcontents",
+      "target": "apps_backend_public_leitor_reader_engine_epub_getcontents_collect",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_epub_getcontents_collect",
+      "target": "apps_backend_public_leitor_reader_engine_epub_getcontents_collect",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_app_index_featuredshelf",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_featuredshelf",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_featuredshelf",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_featuredshelf",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id_readerscreen",
+      "target": "apps_mobile_src_app_leitura_id_readerheader",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id_readingcontent",
+      "target": "apps_mobile_src_app_leitura_id_readerheader",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id_readingcontent",
+      "target": "apps_mobile_src_lib_reader_loadreaderappearance",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id_readingcontent",
+      "target": "apps_mobile_src_lib_reader_savereaderappearance",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader_loadreaderappearance",
+      "target": "apps_mobile_src_lib_reader_parseappearance",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader_parsereaderevent",
+      "target": "apps_mobile_src_lib_reader_parseappearance",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_appearance",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_appearancefields",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_changeappearance",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_chapterlist",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_epubappearance",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_gotopage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_meter",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_pageform",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_pageinput",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_panel",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_progressinput",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_restoreappearance",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_restoretoolfocus",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_showpanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_showprogress",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_sizeinput",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_sizevalue",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_spacinginput",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_themes",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_tools",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_epub",
+      "target": "apps_backend_public_leitor_reader_engine_epub_getcontents",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_epub",
+      "target": "apps_backend_public_leitor_reader_engine_epub_stylechapter",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_epub_getcontents",
+      "target": "apps_backend_public_leitor_reader_engine_epub_getcontents_collect",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_app_index_featuredshelf",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id",
+      "target": "apps_mobile_src_app_leitura_id_readerheader",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id",
+      "target": "apps_mobile_src_app_leitura_id_toolbuttons",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader",
+      "target": "apps_mobile_src_lib_reader_appearance",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader",
+      "target": "apps_mobile_src_lib_reader_loadreaderappearance",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader",
+      "target": "apps_mobile_src_lib_reader_parseappearance",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader",
+      "target": "apps_mobile_src_lib_reader_readercommand",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader",
+      "target": "apps_mobile_src_lib_reader_readertool",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader",
+      "target": "apps_mobile_src_lib_reader_savereaderappearance",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader",
+      "target": "apps_mobile_src_lib_reader_themes",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id",
+      "target": "apps_mobile_src_lib_reader_loadreaderappearance",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id",
+      "target": "apps_mobile_src_lib_reader_readercommand",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id",
+      "target": "apps_mobile_src_lib_reader_readertool",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_leitura_id",
+      "target": "apps_mobile_src_lib_reader_savereaderappearance",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_lib_reader",
+      "target": "ref_react_native_async_storage_async_storage",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_public_leitor_mobile",
+      "target": "apps_backend_public_leitor_mobile_restoretoolfocus",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_epub",
+      "target": "apps_backend_public_leitor_reader_engine_epub_getcontents",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    },
+    {
+      "source": "apps_backend_public_leitor_reader_engine_epub",
+      "target": "apps_backend_public_leitor_reader_engine_epub_stylechapter",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "33 new nodes, 69 new edges"
+}

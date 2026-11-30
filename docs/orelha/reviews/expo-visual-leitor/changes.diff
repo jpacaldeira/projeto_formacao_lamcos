@@ -1,0 +1,1346 @@
+diff --git a/apps/backend/public/leitor/mobile.css b/apps/backend/public/leitor/mobile.css
+index fa70eac..a7d73f6 100644
+--- a/apps/backend/public/leitor/mobile.css
++++ b/apps/backend/public/leitor/mobile.css
+@@ -10,17 +10,25 @@ body { margin: 0; }
+ [hidden] { display: none !important; }
+ 
+ #reader {
++  --page: #f2e8d1;
++  --selection: #d9b975;
+   display: grid;
+   grid-template-rows: minmax(0, 1fr) auto;
+   height: 100vh;
+   height: 100dvh;
+ }
+ 
+-#viewport { position: relative; overflow: hidden; }
++#reader[data-theme='blue'] { --page: #1b1b28; --selection: #a697bf; }
++#reader[data-theme='white'] { --page: #fff; --selection: #d6d6d6; }
++#reader[data-theme='black'] { --page: #111; --selection: #a9a9a9; }
++#viewport { position: relative; overflow: hidden; background: var(--page); }
+ #reader[data-format='pdf'] #viewport { overflow: auto; }
+-#content { height: 100%; background: #fff9e6; }
++#content { height: 100%; background: var(--page); }
+ #reader[data-format='pdf'] #content { display: none; }
+ #pdf { display: block; }
++#reader[data-theme='paper'] #pdf { filter: sepia(.24); }
++#reader[data-theme='blue'] #pdf { filter: invert(.91) hue-rotate(180deg) brightness(.92); }
++#reader[data-theme='black'] #pdf { filter: grayscale(1) invert(.94); }
+ #notice {
+   position: absolute;
+   inset: 0;
+@@ -35,40 +43,61 @@ body { margin: 0; }
+ 
+ footer {
+   display: grid;
+-  grid-template-columns: 52px minmax(0, 1fr) 52px;
++  grid-template-columns: 48px minmax(0, 1fr) 48px;
+   align-items: center;
+   gap: 8px;
+-  min-height: 64px;
+-  padding: 6px 12px;
++  padding-inline: 5px;
+   border-top: 1px solid #494557;
+   background: #272635;
+ }
+ 
+ footer button {
+-  background: #343243;
++  background: transparent;
+   color: inherit;
+   border: 0;
+-  border-radius: 12px;
+-  width: 52px;
++  border-radius: 8px;
++  width: 48px;
+   height: 48px;
+-  font: 30px/1 system-ui, sans-serif;
++  font: 28px/1 system-ui, sans-serif;
+ }
+ 
+-footer button:disabled { opacity: 0.45; }
+-footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
++footer button:active { background: #343243; }
++footer button:disabled { opacity: 0.4; }
++footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: -2px; }
+ 
+ #position {
+   display: flex;
+-  flex-wrap: wrap;
++  align-items: center;
+   justify-content: center;
+-  gap: 3px 10px;
++  gap: 10px;
+   color: #eeeaf2;
+-  font-size: 0.8125rem;
+-  text-align: center;
++  font-size: 0.75rem;
+   font-variant-numeric: tabular-nums;
+ }
+-
+-#percentage { color: #bcb7ca; }
++#reading-progress {
++  flex: 1;
++  width: 0;
++  min-width: 20px;
++  height: 4px;
++  accent-color: #e2d3aa;
++  appearance: none;
++  border: 0;
++  border-radius: 4px;
++  overflow: hidden;
++  background: #494557;
++}
++#reading-progress::-webkit-progress-bar { background: #494557; }
++#reading-progress::-webkit-progress-value { background: #e2d3aa; }
++#reading-progress::-moz-progress-bar { background: #e2d3aa; }
++#percentage { color: #e5deee; white-space: nowrap; }
++.sr-only {
++  position: absolute;
++  width: 1px;
++  height: 1px;
++  overflow: hidden;
++  clip-path: inset(50%);
++  white-space: nowrap;
++}
+ 
+ /* Keep the navigation and annotations outside the page measurements. */
+ #reader { position: relative; }
+@@ -108,7 +137,7 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
+ #pdf-text[data-main-rotation='90'] { transform: rotate(90deg) translateY(-100%); }
+ #pdf-text[data-main-rotation='180'] { transform: rotate(180deg) translate(-100%, -100%); }
+ #pdf-text[data-main-rotation='270'] { transform: rotate(270deg) translateX(-100%); }
+-#pdf-text ::selection { background: #c3a7e499; color: transparent; }
++#pdf-text ::selection { background: color-mix(in srgb, var(--selection) 65%, transparent); color: transparent; }
+ 
+ #reading-tools {
+   min-width: 0;
+@@ -116,6 +145,7 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
+   flex-direction: column;
+   align-items: stretch;
+ }
++#reader[data-compact='true'] #annotations-open { display: none; }
+ #annotations-open {
+   width: auto;
+   height: 44px;
+@@ -123,7 +153,7 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
+   font: 600 0.875rem system-ui, sans-serif;
+ }
+ #highlight,
+-#annotations button {
++.reader-sheet button {
+   min-height: 44px;
+   border: 0;
+   border-radius: 10px;
+@@ -133,7 +163,7 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
+   font: 600 0.875rem system-ui, sans-serif;
+ }
+ #highlight:focus-visible,
+-#annotations button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
++.reader-sheet button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
+ #highlight {
+   position: absolute;
+   inset: 12px 12px auto auto;
+@@ -141,7 +171,7 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
+   background: #fff5d6;
+   color: #272635;
+ }
+-#highlight:disabled, #annotations button:disabled { opacity: 0.55; }
++#highlight:disabled, .reader-sheet button:disabled { opacity: 0.55; }
+ #annotation-inline-status {
+   position: absolute;
+   inset: 10px auto auto 10px;
+@@ -156,7 +186,7 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
+ }
+ #annotation-inline-status:empty { display: none; }
+ 
+-#annotations {
++.reader-sheet {
+   position: fixed;
+   inset: auto 0 0;
+   width: min(100%, 560px);
+@@ -171,7 +201,7 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
+   color: #fff5d6;
+   overscroll-behavior: contain;
+ }
+-#annotations::backdrop { background: #14131dc2; }
++.reader-sheet::backdrop { background: #14131dc2; }
+ .annotation-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+ .annotation-heading h1 { font: 1.75rem Georgia, serif; margin: 0; }
+ #annotations h2 { font-size: 1rem; margin: 20px 0 4px; }
+@@ -205,7 +235,59 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: 2px; }
+ }
+ .annotation-empty { color: #bcb7ca; font-size: 0.875rem; }
+ 
++
++.panel-fields { display: grid; gap: 12px; margin-top: 16px; }
++#epub-typography { margin-top: 0; }
++#reader-tools button, #reader-chapters button { text-align: start; }
++#reader-themes { min-width: 0; border: 0; padding: 0; margin: 0; }
++#reader-themes legend { margin-bottom: 10px; color: #e5deee; font-size: .875rem; }
++.theme-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
++.theme-options label { position: relative; }
++.theme-options input {
++  position: absolute;
++  inset: 0;
++  width: 100%;
++  height: 100%;
++  margin: 0;
++  opacity: 0;
++  cursor: pointer;
++}
++.theme-options span {
++  display: grid;
++  gap: 4px;
++  border: 2px solid transparent;
++  border-radius: 10px;
++  min-height: 58px;
++  place-content: center;
++  text-align: center;
++  font-size: .75rem;
++}
++.theme-options b { font: 1.25rem Georgia, serif; }
++.theme-options [data-theme='paper'] span { background: #f2e8d1; color: #24334b; }
++.theme-options [data-theme='blue'] span { background: #1b1b28; color: #fff5d6; }
++.theme-options [data-theme='white'] span { background: white; color: #202020; }
++.theme-options [data-theme='black'] span { background: #111; color: #f2f2f2; }
++.theme-options input:checked + span { border-color: #ad96d1; }
++.theme-options input:focus-visible + span { outline: 2px solid #ded1f1; outline-offset: 2px; }
++.type-field { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 5px 10px; color: #e5deee; font-size: .875rem; }
++.type-field input, .type-field select { width: 100%; min-height: 44px; }
++.type-field input[type='range'] { margin: 0; accent-color: #e2d3aa; }
++.type-field select, .type-field input[type='number'] {
++  color: #fff5d6;
++  background: #171722;
++  border: 1px solid #494557;
++  border-radius: 9px;
++  padding: 0 10px;
++  font: inherit;
++}
++
+ @media (orientation: landscape) and (max-height: 500px) {
+-  #reading-tools { flex-direction: row; align-items: center; justify-content: center; gap: 14px; }
+-  footer { min-height: 0; padding-block: 4px; }
++  .reader-sheet {
++    inset: 0 auto 0 0;
++    width: min(340px, 55%);
++    height: 100%;
++    max-height: 100%;
++    margin: 0;
++    border-radius: 0 14px 14px 0;
++  }
+ }
+diff --git a/apps/backend/public/leitor/mobile.html b/apps/backend/public/leitor/mobile.html
+index 516f8a1..63c50d4 100644
+--- a/apps/backend/public/leitor/mobile.html
++++ b/apps/backend/public/leitor/mobile.html
+@@ -28,7 +28,8 @@
+         <button type="button" id="previous" aria-label="Página anterior" disabled>‹</button>
+         <div id="reading-tools">
+           <div id="position" aria-live="polite">
+-            <span id="page-label">Carregando</span>
++            <progress id="reading-progress" max="100" value="0" aria-label="Progresso da leitura"></progress>
++            <span id="page-label" class="sr-only">Carregando</span>
+             <span id="percentage"></span>
+           </div>
+           <button type="button" id="annotations-open" aria-haspopup="dialog" disabled>Marcações</button>
+@@ -38,7 +39,56 @@
+       <p id="annotation-inline-status" role="status"></p>
+       <button type="button" id="highlight" hidden>Destacar seleção</button>
+     </main>
+-    <dialog id="annotations" aria-labelledby="annotations-title">
++    <dialog id="reader-panel" class="reader-sheet" aria-labelledby="panel-title">
++      <div class="annotation-heading">
++        <h1 id="panel-title"></h1>
++        <button type="button" id="panel-close">Fechar</button>
++      </div>
++      <div id="reader-tools" class="panel-fields" hidden>
++        <button type="button" id="reader-contents">Sumário</button>
++        <button type="button" id="reader-marks">Marcadores e destaques</button>
++      </div>
++      <div id="reader-appearance" class="panel-fields" hidden>
++        <fieldset id="reader-themes">
++          <legend>Aparência da página</legend>
++          <div class="theme-options">
++            <label data-theme="paper"><input type="radio" name="theme" value="paper" aria-label="Papel"><span><b aria-hidden="true">Aa</b>Papel</span></label>
++            <label data-theme="blue"><input type="radio" name="theme" value="blue" aria-label="Orelha"><span><b aria-hidden="true">Aa</b>Orelha</span></label>
++            <label data-theme="white"><input type="radio" name="theme" value="white" aria-label="Branco"><span><b aria-hidden="true">Aa</b>Branco</span></label>
++            <label data-theme="black"><input type="radio" name="theme" value="black" aria-label="Preto"><span><b aria-hidden="true">Aa</b>Preto</span></label>
++          </div>
++        </fieldset>
++        <div class="panel-fields" id="epub-typography">
++          <label class="type-field">
++            <span>Tamanho do texto</span><output id="reader-size-value" for="reader-size"></output>
++            <input id="reader-size" type="range" min="12" max="26" step="1">
++          </label>
++          <label class="type-field">
++            <span>Espaço entre linhas</span>
++            <select id="reader-spacing">
++              <option value="1.4">Justo</option>
++              <option value="1.65">Confortável</option>
++              <option value="1.9">Amplo</option>
++            </select>
++          </label>
++        </div>
++        <label class="type-field">
++          <span>Exibir progresso como</span>
++          <select id="reader-progress-format">
++            <option value="percentage">Porcentagem</option>
++            <option value="pages">Páginas</option>
++          </select>
++        </label>
++      </div>
++      <div id="reader-chapters" class="panel-fields" hidden></div>
++      <div id="reader-page-form" class="panel-fields" hidden>
++        <label class="type-field"><span id="reader-page-label">Página</span>
++          <input type="number" id="reader-page" min="1" required inputmode="numeric">
++        </label>
++        <button type="button" id="reader-page-go">Ir para página</button>
++      </div>
++    </dialog>
++    <dialog id="annotations" class="reader-sheet" aria-labelledby="annotations-title">
+       <div class="annotation-heading">
+         <h1 id="annotations-title">Marcações</h1>
+         <button type="button" id="annotations-close" autofocus>Fechar</button>
+diff --git a/apps/backend/public/leitor/mobile.js b/apps/backend/public/leitor/mobile.js
+index aa07ade..cdf6036 100644
+--- a/apps/backend/public/leitor/mobile.js
++++ b/apps/backend/public/leitor/mobile.js
+@@ -12,6 +12,24 @@ const previous = document.querySelector('#previous')
+ const next = document.querySelector('#next')
+ const pageLabel = document.querySelector('#page-label')
+ const percentage = document.querySelector('#percentage')
++const meter = document.querySelector('#reading-progress')
++const panel = document.querySelector('#reader-panel')
++const tools = document.querySelector('#reader-tools')
++const appearanceFields = document.querySelector('#reader-appearance')
++const chapterList = document.querySelector('#reader-chapters')
++const pageForm = document.querySelector('#reader-page-form')
++const pageInput = document.querySelector('#reader-page')
++const sizeInput = document.querySelector('#reader-size')
++const sizeValue = document.querySelector('#reader-size-value')
++const spacingInput = document.querySelector('#reader-spacing')
++const progressInput = document.querySelector('#reader-progress-format')
++const themes = {
++  paper: { background: '#f2e8d1', ink: '#24334b', selection: '#d9b975' },
++  blue: { background: '#1b1b28', ink: '#fff5d6', selection: '#a697bf' },
++  white: { background: '#ffffff', ink: '#202020', selection: '#d6d6d6' },
++  black: { background: '#111111', ink: '#f2f2f2', selection: '#a9a9a9' },
++}
++let appearance = { theme: 'paper', size: 18, spacing: 1.65, progress: 'percentage' }
+ const assetBase = location.pathname.replace(/\/mobile$/, '')
+ const apiPrefix = assetBase.replace(/\/leitor$/, '')
+ const controller = new AbortController()
+@@ -35,13 +53,15 @@ function updateControls() {
+   previous.disabled = !engine || rendering || locationState?.atStart === true
+   next.disabled = !engine || rendering || locationState?.atEnd === true
+   annotations?.updateControls()
++  for (const field of panel.querySelectorAll('input, select, #reader-chapters button, #reader-page-form button')) {
++    field.disabled = rendering
++  }
+ }
+ 
+ function presentLocation(position) {
+   const lastPosition = locationState?.position
+   locationState = position
+-  pageLabel.textContent = position.label
+-  percentage.textContent = Math.round(position.percentage) + '%'
++  showProgress(position)
+   if (pendingTurn && position.position !== lastPosition) {
+     pendingTurn = false
+     if (reader.dataset.format === 'pdf') viewport.scrollTop = 0
+@@ -51,7 +71,28 @@ function presentLocation(position) {
+   updateControls()
+ }
+ 
+-async function open({ file, format, token, position }) {
++function showProgress(position) {
++  if (!position) return
++  meter.value = position.percentage
++  pageLabel.textContent = position.label
++  percentage.textContent = appearance.progress === 'pages'
++    ? position.page ? position.page + '/' + position.total : position.sectionPage + '/' + position.sectionTotal + ' na seção'
++    : Math.round(position.percentage) + '%'
++}
++
++function restoreAppearance(saved) {
++  if (!saved || typeof saved !== 'object') return
++  if (Object.hasOwn(themes, saved.theme)) appearance.theme = saved.theme
++  if (Number.isInteger(saved.size) && saved.size >= 12 && saved.size <= 26) appearance.size = saved.size
++  if ([1.4, 1.65, 1.9].includes(saved.spacing)) appearance.spacing = saved.spacing
++  if (saved.progress === 'pages') appearance.progress = 'pages'
++}
++
++function epubAppearance() {
++  return { ...themes[appearance.theme], size: appearance.size, spacing: appearance.spacing }
++}
++
++async function open({ file, format, token, position, compact, appearance: saved }) {
+   if (opening || !['pdf', 'epub'].includes(format) || typeof file !== 'string' ||
+       typeof token !== 'string' || !token) return
+ 
+@@ -67,6 +108,9 @@ async function open({ file, format, token, position }) {
+ 
+   opening = true
+   reader.dataset.format = format
++  if (compact === true) reader.dataset.compact = 'true'
++  restoreAppearance(saved)
++  reader.dataset.theme = appearance.theme
+   pdfPage.hidden = format !== 'pdf'
+   try {
+     engine = await OrelhaReader.open({
+@@ -83,6 +127,7 @@ async function open({ file, format, token, position }) {
+       signal: controller.signal,
+       assetBase,
+       fitHeight: true,
++      appearance: epubAppearance(),
+       onLocation: presentLocation,
+       onWarning: (message) => send({ kind: 'warning', message }),
+     })
+@@ -98,7 +143,10 @@ async function open({ file, format, token, position }) {
+       canJump: () => !rendering,
+       onExpired: () => send({ kind: 'session-expired' }),
+     })
++    document.querySelector('#reader-contents').textContent = format === 'pdf' ? 'Ir para página' : 'Sumário'
++    document.querySelector('#epub-typography').hidden = format === 'pdf'
+     updateControls()
++    send({ kind: 'ready' })
+   } catch {
+     send({ kind: 'error', message: 'Não foi possível abrir o arquivo. Reabra o livro para tentar novamente.' })
+   }
+@@ -111,6 +159,7 @@ function receive(event) {
+   try {
+     const data = JSON.parse(event.data)
+     if (data?.kind === 'open') void open(data)
++    if (data?.kind === 'tool' && engine && ['tools', 'appearance'].includes(data.name)) showPanel(data.name)
+   } catch {
+     // Ignore messages that are not part of the reader protocol.
+   }
+@@ -176,8 +225,114 @@ function jump(item) {
+   return true
+ }
+ 
++function showPanel(name) {
++  if (annotationsDialog.open) annotationsDialog.close()
++  tools.hidden = name !== 'tools'
++  appearanceFields.hidden = name !== 'appearance'
++  chapterList.hidden = name !== 'contents'
++  pageForm.hidden = name !== 'page'
++  document.querySelector('#panel-title').textContent = {
++    tools: 'Ferramentas', appearance: 'Aparência', contents: 'Sumário', page: 'Ir para página',
++  }[name]
++  if (name === 'appearance') {
++    for (const choice of appearanceFields.querySelectorAll('input[name="theme"]')) {
++      choice.checked = choice.value === appearance.theme
++    }
++    sizeInput.value = String(appearance.size)
++    sizeValue.value = String(appearance.size)
++    spacingInput.value = String(appearance.spacing)
++    progressInput.value = appearance.progress
++  }
++  if (name === 'page') {
++    pageInput.value = String(locationState.page)
++    pageInput.max = String(locationState.total)
++    document.querySelector('#reader-page-label').textContent = 'Página de 1 a ' + locationState.total
++  }
++  if (!panel.open) panel.showModal()
++  document.querySelector('#panel-close').focus()
++}
++
++async function changeAppearance(event) {
++  if (rendering) return
++  const field = event.target
++  if (field === progressInput) {
++    appearance.progress = field.value === 'pages' ? 'pages' : 'percentage'
++    showProgress(locationState)
++  } else if (field === sizeInput) {
++    appearance.size = Number(field.value)
++  } else if (field === spacingInput) {
++    appearance.spacing = Number(field.value)
++  } else if (Object.hasOwn(themes, field.value)) {
++    appearance.theme = field.value
++  } else {
++    return
++  }
++  reader.dataset.theme = appearance.theme
++  send({ kind: 'appearance', value: appearance })
++  if (field !== progressInput && engine.setAppearance) {
++    pendingTurn = false
++    rendering = true
++    engine.clearSelection()
++    updateControls()
++    try {
++      await engine.setAppearance(epubAppearance())
++    } catch {
++      send({ kind: 'warning', message: 'Não foi possível aplicar a aparência ao capítulo.' })
++    } finally {
++      rendering = false
++      updateControls()
++      if (resizing) scheduleResize()
++    }
++  }
++}
++
++function restoreToolFocus() {
++  if (!panel.open && !annotationsDialog.open) send({ kind: 'tool-closed' })
++}
++
++panel.addEventListener('close', restoreToolFocus)
++annotationsDialog.addEventListener('close', restoreToolFocus)
++document.querySelector('#panel-close').addEventListener('click', () => panel.close())
++appearanceFields.addEventListener('change', (event) => void changeAppearance(event))
++sizeInput.addEventListener('input', () => { sizeValue.value = sizeInput.value })
++document.querySelector('#reader-marks').addEventListener('click', () => {
++  panel.close()
++  document.querySelector('#annotations-open').click()
++})
++document.querySelector('#reader-contents').addEventListener('click', () => {
++  if (reader.dataset.format === 'pdf') {
++    showPanel('page')
++    return
++  }
++  chapterList.replaceChildren()
++  for (const chapter of engine.getContents()) {
++    const button = document.createElement('button')
++    button.type = 'button'
++    button.textContent = chapter.title
++    button.addEventListener('click', () => {
++      if (rendering) return
++      panel.close()
++      void move(() => engine.go(chapter.value), { kind: 'warning', message: 'Não foi possível abrir este capítulo.' })
++    })
++    chapterList.append(button)
++  }
++  showPanel('contents')
++  updateControls()
++})
++function goToPage() {
++  if (rendering || !pageInput.reportValidity()) return
++  const page = pageInput.valueAsNumber
++  panel.close()
++  void move(() => engine.go(page), { kind: 'warning', message: 'Não foi possível abrir esta página.' })
++}
++
++document.querySelector('#reader-page-go').addEventListener('click', goToPage)
++pageInput.addEventListener('keydown', (event) => {
++  if (event.key === 'Enter') goToPage()
++})
++
+ function navigateWithKeyboard(event) {
+-  if (annotationsDialog.open || event.defaultPrevented ||
++  if (panel.open || annotationsDialog.open || event.defaultPrevented ||
+       event.shiftKey || event.altKey || event.ctrlKey || event.metaKey) return
+   if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+     event.preventDefault()
+diff --git a/apps/backend/public/leitor/reader-engine.js b/apps/backend/public/leitor/reader-engine.js
+index 68fe3bd..05ab9d6 100644
+--- a/apps/backend/public/leitor/reader-engine.js
++++ b/apps/backend/public/leitor/reader-engine.js
+@@ -320,7 +320,27 @@ globalThis.OrelhaReader = (() => {
+         return globalThis.OrelhaEpub.prepare(bytes).buffer
+       },
+     })
++    let appearance = options.appearance
++    const chapterStyles = new WeakMap()
++    function styleChapter(doc) {
++      if (!appearance) return
++      let style = chapterStyles.get(doc)
++      if (!style) {
++        style = doc.createElementNS(doc.documentElement.namespaceURI, 'style')
++        chapterStyles.set(doc, style)
++        doc.getElementsByTagNameNS('*', 'head')[0]?.append(style)
++      }
++      const { background, ink, selection, size, spacing } = appearance
++      style.textContent =
++        'html{background:' + background + '!important;color:' + ink + '!important;font-size:' + size + 'px!important}' +
++        'body{background:transparent!important;color:' + ink + '!important;font: ' + size + 'px/' + spacing + ' Georgia,serif!important}' +
++        ':where(p,li,dt,dd,blockquote){font-size:1rem!important;line-height:' + spacing + '!important}' +
++        ':where(article,aside,blockquote,dd,div,dt,figcaption,h1,h2,h3,h4,h5,h6,li,p,section,span,table,td,th,tr)' +
++        '{color:inherit!important;background-color:transparent!important}' +
++        '::selection{background:' + selection + ';color:' + ink + '}'
++    }
+     book.spine.hooks.content.register(protectChapter)
++    if (appearance) book.spine.hooks.content.register(styleChapter)
+     options.signal?.addEventListener(
+       'abort',
+       () => {
+@@ -394,6 +414,8 @@ globalThis.OrelhaReader = (() => {
+           position: start.cfi,
+           percentage: Number(percentage.toFixed(2)),
+           label: `Capítulo ${start.index + 1} de ${total} · página ${page}`,
++          sectionPage: page,
++          sectionTotal: pages,
+           atStart: location.atStart,
+           atEnd: location.atEnd,
+         })
+@@ -403,6 +425,20 @@ globalThis.OrelhaReader = (() => {
+         value: item.href,
+         title: `Capítulo ${index + 1}`,
+       }))
++      function getContents() {
++        const entries = []
++        function collect(items) {
++          for (const item of items ?? []) {
++            if (item.href && item.label?.trim() && book.spine.get(item.href)) {
++              entries.push({ value: item.href, title: item.label.trim() })
++            }
++            collect(item.subitems)
++          }
++        }
++        collect(book.navigation?.toc)
++        return entries.length ? entries : chapters
++      }
++      let readingAnchor
+       let target = options.position
+       if (target && !target.startsWith('epubcfi(')) {
+         const index = clampPage(target, chapters.length) - 1
+@@ -410,6 +446,7 @@ globalThis.OrelhaReader = (() => {
+       }
+       try {
+         await rendition.display(target || undefined)
++        if (target?.startsWith('epubcfi(')) readingAnchor = target
+       } catch (error) {
+         if (!target) throw error
+         options.onWarning(
+@@ -427,6 +464,19 @@ globalThis.OrelhaReader = (() => {
+       const applied = new Map()
+       const cfi = new ePub.CFI()
+       return {
++        async setAppearance(value) {
++          if (destroyed) return
++          appearance = value
++          // Atualiza também os capítulos já carregados antes de o epub.js medir as colunas.
++          for (const section of book.spine.spineItems) {
++            if (section.document) styleChapter(section.document)
++          }
++          readingAnchor ??= visibleRange?.start?.cfi
++          rendition.clear()
++          await rendition.display(readingAnchor)
++          await rendition.reportLocation()
++        },
++        getContents,
+         containsPosition(position) {
+           const start = visibleRange?.start?.cfi
+           const end = visibleRange?.end?.cfi
+@@ -468,9 +518,18 @@ globalThis.OrelhaReader = (() => {
+           for (const contents of rendition.getContents()) contents.document.getSelection()?.removeAllRanges()
+           options.onSelection?.(null)
+         },
+-        next: () => rendition.next(),
+-        previous: () => rendition.prev(),
+-        go: (target) => rendition.display(target),
++        next() {
++          readingAnchor = undefined
++          return rendition.next()
++        },
++        previous() {
++          readingAnchor = undefined
++          return rendition.prev()
++        },
++        go(target) {
++          readingAnchor = typeof target === 'string' && target.startsWith('epubcfi(') ? target : undefined
++          return rendition.display(target)
++        },
+         resize() {
+           const width = pageWidth(options.host)
+           const hostHeight = options.host.clientHeight || height
+@@ -486,7 +545,8 @@ globalThis.OrelhaReader = (() => {
+             }
+             const timeout = setTimeout(complete, 1500)
+             rendition.on('relocated', complete)
+-            rendition.resize(width, hostHeight, visibleRange?.start?.cfi)
++            readingAnchor ??= visibleRange?.start?.cfi
++            rendition.resize(width, hostHeight, readingAnchor)
+           })
+         },
+         chapters,
+diff --git a/apps/mobile/src/app/biblioteca.tsx b/apps/mobile/src/app/biblioteca.tsx
+index 7821265..fe833d9 100644
+--- a/apps/mobile/src/app/biblioteca.tsx
++++ b/apps/mobile/src/app/biblioteca.tsx
+@@ -1,7 +1,7 @@
+ import { useCallback, useEffect, useRef, useState } from 'react'
+ import { Link, Redirect, useFocusEffect } from 'expo-router'
+-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
+-import { SafeAreaView } from 'react-native-safe-area-context'
++import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
++import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { getLibrary, type LibraryEntry, type Session } from '../lib/account'
+ import { ApiError } from '../lib/api'
+ import { bookAuthors } from '../lib/catalog'
+@@ -23,6 +23,12 @@ function readingStatus({ book, progress }: LibraryEntry) {
+ 
+ function LibraryList({ session }: { session: Session }) {
+   const { expireSession, signOut } = useSession()
++  const { width } = useWindowDimensions()
++  const insets = useSafeAreaInsets()
++  const frameWidth = Math.min(width - insets.left - insets.right, 720) - 40
++  const columns = frameWidth >= 450 ? 3 : 2
++  const gap = 14
++  const cardWidth = (frameWidth - (columns - 1) * gap) / columns
+   const [request, setRequest] = useState<Request>({ page: 1 })
+   const [result, setResult] = useState<Result>()
+   const [failure, setFailure] = useState<{ request: Request; message: string }>()
+@@ -81,10 +87,12 @@ function LibraryList({ session }: { session: Session }) {
+ 
+   return (
+     <FlatList
++      key={columns}
+       data={entries}
++      numColumns={columns}
++      columnWrapperStyle={{ gap }}
+       keyExtractor={(entry) => String(entry.id)}
+       contentContainerStyle={[layout.frame, styles.content]}
+-      ItemSeparatorComponent={() => <View style={styles.divider} />}
+       onRefresh={() => setRequest({ page: 1 })}
+       refreshing={Boolean(result && loading && request.page === 1)}
+       ListHeaderComponent={
+@@ -117,8 +125,8 @@ function LibraryList({ session }: { session: Session }) {
+       }
+       renderItem={({ item }) => (
+         <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(item.book.id) } }} asChild>
+-          <Pressable accessibilityRole="link" style={({ pressed }) => [styles.entry, pressed && styles.pressed]}>
+-            <BookCover book={item.book} style={styles.cover} compact />
++          <Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.entry, { width: cardWidth }])} android_ripple={{ color: '#fff5d61a' }}>
++            <BookCover book={item.book} />
+             <View style={styles.entryCopy}>
+               <Text style={styles.bookTitle} numberOfLines={2}>{item.book.title}</Text>
+               <Text style={styles.author} numberOfLines={2}>{bookAuthors(item.book)}</Text>
+@@ -193,17 +201,14 @@ const styles = StyleSheet.create({
+   actionText: { color: colors.cream, fontSize: 15, fontWeight: '600' },
+   title: { color: colors.cream, fontFamily: serif, fontSize: 36, letterSpacing: -0.6 },
+   account: { color: colors.muted, fontSize: 15, marginTop: 6 },
+-  pressed: { opacity: 0.82 },
+-  entry: { flexDirection: 'row', gap: 15, alignItems: 'center', paddingVertical: 14 },
+-  cover: { width: 68, flexShrink: 0 },
+-  entryCopy: { flex: 1, minWidth: 0, gap: 4 },
+-  bookTitle: { color: colors.cream, fontSize: 17, lineHeight: 22, fontWeight: '600' },
+-  author: { color: colors.muted, fontSize: 14, lineHeight: 19 },
+-  metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 5 },
++  entry: { alignItems: 'stretch', gap: 8, marginBottom: 20 },
++  entryCopy: { minWidth: 0, gap: 4, paddingHorizontal: 2 },
++  bookTitle: { color: colors.cream, fontSize: 15, lineHeight: 20, fontWeight: '600', textAlign: 'center' },
++  author: { color: colors.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' },
++  metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 4 },
+   format: { color: colors.muted, fontSize: 12, fontWeight: '600', letterSpacing: 0.35 },
+   progress: { color: colors.text, fontSize: 13, lineHeight: 19 },
+   error: { color: colors.error, fontSize: 14, lineHeight: 20 },
+-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
+   footer: { alignItems: 'center' },
+   empty: { alignItems: 'center' },
+   more: {
+diff --git a/apps/mobile/src/app/index.tsx b/apps/mobile/src/app/index.tsx
+index d294b56..2592b3d 100644
+--- a/apps/mobile/src/app/index.tsx
++++ b/apps/mobile/src/app/index.tsx
+@@ -1,7 +1,7 @@
+ import { useEffect, useState } from 'react'
+ import { Image } from 'expo-image'
+ import { Link } from 'expo-router'
+-import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
++import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
+ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+ import { bookAuthors, bookPrice, getCatalog, type Book } from '../lib/catalog'
+ import { useCart } from '../lib/cart'
+@@ -14,34 +14,66 @@ type CatalogRequest = { search: string; page: number }
+ type CatalogResult = { request: CatalogRequest; books: Book[]; lastPage: number; total: number }
+ type CatalogError = { request: CatalogRequest; message: string }
+ 
+-function BookLink({ book, featured, width }: { book: Book; featured?: boolean; width?: number }) {
+-  const authors = bookAuthors(book)
+-  const price = bookPrice(book)
++function BookLink({ book, width }: { book: Book; width: number }) {
+   return (
+     <Link href={{ pathname: '/livros/[id]', params: { id: String(book.id) } }} asChild>
+       <Pressable
+         accessibilityRole="link"
+-        accessibilityLabel={book.title + ', ' + authors + ', ' + price}
+-        style={featured ? styles.feature : { ...styles.card, width }}
++        accessibilityLabel={book.title + ', ' + bookAuthors(book) + ', ' + bookPrice(book)}
++        style={{ ...styles.card, width }}
+         android_ripple={{ color: '#fff5d61a' }}
+       >
+-        <BookCover book={book} style={featured ? styles.featureCover : undefined} />
+-        <View style={featured ? styles.featureCopy : styles.cardCopy}>
+-          {featured && book.categories[0] && (
+-            <Text numberOfLines={1} style={styles.featureCategory}>{book.categories[0].name}</Text>
+-          )}
+-          <Text numberOfLines={featured ? 3 : 2} style={featured ? styles.featureTitle : styles.bookTitle}>
+-            {book.title}
+-          </Text>
+-          <Text numberOfLines={2} style={[styles.author, !featured && styles.center]}>{authors}</Text>
+-          <Text style={featured ? styles.featurePrice : styles.price}>{price}</Text>
+-          {featured && <Text style={styles.featureAction}>Ver detalhes</Text>}
++        <BookCover book={book} />
++        <View style={styles.cardCopy}>
++          <Text numberOfLines={2} style={styles.bookTitle}>{book.title}</Text>
++          <Text numberOfLines={2} style={styles.author}>{bookAuthors(book)}</Text>
++          <Text style={styles.price}>{bookPrice(book)}</Text>
+         </View>
+       </Pressable>
+     </Link>
+   )
+ }
+ 
++function FeaturedShelf({ books, width }: { books: Book[]; width: number }) {
++  const [selected, setSelected] = useState(0)
++  const card = Math.round(Math.min(width * 0.47, 184))
++  const gap = 12
++  const focused = books[selected] ?? books[0]
++
++  return (
++    <View style={styles.opening}>
++      <Text accessibilityRole="header" style={styles.openingTitle}>
++        Só mais <Text style={styles.titleItalic}>um capítulo.</Text>
++      </Text>
++      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast"
++        snapToInterval={card + gap} disableIntervalMomentum
++        contentContainerStyle={{ gap, paddingHorizontal: (width - card) / 2 }}
++        onScroll={(event) => {
++          const offset = event.nativeEvent.contentOffset.x
++          setSelected(Math.max(0, Math.min(books.length - 1, Math.round(offset / (card + gap)))))
++        }} scrollEventThrottle={32} style={styles.shelf}>
++        {books.map((book, index) => (
++          <Link key={book.id} href={{ pathname: '/livros/[id]', params: { id: String(book.id) } }} asChild>
++            <Pressable accessibilityRole="link" accessibilityLabel={'Ver detalhes de ' + book.title}
++              style={{ width: card, opacity: index === selected ? 1 : 0.74 }}>
++              <BookCover book={book} />
++            </Pressable>
++          </Link>
++        ))}
++      </ScrollView>
++      <View style={styles.dots} accessible={false} importantForAccessibility="no-hide-descendants">
++        {books.map((book, index) => <View key={book.id} style={[styles.dot, index === selected && styles.dotSelected]} />)}
++      </View>
++      <Link href={{ pathname: '/livros/[id]', params: { id: String(focused.id) } }} asChild>
++        <Pressable accessibilityRole="link" style={styles.openingCopy}>
++          <Text numberOfLines={2} style={styles.openingBook}>{focused.title}</Text>
++          <Text numberOfLines={2} style={styles.author}>{bookAuthors(focused)} · {bookPrice(focused)}</Text>
++        </Pressable>
++      </Link>
++    </View>
++  )
++}
++
+ export default function CatalogScreen() {
+   const { session } = useSession()
+   const { bookIds } = useCart()
+@@ -84,7 +116,10 @@ export default function CatalogScreen() {
+   const error = failure?.request === request ? failure.message : undefined
+   const loading = result?.request !== request && !error
+   const books = listing?.books ?? []
+-  const featured = request.search === '' && books.length > 1 ? books[0] : undefined
++  const featured = !input.trim() && !request.search ? books.slice(0, 5) : []
++  const shelfWidth = Math.max(1, Math.min(width, 1080) - 40)
++  const accountName = session?.user.fullName || session?.user.email || ''
++  const initials = accountName.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+   const columns = width >= 960 ? 4 : width >= 650 ? 3 : 2
+   const gap = width >= 650 ? 20 : 14
+   const cardWidth = (Math.min(width, 1080) - 40 - gap * (columns - 1)) / columns
+@@ -92,9 +127,49 @@ export default function CatalogScreen() {
+ 
+   return (
+     <SafeAreaView style={layout.screen}>
++      <View style={StyleSheet.flatten([layout.frame, styles.headerFrame])}>
++        <View style={styles.header}>
++          <View style={styles.brand}>
++            <View style={styles.wordmark}>
++              <Image source={require('../../assets/orelha-simbolo.svg')} style={styles.mark}
++                contentFit="contain" accessible={false} />
++              <Text style={styles.brandName}>Orelha</Text>
++            </View>
++            <View style={styles.headerActions}>
++              <Link href="/carrinho" asChild>
++                <Pressable accessibilityRole="link" accessibilityLabel={bookIds.length ? 'Carrinho, ' + bookIds.length + ' livros' : 'Carrinho'}
++                  style={styles.action} android_ripple={{ color: '#fff5d61a', borderless: true }}>
++                  <View style={styles.bag} accessible={false}>
++                    <View style={styles.bagHandle} />
++                    {bookIds.length > 0 && <Text style={styles.cartCount}>{bookIds.length}</Text>}
++                  </View>
++                </Pressable>
++              </Link>
++              <Link href={session ? '/conta' : '/entrar'} asChild>
++                <Pressable accessibilityRole="link" accessibilityLabel={session ? 'Minha conta' : 'Entrar'}
++                  style={styles.action} android_ripple={{ color: '#fff5d61a', borderless: true }}>
++                  <Text style={session ? styles.avatar : styles.clearLabel}>{session ? initials : 'Entrar'}</Text>
++                </Pressable>
++              </Link>
++            </View>
++          </View>
++          <View style={styles.search}>
++            <View style={styles.searchIcon} accessible={false}><View style={styles.searchHandle} /></View>
++            <TextInput accessibilityLabel="Buscar por livro, autor ou categoria"
++              placeholder="Buscar por livro, autor ou categoria" placeholderTextColor={colors.muted}
++              autoCorrect={false} autoCapitalize="none" returnKeyType="search" maxLength={255}
++              value={input} onChangeText={setInput} style={styles.input} />
++            {input.length > 0 && (
++              <Pressable accessibilityRole="button" onPress={() => setInput('')} style={styles.clear}>
++                <Text style={styles.clearLabel}>Limpar</Text>
++              </Pressable>
++            )}
++          </View>
++        </View>
++      </View>
+       <FlatList
+         key={columns}
+-        data={featured ? books.slice(1) : books}
++        data={books}
+         numColumns={columns}
+         keyExtractor={(book) => String(book.id)}
+         renderItem={({ item }) => <BookLink book={item} width={cardWidth} />}
+@@ -106,49 +181,7 @@ export default function CatalogScreen() {
+         refreshing={Boolean(loading && listing && request.page === 1)}
+         ListHeaderComponent={
+           <View>
+-            <View style={styles.brand}>
+-              <View style={styles.wordmark}>
+-                <Image
+-                  source={require('../../assets/orelha-simbolo.svg')}
+-                  style={styles.mark}
+-                  contentFit="contain"
+-                  accessible={false}
+-                />
+-                <Text style={styles.brandName}>Orelha</Text>
+-              </View>
+-              <View style={styles.headerActions}>
+-                <Link href="/carrinho" asChild>
+-                  <Pressable accessibilityRole="link" style={({ pressed }) => [styles.accountLink, pressed && styles.pressed]}>
+-                    <Text style={styles.clearLabel}>Carrinho{bookIds.length ? ' (' + bookIds.length + ')' : ''}</Text>
+-                  </Pressable>
+-                </Link>
+-                <Link href={session ? '/conta' : '/entrar'} asChild>
+-                  <Pressable accessibilityRole="link" style={({ pressed }) => [styles.accountLink, pressed && styles.pressed]}>
+-                    <Text style={styles.clearLabel}>{session ? 'Minha conta' : 'Entrar'}</Text>
+-                  </Pressable>
+-                </Link>
+-              </View>
+-            </View>
+-            <View style={styles.search}>
+-              <TextInput
+-                accessibilityLabel="Buscar por livro, autor ou categoria"
+-                placeholder="Buscar por livro, autor ou categoria"
+-                placeholderTextColor={colors.muted}
+-                autoCorrect={false}
+-                autoCapitalize="none"
+-                returnKeyType="search"
+-                maxLength={255}
+-                value={input}
+-                onChangeText={setInput}
+-                style={styles.input}
+-              />
+-              {input.length > 0 && (
+-                <Pressable accessibilityRole="button" onPress={() => setInput('')} style={styles.clear}>
+-                  <Text style={styles.clearLabel}>Limpar</Text>
+-                </Pressable>
+-              )}
+-            </View>
+-            {featured && <BookLink book={featured} featured />}
++            {featured.length > 0 && <FeaturedShelf key={shelfWidth + ':' + featured[0].id} books={featured} width={shelfWidth} />}
+             <View style={styles.heading}>
+               <Text accessibilityRole="header" style={styles.headingTitle}>
+                 {request.search ? 'Resultados' : 'Catálogo'}
+@@ -190,40 +223,43 @@ export default function CatalogScreen() {
+ 
+ const styles = StyleSheet.create({
+   content: { paddingBottom: 30 },
+-  brand: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 8, minHeight: 57 },
+-  wordmark: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+-  headerActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+-  accountLink: {
+-    minHeight: 48, justifyContent: 'center', paddingHorizontal: 14,
+-    borderWidth: 1, borderColor: colors.line, borderRadius: 12,
+-  },
+-  mark: { width: 30, height: 25 },
+-  brandName: { color: colors.cream, fontSize: 24, fontWeight: '600', letterSpacing: -0.7 },
++  headerFrame: { maxWidth: 1080, paddingHorizontal: 12, zIndex: 1 },
++  header: { marginTop: 6, marginBottom: 12, borderRadius: 24, backgroundColor: colors.surface, padding: 8 },
++  brand: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', minHeight: 48, paddingHorizontal: 8, gap: 4 },
++  wordmark: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
++  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 6 },
++  action: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5, minWidth: 48, minHeight: 48, paddingHorizontal: 6 },
++  avatar: { color: colors.cream, backgroundColor: colors.line, borderRadius: 17, minWidth: 34, lineHeight: 34, textAlign: 'center', fontSize: 13, fontWeight: '600' },
++  bag: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, borderColor: colors.cream, marginTop: 4 },
++  bagHandle: { position: 'absolute', width: 8, height: 7, left: 3.5, top: -5, borderRadius: 4, borderWidth: 1.5, borderBottomWidth: 0, borderColor: colors.cream },
++  cartCount: { position: 'absolute', top: -9, left: 10, color: colors.ink, backgroundColor: colors.cream, borderRadius: 9, minWidth: 17, paddingHorizontal: 3, lineHeight: 17, textAlign: 'center', fontSize: 10, fontWeight: '700' },
++  mark: { width: 31, height: 24 },
++  brandName: { color: colors.cream, fontSize: 24, fontWeight: '500', letterSpacing: -0.7 },
+   search: {
+-    flexDirection: 'row', alignItems: 'center', borderRadius: 24, borderWidth: 1,
+-    borderColor: colors.line, backgroundColor: colors.recess, marginTop: 5, marginBottom: 22,
++    flexDirection: 'row', alignItems: 'center', borderRadius: 22, borderWidth: 1,
++    borderColor: colors.line, backgroundColor: colors.recess, marginTop: 5,
+   },
+-  input: { flex: 1, minWidth: 0, minHeight: 47, paddingHorizontal: 16, color: colors.text, fontSize: 16 },
++  searchIcon: { marginLeft: 14, width: 14, height: 14, borderRadius: 8, borderWidth: 1.6, borderColor: colors.muted },
++  searchHandle: { position: 'absolute', width: 6, height: 1.6, backgroundColor: colors.muted, right: -4, bottom: -2, transform: [{ rotate: '45deg' }] },
++  input: { flex: 1, minWidth: 0, minHeight: 46, paddingHorizontal: 12, color: colors.text, fontSize: 15 },
+   clear: { paddingHorizontal: 14, minHeight: 46, justifyContent: 'center' },
+   clearLabel: { color: colors.cream, fontSize: 14, fontWeight: '600' },
+-  feature: {
+-    flexDirection: 'row', alignItems: 'center', gap: 16, padding: 14,
+-    backgroundColor: colors.surface, borderRadius: 16, marginBottom: 25,
+-  },
+-  featureCover: { width: '39%', maxWidth: 172, flexShrink: 0 },
+-  featureCopy: { flex: 1, minWidth: 0, gap: 7 },
+-  featureCategory: { color: colors.muted, fontSize: 12, fontWeight: '600' },
+-  featureTitle: { fontFamily: serif, color: colors.cream, fontSize: 29, letterSpacing: -0.5 },
+-  featurePrice: { color: colors.cream, fontSize: 16, fontWeight: '700', marginTop: 3 },
+-  featureAction: { color: colors.cream, fontSize: 14, fontWeight: '600', textDecorationLine: 'underline', marginTop: 4 },
++  opening: { alignItems: 'center', marginTop: 8, marginBottom: 26, gap: 12 },
++  openingTitle: { maxWidth: 520, fontFamily: serif, color: colors.cream, fontSize: 38, lineHeight: 42, letterSpacing: -1.4, textAlign: 'center', paddingHorizontal: 8 },
++  titleItalic: { fontStyle: 'italic' },
++  shelf: { width: '100%', marginTop: 3 },
++  dots: { flexDirection: 'row', alignItems: 'center', gap: 9, height: 10 },
++  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.muted, opacity: 0.55 },
++  dotSelected: { width: 17, opacity: 1, backgroundColor: colors.cream },
++  openingCopy: { minHeight: 48, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'center', gap: 4 },
++  openingBook: { color: colors.cream, fontSize: 17, fontWeight: '600', textAlign: 'center' },
+   heading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 16 },
+   headingTitle: { color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
+   count: { color: colors.muted, fontSize: 13 },
+   card: { marginBottom: 22 },
+   cardCopy: { gap: 4, paddingTop: 8, paddingHorizontal: 2 },
+   bookTitle: { color: colors.cream, fontSize: 15, lineHeight: 20, fontWeight: '600', textAlign: 'center' },
+-  author: { color: colors.muted, fontSize: 13, lineHeight: 18 },
+-  center: { textAlign: 'center' },
++  author: { color: colors.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' },
+   price: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: '600', marginTop: 3, textAlign: 'center' },
+   pressed: { opacity: 0.8 },
+   footer: { alignItems: 'center' },
+diff --git a/apps/mobile/src/app/leitura/[id].tsx b/apps/mobile/src/app/leitura/[id].tsx
+index 5da589a..f9a6076 100644
+--- a/apps/mobile/src/app/leitura/[id].tsx
++++ b/apps/mobile/src/app/leitura/[id].tsx
+@@ -1,9 +1,9 @@
+-import { useEffect, useRef, useState } from 'react'
++import { useEffect, useRef, useState, type ComponentRef, type RefObject } from 'react'
+ import { Link, Redirect, useLocalSearchParams } from 'expo-router'
+ import { Pressable, StyleSheet, Text, View } from 'react-native'
+ import { SafeAreaView } from 'react-native-safe-area-context'
+ import { ApiError } from '../../lib/api'
+-import { getReadingAccess, libraryBookId, readerSurface, saveReadingPosition, type ReaderSurfaceProps, type ReadingPosition } from '../../lib/reader'
++import { getReadingAccess, libraryBookId, loadReaderAppearance, readerSurface, saveReaderAppearance, saveReadingPosition, type ReaderCommand, type ReaderTool, type ReaderSurfaceProps, type ReadingPosition } from '../../lib/reader'
+ import { useSession } from '../../lib/session'
+ import { ReaderSurface } from '../../ui/reader-surface'
+ import { Status } from '../../ui/status'
+@@ -12,12 +12,47 @@ import { colors, layout } from '../../ui/theme'
+ type ProgressWrite = { location: ReadingPosition; capturedAt: string }
+ type ProgressState = 'idle' | 'saving' | 'saved' | 'failed'
+ 
+-function ReadingContent({ id, token }: { id: number; token: string }) {
++type ToolButtons = Record<ReaderTool, RefObject<ComponentRef<typeof Pressable> | null>>
++
++function ReaderHeader({ id, title, onTool, buttons }: {
++  id?: number
++  title?: string
++  onTool?: (tool: ReaderTool) => void
++  buttons?: ToolButtons
++}) {
++  const back = id ? { pathname: '/meus-livros/[id]' as const, params: { id: String(id) } } : '/biblioteca'
++  return (
++    <View style={styles.header}>
++      <Link href={back} dismissTo asChild>
++        <Pressable accessibilityRole="link" accessibilityLabel="Voltar ao livro" style={styles.control}>
++          <View style={styles.chevron} />
++        </Pressable>
++      </Link>
++      <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>{title || 'Leitura'}</Text>
++      {onTool && (
++        <>
++          <Pressable ref={buttons?.appearance} accessibilityRole="button" accessibilityLabel="Aparência da leitura" onPress={() => onTool('appearance')} style={styles.control}>
++            <Text style={styles.appearance}>Aa</Text>
++          </Pressable>
++          <Pressable ref={buttons?.tools} accessibilityRole="button" accessibilityLabel="Ferramentas de leitura" onPress={() => onTool('tools')} style={styles.control}>
++            <Text style={styles.more}>···</Text>
++          </Pressable>
++        </>
++      )}
++    </View>
++  )
++}
++
++function ReadingContent({ id, title, token }: { id: number; title?: string; token: string }) {
+   const { expireSession } = useSession()
+   const [attempt, setAttempt] = useState(0)
+   const [source, setSource] = useState<{ surface: Omit<ReaderSurfaceProps, 'onEvent'>; clockOffset: number }>()
+   const [failure, setFailure] = useState<string>()
+   const [warning, setWarning] = useState<string>()
++  const [ready, setReady] = useState(false)
++  const [command, setCommand] = useState<ReaderCommand>()
++  const appearanceButton = useRef<ComponentRef<typeof Pressable>>(null)
++  const toolsButton = useRef<ComponentRef<typeof Pressable>>(null)
+   const [progress, setProgress] = useState<ProgressState>('idle')
+   const latest = useRef<ProgressWrite | null>(null)
+   const lastTimestamp = useRef(0)
+@@ -31,11 +66,11 @@ function ReadingContent({ id, token }: { id: number; token: string }) {
+ 
+   useEffect(() => {
+     const controller = new AbortController()
+-    getReadingAccess(id, token, controller.signal).then((access) => {
++    Promise.all([getReadingAccess(id, token, controller.signal), loadReaderAppearance()]).then(([access, appearance]) => {
+       if (controller.signal.aborted) return
+       const time = Date.parse(access.serverTime)
+       setSource({
+-        surface: readerSurface(id, access, token),
++        surface: readerSurface(id, access, token, appearance),
+         clockOffset: Number.isFinite(time) ? time - Date.now() : 0,
+       })
+     }).catch((error: unknown) => {
+@@ -68,21 +103,34 @@ function ReadingContent({ id, token }: { id: number; token: string }) {
+   const retry = () => {
+     setFailure(undefined)
+     setWarning(undefined)
++    setReady(false)
++    setCommand(undefined)
+     setSource(undefined)
+     setAttempt((value) => value + 1)
+   }
+ 
+-  if (failure) return <Status title="Leitura indisponível" message={failure} retry={retry} />
+-  if (!source) return <Status title="Abrindo o livro" loading />
++  const buttons = { appearance: appearanceButton, tools: toolsButton }
++  const header = <ReaderHeader id={id} title={title} buttons={buttons} onTool={ready && !failure
++    ? (name) => setCommand({ kind: 'tool', name })
++    : undefined} />
++  if (failure) return <>{header}<Status title="Leitura indisponível" message={failure} retry={retry} /></>
++  if (!source) return <>{header}<Status title="Abrindo o livro" loading /></>
+ 
+   return (
+     <>
+-      {warning && <Text accessibilityRole="alert" style={styles.sync}>{warning}</Text>}
++      {header}
+       <ReaderSurface
++        command={command}
+         key={attempt}
+         {...source.surface}
+         onEvent={(event) => {
+-          if (event.kind === 'session-expired') {
++          if (event.kind === 'ready') {
++            setReady(true)
++          } else if (event.kind === 'tool-closed') {
++            if (command) buttons[command.name].current?.focus()
++          } else if (event.kind === 'appearance') {
++            void saveReaderAppearance(event.value).catch(() => setWarning('Não foi possível salvar a aparência no aparelho.'))
++          } else if (event.kind === 'session-expired') {
+             void expireSession(token).catch(() => undefined)
+           } else if (event.kind === 'error') {
+             setFailure(event.message)
+@@ -100,19 +148,21 @@ function ReadingContent({ id, token }: { id: number; token: string }) {
+           }
+         }}
+       />
+-      <View style={styles.syncSlot}>
+-        {progress === 'failed' ? (
+-          <Pressable accessibilityRole="button" style={styles.retry} onPress={() => {
+-            if (latest.current) void writePosition(latest.current)
+-          }}>
+-            <Text accessibilityRole="alert" style={styles.sync}>Tentar salvar o progresso novamente</Text>
+-          </Pressable>
+-        ) : progress !== 'idle' && (
+-          <Text accessibilityLiveRegion="polite" style={styles.sync}>
+-            {progress === 'saving' ? 'Salvando progresso…' : 'Progresso salvo'}
+-          </Text>
+-        )}
+-      </View>
++      {progress === 'failed' ? (
++        <Pressable accessibilityRole="button" style={styles.notice} onPress={() => {
++          if (latest.current) void writePosition(latest.current)
++        }}>
++          <Text accessibilityRole="alert" style={styles.noticeText}>Progresso não salvo. Toque para tentar de novo.</Text>
++        </Pressable>
++      ) : warning ? (
++        <Pressable accessibilityRole="button" style={styles.notice} onPress={() => setWarning(undefined)}>
++          <Text accessibilityRole="alert" style={styles.noticeText}>{warning} · Fechar</Text>
++        </Pressable>
++      ) : progress !== 'idle' && (
++        <Text accessibilityLiveRegion="polite" style={styles.hiddenStatus}>
++          {progress === 'saving' ? 'Salvando progresso…' : 'Progresso salvo'}
++        </Text>
++      )}
+     </>
+   )
+ }
+@@ -123,31 +173,25 @@ export default function ReaderScreen() {
+   const { session, restoring, restoreError, retryRestore } = useSession()
+   if (!session && !restoring && !restoreError) return <Redirect href="/entrar" />
+ 
+-  const back = id ? { pathname: '/meus-livros/[id]' as const, params: { id: String(id) } } : '/biblioteca'
+   return (
+     <SafeAreaView style={layout.screen}>
+-      <View style={styles.header}>
+-        <Link href={back} dismissTo asChild>
+-          <Pressable accessibilityRole="link" accessibilityLabel="Voltar ao livro" style={styles.back}>
+-            <Text style={styles.backText}>‹</Text>
+-          </Pressable>
+-        </Link>
+-        <Text accessibilityRole="header" numberOfLines={1} style={styles.title}>{title || 'Leitura'}</Text>
+-      </View>
++      {(!session || !id) && <ReaderHeader id={id} title={title} />}
+       {restoring ? <Status title="Recuperando sua sessão" loading />
+         : restoreError ? <Status title="Sessão indisponível" message={restoreError} retry={retryRestore} />
+-          : session && id ? <ReadingContent key={id} id={id} token={session.token} />
++          : session && id ? <ReadingContent key={id} id={id} title={title} token={session.token} />
+             : <Status title="Livro inválido" message="Escolha uma edição em Meus livros." />}
+     </SafeAreaView>
+   )
+ }
+ 
+ const styles = StyleSheet.create({
+-  header: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 8, borderBottomWidth: 1, borderColor: colors.line },
+-  back: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+-  backText: { color: colors.cream, fontSize: 34, lineHeight: 37 },
+-  title: { flex: 1, color: colors.cream, fontSize: 16, fontWeight: '600', paddingEnd: 12 },
+-  sync: { color: colors.muted, textAlign: 'center', fontSize: 13, paddingVertical: 5, paddingHorizontal: 10 },
+-  syncSlot: { minHeight: 48, justifyContent: 'center' },
+-  retry: { minHeight: 48, justifyContent: 'center', backgroundColor: colors.surface },
++  header: { flexDirection: 'row', alignItems: 'center', gap: 2, paddingHorizontal: 5, backgroundColor: colors.surface, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
++  control: { width: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
++  chevron: { width: 10, height: 10, borderLeftWidth: 2, borderBottomWidth: 2, borderColor: colors.cream, transform: [{ rotate: '45deg' }] },
++  title: { flex: 1, color: colors.text, fontSize: 14, fontWeight: '600', paddingEnd: 6 },
++  appearance: { color: colors.cream, fontSize: 19, fontFamily: 'serif' },
++  more: { color: colors.cream, fontSize: 26, lineHeight: 28, letterSpacing: 1 },
++  notice: { position: 'absolute', zIndex: 2, top: '12%', alignSelf: 'center', width: '90%', maxWidth: 420, padding: 12, borderRadius: 10, backgroundColor: colors.recess, borderWidth: 1, borderColor: colors.line },
++  noticeText: { color: colors.cream, textAlign: 'center', fontSize: 14 },
++  hiddenStatus: { position: 'absolute', width: 1, height: 1, overflow: 'hidden', opacity: 0 },
+ })
+diff --git a/apps/mobile/src/lib/reader.ts b/apps/mobile/src/lib/reader.ts
+index 8404daa..1dd4b50 100644
+--- a/apps/mobile/src/lib/reader.ts
++++ b/apps/mobile/src/lib/reader.ts
+@@ -1,3 +1,4 @@
++import AsyncStorage from '@react-native-async-storage/async-storage'
+ import type { LibraryEntry } from './account'
+ import { apiBase, requestApi } from './api'
+ 
+@@ -9,22 +10,51 @@ export type ReadingAccess = {
+   progress: ReadingPosition | null
+ }
+ 
++const appearanceKey = 'orelha.reader.appearance'
++const themes = ['paper', 'blue', 'white', 'black'] as const
++type Appearance = { theme: typeof themes[number]; size: number; spacing: number; progress: 'percentage' | 'pages' }
++export type ReaderTool = 'appearance' | 'tools'
++export type ReaderCommand = { kind: 'tool'; name: ReaderTool }
++
++function parseAppearance(value: unknown): Appearance | undefined {
++  if (!value || typeof value !== 'object' || !('theme' in value) || !('size' in value) || !('spacing' in value)) return
++  const theme = themes.find((option) => option === value.theme)
++  if (!theme || typeof value.size !== 'number' || !Number.isInteger(value.size) || value.size < 12 || value.size > 26 ||
++    typeof value.spacing !== 'number' || ![1.4, 1.65, 1.9].includes(value.spacing)) return
++  return { theme, size: value.size, spacing: value.spacing, progress: 'progress' in value && value.progress === 'pages' ? 'pages' : 'percentage' }
++}
++
++export async function loadReaderAppearance() {
++  try {
++    const raw = await AsyncStorage.getItem(appearanceKey)
++    return raw ? parseAppearance(JSON.parse(raw)) : undefined
++  } catch { return undefined }
++}
++
++export function saveReaderAppearance(value: Appearance) {
++  return AsyncStorage.setItem(appearanceKey, JSON.stringify(value))
++}
++
+ type ReaderLaunch = {
+   kind: 'open'
+   file: string
+   format: ReadingAccess['format']
+   token: string
+   position?: string
++  compact: true
++  appearance?: Appearance
+ }
+ 
+ type ReaderEvent =
+   | ({ kind: 'location' } & ReadingPosition)
+   | { kind: 'error' | 'warning'; message: string }
+-  | { kind: 'session-expired' }
++  | { kind: 'session-expired' | 'ready' | 'tool-closed' }
++  | { kind: 'appearance'; value: Appearance }
+ 
+ export type ReaderSurfaceProps = {
+   uri: string
+   launch: ReaderLaunch
++  command?: ReaderCommand
+   onEvent: (event: ReaderEvent) => void
+ }
+ 
+@@ -73,7 +103,7 @@ export function saveReadingPosition(id: number, token: string, location: Reading
+   return operation
+ }
+ 
+-export function readerSurface(id: number, access: ReadingAccess, token: string) {
++export function readerSurface(id: number, access: ReadingAccess, token: string, appearance?: Appearance) {
+   const prefix = '/api/v1/library/' + id + '/file?'
+   if (!access.url.startsWith(prefix) || !['epub', 'pdf'].includes(access.format)) {
+     throw new Error('A API retornou um endereço de leitura inválido.')
+@@ -85,6 +115,8 @@ export function readerSurface(id: number, access: ReadingAccess, token: string)
+     format: access.format,
+     token,
+     position: access.progress?.position,
++    compact: true,
++    appearance,
+   }
+   return { uri: base + '/leitor/mobile', launch }
+ }
+@@ -93,7 +125,11 @@ export function parseReaderEvent(payload: string): ReaderEvent | undefined {
+   try {
+     const event: unknown = JSON.parse(payload)
+     if (!event || typeof event !== 'object' || !('kind' in event)) return undefined
+-    if (event.kind === 'session-expired') return { kind: event.kind }
++    if (event.kind === 'session-expired' || event.kind === 'ready' || event.kind === 'tool-closed') return { kind: event.kind }
++    if (event.kind === 'appearance' && 'value' in event) {
++      const value = parseAppearance(event.value)
++      if (value) return { kind: 'appearance', value }
++    }
+     if (event.kind === 'location' && 'position' in event && 'percentage' in event &&
+       typeof event.position === 'string' && event.position.trim() && event.position.length <= 2048 &&
+       typeof event.percentage === 'number' && Number.isFinite(event.percentage) &&
+diff --git a/apps/mobile/src/ui/reader-surface.tsx b/apps/mobile/src/ui/reader-surface.tsx
+index adc881f..fcac684 100644
+--- a/apps/mobile/src/ui/reader-surface.tsx
++++ b/apps/mobile/src/ui/reader-surface.tsx
+@@ -1,12 +1,16 @@
+-import { useRef } from 'react'
++import { useEffect, useRef } from 'react'
+ import { WebView } from 'react-native-webview'
+ import { parseReaderEvent, type ReaderSurfaceProps } from '../lib/reader'
+ import { colors } from './theme'
+ 
+-export function ReaderSurface({ uri, launch, onEvent }: ReaderSurfaceProps) {
++export function ReaderSurface({ uri, launch, command, onEvent }: ReaderSurfaceProps) {
+   const frame = useRef<WebView<object>>(null)
+   const origin = new URL(uri).origin
+ 
++  useEffect(() => {
++    if (command) frame.current?.postMessage(JSON.stringify(command))
++  }, [command])
++
+   return (
+     <WebView<object>
+       ref={frame}
+diff --git a/apps/mobile/src/ui/reader-surface.web.tsx b/apps/mobile/src/ui/reader-surface.web.tsx
+index 9429ae4..a969e67 100644
+--- a/apps/mobile/src/ui/reader-surface.web.tsx
++++ b/apps/mobile/src/ui/reader-surface.web.tsx
+@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
+ import { parseReaderEvent, type ReaderSurfaceProps } from '../lib/reader'
+ import { Status } from './status'
+ 
+-export function ReaderSurface({ uri, launch, onEvent }: ReaderSurfaceProps) {
++export function ReaderSurface({ uri, launch, command, onEvent }: ReaderSurfaceProps) {
+   const frame = useRef<HTMLIFrameElement>(null)
+   const origin = typeof window !== 'undefined' ? new URL(uri, window.location.href).origin : undefined
+   const sameOrigin = typeof window !== 'undefined' && origin === window.location.origin
+@@ -18,6 +18,10 @@ export function ReaderSurface({ uri, launch, onEvent }: ReaderSurfaceProps) {
+     return () => window.removeEventListener('message', receive)
+   }, [onEvent, origin, sameOrigin])
+ 
++  useEffect(() => {
++    if (command && sameOrigin && origin) frame.current?.contentWindow?.postMessage(JSON.stringify(command), origin)
++  }, [command, sameOrigin, origin])
++
+   if (!sameOrigin || !origin) {
+     return <Status title="Abra no Expo Go" message="Na prévia web, o leitor funciona com a API local encaminhada pelo Metro." />
+   }

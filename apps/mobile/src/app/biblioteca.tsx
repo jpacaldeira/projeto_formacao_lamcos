@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, Redirect, useFocusEffect } from 'expo-router'
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import { getLibrary, type LibraryEntry, type Session } from '../lib/account'
 import { ApiError } from '../lib/api'
 import { bookAuthors } from '../lib/catalog'
@@ -23,6 +23,12 @@ function readingStatus({ book, progress }: LibraryEntry) {
 
 function LibraryList({ session }: { session: Session }) {
   const { expireSession, signOut } = useSession()
+  const { width } = useWindowDimensions()
+  const insets = useSafeAreaInsets()
+  const frameWidth = Math.min(width - insets.left - insets.right, 720) - 40
+  const columns = frameWidth >= 450 ? 3 : 2
+  const gap = 14
+  const cardWidth = (frameWidth - (columns - 1) * gap) / columns
   const [request, setRequest] = useState<Request>({ page: 1 })
   const [result, setResult] = useState<Result>()
   const [failure, setFailure] = useState<{ request: Request; message: string }>()
@@ -81,10 +87,12 @@ function LibraryList({ session }: { session: Session }) {
 
   return (
     <FlatList
+      key={columns}
       data={entries}
+      numColumns={columns}
+      columnWrapperStyle={{ gap }}
       keyExtractor={(entry) => String(entry.id)}
       contentContainerStyle={[layout.frame, styles.content]}
-      ItemSeparatorComponent={() => <View style={styles.divider} />}
       onRefresh={() => setRequest({ page: 1 })}
       refreshing={Boolean(result && loading && request.page === 1)}
       ListHeaderComponent={
@@ -117,8 +125,8 @@ function LibraryList({ session }: { session: Session }) {
       }
       renderItem={({ item }) => (
         <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(item.book.id) } }} asChild>
-          <Pressable accessibilityRole="link" style={({ pressed }) => [styles.entry, pressed && styles.pressed]}>
-            <BookCover book={item.book} style={styles.cover} compact />
+          <Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.entry, { width: cardWidth }])} android_ripple={{ color: '#fff5d61a' }}>
+            <BookCover book={item.book} />
             <View style={styles.entryCopy}>
               <Text style={styles.bookTitle} numberOfLines={2}>{item.book.title}</Text>
               <Text style={styles.author} numberOfLines={2}>{bookAuthors(item.book)}</Text>
@@ -193,17 +201,14 @@ const styles = StyleSheet.create({
   actionText: { color: colors.cream, fontSize: 15, fontWeight: '600' },
   title: { color: colors.cream, fontFamily: serif, fontSize: 36, letterSpacing: -0.6 },
   account: { color: colors.muted, fontSize: 15, marginTop: 6 },
-  pressed: { opacity: 0.82 },
-  entry: { flexDirection: 'row', gap: 15, alignItems: 'center', paddingVertical: 14 },
-  cover: { width: 68, flexShrink: 0 },
-  entryCopy: { flex: 1, minWidth: 0, gap: 4 },
-  bookTitle: { color: colors.cream, fontSize: 17, lineHeight: 22, fontWeight: '600' },
-  author: { color: colors.muted, fontSize: 14, lineHeight: 19 },
-  metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 5 },
+  entry: { alignItems: 'stretch', gap: 8, marginBottom: 20 },
+  entryCopy: { minWidth: 0, gap: 4, paddingHorizontal: 2 },
+  bookTitle: { color: colors.cream, fontSize: 15, lineHeight: 20, fontWeight: '600', textAlign: 'center' },
+  author: { color: colors.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' },
+  metadata: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 4 },
   format: { color: colors.muted, fontSize: 12, fontWeight: '600', letterSpacing: 0.35 },
   progress: { color: colors.text, fontSize: 13, lineHeight: 19 },
   error: { color: colors.error, fontSize: 14, lineHeight: 20 },
-  divider: { height: StyleSheet.hairlineWidth, backgroundColor: colors.line },
   footer: { alignItems: 'center' },
   empty: { alignItems: 'center' },
   more: {

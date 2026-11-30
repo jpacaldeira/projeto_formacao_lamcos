@@ -1,11 +1,15 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { WebView } from 'react-native-webview'
 import { parseReaderEvent, type ReaderSurfaceProps } from '../lib/reader'
 import { colors } from './theme'
 
-export function ReaderSurface({ uri, launch, onEvent }: ReaderSurfaceProps) {
+export function ReaderSurface({ uri, launch, command, onEvent }: ReaderSurfaceProps) {
   const frame = useRef<WebView<object>>(null)
   const origin = new URL(uri).origin
+
+  useEffect(() => {
+    if (command) frame.current?.postMessage(JSON.stringify(command))
+  }, [command])
 
   return (
     <WebView<object>

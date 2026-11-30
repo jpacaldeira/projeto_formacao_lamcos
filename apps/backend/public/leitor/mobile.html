@@ -28,7 +28,8 @@
         <button type="button" id="previous" aria-label="Página anterior" disabled>‹</button>
         <div id="reading-tools">
           <div id="position" aria-live="polite">
-            <span id="page-label">Carregando</span>
+            <progress id="reading-progress" max="100" value="0" aria-label="Progresso da leitura"></progress>
+            <span id="page-label" class="sr-only">Carregando</span>
             <span id="percentage"></span>
           </div>
           <button type="button" id="annotations-open" aria-haspopup="dialog" disabled>Marcações</button>
@@ -38,7 +39,56 @@
       <p id="annotation-inline-status" role="status"></p>
       <button type="button" id="highlight" hidden>Destacar seleção</button>
     </main>
-    <dialog id="annotations" aria-labelledby="annotations-title">
+    <dialog id="reader-panel" class="reader-sheet" aria-labelledby="panel-title">
+      <div class="annotation-heading">
+        <h1 id="panel-title"></h1>
+        <button type="button" id="panel-close">Fechar</button>
+      </div>
+      <div id="reader-tools" class="panel-fields" hidden>
+        <button type="button" id="reader-contents">Sumário</button>
+        <button type="button" id="reader-marks">Marcadores e destaques</button>
+      </div>
+      <div id="reader-appearance" class="panel-fields" hidden>
+        <fieldset id="reader-themes">
+          <legend>Aparência da página</legend>
+          <div class="theme-options">
+            <label data-theme="paper"><input type="radio" name="theme" value="paper" aria-label="Papel"><span><b aria-hidden="true">Aa</b>Papel</span></label>
+            <label data-theme="blue"><input type="radio" name="theme" value="blue" aria-label="Orelha"><span><b aria-hidden="true">Aa</b>Orelha</span></label>
+            <label data-theme="white"><input type="radio" name="theme" value="white" aria-label="Branco"><span><b aria-hidden="true">Aa</b>Branco</span></label>
+            <label data-theme="black"><input type="radio" name="theme" value="black" aria-label="Preto"><span><b aria-hidden="true">Aa</b>Preto</span></label>
+          </div>
+        </fieldset>
+        <div class="panel-fields" id="epub-typography">
+          <label class="type-field">
+            <span>Tamanho do texto</span><output id="reader-size-value" for="reader-size"></output>
+            <input id="reader-size" type="range" min="12" max="26" step="1">
+          </label>
+          <label class="type-field">
+            <span>Espaço entre linhas</span>
+            <select id="reader-spacing">
+              <option value="1.4">Justo</option>
+              <option value="1.65">Confortável</option>
+              <option value="1.9">Amplo</option>
+            </select>
+          </label>
+        </div>
+        <label class="type-field">
+          <span>Exibir progresso como</span>
+          <select id="reader-progress-format">
+            <option value="percentage">Porcentagem</option>
+            <option value="pages">Páginas</option>
+          </select>
+        </label>
+      </div>
+      <div id="reader-chapters" class="panel-fields" hidden></div>
+      <div id="reader-page-form" class="panel-fields" hidden>
+        <label class="type-field"><span id="reader-page-label">Página</span>
+          <input type="number" id="reader-page" min="1" required inputmode="numeric">
+        </label>
+        <button type="button" id="reader-page-go">Ir para página</button>
+      </div>
+    </dialog>
+    <dialog id="annotations" class="reader-sheet" aria-labelledby="annotations-title">
       <div class="annotation-heading">
         <h1 id="annotations-title">Marcações</h1>
         <button type="button" id="annotations-close" autofocus>Fechar</button>

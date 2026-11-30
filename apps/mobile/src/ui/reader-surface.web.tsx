@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { parseReaderEvent, type ReaderSurfaceProps } from '../lib/reader'
 import { Status } from './status'
 
-export function ReaderSurface({ uri, launch, onEvent }: ReaderSurfaceProps) {
+export function ReaderSurface({ uri, launch, command, onEvent }: ReaderSurfaceProps) {
   const frame = useRef<HTMLIFrameElement>(null)
   const origin = typeof window !== 'undefined' ? new URL(uri, window.location.href).origin : undefined
   const sameOrigin = typeof window !== 'undefined' && origin === window.location.origin
@@ -17,6 +17,10 @@ export function ReaderSurface({ uri, launch, onEvent }: ReaderSurfaceProps) {
     window.addEventListener('message', receive)
     return () => window.removeEventListener('message', receive)
   }, [onEvent, origin, sameOrigin])
+
+  useEffect(() => {
+    if (command && sameOrigin && origin) frame.current?.contentWindow?.postMessage(JSON.stringify(command), origin)
+  }, [command, sameOrigin, origin])
 
   if (!sameOrigin || !origin) {
     return <Status title="Abra no Expo Go" message="Na prévia web, o leitor funciona com a API local encaminhada pelo Metro." />

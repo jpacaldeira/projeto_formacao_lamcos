@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { LibraryEntry } from './account'
 import { apiBase, requestApi } from './api'
 
@@ -9,22 +10,51 @@ export type ReadingAccess = {
   progress: ReadingPosition | null
 }
 
+const appearanceKey = 'orelha.reader.appearance'
+const themes = ['paper', 'blue', 'white', 'black'] as const
+type Appearance = { theme: typeof themes[number]; size: number; spacing: number; progress: 'percentage' | 'pages' }
+export type ReaderTool = 'appearance' | 'tools'
+export type ReaderCommand = { kind: 'tool'; name: ReaderTool }
+
+function parseAppearance(value: unknown): Appearance | undefined {
+  if (!value || typeof value !== 'object' || !('theme' in value) || !('size' in value) || !('spacing' in value)) return
+  const theme = themes.find((option) => option === value.theme)
+  if (!theme || typeof value.size !== 'number' || !Number.isInteger(value.size) || value.size < 12 || value.size > 26 ||
+    typeof value.spacing !== 'number' || ![1.4, 1.65, 1.9].includes(value.spacing)) return
+  return { theme, size: value.size, spacing: value.spacing, progress: 'progress' in value && value.progress === 'pages' ? 'pages' : 'percentage' }
+}
+
+export async function loadReaderAppearance() {
+  try {
+    const raw = await AsyncStorage.getItem(appearanceKey)
+    return raw ? parseAppearance(JSON.parse(raw)) : undefined
+  } catch { return undefined }
+}
+
+export function saveReaderAppearance(value: Appearance) {
+  return AsyncStorage.setItem(appearanceKey, JSON.stringify(value))
+}
+
 type ReaderLaunch = {
   kind: 'open'
   file: string
   format: ReadingAccess['format']
   token: string
   position?: string
+  compact: true
+  appearance?: Appearance
 }
 
 type ReaderEvent =
   | ({ kind: 'location' } & ReadingPosition)
   | { kind: 'error' | 'warning'; message: string }
-  | { kind: 'session-expired' }
+  | { kind: 'session-expired' | 'ready' | 'tool-closed' }
+  | { kind: 'appearance'; value: Appearance }
 
 export type ReaderSurfaceProps = {
   uri: string
   launch: ReaderLaunch
+  command?: ReaderCommand
   onEvent: (event: ReaderEvent) => void
 }
 
@@ -73,7 +103,7 @@ export function saveReadingPosition(id: number, token: string, location: Reading
   return operation
 }
 
-export function readerSurface(id: number, access: ReadingAccess, token: string) {
+export function readerSurface(id: number, access: ReadingAccess, token: string, appearance?: Appearance) {
   const prefix = '/api/v1/library/' + id + '/file?'
   if (!access.url.startsWith(prefix) || !['epub', 'pdf'].includes(access.format)) {
     throw new Error('A API retornou um endereço de leitura inválido.')
@@ -85,6 +115,8 @@ export function readerSurface(id: number, access: ReadingAccess, token: string) 
     format: access.format,
     token,
     position: access.progress?.position,
+    compact: true,
+    appearance,
   }
   return { uri: base + '/leitor/mobile', launch }
 }
@@ -93,7 +125,11 @@ export function parseReaderEvent(payload: string): ReaderEvent | undefined {
   try {
     const event: unknown = JSON.parse(payload)
     if (!event || typeof event !== 'object' || !('kind' in event)) return undefined
-    if (event.kind === 'session-expired') return { kind: event.kind }
+    if (event.kind === 'session-expired' || event.kind === 'ready' || event.kind === 'tool-closed') return { kind: event.kind }
+    if (event.kind === 'appearance' && 'value' in event) {
+      const value = parseAppearance(event.value)
+      if (value) return { kind: 'appearance', value }
+    }
     if (event.kind === 'location' && 'position' in event && 'percentage' in event &&
       typeof event.position === 'string' && event.position.trim() && event.position.length <= 2048 &&
       typeof event.percentage === 'number' && Number.isFinite(event.percentage) &&

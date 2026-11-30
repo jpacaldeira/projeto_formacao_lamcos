@@ -320,7 +320,27 @@ globalThis.OrelhaReader = (() => {
         return globalThis.OrelhaEpub.prepare(bytes).buffer
       },
     })
+    let appearance = options.appearance
+    const chapterStyles = new WeakMap()
+    function styleChapter(doc) {
+      if (!appearance) return
+      let style = chapterStyles.get(doc)
+      if (!style) {
+        style = doc.createElementNS(doc.documentElement.namespaceURI, 'style')
+        chapterStyles.set(doc, style)
+        doc.getElementsByTagNameNS('*', 'head')[0]?.append(style)
+      }
+      const { background, ink, selection, size, spacing } = appearance
+      style.textContent =
+        'html{background:' + background + '!important;color:' + ink + '!important;font-size:' + size + 'px!important}' +
+        'body{background:transparent!important;color:' + ink + '!important;font: ' + size + 'px/' + spacing + ' Georgia,serif!important}' +
+        ':where(p,li,dt,dd,blockquote){font-size:1rem!important;line-height:' + spacing + '!important}' +
+        ':where(article,aside,blockquote,dd,div,dt,figcaption,h1,h2,h3,h4,h5,h6,li,p,section,span,table,td,th,tr)' +
+        '{color:inherit!important;background-color:transparent!important}' +
+        '::selection{background:' + selection + ';color:' + ink + '}'
+    }
     book.spine.hooks.content.register(protectChapter)
+    if (appearance) book.spine.hooks.content.register(styleChapter)
     options.signal?.addEventListener(
       'abort',
       () => {
@@ -394,6 +414,8 @@ globalThis.OrelhaReader = (() => {
           position: start.cfi,
           percentage: Number(percentage.toFixed(2)),
           label: `Capítulo ${start.index + 1} de ${total} · página ${page}`,
+          sectionPage: page,
+          sectionTotal: pages,
           atStart: location.atStart,
           atEnd: location.atEnd,
         })
@@ -403,6 +425,20 @@ globalThis.OrelhaReader = (() => {
         value: item.href,
         title: `Capítulo ${index + 1}`,
       }))
+      function getContents() {
+        const entries = []
+        function collect(items) {
+          for (const item of items ?? []) {
+            if (item.href && item.label?.trim() && book.spine.get(item.href)) {
+              entries.push({ value: item.href, title: item.label.trim() })
+            }
+            collect(item.subitems)
+          }
+        }
+        collect(book.navigation?.toc)
+        return entries.length ? entries : chapters
+      }
+      let readingAnchor
       let target = options.position
       if (target && !target.startsWith('epubcfi(')) {
         const index = clampPage(target, chapters.length) - 1
@@ -410,6 +446,7 @@ globalThis.OrelhaReader = (() => {
       }
       try {
         await rendition.display(target || undefined)
+        if (target?.startsWith('epubcfi(')) readingAnchor = target
       } catch (error) {
         if (!target) throw error
         options.onWarning(
@@ -427,6 +464,19 @@ globalThis.OrelhaReader = (() => {
       const applied = new Map()
       const cfi = new ePub.CFI()
       return {
+        async setAppearance(value) {
+          if (destroyed) return
+          appearance = value
+          // Atualiza também os capítulos já carregados antes de o epub.js medir as colunas.
+          for (const section of book.spine.spineItems) {
+            if (section.document) styleChapter(section.document)
+          }
+          readingAnchor ??= visibleRange?.start?.cfi
+          rendition.clear()
+          await rendition.display(readingAnchor)
+          await rendition.reportLocation()
+        },
+        getContents,
         containsPosition(position) {
           const start = visibleRange?.start?.cfi
           const end = visibleRange?.end?.cfi
@@ -468,9 +518,18 @@ globalThis.OrelhaReader = (() => {
           for (const contents of rendition.getContents()) contents.document.getSelection()?.removeAllRanges()
           options.onSelection?.(null)
         },
-        next: () => rendition.next(),
-        previous: () => rendition.prev(),
-        go: (target) => rendition.display(target),
+        next() {
+          readingAnchor = undefined
+          return rendition.next()
+        },
+        previous() {
+          readingAnchor = undefined
+          return rendition.prev()
+        },
+        go(target) {
+          readingAnchor = typeof target === 'string' && target.startsWith('epubcfi(') ? target : undefined
+          return rendition.display(target)
+        },
         resize() {
           const width = pageWidth(options.host)
           const hostHeight = options.host.clientHeight || height
@@ -486,7 +545,8 @@ globalThis.OrelhaReader = (() => {
             }
             const timeout = setTimeout(complete, 1500)
             rendition.on('relocated', complete)
-            rendition.resize(width, hostHeight, visibleRange?.start?.cfi)
+            readingAnchor ??= visibleRange?.start?.cfi
+            rendition.resize(width, hostHeight, readingAnchor)
           })
         },
         chapters,
