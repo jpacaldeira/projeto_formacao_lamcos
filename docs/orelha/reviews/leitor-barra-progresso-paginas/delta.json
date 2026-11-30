@@ -1,0 +1,75 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_components_local_document_pageatpercentage",
+      "label": "pageAtPercentage()"
+    },
+    {
+      "id": "apps_web_src_components_reader_reader_cancelseek",
+      "label": "cancelSeek()"
+    },
+    {
+      "id": "apps_web_src_components_reader_reader_seek",
+      "label": "seek()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_src_components_local_document_localdocument_open",
+      "target": "apps_web_src_components_local_document_pageatpercentage",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_local_document_pageatpercentage",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_cancelseek",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_seek",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader_seek",
+      "target": "apps_web_src_components_reader_reader_run",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_local_document",
+      "target": "apps_web_src_components_local_document_pageatpercentage",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_cancelseek",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader_reader",
+      "target": "apps_web_src_components_reader_reader_seek",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_reader",
+      "target": "apps_web_src_components_local_document_pageatpercentage",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "3 new nodes, 9 new edges"
+}

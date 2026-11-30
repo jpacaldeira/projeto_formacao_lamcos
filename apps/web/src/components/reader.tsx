@@ -25,6 +25,7 @@ import { Button } from './ui/button'
 import { Input } from './ui/input'
 import {
   LocalDocument,
+  pageAtPercentage,
   type RemoteDocument,
   type DocumentControls,
   type DocumentEntry,
@@ -97,6 +98,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   const [engineError, setEngineError] = useState('')
   const [openAttempt, setOpenAttempt] = useState(0)
   const [position, setPosition] = useState<DocumentPosition | null>(null)
+  const [seekPreview, setSeekPreview] = useState<number | null>(null)
   const [contents, setContents] = useState<DocumentEntry[]>([])
   const [matches, setMatches] = useState<DocumentEntry[]>([])
   const [searchBusy, setSearchBusy] = useState(false)
@@ -116,6 +118,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   const opener = useRef<HTMLElement | null>(null)
   const panelRef = useRef<HTMLElement>(null)
   const controls = useRef<DocumentControls | null>(null)
+  const seekPointer = useRef<number | null>(null)
+  const seekRevision = useRef(0)
+  const lastCapturedAt = useRef(0)
   const pending = useRef<PendingProgress | null>(null)
   const saving = useRef<PendingProgress | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -123,8 +128,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   const restartHandled = useRef('')
   const mounted = useRef(true)
   const preferences = state.reader
+  const visiblePercentage = seekPreview ?? position?.percentage ?? 0
+  const visiblePage = position && (seekPreview === null
+    ? position.page
+    : pageAtPercentage(position.totalPages, seekPreview))
   const userId = state.userId
   const bookId = book?.id
+  const publicationPages = book?.pages
   const allowed = !book || state.owned.includes(book.id)
   const key = `${userId ?? 'guest'}:${bookId ?? 'local'}`
   const identity = useRef(key)
@@ -178,16 +188,16 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
         )
         if (identity.current !== item.key) return
         cacheProgress(item.userId, item.bookId, response)
-        if (pending.current === item) pending.current = null
-        const conflict =
-          response.position !== item.value.position ||
-          Math.abs(Number(response.percentage) - item.value.percentage) > 0.01
+        if (pending.current !== item) return
+        pending.current = null
+        const conflict = response.position !== item.value.position
         if (mounted.current) {
           setServerPosition(conflict ? response.position : null)
-          setSyncStatus(pending.current ? 'pending' : conflict ? 'conflict' : 'saved')
+          setSyncStatus(conflict ? 'conflict' : 'saved')
         }
       } catch {
-        if (identity.current === item.key && mounted.current) setSyncStatus('error')
+        if (identity.current === item.key && mounted.current && pending.current === item)
+          setSyncStatus('error')
       } finally {
         if (saving.current === item) saving.current = null
         // A later movement captured while the request was in flight must still be saved.
@@ -196,8 +206,10 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
           identity.current === pending.current.key &&
           pending.current !== item &&
           mounted.current
-        )
+        ) {
+          if (timer.current) clearTimeout(timer.current)
           timer.current = setTimeout(() => void flush(), 700)
+        }
       }
     },
     [cacheProgress],
@@ -225,7 +237,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     )
       return
     const percentage = next.restored && restart ? 0 : next.percentage
-    if (percentage !== next.percentage) setPosition({ ...next, percentage })
+    if (percentage !== next.percentage) setPosition({ ...next, percentage, page: 1 })
+    const capturedAt = Math.max(Date.now(), lastCapturedAt.current + 1)
+    lastCapturedAt.current = capturedAt
     pending.current = {
       key,
       userId,
@@ -234,7 +248,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
         position: next.position,
         percentage,
         lastDevice: 'web',
-        capturedAt: new Date().toISOString(),
+        capturedAt: new Date(capturedAt).toISOString(),
       },
     }
     setSyncStatus('pending')
@@ -318,6 +332,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
             type: format === 'pdf' ? 'application/pdf' : 'application/epub+zip',
           }),
           initialPosition,
+          publicationPages,
           ownerKey: activeKey,
         })
       } catch (error) {
@@ -332,12 +347,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       active = false
       abort.abort()
     }
-  }, [ready, bookId, userId, allowed, key, restart, openAttempt, cacheProgress])
+  }, [ready, bookId, userId, allowed, key, restart, openAttempt, cacheProgress, publicationPages])
 
   useEffect(() => {
     // Keep annotations through file retries, and clear them when the account or title changes.
     setAnnotations([])
     lastPosition.current = null
+    lastCapturedAt.current = 0
     if (timer.current) clearTimeout(timer.current)
     pending.current = null
   }, [key])
@@ -453,6 +469,18 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     } catch (error) {
       notify(message(error, 'Não foi possível mudar a posição. Tente novamente.'))
     }
+  }
+  function cancelSeek(pointer?: number) {
+    if (pointer !== undefined && seekPointer.current !== pointer) return
+    seekPointer.current = null
+    seekRevision.current++
+    setSeekPreview(null)
+  }
+  async function seek(percentage: number) {
+    const revision = ++seekRevision.current
+    setSeekPreview(percentage)
+    await run(() => controls.current?.goToPercentage(percentage))
+    if (seekRevision.current === revision) setSeekPreview(null)
   }
   function goTo(target: string) {
     void run(() => controls.current?.goTo(target))
@@ -845,7 +873,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                   </select>
                 </label>
                 <p className="reader-help">
-                  No EPUB, o contador mostra as páginas da seção e se ajusta à tela. O PDF mantém a diagramação original.
+                  O contador mostra o livro inteiro. No EPUB, a página é estimada. No PDF, é a página do arquivo.
                 </p>
               </>
             ) : panel === 'tools' ? (
@@ -1108,6 +1136,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
               onPosition={moved}
               onError={setEngineError}
               onReset={() => {
+                cancelSeek()
                 setPosition(null)
                 setEngineError('')
               }}
@@ -1132,12 +1161,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                         : 'O progresso será salvo conforme você lê.'}
             </span>
             {syncStatus === 'error' && (
-              <Button variant="outline" onClick={() => void flush()}>
+              <Button variant="outline" size="sm" onClick={() => void flush()}>
                 Tentar salvar novamente
               </Button>
             )}
             {syncStatus === 'conflict' && serverPosition && (
-              <Button variant="outline" onClick={() => goTo(serverPosition)}>
+              <Button variant="outline" size="sm" onClick={() => goTo(serverPosition)}>
                 Restaurar posição salva
               </Button>
             )}
@@ -1163,21 +1192,40 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
                 min="0"
                 max="100"
                 step="0.1"
-                value={position?.percentage ?? 0}
+                value={visiblePercentage}
                 disabled={!position || !!engineError}
+                onPointerDown={(event) => {
+                  if (!event.isPrimary || event.button !== 0) return
+                  seekPointer.current = event.pointerId
+                  seekRevision.current++
+                  event.currentTarget.setPointerCapture(event.pointerId)
+                }}
                 onPointerUp={(event) => {
+                  if (seekPointer.current !== event.pointerId) return
+                  seekPointer.current = null
+                  void seek(event.currentTarget.valueAsNumber)
                   if (event.currentTarget === document.activeElement)
                     readingContent.current?.focus({ preventScroll: true })
                 }}
-                onChange={(event) =>
-                  void run(() => controls.current?.goToPercentage(Number(event.target.value)))
-                }
+                onPointerCancel={(event) => cancelSeek(event.pointerId)}
+                onLostPointerCapture={(event) => cancelSeek(event.pointerId)}
+                onChange={(event) => {
+                  const value = event.currentTarget.valueAsNumber
+                  if (seekPointer.current !== null) setSeekPreview(value)
+                  else void seek(value)
+                }}
               />
             </label>
-            <span className="reader-percentage" aria-live="off">
-              {preferences.progressDisplay === 'pages' && position?.totalPages
-                ? `${position.page}/${position.totalPages}${position.sectionPages ? ' na seção' : ''}`
-                : `${Math.round(position?.percentage ?? 0)}%`}
+            <span
+              className="reader-percentage"
+              aria-live="off"
+              title={preferences.progressDisplay === 'pages' && position?.estimatedPages
+                ? 'Estimativa de páginas do livro inteiro'
+                : undefined}
+            >
+              {preferences.progressDisplay === 'pages' && position
+                ? `${visiblePage}/${position.totalPages}`
+                : `${Math.round(visiblePercentage)}%`}
             </span>
             <Button
               variant="ghost"

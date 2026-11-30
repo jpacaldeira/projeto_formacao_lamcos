@@ -1,8 +1,9 @@
 import { cookies } from 'next/headers'
 import { isStaffRole, type StaffRole } from './admin-access'
+import { assetUrl } from './api-client'
 import { accessCookie, backendUrl } from './backend'
 
-export type StaffUser = { id: number; name: string; role: StaffRole }
+export type StaffUser = { id: number; name: string; role: StaffRole; avatarUrl: string }
 type Session =
   | { status: 'staff'; user: StaffUser }
   | { status: 'signed-out' | 'forbidden' | 'unavailable' }
@@ -29,7 +30,12 @@ export async function staffSession(): Promise<Session> {
 
     return {
       status: 'staff',
-      user: { id: profile.id, name: profile.fullName?.trim() || profile.email, role: profile.role },
+      user: {
+        id: profile.id,
+        name: profile.fullName?.trim() || profile.email,
+        role: profile.role,
+        avatarUrl: assetUrl(typeof profile.avatarUrl === 'string' ? profile.avatarUrl : null),
+      },
     }
   } catch {
     return { status: 'unavailable' }

@@ -1,0 +1,1937 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — expo-catalogo-perfil-avaliacoes</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: expo-catalogo-perfil-avaliacoes</h1>
+<p>Base <code>a7a64da3c705</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-30T16:51:18Z">2026-11-30T16:51:18Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/expo-visual-leitor/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>23</div><div class="card"><b>Grafo base</b><br>1936 nós · 4979 relações</div><div class="card"><b>Grafo atual</b><br>1989 nós · 5229 relações</div><div class="card"><b>Delta estrutural</b><br>53 new nodes, 251 new edges, 1 edge removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/app/controllers/catalog_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/validators/commerce.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/metro.config.js</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/package-lock.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/package.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/carrinho.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/conta.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/entrar.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/index.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/app/leitores/[id].tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/livros/[id].tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/meus-livros/[id].tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/app/perfil.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/account.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/api.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/catalog.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/lib/profile.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/lib/reviews.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/session.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/ui/avatar.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/ui/favorite-picker.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/ui/profile.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/ui/reviews.tsx</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/app/controllers/catalog_controller.ts b/apps/backend/app/controllers/catalog_controller.ts
+index 844ce27..6207504 100644
+--- a/apps/backend/app/controllers/catalog_controller.ts
++++ b/apps/backend/app/controllers/catalog_controller.ts
+@@ -105,7 +105,8 @@ export default class CatalogController {
+         [term, `${phrase}%`, `%${phrase}%`]
+       )
+     }
+-    query.orderBy(&#x27;title&#x27;).orderBy(&#x27;id&#x27;)
++    if (filters.sort === &#x27;recent&#x27;) query.orderBy(&#x27;created_at&#x27;, &#x27;desc&#x27;).orderBy(&#x27;id&#x27;, &#x27;desc&#x27;)
++    else query.orderBy(&#x27;title&#x27;).orderBy(&#x27;id&#x27;)
+     if (filters.authorId)
+       query.whereRaw(
+         &#x27;EXISTS (SELECT 1 FROM author_book ab WHERE ab.book_id = books.id AND ab.author_id = ?)&#x27;,
+diff --git a/apps/backend/app/validators/commerce.ts b/apps/backend/app/validators/commerce.ts
+index 3e20814..8a1a38e 100644
+--- a/apps/backend/app/validators/commerce.ts
++++ b/apps/backend/app/validators/commerce.ts
+@@ -41,6 +41,7 @@ export const listLibraryValidator = vine.create({
+   includeReviews: vine.enum([&#x27;true&#x27;]).optional(),
+ })
+ export const catalogValidator = vine.create({
++  sort: vine.enum([&#x27;recent&#x27;]).optional(),
+   ...pagination(),
+   search: vine.string().trim().maxLength(255).optional(),
+   authorId: id().optional(),
+diff --git a/apps/mobile/metro.config.js b/apps/mobile/metro.config.js
+index 7a02eb2..741d2fd 100644
+--- a/apps/mobile/metro.config.js
++++ b/apps/mobile/metro.config.js
+@@ -5,11 +5,13 @@ const { pipeline } = require(&#x27;node:stream/promises&#x27;)
+ const config = getDefaultConfig(__dirname)
+ const backend = &#x27;http://127.0.0.1:3333&#x27;
+ const prefix = &#x27;/orelha-dev&#x27;
+-const publicRead = /^\/(?:api\/v1\/catalog\/books(?:\/[1-9]\d*)?|uploads\/book-covers\/[\w.-]+)$/
++const publicRead = /^\/(?:api\/v1\/(?:catalog\/(?:books(?:\/[1-9]\d*(?:\/reviews)?)?|authors|categories)|readers\/[1-9]\d*(?:\/avatar)?)|uploads\/(?:book-covers|authors)\/[\w.-]+)$/
+ 
+ const readerAssets = /^\/leitor\/(?:mobile(?:\.js|\.css|-annotations\.js)?|fflate\.js|epub-reader\.js|engine\/(?:reader-engine\.js|pdf(?:\.worker|\.renderer)?\.mjs|epub\.min\.js|jszip\.min\.js)|pdf-assets\/(?:cmaps|standard_fonts|wasm)\/[\w.-]+\.(?:bcmap|pfb|ttf|wasm))$/
+ const libraryPath = /^\/api\/v1\/library\/[1-9]\d*(?:\/(access|file|progress))?$/
+ const annotationPath = /^\/api\/v1\/library\/[1-9]\d*\/annotations(?:\/([1-9]\d*))?$/
++const reviewPath = /^\/api\/v1\/library\/[1-9]\d*\/review$/
++const avatarPath = /^\/api\/v1\/users\/[1-9]\d*\/avatar$/
+ const orderPath = /^\/api\/v1\/orders\/[1-9]\d*(?:\/(simulate-payment|cancel))?$/
+ const accountRoutes = new Map([
+   [&#x27;/api/v1/orders&#x27;, { methods: [&#x27;GET&#x27;, &#x27;POST&#x27;], auth: true, body: &#x27;POST&#x27; }],
+@@ -49,6 +51,12 @@ async function apiRelay(request, response, next) {
+   const orderRoute = orderPath.exec(destination.pathname)
+   const annotationRoute = annotationPath.exec(destination.pathname)
+   const route = accountRoutes.get(destination.pathname) ??
++    (reviewPath.test(destination.pathname)
++      ? { methods: [&#x27;GET&#x27;, &#x27;POST&#x27;, &#x27;PATCH&#x27;, &#x27;DELETE&#x27;], auth: true, body: [&#x27;POST&#x27;, &#x27;PATCH&#x27;] }
++      : undefined) ??
++    (avatarPath.test(destination.pathname)
++      ? { methods: [&#x27;GET&#x27;, &#x27;POST&#x27;, &#x27;DELETE&#x27;], auth: true, multipart: request.method === &#x27;POST&#x27; }
++      : undefined) ??
+     (readerRoute ? readingRoutes[readerRoute[1] || &#x27;details&#x27;] : undefined) ??
+     (annotationRoute ? (annotationRoute[1] ? { methods: [&#x27;DELETE&#x27;], auth: true }
+       : { methods: [&#x27;GET&#x27;, &#x27;POST&#x27;], auth: true, body: &#x27;POST&#x27; }) : undefined) ??
+@@ -62,7 +70,12 @@ async function apiRelay(request, response, next) {
+     response.writeHead(405, { Allow: route.methods.join(&#x27;, &#x27;) }).end()
+     return
+   }
+-  const hasBody = route.body === true || route.body === request.method
++  const hasBody = route.body === true || route.body === request.method || route.body?.includes?.(request.method)
++  const contentType = request.headers[&#x27;content-type&#x27;]
++  if (route.multipart &amp;&amp; !/^multipart\/form-data\s*;\s*boundary=/i.test(contentType ?? &#x27;&#x27;)) {
++    response.writeHead(415).end()
++    return
++  }
+   if (hasBody &amp;&amp; request.headers[&#x27;content-type&#x27;]?.split(&#x27;;&#x27;, 1)[0].trim().toLowerCase() !== &#x27;application/json&#x27;) {
+     response.writeHead(415).end()
+     return
+@@ -80,13 +93,14 @@ async function apiRelay(request, response, next) {
+       if (request.headers.range) headers.range = request.headers.range
+     }
+     let body
+-    if (hasBody) {
+-      headers[&#x27;content-type&#x27;] = &#x27;application/json&#x27;
++    if (hasBody || route.multipart) {
++      headers[&#x27;content-type&#x27;] = route.multipart ? contentType : &#x27;application/json&#x27;
++      const limit = route.multipart ? 2 * 1024 * 1024 + 8192 : annotationRoute ? maxAnnotationJsonBytes : maxJsonBytes
+       const chunks = []
+       let bytes = 0
+       for await (const chunk of request.iterator({ destroyOnReturn: false })) {
+         bytes += chunk.length
+-        if (bytes &gt; (annotationRoute ? maxAnnotationJsonBytes : maxJsonBytes)) {
++        if (bytes &gt; limit) {
+           response.writeHead(413).end()
+           request.resume()
+           return
+diff --git a/apps/mobile/package-lock.json b/apps/mobile/package-lock.json
+index 5722c0d..79f0228 100644
+--- a/apps/mobile/package-lock.json
++++ b/apps/mobile/package-lock.json
+@@ -13,6 +13,8 @@
+         &quot;expo-constants&quot;: &quot;~58.0.16&quot;,
+         &quot;expo-font&quot;: &quot;~58.0.12&quot;,
+         &quot;expo-image&quot;: &quot;~58.0.19&quot;,
++        &quot;expo-image-picker&quot;: &quot;~58.0.10&quot;,
++        &quot;expo-linear-gradient&quot;: &quot;~58.0.4&quot;,
+         &quot;expo-linking&quot;: &quot;~58.0.17&quot;,
+         &quot;expo-router&quot;: &quot;~58.0.33&quot;,
+         &quot;expo-secure-store&quot;: &quot;~58.0.3&quot;,
+@@ -3620,6 +3622,27 @@
+         }
+       }
+     },
++    &quot;node_modules/expo-image-loader&quot;: {
++      &quot;version&quot;: &quot;58.0.3&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/expo-image-loader/-/expo-image-loader-58.0.3.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-zlHudxC8OObyqCHmvdxJqURI7886KJ0cUJyn7R/a8FOD9fP837xKDN+u4SIt7XsSSVPNXzMd4Y7mN0pmup8NGA==&quot;,
++      &quot;license&quot;: &quot;MIT&quot;,
++      &quot;peerDependencies&quot;: {
++        &quot;expo&quot;: &quot;*&quot;
++      }
++    },
++    &quot;node_modules/expo-image-picker&quot;: {
++      &quot;version&quot;: &quot;58.0.10&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/expo-image-picker/-/expo-image-picker-58.0.10.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-yqQC9UYMWSUxk6U0jaS1vE1w+b9Ru0FJmQ3KjUf9Q9oVg5xBxmg8+Ts+usazMAuPoskNIXJ++VZ+uK6br9yUGQ==&quot;,
++      &quot;license&quot;: &quot;MIT&quot;,
++      &quot;dependencies&quot;: {
++        &quot;expo-image-loader&quot;: &quot;~58.0.3&quot;
++      },
++      &quot;peerDependencies&quot;: {
++        &quot;expo&quot;: &quot;*&quot;
++      }
++    },
+     &quot;node_modules/expo-keep-awake&quot;: {
+       &quot;version&quot;: &quot;58.0.4&quot;,
+       &quot;resolved&quot;: &quot;https://registry.npmjs.org/expo-keep-awake/-/expo-keep-awake-58.0.4.tgz&quot;,
+@@ -3630,6 +3653,17 @@
+         &quot;react&quot;: &quot;*&quot;
+       }
+     },
++    &quot;node_modules/expo-linear-gradient&quot;: {
++      &quot;version&quot;: &quot;58.0.4&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/expo-linear-gradient/-/expo-linear-gradient-58.0.4.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-Zn6SilYGJPZ7jPZTksTS5i6Se7/rGjSurCEVFXLBAY+smdcLmbeiy8YV+svZDpAW0N2pFBi8LlgFzHTVshuRfg==&quot;,
++      &quot;license&quot;: &quot;MIT&quot;,
++      &quot;peerDependencies&quot;: {
++        &quot;expo&quot;: &quot;*&quot;,
++        &quot;react&quot;: &quot;*&quot;,
++        &quot;react-native&quot;: &quot;*&quot;
++      }
++    },
+     &quot;node_modules/expo-linking&quot;: {
+       &quot;version&quot;: &quot;58.0.17&quot;,
+       &quot;resolved&quot;: &quot;https://registry.npmjs.org/expo-linking/-/expo-linking-58.0.17.tgz&quot;,
+diff --git a/apps/mobile/package.json b/apps/mobile/package.json
+index bd243ee..b043f77 100644
+--- a/apps/mobile/package.json
++++ b/apps/mobile/package.json
+@@ -14,6 +14,8 @@
+     &quot;expo-constants&quot;: &quot;~58.0.16&quot;,
+     &quot;expo-font&quot;: &quot;~58.0.12&quot;,
+     &quot;expo-image&quot;: &quot;~58.0.19&quot;,
++    &quot;expo-image-picker&quot;: &quot;~58.0.10&quot;,
++    &quot;expo-linear-gradient&quot;: &quot;~58.0.4&quot;,
+     &quot;expo-linking&quot;: &quot;~58.0.17&quot;,
+     &quot;expo-router&quot;: &quot;~58.0.33&quot;,
+     &quot;expo-secure-store&quot;: &quot;~58.0.3&quot;,
+diff --git a/apps/mobile/src/app/carrinho.tsx b/apps/mobile/src/app/carrinho.tsx
+index 24529d0..f20895a 100644
+--- a/apps/mobile/src/app/carrinho.tsx
++++ b/apps/mobile/src/app/carrinho.tsx
+@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from &#x27;react&#x27;
+ import { Link, useFocusEffect, useRouter } from &#x27;expo-router&#x27;
+ import { Pressable, ScrollView, StyleSheet, Text, View } from &#x27;react-native&#x27;
+ import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import { getOwnedBooks } from &#x27;../lib/account&#x27;
+ import { ApiError } from &#x27;../lib/api&#x27;
+ import { useCart } from &#x27;../lib/cart&#x27;
+ import { bookAuthors, bookPrice, formatMoney, getBook, type Book } from &#x27;../lib/catalog&#x27;
+@@ -12,63 +13,77 @@ import { checkoutStyles as shared } from &#x27;../ui/checkout&#x27;
+ import { Status } from &#x27;../ui/status&#x27;
+ import { colors, layout } from &#x27;../ui/theme&#x27;
+ 
+-type Line = { id: number; book: Book | null }
++type Line = { id: number; book: Book | null; owned: boolean }
+ 
+ export default function CartScreen() {
+   const router = useRouter()
+-  const { session, restoring, expireSession } = useSession()
++  const { session, restoring, restoreError, expireSession, retryRestore } = useSession()
+   const { bookIds, orders, ready, readError, retryRead, remove, rememberOrder, storageError } = useCart()
+   const [attempt, setAttempt] = useState(0)
+-  const [result, setResult] = useState&lt;{ ids: number[]; lines: Line[] }&gt;()
+-  const [loadError, setLoadError] = useState&lt;{ ids: number[]; message: string }&gt;()
++  const [result, setResult] = useState&lt;{ ids: number[]; token?: string; attempt: number; lines: Line[] }&gt;()
++  const [loadError, setLoadError] = useState&lt;{ ids: number[]; token?: string; attempt: number; message: string }&gt;()
+   const [submitError, setSubmitError] = useState&lt;string&gt;()
+   const [payment, setPayment] = useState&lt;PaymentMethod&gt;(&#x27;pix&#x27;)
+   const [installments, setInstallments] = useState(1)
+   const [busy, setBusy] = useState(false)
+   const pending = useRef(false)
+   const visible = useRef(false)
++  const token = session?.token
+   const orderId = session ? orders[session.user.id] : undefined
+ 
+   useFocusEffect(useCallback(() =&gt; {
+     visible.current = true
++    setAttempt((value) =&gt; value + 1)
+     return () =&gt; { visible.current = false }
+   }, []))
+ 
+   useEffect(() =&gt; {
+     if (!ready || !bookIds.length) return
+     const controller = new AbortController()
+-    Promise.all(bookIds.map(async (id): Promise&lt;Line&gt; =&gt; {
++    const check = token ? getOwnedBooks(token, bookIds, controller.signal) : Promise.resolve(null)
++    check.then((owned) =&gt; Promise.all(bookIds.map(async (id): Promise&lt;Line&gt; =&gt; {
++      const entry = owned?.get(id)
++      if (entry) return { id, book: entry.book, owned: true }
+       try {
+         const book = await getBook(id, controller.signal)
+-        return { id, book: book.hasEbook ? book : null }
++        return { id, book: book.hasEbook ? book : null, owned: false }
+       } catch (error) {
+-        if (error instanceof ApiError &amp;&amp; error.status === 404) return { id, book: null }
++        if (error instanceof ApiError &amp;&amp; error.status === 404) return { id, book: null, owned: false }
+         throw error
+       }
+-    })).then((lines) =&gt; {
+-      if (!controller.signal.aborted) setResult({ ids: bookIds, lines })
++    }))).then((lines) =&gt; {
++      if (!controller.signal.aborted) {
++        setLoadError(undefined)
++        setResult({ ids: bookIds, token, attempt, lines })
++      }
+     }).catch((error: unknown) =&gt; {
+       if (!controller.signal.aborted) {
+-        setLoadError({ ids: bookIds, message: error instanceof Error ? error.message : &#x27;Tente novamente.&#x27; })
++        if (token &amp;&amp; error instanceof ApiError &amp;&amp; error.status === 401) {
++          void expireSession(token).catch(() =&gt; undefined)
++          return
++        }
++        setLoadError({ ids: bookIds, token, attempt, message: error instanceof Error ? error.message : &#x27;Tente novamente.&#x27; })
+       }
+     })
+     return () =&gt; controller.abort()
+-  }, [attempt, bookIds, ready])
++  }, [attempt, bookIds, expireSession, ready, token])
+ 
+-  const lines = result?.ids === bookIds ? result.lines : undefined
+-  const failure = loadError?.ids === bookIds ? loadError.message : undefined
+-  const unavailable = lines?.some(({ book }) =&gt; !book)
+-  const total = (lines?.reduce((sum, { book }) =&gt;
+-    sum + (book ? Math.round((book.promoPrice ?? book.price) * 100) : 0), 0) ?? 0) / 100
++  const lines = result?.ids === bookIds &amp;&amp; result.token === token &amp;&amp; result.attempt === attempt ? result.lines : undefined
++  const failure = loadError?.ids === bookIds &amp;&amp; loadError.token === token &amp;&amp; loadError.attempt === attempt ? loadError.message : undefined
++  const available = lines?.flatMap(({ owned, book }) =&gt; !owned &amp;&amp; book ? [book] : []) ?? []
++  const unavailable = lines?.some(({ owned, book }) =&gt; !owned &amp;&amp; !book)
++  const subtotal = available.reduce((cents, book) =&gt; cents + Math.round(book.price * 100), 0)
++  const total = available.reduce((cents, book) =&gt; cents + Math.round((book.promoPrice ?? book.price) * 100), 0)
++  const installmentsLabel = installments === 1 ? &#x27;À vista&#x27; : installments + &#x27;× de aprox. &#x27; + formatMoney(total / installments / 100)
+   const buyer = session &amp;&amp; canBuy(session.user)
+ 
+   async function continueCheckout() {
+-    if (!session || !buyer || !lines?.length || unavailable || pending.current || orderId) return
++    if (!session || !buyer || !available.length || unavailable || pending.current || orderId) return
+     pending.current = true
+     setBusy(true)
+     setSubmitError(undefined)
+     try {
+-      const order = await openOrder(session, bookIds, payment, installments)
++      const order = await openOrder(session, available.map(({ id }) =&gt; id), payment, installments)
+       rememberOrder(session.user.id, order.id)
+       if (visible.current) router.push({ pathname: &#x27;/pedidos/[id]&#x27;, params: { id: String(order.id) } })
+     } catch (error) {
+@@ -76,6 +91,7 @@ export default function CartScreen() {
+         void expireSession(session.token).catch(() =&gt; undefined)
+       } else if (visible.current) {
+         setSubmitError(error instanceof Error ? error.message : &#x27;Não foi possível gerar o pedido.&#x27;)
++        setAttempt((value) =&gt; value + 1)
+       }
+     } finally {
+       pending.current = false
+@@ -90,6 +106,7 @@ export default function CartScreen() {
+           &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.back}&gt;&lt;Text style={shared.linkText}&gt;‹  Catálogo&lt;/Text&gt;&lt;/Pressable&gt;
+         &lt;/Link&gt;
+         &lt;Text accessibilityRole=&quot;header&quot; style={shared.title}&gt;Seu carrinho&lt;/Text&gt;
++        {bookIds.length &gt; 0 &amp;&amp; &lt;Text style={shared.muted}&gt;{bookIds.length} {bookIds.length === 1 ? &#x27;edição digital&#x27; : &#x27;edições digitais&#x27;}&lt;/Text&gt;}
+         {storageError &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;O carrinho fica disponível nesta sessão, mas não foi possível salvá-lo no aparelho.&lt;/Text&gt;}
+         {orderId &amp;&amp; (
+           &lt;Link href={{ pathname: &#x27;/pedidos/[id]&#x27;, params: { id: String(orderId) } }} asChild&gt;
+@@ -118,12 +135,17 @@ export default function CartScreen() {
+           ) : !lines ? &lt;Status title=&quot;Conferindo os livros&quot; loading /&gt; : (
+             &lt;&gt;
+               &lt;View style={shared.section}&gt;
+-                {lines.map(({ id, book }) =&gt; (
++                {lines.map(({ id, book, owned }) =&gt; (
+                   &lt;View key={id} style={styles.item}&gt;
+                     {book &amp;&amp; &lt;BookCover book={book} style={styles.cover} compact /&gt;}
+                     &lt;View style={styles.itemCopy}&gt;
+                       &lt;Text style={shared.sectionTitle}&gt;{book?.title ?? &#x27;Livro indisponível&#x27;}&lt;/Text&gt;
+-                      {book &amp;&amp; &lt;Text style={shared.muted}&gt;{bookAuthors(book)} · {bookPrice(book)}&lt;/Text&gt;}
++                      {book &amp;&amp; &lt;Text style={shared.muted}&gt;{bookAuthors(book)}&lt;/Text&gt;}
++                      {owned ? (
++                        &lt;Link href={{ pathname: &#x27;/meus-livros/[id]&#x27;, params: { id: String(id) } }} asChild&gt;
++                          &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.back}&gt;&lt;Text style={shared.linkText}&gt;Ver na biblioteca&lt;/Text&gt;&lt;/Pressable&gt;
++                        &lt;/Link&gt;
++                      ) : book &amp;&amp; &lt;Text style={styles.lineAmount}&gt;{bookPrice(book)}&lt;/Text&gt;}
+                       &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityLabel={book ? &#x27;Remover &#x27; + book.title : &#x27;Remover livro indisponível&#x27;}
+                         disabled={busy} onPress={() =&gt; { setSubmitError(undefined); remove(id) }} style={styles.remove}&gt;
+                         &lt;Text style={shared.linkText}&gt;Remover&lt;/Text&gt;
+@@ -134,14 +156,19 @@ export default function CartScreen() {
+               &lt;/View&gt;
+ 
+               {!orderId &amp;&amp; (
+-                &lt;View style={shared.surface}&gt;
+-                  &lt;View style={shared.total}&gt;
++                &lt;View style={[shared.surface, styles.receipt]}&gt;
++                  &lt;Text accessibilityRole=&quot;header&quot; style={shared.sectionTitle}&gt;Resumo do pedido&lt;/Text&gt;
++                  &lt;View style={shared.total}&gt;&lt;Text style={shared.muted}&gt;Subtotal&lt;/Text&gt;&lt;Text style={shared.muted}&gt;{formatMoney(subtotal / 100)}&lt;/Text&gt;&lt;/View&gt;
++                  {subtotal &gt; total &amp;&amp; &lt;View style={shared.total}&gt;&lt;Text style={shared.muted}&gt;Desconto&lt;/Text&gt;&lt;Text style={shared.muted}&gt;−{formatMoney((subtotal - total) / 100)}&lt;/Text&gt;&lt;/View&gt;}
++                  &lt;View style={[shared.total, styles.receiptTotal]}&gt;
+                     &lt;Text style={shared.sectionTitle}&gt;Total estimado&lt;/Text&gt;
+-                    &lt;Text style={shared.totalValue}&gt;{formatMoney(total)}&lt;/Text&gt;
++                    &lt;Text style={shared.totalValue}&gt;{formatMoney(total / 100)}&lt;/Text&gt;
+                   &lt;/View&gt;
+                   &lt;Text style={shared.muted}&gt;Pagamento simulado, sem cobrança.&lt;/Text&gt;
+                   {unavailable ? &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;Remova os livros indisponíveis para continuar.&lt;/Text&gt;
+                     : restoring ? &lt;Text style={shared.muted}&gt;Recuperando sua conta…&lt;/Text&gt;
++                      : restoreError ? &lt;Status title=&quot;Não foi possível recuperar sua conta&quot; retry={retryRestore} /&gt;
++                      : !available.length ? &lt;Text style={shared.muted}&gt;Os livros da sua biblioteca ficam fora da compra.&lt;/Text&gt;
+                       : !session ? (
+                         &lt;Link href={{ pathname: &#x27;/entrar&#x27;, params: { next: &#x27;carrinho&#x27; } }} replace asChild&gt;
+                           &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.primary}&gt;
+@@ -162,7 +189,7 @@ export default function CartScreen() {
+                           &lt;/View&gt;
+                           {payment === &#x27;card&#x27; &amp;&amp; (
+                             &lt;View style={shared.section}&gt;
+-                              &lt;Text style={shared.muted}&gt;Parcelamento sem juros&lt;/Text&gt;
++                              &lt;Text style={shared.muted}&gt;{installmentsLabel} · sem juros&lt;/Text&gt;
+                               &lt;View style={styles.options}&gt;
+                                 {[1, 2, 3].map((count) =&gt; (
+                                   &lt;Pressable key={count} accessibilityRole=&quot;radio&quot; accessibilityLabel={count + &#x27; parcelas&#x27;}
+@@ -185,6 +212,11 @@ export default function CartScreen() {
+                       )}
+                 &lt;/View&gt;
+               )}
++              &lt;Link href=&quot;/&quot; dismissTo asChild&gt;
++                &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.secondary}&gt;
++                  &lt;Text style={shared.linkText}&gt;Continuar explorando&lt;/Text&gt;
++                &lt;/Pressable&gt;
++              &lt;/Link&gt;
+             &lt;/&gt;
+           )}
+       &lt;/ScrollView&gt;
+@@ -193,7 +225,10 @@ export default function CartScreen() {
+ }
+ 
+ const styles = StyleSheet.create({
+-  item: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 14, paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line },
++  item: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 14, padding: 12, borderRadius: 14, backgroundColor: colors.surface },
++  lineAmount: { color: colors.cream, fontSize: 16, fontWeight: &#x27;600&#x27; },
++  receipt: { borderTopColor: &#x27;#ded0aa&#x27;, borderTopWidth: 3 },
++  receiptTotal: { borderTopColor: colors.line, borderTopWidth: 1, paddingTop: 12 },
+   cover: { width: 62, flexShrink: 0 },
+   itemCopy: { flex: 1, minWidth: 0, gap: 5 },
+   remove: { minHeight: 48, alignSelf: &#x27;flex-start&#x27;, justifyContent: &#x27;center&#x27;, paddingEnd: 12 },
+diff --git a/apps/mobile/src/app/conta.tsx b/apps/mobile/src/app/conta.tsx
+index aa66fbd..a271b1c 100644
+--- a/apps/mobile/src/app/conta.tsx
++++ b/apps/mobile/src/app/conta.tsx
+@@ -1,4 +1,5 @@
+-import { useRef, useState } from &#x27;react&#x27;
++import { useEffect, useRef, useState } from &#x27;react&#x27;
++import * as ImagePicker from &#x27;expo-image-picker&#x27;
+ import { Link, Redirect } from &#x27;expo-router&#x27;
+ import {
+   KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
+@@ -6,6 +7,9 @@ import {
+ } from &#x27;react-native&#x27;
+ import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
+ import { accountError, type Session } from &#x27;../lib/account&#x27;
++import { getBook, type NamedRelation } from &#x27;../lib/catalog&#x27;
++import { Avatar } from &#x27;../ui/avatar&#x27;
++import { FavoritePicker } from &#x27;../ui/favorite-picker&#x27;
+ import { ApiError } from &#x27;../lib/api&#x27;
+ import { canBuy } from &#x27;../lib/commerce&#x27;
+ import { useSession } from &#x27;../lib/session&#x27;
+@@ -44,11 +48,16 @@ function AccountForm({ session, section, onSaving }: {
+   section: Section
+   onSaving: (busy: boolean) =&gt; void
+ }) {
+-  const { saveProfile, changePassword, expireSession } = useSession()
++  const { saveProfile, changeAvatar, changePassword, expireSession } = useSession()
+   const { user } = session
+   const [name, setName] = useState(user.fullName ?? &#x27;&#x27;)
+   const [isPublic, setPublic] = useState(user.isPublic)
+   const [showReadCount, setShowReadCount] = useState(user.showReadCount)
++  const [favoriteBook, setFavoriteBook] = useState&lt;NamedRelation | null&gt;(() =&gt;
++    user.favoriteBookId ? { id: user.favoriteBookId, name: &#x27;Livro selecionado&#x27; } : null)
++  const [favoriteAuthor, setFavoriteAuthor] = useState&lt;NamedRelation | null&gt;(() =&gt;
++    user.favoriteAuthorId ? { id: user.favoriteAuthorId, name: user.favoriteAuthorName || &#x27;Autor selecionado&#x27; } : null)
++  const [avatarBusy, setAvatarBusy] = useState(false)
+   const [email, setEmail] = useState(user.email)
+   const [currentPassword, setCurrentPassword] = useState(&#x27;&#x27;)
+   const [password, setPassword] = useState(&#x27;&#x27;)
+@@ -59,14 +68,63 @@ function AccountForm({ session, section, onSaving }: {
+   const saving = useRef(false)
+ 
+   const profile = section === &#x27;profile&#x27;
++  useEffect(() =&gt; {
++    if (!profile || !user.favoriteBookId) return
++    const controller = new AbortController()
++    getBook(user.favoriteBookId, controller.signal).then(({ id, title }) =&gt; {
++      if (!controller.signal.aborted) {
++        setFavoriteBook((current) =&gt; current?.id === id ? { id, name: title } : current)
++      }
++    }).catch(() =&gt; undefined)
++    return () =&gt; controller.abort()
++  }, [profile, user.favoriteBookId])
+   const changeEmail = section === &#x27;email&#x27;
+   const editingCredentials = !profile
+   const dirty = profile
+     ? name.trim() !== (user.fullName ?? &#x27;&#x27;) || isPublic !== user.isPublic || showReadCount !== user.showReadCount
++      || (favoriteBook?.id ?? null) !== (user.favoriteBookId ?? null)
++      || (favoriteAuthor?.id ?? null) !== (user.favoriteAuthorId ?? null)
+     : changeEmail ? email.trim() !== user.email &amp;&amp; !!currentPassword : !!(currentPassword &amp;&amp; password &amp;&amp; confirmation)
+-  const disabled = busy || !dirty
++  const disabled = busy || avatarBusy || !dirty
+   const action = profile ? &#x27;Salvar perfil&#x27; : changeEmail ? &#x27;Atualizar e-mail&#x27; : &#x27;Alterar senha&#x27;
+ 
++  async function updateAvatar(remove: boolean) {
++    if (saving.current) return
++    saving.current = true
++    setAvatarBusy(true)
++    onSaving(true)
++    setError(undefined)
++    setNotice(undefined)
++    try {
++      let form: FormData | null = null
++      if (!remove) {
++        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: [&#x27;images&#x27;], quality: 0.8 })
++        if (result.canceled) return
++        const asset = result.assets[0]
++        const type = asset.file?.type || asset.mimeType ||
++          (asset.uri.match(/\.png$/i) ? &#x27;image/png&#x27; : asset.uri.match(/\.webp$/i) ? &#x27;image/webp&#x27; : &#x27;image/jpeg&#x27;)
++        const ext = ({ &#x27;image/jpeg&#x27;: &#x27;jpg&#x27;, &#x27;image/png&#x27;: &#x27;png&#x27;, &#x27;image/webp&#x27;: &#x27;webp&#x27; } as Record&lt;string, string&gt;)[type]
++        if (!ext || (asset.file?.size ?? asset.fileSize ?? 0) &gt; 2 * 1024 * 1024) {
++          throw new Error(&#x27;Escolha uma foto JPG, PNG ou WebP de até 2 MB.&#x27;)
++        }
++        form = new FormData()
++        const name = &#x27;avatar.&#x27; + ext
++        if (asset.file) form.append(&#x27;avatar&#x27;, asset.file, name)
++        else if (Platform.OS !== &#x27;web&#x27;) form.append(&#x27;avatar&#x27;, { uri: asset.uri, name, type } as unknown as Blob)
++        else throw new Error(&#x27;Não foi possível ler a foto selecionada.&#x27;)
++      }
++      await changeAvatar(form)
++      setNotice(remove ? &#x27;Foto removida.&#x27; : &#x27;Foto atualizada.&#x27;)
++    } catch (failure) {
++      if (failure instanceof ApiError &amp;&amp; failure.status === 401) void expireSession(session.token).catch(() =&gt; undefined)
++      else setError(accountError(failure, &#x27;Não foi possível atualizar a foto.&#x27;))
++    } finally {
++      saving.current = false
++      setAvatarBusy(false)
++      onSaving(false)
++    }
++  }
++
+   async function submit() {
+     if (disabled || saving.current) return
+     setNotice(undefined)
+@@ -94,6 +152,8 @@ function AccountForm({ session, section, onSaving }: {
+           ...(name.trim() !== (user.fullName ?? &#x27;&#x27;) &amp;&amp; { fullName: name.trim() }),
+           ...(isPublic !== user.isPublic &amp;&amp; { isPublic }),
+           ...(showReadCount !== user.showReadCount &amp;&amp; { showReadCount }),
++          ...((favoriteBook?.id ?? null) !== (user.favoriteBookId ?? null) &amp;&amp; { favoriteBookId: favoriteBook?.id ?? null }),
++          ...((favoriteAuthor?.id ?? null) !== (user.favoriteAuthorId ?? null) &amp;&amp; { favoriteAuthorId: favoriteAuthor?.id ?? null }),
+         })
+         setNotice(&#x27;Perfil atualizado.&#x27;)
+       } else if (changeEmail) {
+@@ -121,6 +181,17 @@ function AccountForm({ session, section, onSaving }: {
+       &lt;/Text&gt;
+       {profile &amp;&amp; (
+         &lt;&gt;
++          &lt;View style={styles.photo}&gt;
++            &lt;Avatar name={user.fullName || user.email} path={user.avatarUrl} token={session.token} size={63} version={user.updatedAt} /&gt;
++            &lt;View style={styles.photoActions}&gt;
++              &lt;Pressable accessibilityRole=&quot;button&quot; style={shared.back} disabled={avatarBusy || busy} onPress={() =&gt; void updateAvatar(false)}&gt;
++                &lt;Text style={shared.linkText}&gt;{avatarBusy ? &#x27;Atualizando foto…&#x27; : &#x27;Alterar foto&#x27;}&lt;/Text&gt;
++              &lt;/Pressable&gt;
++              {user.avatarUrl &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; style={shared.back} disabled={avatarBusy || busy} onPress={() =&gt; void updateAvatar(true)}&gt;
++                &lt;Text style={shared.error}&gt;Remover foto&lt;/Text&gt;
++              &lt;/Pressable&gt;}
++            &lt;/View&gt;
++          &lt;/View&gt;
+           &lt;Field label=&quot;Nome&quot; autoComplete=&quot;name&quot; value={name} onChangeText={setName} maxLength={255} editable={!busy} /&gt;
+           {user.role === &#x27;reader&#x27; &amp;&amp; (
+             &lt;View style={shared.section}&gt;
+@@ -129,6 +200,8 @@ function AccountForm({ session, section, onSaving }: {
+                 &lt;PrivacySwitch label=&quot;Mostrar livros concluídos no perfil&quot;
+                   value={showReadCount} disabled={busy} onChange={setShowReadCount} /&gt;
+               )}
++              &lt;FavoritePicker label=&quot;Livro favorito&quot; kind=&quot;books&quot; selected={favoriteBook} disabled={busy || avatarBusy} onSelect={setFavoriteBook} /&gt;
++              &lt;FavoritePicker label=&quot;Autor favorito&quot; kind=&quot;authors&quot; selected={favoriteAuthor} disabled={busy || avatarBusy} onSelect={setFavoriteAuthor} /&gt;
+             &lt;/View&gt;
+           )}
+         &lt;/&gt;
+@@ -163,9 +236,33 @@ function AccountForm({ session, section, onSaving }: {
+   )
+ }
+ 
++const questions = [
++  [&#x27;Onde encontro meus livros?&#x27;, &#x27;Abra Meus livros. Os títulos entram na biblioteca depois da aprovação do pagamento simulado.&#x27;],
++  [&#x27;Como funciona a compra?&#x27;, &#x27;O pagamento é simulado. Você pode escolher Pix à vista ou cartão em até três vezes sem juros. Confira o status em Meus pedidos.&#x27;],
++  [&#x27;Quem pode ver meu perfil?&#x27;, &#x27;Se o perfil estiver público, outros leitores podem ver seu nome, foto, favoritos e avaliações visíveis. Você escolhe se a contagem de livros concluídos aparece.&#x27;],
++  [&#x27;Onde mudo a aparência do leitor?&#x27;, &#x27;Abra um livro e toque em Aa. O tema e os ajustes ficam salvos neste aparelho.&#x27;],
++] as const
++
++function Help() {
++  const [open, setOpen] = useState&lt;number&gt;()
++  return (
++    &lt;View style={shared.surface}&gt;
++      {questions.map(([question, answer], index) =&gt; (
++        &lt;View key={question} style={styles.helpRow}&gt;
++          &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityState={{ expanded: open === index }}
++            onPress={() =&gt; setOpen(open === index ? undefined : index)} style={shared.back}&gt;
++            &lt;Text style={shared.linkText}&gt;{question}&lt;/Text&gt;
++          &lt;/Pressable&gt;
++          {open === index &amp;&amp; &lt;Text style={shared.muted}&gt;{answer}&lt;/Text&gt;}
++        &lt;/View&gt;
++      ))}
++    &lt;/View&gt;
++  )
++}
++
+ function AccountContent({ session }: { session: Session }) {
+   const { signOut } = useSession()
+-  const [section, setSection] = useState&lt;Section&gt;(&#x27;profile&#x27;)
++  const [section, setSection] = useState&lt;Section | &#x27;help&#x27;&gt;(&#x27;profile&#x27;)
+   const [saving, setSaving] = useState(false)
+   const [leaving, setLeaving] = useState(false)
+   const [logoutError, setLogoutError] = useState&lt;string&gt;()
+@@ -191,6 +288,11 @@ function AccountContent({ session }: { session: Session }) {
+         &lt;Text style={shared.muted}&gt;{session.user.email}&lt;/Text&gt;
+       &lt;/View&gt;
+       &lt;View style={styles.shortcuts}&gt;
++        &lt;Link href=&quot;/perfil&quot; asChild&gt;
++          &lt;Pressable accessibilityRole=&quot;link&quot; style={StyleSheet.flatten([shared.secondary, styles.shortcut])}&gt;
++            &lt;Text style={shared.linkText}&gt;Meu perfil&lt;/Text&gt;
++          &lt;/Pressable&gt;
++        &lt;/Link&gt;
+         &lt;Link href=&quot;/biblioteca&quot; asChild&gt;
+           &lt;Pressable accessibilityRole=&quot;link&quot; style={StyleSheet.flatten([shared.secondary, styles.shortcut])}&gt;
+             &lt;Text style={shared.linkText}&gt;Meus livros&lt;/Text&gt;
+@@ -205,14 +307,14 @@ function AccountContent({ session }: { session: Session }) {
+         )}
+       &lt;/View&gt;
+       &lt;View style={styles.tabs}&gt;
+-        {([[&#x27;profile&#x27;, &#x27;Perfil&#x27;], [&#x27;email&#x27;, &#x27;E-mail&#x27;], [&#x27;password&#x27;, &#x27;Senha&#x27;]] as const).map(([id, label]) =&gt; (
++        {([[&#x27;profile&#x27;, &#x27;Perfil&#x27;], [&#x27;email&#x27;, &#x27;E-mail&#x27;], [&#x27;password&#x27;, &#x27;Senha&#x27;], [&#x27;help&#x27;, &#x27;Ajuda&#x27;]] as const).map(([id, label]) =&gt; (
+           &lt;Pressable key={id} accessibilityRole=&quot;tab&quot; accessibilityState={{ selected: section === id, disabled: saving }} disabled={saving}
+             onPress={() =&gt; setSection(id)} style={[styles.tab, section === id &amp;&amp; styles.selected]}&gt;
+             &lt;Text style={section === id ? shared.linkText : shared.muted}&gt;{label}&lt;/Text&gt;
+           &lt;/Pressable&gt;
+         ))}
+       &lt;/View&gt;
+-      &lt;AccountForm key={section} session={session} section={section} onSaving={setSaving} /&gt;
++      {section === &#x27;help&#x27; ? &lt;Help /&gt; : &lt;AccountForm key={section} session={session} section={section} onSaving={setSaving} /&gt;}
+       {logoutError &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;{logoutError}&lt;/Text&gt;}
+       &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityState={{ disabled: leaving || saving, busy: leaving }}
+         disabled={leaving || saving} onPress={() =&gt; void leave()} style={shared.back}&gt;
+@@ -246,6 +348,9 @@ export default function AccountScreen() {
+ 
+ const styles = StyleSheet.create({
+   fill: { flex: 1 },
++  helpRow: { paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
++  photo: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, alignItems: &#x27;center&#x27;, gap: 12 },
++  photoActions: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 4 },
+   identity: { gap: 6 },
+   name: { color: colors.text, fontFamily: serif, fontSize: 23 },
+   shortcuts: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 10 },
+diff --git a/apps/mobile/src/app/entrar.tsx b/apps/mobile/src/app/entrar.tsx
+index b858350..149fe2c 100644
+--- a/apps/mobile/src/app/entrar.tsx
++++ b/apps/mobile/src/app/entrar.tsx
+@@ -77,6 +77,7 @@ export default function LoginScreen() {
+     }
+     if (next === &#x27;carrinho&#x27;) return &lt;Redirect href=&quot;/carrinho&quot; /&gt;
+     if (next === &#x27;pedidos&#x27;) return &lt;Redirect href=&quot;/pedidos&quot; /&gt;
++    if (next === &#x27;perfil&#x27;) return &lt;Redirect href=&quot;/perfil&quot; /&gt;
+     if (next === &#x27;conta&#x27;) return &lt;Redirect href=&quot;/conta&quot; /&gt;
+     return &lt;Redirect href=&quot;/biblioteca&quot; /&gt;
+   }
+diff --git a/apps/mobile/src/app/index.tsx b/apps/mobile/src/app/index.tsx
+index 2592b3d..0fd2010 100644
+--- a/apps/mobile/src/app/index.tsx
++++ b/apps/mobile/src/app/index.tsx
+@@ -1,16 +1,40 @@
+-import { useEffect, useState } from &#x27;react&#x27;
++import { useEffect, useMemo, useState } from &#x27;react&#x27;
++import { LinearGradient } from &#x27;expo-linear-gradient&#x27;
+ import { Image } from &#x27;expo-image&#x27;
+ import { Link } from &#x27;expo-router&#x27;
+ import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from &#x27;react-native&#x27;
+ import { SafeAreaView, useSafeAreaInsets } from &#x27;react-native-safe-area-context&#x27;
+-import { bookAuthors, bookPrice, getCatalog, type Book } from &#x27;../lib/catalog&#x27;
++import { bookAuthors, bookPrice, getCatalog, type Book, type CatalogFilters } from &#x27;../lib/catalog&#x27;
+ import { useCart } from &#x27;../lib/cart&#x27;
+ import { useSession } from &#x27;../lib/session&#x27;
++import { Avatar } from &#x27;../ui/avatar&#x27;
+ import { BookCover } from &#x27;../ui/book-cover&#x27;
+ import { Status } from &#x27;../ui/status&#x27;
+ import { colors, layout, serif } from &#x27;../ui/theme&#x27;
+ 
+-type CatalogRequest = { search: string; page: number }
++type CatalogRequest = { search: string; page: number; filters: CatalogFilters }
++
++function homeShelves(books: Book[], latest: Book[] | undefined, seed: number) {
++  const offset = Math.floor(seed * books.length)
++  const rotated = [...books.slice(offset), ...books.slice(0, offset)]
++  const recent = [...(latest ?? rotated)].sort((a, b) =&gt; (Date.parse(b.createdAt) - Date.parse(a.createdAt)) || b.id - a.id)
++    .slice(0, Math.min(8, Math.ceil(books.length / 3)))
++  const recentIds = new Set(recent.map(({ id }) =&gt; id))
++  const remaining = rotated.filter(({ id }) =&gt; !recentIds.has(id))
++  const categoryOptions = new Map(remaining.flatMap((book) =&gt; book.categories.map((category) =&gt; [category.id, category])))
++  const eligible = [...categoryOptions.values()].map((category) =&gt; ({
++    ...category, books: remaining.filter((book) =&gt; book.categories.some(({ id }) =&gt; id === category.id)).slice(0, 8),
++  })).filter((category) =&gt; category.books.length &gt;= 3 &amp;&amp; remaining.length - category.books.length &gt;= 3)
++  const category = eligible[Math.floor(seed * eligible.length)]
++  const categoryIds = new Set(category?.books.map(({ id }) =&gt; id))
++  return {
++    featured: rotated.slice(0, 5),
++    recent,
++    discovery: remaining.filter(({ id }) =&gt; !categoryIds.has(id)).slice(0, 10),
++    category,
++  }
++}
++
+ type CatalogResult = { request: CatalogRequest; books: Book[]; lastPage: number; total: number }
+ type CatalogError = { request: CatalogRequest; message: string }
+ 
+@@ -74,6 +98,40 @@ function FeaturedShelf({ books, width }: { books: Book[]; width: number }) {
+   )
+ }
+ 
++function CatalogShelf({ title, books, width, onExplore }: {
++  title: string
++  books: Book[]
++  width: number
++  onExplore?: () =&gt; void
++}) {
++  const [scroll, setScroll] = useState(0)
++  const cardWidth = Math.min(146, Math.round(width / 2.45))
++  const gap = 12
++  const max = Math.max(0, books.length * (cardWidth + gap) - gap - width)
++  if (!books.length) return null
++  return (
++    &lt;View style={styles.catalogShelf}&gt;
++      &lt;View style={styles.heading}&gt;
++        &lt;Text accessibilityRole=&quot;header&quot; style={styles.shelfTitle}&gt;{title}&lt;/Text&gt;
++        {onExplore &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; onPress={onExplore} style={styles.shelfAction}&gt;
++          &lt;Text style={styles.clearLabel}&gt;Ver categoria&lt;/Text&gt;
++        &lt;/Pressable&gt;}
++      &lt;/View&gt;
++      &lt;View&gt;
++        &lt;ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate=&quot;fast&quot;
++          snapToInterval={cardWidth + gap} contentContainerStyle={{ gap }}
++          onScroll={(event) =&gt; setScroll(event.nativeEvent.contentOffset.x)} scrollEventThrottle={32}&gt;
++          {books.map((book) =&gt; &lt;BookLink key={book.id} book={book} width={cardWidth} /&gt;)}
++        &lt;/ScrollView&gt;
++        {scroll &gt; 1 &amp;&amp; &lt;LinearGradient pointerEvents=&quot;none&quot; colors={[colors.background, &#x27;#1b1b2800&#x27;]}
++          start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fadeLeft} /&gt;}
++        {scroll &lt; max - 1 &amp;&amp; &lt;LinearGradient pointerEvents=&quot;none&quot; colors={[&#x27;#1b1b2800&#x27;, colors.background]}
++          start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fadeRight} /&gt;}
++      &lt;/View&gt;
++    &lt;/View&gt;
++  )
++}
++
+ export default function CatalogScreen() {
+   const { session } = useSession()
+   const { bookIds } = useCart()
+@@ -81,25 +139,29 @@ export default function CatalogScreen() {
+   const insets = useSafeAreaInsets()
+   const width = window.width - insets.left - insets.right
+   const [input, setInput] = useState(&#x27;&#x27;)
+-  const [request, setRequest] = useState&lt;CatalogRequest&gt;({ search: &#x27;&#x27;, page: 1 })
++  const [browse, setBrowse] = useState(false)
++  const [categoryName, setCategoryName] = useState&lt;string&gt;()
++  const [seed] = useState(Math.random)
++  const [request, setRequest] = useState&lt;CatalogRequest&gt;({ search: &#x27;&#x27;, page: 1, filters: {} })
++  const [recentBooks, setRecentBooks] = useState&lt;Book[]&gt;()
+   const [result, setResult] = useState&lt;CatalogResult&gt;()
+   const [failure, setFailure] = useState&lt;CatalogError&gt;()
+ 
+   useEffect(() =&gt; {
+     const search = input.trim()
+     const timer = setTimeout(() =&gt; {
+-      setRequest((current) =&gt; current.search === search ? current : { search, page: 1 })
++      setRequest((current) =&gt; current.search === search ? current : { ...current, search, page: 1 })
+     }, 240)
+     return () =&gt; clearTimeout(timer)
+   }, [input])
+ 
+   useEffect(() =&gt; {
+     const controller = new AbortController()
+-    getCatalog(request.search, request.page, controller.signal)
++    getCatalog(request.search, request.page, controller.signal, request.filters)
+       .then(({ data, metadata }) =&gt; {
+         if (controller.signal.aborted) return
+         setResult((current) =&gt; {
+-          const previous = request.page &gt; 1 &amp;&amp; current?.request.search === request.search ? current.books : []
++          const previous = request.page &gt; 1 &amp;&amp; current?.request.search === request.search &amp;&amp; current?.request.filters === request.filters ? current.books : []
+           const books = new Map([...previous, ...data].map((book) =&gt; [book.id, book]))
+           return { request, books: [...books.values()], lastPage: metadata.lastPage, total: metadata.total }
+         })
+@@ -112,18 +174,32 @@ export default function CatalogScreen() {
+     return () =&gt; controller.abort()
+   }, [request])
+ 
+-  const listing = result?.request.search === request.search ? result : undefined
++  const listing = result?.request.search === request.search &amp;&amp; result.request.filters === request.filters ? result : undefined
+   const error = failure?.request === request ? failure.message : undefined
+   const loading = result?.request !== request &amp;&amp; !error
+-  const books = listing?.books ?? []
+-  const featured = !input.trim() &amp;&amp; !request.search ? books.slice(0, 5) : []
++  const books = listing?.books
++  const shelves = useMemo(() =&gt; homeShelves(books ?? [], recentBooks, seed), [books, recentBooks, seed])
++  const home = !browse &amp;&amp; !input.trim() &amp;&amp; !request.search &amp;&amp; !request.filters.categoryId &amp;&amp; request.filters.maxPrice === undefined
++  useEffect(() =&gt; {
++    if (!home) return
++    const controller = new AbortController()
++    getCatalog(&#x27;&#x27;, 1, controller.signal, { sort: &#x27;recent&#x27; }).then(({ data }) =&gt; {
++      if (!controller.signal.aborted) setRecentBooks(data)
++    }).catch(() =&gt; undefined)
++    return () =&gt; controller.abort()
++  }, [home])
+   const shelfWidth = Math.max(1, Math.min(width, 1080) - 40)
+   const accountName = session?.user.fullName || session?.user.email || &#x27;&#x27;
+-  const initials = accountName.trim().split(/\s+/).slice(0, 2).map((part) =&gt; part[0]).join(&#x27;&#x27;).toUpperCase()
+   const columns = width &gt;= 960 ? 4 : width &gt;= 650 ? 3 : 2
+   const gap = width &gt;= 650 ? 20 : 14
+   const cardWidth = (Math.min(width, 1080) - 40 - gap * (columns - 1)) / columns
+   const retry = () =&gt; setRequest({ ...request })
++  const showHome = () =&gt; {
++    setCategoryName(undefined)
++    setBrowse(false)
++    setInput(&#x27;&#x27;)
++    setRequest({ search: &#x27;&#x27;, page: 1, filters: {} })
++  }
+ 
+   return (
+     &lt;SafeAreaView style={layout.screen}&gt;
+@@ -145,10 +221,11 @@ export default function CatalogScreen() {
+                   &lt;/View&gt;
+                 &lt;/Pressable&gt;
+               &lt;/Link&gt;
+-              &lt;Link href={session ? &#x27;/conta&#x27; : &#x27;/entrar&#x27;} asChild&gt;
+-                &lt;Pressable accessibilityRole=&quot;link&quot; accessibilityLabel={session ? &#x27;Minha conta&#x27; : &#x27;Entrar&#x27;}
++              &lt;Link href={session ? &#x27;/perfil&#x27; : &#x27;/entrar&#x27;} asChild&gt;
++                &lt;Pressable accessibilityRole=&quot;link&quot; accessibilityLabel={session ? &#x27;Meu perfil&#x27; : &#x27;Entrar&#x27;}
+                   style={styles.action} android_ripple={{ color: &#x27;#fff5d61a&#x27;, borderless: true }}&gt;
+-                  &lt;Text style={session ? styles.avatar : styles.clearLabel}&gt;{session ? initials : &#x27;Entrar&#x27;}&lt;/Text&gt;
++                  {session ? &lt;Avatar name={accountName} path={session.user.avatarUrl} token={session.token} size={34} version={session.user.updatedAt} /&gt;
++                    : &lt;Text style={styles.clearLabel}&gt;Entrar&lt;/Text&gt;}
+                 &lt;/Pressable&gt;
+               &lt;/Link&gt;
+             &lt;/View&gt;
+@@ -168,8 +245,8 @@ export default function CatalogScreen() {
+         &lt;/View&gt;
+       &lt;/View&gt;
+       &lt;FlatList
+-        key={columns}
+-        data={books}
++        key={columns + &#x27;:&#x27; + home}
++        data={home ? [] : books ?? []}
+         numColumns={columns}
+         keyExtractor={(book) =&gt; String(book.id)}
+         renderItem={({ item }) =&gt; &lt;BookLink book={item} width={cardWidth} /&gt;}
+@@ -177,20 +254,48 @@ export default function CatalogScreen() {
+         columnWrapperStyle={{ gap }}
+         keyboardShouldPersistTaps=&quot;handled&quot;
+         keyboardDismissMode=&quot;on-drag&quot;
+-        onRefresh={() =&gt; setRequest({ search: request.search, page: 1 })}
++        onRefresh={() =&gt; setRequest({ ...request, page: 1 })}
+         refreshing={Boolean(loading &amp;&amp; listing &amp;&amp; request.page === 1)}
+         ListHeaderComponent={
+           &lt;View&gt;
+-            {featured.length &gt; 0 &amp;&amp; &lt;FeaturedShelf key={shelfWidth + &#x27;:&#x27; + featured[0].id} books={featured} width={shelfWidth} /&gt;}
+-            &lt;View style={styles.heading}&gt;
+-              &lt;Text accessibilityRole=&quot;header&quot; style={styles.headingTitle}&gt;
+-                {request.search ? &#x27;Resultados&#x27; : &#x27;Catálogo&#x27;}
+-              &lt;/Text&gt;
+-              {listing &amp;&amp; &lt;Text style={styles.count}&gt;{listing.total} {listing.total === 1 ? &#x27;livro&#x27; : &#x27;livros&#x27;}&lt;/Text&gt;}
+-            &lt;/View&gt;
++            {home &amp;&amp; shelves.featured.length &gt; 0 &amp;&amp; &lt;&gt;
++              &lt;FeaturedShelf key={shelfWidth + &#x27;:&#x27; + shelves.featured[0].id} books={shelves.featured} width={shelfWidth} /&gt;
++              &lt;CatalogShelf title=&quot;Adicionados recentemente&quot; books={shelves.recent} width={shelfWidth} /&gt;
++              &lt;CatalogShelf title=&quot;Para descobrir&quot; books={shelves.discovery} width={shelfWidth} /&gt;
++              {shelves.category &amp;&amp; &lt;CatalogShelf title={shelves.category.name} books={shelves.category.books}
++                width={shelfWidth} onExplore={() =&gt; {
++                  const category = shelves.category
++                  if (!category) return
++                  setCategoryName(category.name)
++                  setBrowse(true)
++                  setRequest({ search: &#x27;&#x27;, page: 1, filters: { categoryId: category.id } })
++                }} /&gt;}
++              &lt;Pressable accessibilityRole=&quot;button&quot; style={styles.more} onPress={() =&gt; setBrowse(true)}&gt;
++                &lt;Text style={styles.clearLabel}&gt;Ver todos os livros&lt;/Text&gt;
++              &lt;/Pressable&gt;
++            &lt;/&gt;}
++            {!home &amp;&amp; &lt;&gt;
++              &lt;View style={styles.heading}&gt;
++                &lt;Text accessibilityRole=&quot;header&quot; style={styles.headingTitle}&gt;{request.search ? &#x27;Resultados&#x27; : categoryName ?? &#x27;Catálogo&#x27;}&lt;/Text&gt;
++                {listing &amp;&amp; &lt;Text style={styles.count}&gt;{listing.total} {listing.total === 1 ? &#x27;livro&#x27; : &#x27;livros&#x27;}&lt;/Text&gt;}
++              &lt;/View&gt;
++              &lt;View style={styles.filters}&gt;
++                {([[&#x27;Todos os preços&#x27;, undefined], [&#x27;Grátis&#x27;, 0], [&#x27;Até R$ 30&#x27;, 30], [&#x27;Até R$ 60&#x27;, 60]] as const).map(([label, maxPrice]) =&gt; (
++                  &lt;Pressable key={label} accessibilityRole=&quot;button&quot; accessibilityState={{ selected: request.filters.maxPrice === maxPrice }}
++                    style={[styles.filter, request.filters.maxPrice === maxPrice &amp;&amp; styles.filterSelected]}
++                    onPress={() =&gt; {
++                      setBrowse(true)
++                      setRequest({ ...request, page: 1, filters: { ...request.filters, maxPrice } })
++                    }}&gt;&lt;Text style={styles.clearLabel}&gt;{label}&lt;/Text&gt;&lt;/Pressable&gt;
++                ))}
++                {(browse || categoryName) &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; style={styles.shelfAction} onPress={showHome}&gt;
++                  &lt;Text style={styles.clearLabel}&gt;Voltar às prateleiras&lt;/Text&gt;
++                &lt;/Pressable&gt;}
++              &lt;/View&gt;
++            &lt;/&gt;}
+           &lt;/View&gt;
+         }
+-        ListEmptyComponent={loading ? (
++        ListEmptyComponent={home &amp;&amp; books?.length &amp;&amp; !error ? undefined : loading ? (
+           &lt;Status loading title=&quot;Carregando catálogo&quot; /&gt;
+         ) : error ? (
+           &lt;Status title=&quot;Catálogo indisponível&quot; message={error} retry={retry} /&gt;
+@@ -199,7 +304,7 @@ export default function CatalogScreen() {
+             ? &#x27;Tente outro título, autor ou categoria.&#x27;
+             : &#x27;Os livros publicados aparecerão aqui.&#x27;} /&gt;
+         )}
+-        ListFooterComponent={books.length &gt; 0 ? (
++        ListFooterComponent={!home &amp;&amp; books &amp;&amp; books.length &gt; 0 ? (
+           &lt;View style={styles.footer}&gt;
+             {error ? (
+               &lt;Status title=&quot;Consulta interrompida&quot; message={error} retry={retry} /&gt;
+@@ -209,7 +314,7 @@ export default function CatalogScreen() {
+               &lt;Pressable
+                 accessibilityRole=&quot;button&quot;
+                 style={({ pressed }) =&gt; [styles.more, pressed &amp;&amp; styles.pressed]}
+-                onPress={() =&gt; setRequest({ search: request.search, page: listing.request.page + 1 })}
++                onPress={() =&gt; setRequest({ ...request, page: listing.request.page + 1 })}
+               &gt;
+                 &lt;Text style={styles.clearLabel}&gt;Carregar mais livros&lt;/Text&gt;
+               &lt;/Pressable&gt;
+@@ -229,7 +334,6 @@ const styles = StyleSheet.create({
+   wordmark: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 8, minHeight: 44 },
+   headerActions: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 6 },
+   action: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, justifyContent: &#x27;center&#x27;, gap: 5, minWidth: 48, minHeight: 48, paddingHorizontal: 6 },
+-  avatar: { color: colors.cream, backgroundColor: colors.line, borderRadius: 17, minWidth: 34, lineHeight: 34, textAlign: &#x27;center&#x27;, fontSize: 13, fontWeight: &#x27;600&#x27; },
+   bag: { width: 18, height: 18, borderRadius: 4, borderWidth: 1.5, borderColor: colors.cream, marginTop: 4 },
+   bagHandle: { position: &#x27;absolute&#x27;, width: 8, height: 7, left: 3.5, top: -5, borderRadius: 4, borderWidth: 1.5, borderBottomWidth: 0, borderColor: colors.cream },
+   cartCount: { position: &#x27;absolute&#x27;, top: -9, left: 10, color: colors.ink, backgroundColor: colors.cream, borderRadius: 9, minWidth: 17, paddingHorizontal: 3, lineHeight: 17, textAlign: &#x27;center&#x27;, fontSize: 10, fontWeight: &#x27;700&#x27; },
+@@ -254,6 +358,14 @@ const styles = StyleSheet.create({
+   openingCopy: { minHeight: 48, paddingHorizontal: 10, justifyContent: &#x27;center&#x27;, alignItems: &#x27;center&#x27;, gap: 4 },
+   openingBook: { color: colors.cream, fontSize: 17, fontWeight: &#x27;600&#x27;, textAlign: &#x27;center&#x27; },
+   heading: { flexDirection: &#x27;row&#x27;, justifyContent: &#x27;space-between&#x27;, alignItems: &#x27;baseline&#x27;, gap: 12, marginBottom: 16 },
++  catalogShelf: { marginBottom: 10 },
++  shelfTitle: { color: colors.cream, fontFamily: serif, fontSize: 25, flexShrink: 1 },
++  shelfAction: { minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 6 },
++  fadeLeft: { position: &#x27;absolute&#x27;, left: 0, top: 0, bottom: 22, width: 20 },
++  fadeRight: { position: &#x27;absolute&#x27;, right: 0, top: 0, bottom: 22, width: 30 },
++  filters: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 8, marginBottom: 18 },
++  filter: { minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 16 },
++  filterSelected: { borderColor: &#x27;#ab9abf&#x27;, backgroundColor: colors.surface },
+   headingTitle: { color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
+   count: { color: colors.muted, fontSize: 13 },
+   card: { marginBottom: 22 },
+diff --git a/apps/mobile/src/app/livros/[id].tsx b/apps/mobile/src/app/livros/[id].tsx
+index 8e49687..27648cf 100644
+--- a/apps/mobile/src/app/livros/[id].tsx
++++ b/apps/mobile/src/app/livros/[id].tsx
+@@ -1,7 +1,11 @@
+-import { useEffect, useState } from &#x27;react&#x27;
+-import { Link, useLocalSearchParams, useRouter } from &#x27;expo-router&#x27;
++import { useCallback, useState } from &#x27;react&#x27;
++import { Link, useFocusEffect, useLocalSearchParams, useRouter } from &#x27;expo-router&#x27;
+ import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from &#x27;react-native&#x27;
+ import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import { getOwnedBooks, type LibraryEntry } from &#x27;../../lib/account&#x27;
++import { ApiError } from &#x27;../../lib/api&#x27;
++import { useSession } from &#x27;../../lib/session&#x27;
++import { BookReviews } from &#x27;../../ui/reviews&#x27;
+ import { cartLimit, useCart } from &#x27;../../lib/cart&#x27;
+ import { bookAuthors, bookPrice, bookRating, getBook, type Book } from &#x27;../../lib/catalog&#x27;
+ import { BookCover } from &#x27;../../ui/book-cover&#x27;
+@@ -13,10 +17,29 @@ type BookResult = { book: Book } | { error: string }
+ 
+ function BookDetail({ id }: { id: number }) {
+   const { bookIds, add, ready, readError } = useCart()
++  const router = useRouter()
+   const { width, fontScale } = useWindowDimensions()
+   const [attempt, setAttempt] = useState(0)
+   const [result, setResult] = useState&lt;BookResult&gt;()
+-  useEffect(() =&gt; {
++  const { session, restoring, restoreError, expireSession, retryRestore } = useSession()
++  const token = session?.token
++  const [license, setLicense] = useState&lt;{ token: string; entry?: LibraryEntry; error?: string }&gt;()
++  const [licenseAttempt, setLicenseAttempt] = useState(0)
++  useFocusEffect(useCallback(() =&gt; {
++    if (!token || !Number.isSafeInteger(id) || id &lt; 1) return
++    const controller = new AbortController()
++    setLicense(undefined)
++    getOwnedBooks(token, [id], controller.signal).then((owned) =&gt; {
++      if (!controller.signal.aborted) setLicense({ token, entry: owned.get(id) })
++    }).catch((error: unknown) =&gt; {
++      if (controller.signal.aborted) return
++      if (error instanceof ApiError &amp;&amp; error.status === 401) void expireSession(token).catch(() =&gt; undefined)
++      else setLicense({ token, error: error instanceof Error ? error.message : &#x27;Confira a conexão.&#x27; })
++    })
++    return () =&gt; controller.abort()
++  }, [expireSession, id, licenseAttempt, token]))
++
++  useFocusEffect(useCallback(() =&gt; {
+     if (!Number.isSafeInteger(id) || id &lt; 1) return
+     const controller = new AbortController()
+     getBook(id, controller.signal)
+@@ -28,7 +51,7 @@ function BookDetail({ id }: { id: number }) {
+         setResult({ error: error instanceof Error ? error.message : &#x27;Confira a conexão e tente novamente.&#x27; })
+       })
+     return () =&gt; controller.abort()
+-  }, [id, attempt])
++  }, [id, attempt]))
+ 
+   if (!Number.isSafeInteger(id) || id &lt; 1) return &lt;Status title=&quot;Livro indisponível&quot; /&gt;
+   if (!result) return &lt;Status title=&quot;Carregando livro&quot; loading /&gt;
+@@ -40,6 +63,10 @@ function BookDetail({ id }: { id: number }) {
+   }
+   const { book } = result
+   const inCart = bookIds.includes(id)
++  const check = token &amp;&amp; license?.token === token ? license : undefined
++  const owned = check?.entry
++  const checking = restoring || Boolean(token &amp;&amp; !check)
++  const canAdd = ready &amp;&amp; bookIds.length &lt; cartLimit
+   const stacked = fontScale &gt;= 1.45 || width &lt; 340
+   const specification = [
+     ...(book.format ? [{ label: &#x27;Formato&#x27;, value: book.format.toUpperCase() }] : []),
+@@ -66,12 +93,25 @@ function BookDetail({ id }: { id: number }) {
+           )}
+         &lt;/View&gt;
+       &lt;/View&gt;
+-      &lt;View style={styles.offer}&gt;
+-        &lt;Text style={styles.digital}&gt;Edição digital&lt;/Text&gt;
+-        &lt;Text style={styles.price}&gt;{bookPrice(book)}&lt;/Text&gt;
+-      &lt;/View&gt;
++      {!owned &amp;&amp; !checking &amp;&amp; !check?.error &amp;&amp; !restoreError &amp;&amp; (
++        &lt;View style={styles.offer}&gt;
++          &lt;Text style={styles.digital}&gt;Edição digital&lt;/Text&gt;
++          &lt;Text style={styles.price}&gt;{bookPrice(book)}&lt;/Text&gt;
++        &lt;/View&gt;
++      )}
+       &lt;View style={styles.buy}&gt;
+-        {inCart ? (
++        {owned ? (
++          &lt;Link href={{ pathname: &#x27;/meus-livros/[id]&#x27;, params: { id: String(id) } }} asChild&gt;
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={checkout.primary}&gt;
++              &lt;Text style={checkout.primaryText}&gt;Ver na biblioteca&lt;/Text&gt;
++            &lt;/Pressable&gt;
++          &lt;/Link&gt;
++        ) : checking ? (
++          &lt;Text accessibilityLiveRegion=&quot;polite&quot; style={checkout.muted}&gt;Conferindo sua biblioteca…&lt;/Text&gt;
++        ) : check?.error || restoreError ? (
++          &lt;Status title=&quot;Não foi possível conferir o acesso&quot; message={check?.error ?? restoreError ?? undefined}
++            retry={restoreError ? retryRestore : () =&gt; setLicenseAttempt((value) =&gt; value + 1)} /&gt;
++        ) : inCart ? (
+           &lt;Link href=&quot;/carrinho&quot; asChild&gt;
+             &lt;Pressable accessibilityRole=&quot;link&quot; style={checkout.primary}&gt;
+               &lt;Text style={checkout.primaryText}&gt;Ver carrinho&lt;/Text&gt;
+@@ -84,11 +124,16 @@ function BookDetail({ id }: { id: number }) {
+             &lt;/Pressable&gt;
+           &lt;/Link&gt;
+         ) : book.hasEbook ? (
+-          &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityState={{ disabled: !ready || bookIds.length &gt;= cartLimit }}
+-            disabled={!ready || bookIds.length &gt;= cartLimit} onPress={() =&gt; add(id)}
+-            style={({ pressed }) =&gt; [checkout.primary, pressed &amp;&amp; checkout.pressed, (!ready || bookIds.length &gt;= cartLimit) &amp;&amp; checkout.disabled]}&gt;
+-            &lt;Text style={checkout.primaryText}&gt;{bookIds.length &gt;= cartLimit ? &#x27;Carrinho cheio&#x27; : &#x27;Adicionar ao carrinho&#x27;}&lt;/Text&gt;
+-          &lt;/Pressable&gt;
++          &lt;&gt;
++            &lt;Pressable accessibilityRole=&quot;button&quot; disabled={!canAdd} onPress={() =&gt; add(id)}
++              style={[checkout.secondary, !canAdd &amp;&amp; checkout.disabled]}&gt;
++              &lt;Text style={checkout.linkText}&gt;{bookIds.length &gt;= cartLimit ? &#x27;Carrinho cheio&#x27; : &#x27;Adicionar ao carrinho&#x27;}&lt;/Text&gt;
++            &lt;/Pressable&gt;
++            {canAdd &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; style={checkout.primary}
++              onPress={() =&gt; { add(id); router.push(&#x27;/carrinho&#x27;) }}&gt;
++              &lt;Text style={checkout.primaryText}&gt;Comprar agora&lt;/Text&gt;
++            &lt;/Pressable&gt;}
++          &lt;/&gt;
+         ) : &lt;Text style={checkout.muted}&gt;Arquivo indisponível para compra.&lt;/Text&gt;}
+       &lt;/View&gt;
+       &lt;View style={styles.section}&gt;
+@@ -106,6 +151,7 @@ function BookDetail({ id }: { id: number }) {
+           ))}
+         &lt;/View&gt;
+       &lt;/View&gt;
++      &lt;BookReviews bookId={id} /&gt;
+     &lt;/ScrollView&gt;
+   )
+ }
+@@ -149,7 +195,7 @@ const styles = StyleSheet.create({
+     backgroundColor: colors.surface, borderRadius: 12, alignItems: &#x27;center&#x27;,
+     flexDirection: &#x27;row&#x27;, justifyContent: &#x27;space-between&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 6,
+   },
+-  buy: { marginTop: 12 },
++  buy: { marginTop: 12, gap: 8 },
+   digital: { color: colors.muted, fontSize: 13 },
+   price: { color: colors.cream, fontWeight: &#x27;700&#x27;, fontSize: 23 },
+   section: { marginTop: 23, borderTopWidth: 1, borderColor: colors.line, paddingTop: 18, gap: 10 },
+diff --git a/apps/mobile/src/app/meus-livros/[id].tsx b/apps/mobile/src/app/meus-livros/[id].tsx
+index 5d2a995..7b79017 100644
+--- a/apps/mobile/src/app/meus-livros/[id].tsx
++++ b/apps/mobile/src/app/meus-livros/[id].tsx
+@@ -7,12 +7,13 @@ import { ApiError } from &#x27;../../lib/api&#x27;
+ import { bookAuthors } from &#x27;../../lib/catalog&#x27;
+ import { getLibraryBook, libraryBookId } from &#x27;../../lib/reader&#x27;
+ import { useSession } from &#x27;../../lib/session&#x27;
++import { ReviewEditor } from &#x27;../../ui/reviews&#x27;
+ import { BookCover } from &#x27;../../ui/book-cover&#x27;
+ import { Status } from &#x27;../../ui/status&#x27;
+ import { colors, layout, serif } from &#x27;../../ui/theme&#x27;
+ 
+ function OwnedBook({ id, token }: { id: number; token: string }) {
+-  const { expireSession } = useSession()
++  const { expireSession, session } = useSession()
+   const [attempt, setAttempt] = useState(0)
+   const [entry, setEntry] = useState&lt;LibraryEntry&gt;()
+   const [error, setError] = useState&lt;string&gt;()
+@@ -61,6 +62,7 @@ function OwnedBook({ id, token }: { id: number; token: string }) {
+         &lt;/Link&gt;
+       )}
+       {Boolean(book.synopsis) &amp;&amp; &lt;Text style={styles.synopsis}&gt;{book.synopsis}&lt;/Text&gt;}
++      {session?.user.role === &#x27;reader&#x27; &amp;&amp; &lt;ReviewEditor bookId={id} token={token} /&gt;}
+     &lt;/&gt;
+   )
+ }
+diff --git a/apps/mobile/src/lib/account.ts b/apps/mobile/src/lib/account.ts
+index 2b28682..37fd314 100644
+--- a/apps/mobile/src/lib/account.ts
++++ b/apps/mobile/src/lib/account.ts
+@@ -8,10 +8,16 @@ export type Account = {
+   role: &#x27;reader&#x27; | &#x27;editor&#x27; | &#x27;support&#x27; | &#x27;admin&#x27;
+   isPublic: boolean
+   showReadCount: boolean
++  createdAt: string
++  updatedAt: string
++  avatarUrl: string | null
++  favoriteBookId: number | null
++  favoriteAuthorId: number | null
++  favoriteAuthorName: string | null
+ }
+ export type Session = { token: string; user: Account }
+ export type Signup = { fullName: string; email: string; password: string; passwordConfirmation: string }
+-export type ProfileChanges = Partial&lt;Pick&lt;Account, &#x27;fullName&#x27; | &#x27;isPublic&#x27; | &#x27;showReadCount&#x27;&gt;&gt; | {
++export type ProfileChanges = Partial&lt;Pick&lt;Account, &#x27;fullName&#x27; | &#x27;isPublic&#x27; | &#x27;showReadCount&#x27; | &#x27;favoriteBookId&#x27; | &#x27;favoriteAuthorId&#x27;&gt;&gt; | {
+   email: string
+   currentPassword: string
+ }
+@@ -21,6 +27,7 @@ export type LibraryEntry = {
+   id: number
+   book: Book &amp; { accessSuspended: boolean; hasEbook: boolean }
+   progress: { position: string; percentage: number } | null
++  review?: { id: number; rating: number; comment: string | null } | null
+ }
+ 
+ export async function login(email: string, password: string, signal: AbortSignal) {
+@@ -30,6 +37,10 @@ export async function login(email: string, password: string, signal: AbortSignal
+       body: { email, password },
+       signal,
+     })
++    const { token, user } = result.data
++    if (user.favoriteAuthorId &amp;&amp; !user.favoriteAuthorName) {
++      return { token, user: await getProfile(token, signal).catch(() =&gt; user) }
++    }
+     return result.data
+   } catch (error) {
+     if (error instanceof ApiError &amp;&amp; error.status === 401) {
+@@ -86,6 +97,43 @@ export function logout(token: string) {
+   return requestApi&lt;{ message: string }&gt;(&#x27;/account/logout&#x27;, { method: &#x27;POST&#x27;, token })
+ }
+ 
+-export function getLibrary(token: string, page: number, signal: AbortSignal) {
+-  return requestApi&lt;ApiPage&lt;LibraryEntry&gt;&gt;(&#x27;/library?page=&#x27; + page + &#x27;&amp;perPage=24&#x27;, { token, signal })
++export function getLibrary(token: string, page: number, signal: AbortSignal, withReviews = false) {
++  return requestApi&lt;ApiPage&lt;LibraryEntry&gt;&gt;(
++    &#x27;/library?page=&#x27; + page + &#x27;&amp;perPage=&#x27; + (withReviews ? &#x27;100&amp;includeReviews=true&#x27; : &#x27;24&#x27;), { token, signal },
++  )
++}
++
++export async function getOwnedBooks(token: string, ids: number[], signal: AbortSignal) {
++  const owned = new Map&lt;number, LibraryEntry&gt;()
++  const wanted = new Set(ids)
++  if (!wanted.size) return owned
++  if (wanted.size &lt;= 6) {
++    await Promise.all(ids.map(async (id) =&gt; {
++      try {
++        const { data } = await requestApi&lt;{ data: LibraryEntry }&gt;(&#x27;/library/&#x27; + id, { token, signal })
++        owned.set(id, data)
++      } catch (error) {
++        if (!(error instanceof ApiError &amp;&amp; error.status === 404)) throw error
++      }
++    }))
++    return owned
++  }
++  for (let page = 1; owned.size &lt; wanted.size; page++) {
++    const result = await requestApi&lt;ApiPage&lt;LibraryEntry&gt;&gt;(&#x27;/library?page=&#x27; + page + &#x27;&amp;perPage=100&#x27;, { token, signal })
++    for (const entry of result.data) {
++      if (wanted.has(entry.book.id)) owned.set(entry.book.id, entry)
++    }
++    if (page &gt;= result.metadata.lastPage) break
++  }
++  return owned
++}
++
++export async function saveAvatar(id: number, token: string, form: FormData | null) {
++  const path = &#x27;/users/&#x27; + id + &#x27;/avatar&#x27;
++  if (!form) {
++    await requestApi&lt;void&gt;(path, { token, method: &#x27;DELETE&#x27; })
++    return { avatarUrl: null }
++  }
++  const { data } = await requestApi&lt;{ data: Account }&gt;(path, { token, method: &#x27;POST&#x27;, body: form })
++  return { avatarUrl: data.avatarUrl, updatedAt: data.updatedAt }
+ }
+diff --git a/apps/mobile/src/lib/api.ts b/apps/mobile/src/lib/api.ts
+index 4fd91e4..96e8550 100644
+--- a/apps/mobile/src/lib/api.ts
++++ b/apps/mobile/src/lib/api.ts
+@@ -30,9 +30,9 @@ export class ApiError extends Error {
+ }
+ 
+ type RequestOptions = {
+-  method?: &#x27;GET&#x27; | &#x27;POST&#x27; | &#x27;PUT&#x27; | &#x27;PATCH&#x27;
++  method?: &#x27;GET&#x27; | &#x27;POST&#x27; | &#x27;PUT&#x27; | &#x27;PATCH&#x27; | &#x27;DELETE&#x27;
+   token?: string
+-  body?: object
++  body?: object | FormData
+   signal?: AbortSignal
+ }
+ 
+@@ -44,15 +44,16 @@ export type ApiPage&lt;T&gt; = {
+ export async function requestApi&lt;T&gt;(path: string, options: RequestOptions = {}): Promise&lt;T&gt; {
+   const { body, method = &#x27;GET&#x27;, signal, token } = options
+   const url = apiBase() + &#x27;/api/v1&#x27; + path
++  const multipart = body instanceof FormData
+   const response = await fetch(url, {
+     method,
+     signal,
+     headers: {
+       Accept: &#x27;application/json&#x27;,
+       ...(token &amp;&amp; { Authorization: &#x27;Bearer &#x27; + token }),
+-      ...(body &amp;&amp; { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; }),
++      ...(body &amp;&amp; !multipart &amp;&amp; { &#x27;Content-Type&#x27;: &#x27;application/json&#x27; }),
+     },
+-    body: body ? JSON.stringify(body) : undefined,
++    body: multipart ? body : body ? JSON.stringify(body) : undefined,
+   }).catch((error: unknown) =&gt; {
+     if (signal?.aborted) throw error
+     throw new ApiError(0, &#x27;Confira a conexão com a API da Orelha e tente novamente.&#x27;)
+diff --git a/apps/mobile/src/lib/catalog.ts b/apps/mobile/src/lib/catalog.ts
+index fe8403a..9a60191 100644
+--- a/apps/mobile/src/lib/catalog.ts
++++ b/apps/mobile/src/lib/catalog.ts
+@@ -1,6 +1,7 @@
+ import { ApiError, apiBase, requestApi, type ApiPage } from &#x27;./api&#x27;
+ 
+-type NamedRelation = { id: number; name: string }
++export type NamedRelation = { id: number; name: string; photoUrl?: string | null }
++export type CatalogFilters = { categoryId?: number; minPrice?: number; maxPrice?: number; sort?: &#x27;recent&#x27; }
+ 
+ export type Book = {
+   id: number
+@@ -18,6 +19,7 @@ export type Book = {
+   coverUrl: string | null
+   hasEbook: boolean
+   averageRating: number | null
++  createdAt: string
+   authors: NamedRelation[]
+   categories: NamedRelation[]
+ }
+@@ -29,9 +31,18 @@ export function coverSource(path: string | null) {
+   return undefined
+ }
+ 
+-export function getCatalog(search: string, page: number, signal: AbortSignal) {
+-  const filter = search ? &#x27;&amp;search=&#x27; + encodeURIComponent(search) : &#x27;&#x27;
+-  return requestApi&lt;ApiPage&lt;Book&gt;&gt;(&#x27;/catalog/books?page=&#x27; + page + &#x27;&amp;perPage=24&#x27; + filter, { signal })
++export function getCatalog(search: string, page: number, signal: AbortSignal, filters: CatalogFilters = {}) {
++  const params = new URLSearchParams({ page: String(page), perPage: &#x27;24&#x27; })
++  if (search) params.set(&#x27;search&#x27;, search)
++  for (const [key, value] of Object.entries(filters)) {
++    if (value !== undefined) params.set(key, String(value))
++  }
++  return requestApi&lt;ApiPage&lt;Book&gt;&gt;(&#x27;/catalog/books?&#x27; + params, { signal })
++}
++
++export function getCatalogOptions(kind: &#x27;authors&#x27; | &#x27;categories&#x27;, search: string, page: number, signal: AbortSignal) {
++  const params = new URLSearchParams({ page: String(page), perPage: &#x27;24&#x27;, ...(search &amp;&amp; { search }) })
++  return requestApi&lt;ApiPage&lt;NamedRelation&gt;&gt;(&#x27;/catalog/&#x27; + kind + &#x27;?&#x27; + params, { signal })
+ }
+ 
+ export async function getBook(id: number, signal: AbortSignal) {
+diff --git a/apps/mobile/src/lib/session.tsx b/apps/mobile/src/lib/session.tsx
+index 4a0170c..04e4dc3 100644
+--- a/apps/mobile/src/lib/session.tsx
++++ b/apps/mobile/src/lib/session.tsx
+@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
+ import * as SecureStore from &#x27;expo-secure-store&#x27;
+ import { Platform } from &#x27;react-native&#x27;
+ import {
+-  getProfile, login, logout, signup, updatePassword, updateProfile,
++  getProfile, login, logout, saveAvatar, signup, updatePassword, updateProfile,
+   type PasswordChange, type ProfileChanges, type Session, type Signup,
+ } from &#x27;./account&#x27;
+ import { ApiError, configuredApiBase } from &#x27;./api&#x27;
+@@ -18,6 +18,7 @@ type SessionContextValue = {
+   retryRestore: () =&gt; void
+   signIn: (email: string, password: string, signal: AbortSignal) =&gt; Promise&lt;void&gt;
+   createAccount: (input: Signup, signal: AbortSignal) =&gt; Promise&lt;void&gt;
++  changeAvatar: (form: FormData | null) =&gt; Promise&lt;void&gt;
+   saveProfile: (input: ProfileChanges) =&gt; Promise&lt;void&gt;
+   changePassword: (input: PasswordChange) =&gt; Promise&lt;void&gt;
+   signOut: () =&gt; Promise&lt;void&gt;
+@@ -147,6 +148,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
+     setSession((current) =&gt; current?.token === session.token ? { ...current, user: next } : current)
+   }
+ 
++  async function changeAvatar(form: FormData | null) {
++    if (!session) return
++    const avatar = await saveAvatar(session.user.id, session.token, form)
++    setSession((current) =&gt; current?.token === session.token ? { ...current, user: { ...current.user, ...avatar } } : current)
++  }
++
+   async function changePassword(input: PasswordChange) {
+     if (!session) return
+     await updatePassword(session.token, input)
+@@ -164,7 +171,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
+   }
+ 
+   return (
+-    &lt;SessionContext.Provider value={{ session, restoring, restoreError, retryRestore, signIn, createAccount, saveProfile, changePassword, signOut, expireSession }}&gt;
++    &lt;SessionContext.Provider value={{ session, restoring, restoreError, retryRestore, signIn, createAccount, saveProfile, changeAvatar, changePassword, signOut, expireSession }}&gt;
+       {children}
+     &lt;/SessionContext.Provider&gt;
+   )
+--- /dev/null
++++ b/apps/mobile/src/app/leitores/[id].tsx
+@@ -0,0 +1,51 @@
++import { useCallback, useState } from &#x27;react&#x27;
++import { useFocusEffect, useLocalSearchParams, useRouter } from &#x27;expo-router&#x27;
++import { Pressable, ScrollView, Text } from &#x27;react-native&#x27;
++import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import { ApiError } from &#x27;../../lib/api&#x27;
++import { getReaderProfile, type ReaderProfile } from &#x27;../../lib/profile&#x27;
++import { libraryBookId } from &#x27;../../lib/reader&#x27;
++import { checkoutStyles as shared } from &#x27;../../ui/checkout&#x27;
++import { ProfileView } from &#x27;../../ui/profile&#x27;
++import { Status } from &#x27;../../ui/status&#x27;
++import { layout } from &#x27;../../ui/theme&#x27;
++
++export default function ReaderProfileScreen() {
++  const { id: param } = useLocalSearchParams&lt;{ id?: string }&gt;()
++  const id = libraryBookId(param)
++  const router = useRouter()
++  const [profile, setProfile] = useState&lt;ReaderProfile&gt;()
++  const [error, setError] = useState&lt;{ id: number; message: string; missing: boolean }&gt;()
++  const [attempt, setAttempt] = useState(0)
++
++  useFocusEffect(useCallback(() =&gt; {
++    if (!id) return
++    const controller = new AbortController()
++    setError(undefined)
++    setProfile(undefined)
++    getReaderProfile(id, controller.signal).then((value) =&gt; {
++      if (!controller.signal.aborted) setProfile(value)
++    }).catch((failure: unknown) =&gt; {
++      if (!controller.signal.aborted) setError({
++        id, missing: failure instanceof ApiError &amp;&amp; failure.status === 404,
++        message: failure instanceof Error ? failure.message : &#x27;Tente novamente.&#x27;,
++      })
++    })
++    return () =&gt; controller.abort()
++  }, [attempt, id]))
++
++  return (
++    &lt;SafeAreaView style={layout.screen}&gt;
++      &lt;ScrollView contentContainerStyle={[layout.frame, shared.content]}&gt;
++        &lt;Pressable accessibilityRole=&quot;button&quot; style={shared.back} onPress={() =&gt; router.canGoBack() ? router.back() : router.replace(&#x27;/&#x27;)}&gt;
++          &lt;Text style={shared.linkText}&gt;‹  Voltar&lt;/Text&gt;
++        &lt;/Pressable&gt;
++        {!id || (error?.id === id &amp;&amp; error?.missing) ? &lt;Status title=&quot;Perfil indisponível&quot; /&gt;
++          : error &amp;&amp; error.id === id ? &lt;Status title=&quot;Não foi possível carregar o perfil&quot; message={error.message}
++            retry={() =&gt; setAttempt((value) =&gt; value + 1)} /&gt;
++            : profile &amp;&amp; profile.id === id ? &lt;ProfileView key={id} profile={profile} /&gt;
++              : &lt;Status title=&quot;Carregando perfil&quot; loading /&gt;}
++      &lt;/ScrollView&gt;
++    &lt;/SafeAreaView&gt;
++  )
++}
+--- /dev/null
++++ b/apps/mobile/src/app/perfil.tsx
+@@ -0,0 +1,78 @@
++import { useCallback, useState } from &#x27;react&#x27;
++import { Link, Redirect, useFocusEffect } from &#x27;expo-router&#x27;
++import { Pressable, ScrollView, Text } from &#x27;react-native&#x27;
++import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
++import type { Session } from &#x27;../lib/account&#x27;
++import { ApiError } from &#x27;../lib/api&#x27;
++import { bookAuthors, getBook, type Book } from &#x27;../lib/catalog&#x27;
++import { getProfileLibrary } from &#x27;../lib/profile&#x27;
++import { useSession } from &#x27;../lib/session&#x27;
++import type { LibraryEntry } from &#x27;../lib/account&#x27;
++import { checkoutStyles as shared } from &#x27;../ui/checkout&#x27;
++import { ProfileView } from &#x27;../ui/profile&#x27;
++import { Status } from &#x27;../ui/status&#x27;
++import { layout } from &#x27;../ui/theme&#x27;
++
++function MyProfile({ session }: { session: Session }) {
++  const { user, token } = session
++  const { expireSession } = useSession()
++  const [library, setLibrary] = useState&lt;LibraryEntry[]&gt;()
++  const [favorite, setFavorite] = useState&lt;Book&gt;()
++  const [error, setError] = useState&lt;string&gt;()
++  const [attempt, setAttempt] = useState(0)
++
++  useFocusEffect(useCallback(() =&gt; {
++    const controller = new AbortController()
++    setError(undefined)
++    getProfileLibrary(token, controller.signal).then((entries) =&gt; {
++      if (!controller.signal.aborted) setLibrary(entries)
++    }).catch((failure: unknown) =&gt; {
++      if (controller.signal.aborted) return
++      if (failure instanceof ApiError &amp;&amp; failure.status === 401) void expireSession(token).catch(() =&gt; undefined)
++      else setError(failure instanceof Error ? failure.message : &#x27;Confira a conexão.&#x27;)
++    })
++    if (user.favoriteBookId) {
++      getBook(user.favoriteBookId, controller.signal).then((book) =&gt; {
++        if (!controller.signal.aborted) setFavorite(book)
++      }).catch(() =&gt; {
++        if (!controller.signal.aborted) setFavorite(undefined)
++      })
++    }
++    return () =&gt; controller.abort()
++  }, [attempt, expireSession, token, user.favoriteBookId]))
++
++  return (
++    &lt;&gt;
++      &lt;ProfileView
++        profile={{
++          id: user.id, fullName: user.fullName || user.email, avatarUrl: user.avatarUrl, createdAt: user.createdAt,
++          favoriteBook: favorite?.id === user.favoriteBookId ? favorite : null,
++          favoriteAuthor: user.favoriteAuthorId &amp;&amp; user.favoriteAuthorName
++            ? { id: user.favoriteAuthorId, name: user.favoriteAuthorName } : null,
++          readCount: library ? library.filter(({ progress }) =&gt; (progress?.percentage ?? 0) &gt;= 100).length : null,
++          reviews: (library ?? []).flatMap(({ book, review }) =&gt;
++            review ? [{ ...review, bookId: book.id, bookTitle: book.title, bookAuthor: bookAuthors(book) }] : []),
++        }}
++        owner={{ token, avatarVersion: user.updatedAt, isPublic: user.isPublic, books: library?.length ?? null, loading: !library &amp;&amp; !error }}
++      /&gt;
++      {error &amp;&amp; &lt;Status title=&quot;Biblioteca indisponível&quot; message={error} retry={() =&gt; setAttempt((value) =&gt; value + 1)} /&gt;}
++    &lt;/&gt;
++  )
++}
++
++export default function ProfileScreen() {
++  const { session, restoring, restoreError, retryRestore } = useSession()
++  if (!session &amp;&amp; !restoring &amp;&amp; !restoreError) return &lt;Redirect href={{ pathname: &#x27;/entrar&#x27;, params: { next: &#x27;perfil&#x27; } }} /&gt;
++  return (
++    &lt;SafeAreaView style={layout.screen}&gt;
++      &lt;ScrollView contentContainerStyle={[layout.frame, shared.content]}&gt;
++        &lt;Link href=&quot;/&quot; dismissTo asChild&gt;
++          &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.back}&gt;&lt;Text style={shared.linkText}&gt;‹  Catálogo&lt;/Text&gt;&lt;/Pressable&gt;
++        &lt;/Link&gt;
++        {session ? &lt;MyProfile key={session.user.id} session={session} /&gt; : restoreError
++          ? &lt;Status title=&quot;Sessão indisponível&quot; message={restoreError} retry={retryRestore} /&gt;
++          : &lt;Status title=&quot;Recuperando sua sessão&quot; loading /&gt;}
++      &lt;/ScrollView&gt;
++    &lt;/SafeAreaView&gt;
++  )
++}
+--- /dev/null
++++ b/apps/mobile/src/lib/profile.ts
+@@ -0,0 +1,27 @@
++import { getLibrary, type LibraryEntry } from &#x27;./account&#x27;
++import { requestApi } from &#x27;./api&#x27;
++import type { Book, NamedRelation } from &#x27;./catalog&#x27;
++import type { ReaderIdentity } from &#x27;./reviews&#x27;
++
++export type ProfileReview = { id: number; bookId: number; bookTitle: string; bookAuthor: string; rating: number; comment: string | null }
++export type ReaderProfile = ReaderIdentity &amp; {
++  createdAt: string
++  favoriteBook: Book | null
++  favoriteAuthor: NamedRelation | null
++  readCount: number | null
++  reviews: ProfileReview[]
++}
++
++export async function getReaderProfile(id: number, signal: AbortSignal) {
++  const { data } = await requestApi&lt;{ data: ReaderProfile }&gt;(&#x27;/readers/&#x27; + id, { signal })
++  return data
++}
++
++export async function getProfileLibrary(token: string, signal: AbortSignal) {
++  const entries = new Map&lt;number, LibraryEntry&gt;()
++  for (let page = 1; ; page++) {
++    const result = await getLibrary(token, page, signal, true)
++    for (const entry of result.data) entries.set(entry.book.id, entry)
++    if (page &gt;= result.metadata.lastPage) return [...entries.values()]
++  }
++}
+--- /dev/null
++++ b/apps/mobile/src/lib/reviews.ts
+@@ -0,0 +1,26 @@
++import { requestApi, type ApiPage } from &#x27;./api&#x27;
++
++export type ReaderIdentity = { id: number; fullName: string | null; avatarUrl: string | null }
++type Review = { id: number; rating: number; comment: string | null; createdAt: string }
++export type PublicReview = Review &amp; { reader: ReaderIdentity | null }
++export type OwnReview = Review &amp; { moderationStatus: &#x27;visible&#x27; | &#x27;hidden&#x27;; hiddenReason: string | null }
++
++export function getBookReviews(id: number, page: number, signal: AbortSignal) {
++  return requestApi&lt;ApiPage&lt;PublicReview&gt;&gt;(&#x27;/catalog/books/&#x27; + id + &#x27;/reviews?perPage=8&amp;page=&#x27; + page, { signal })
++}
++
++export async function getOwnReview(id: number, token: string, signal: AbortSignal) {
++  const result = await requestApi&lt;{ data: OwnReview | null }&gt;(&#x27;/library/&#x27; + id + &#x27;/review&#x27;, { token, signal })
++  return result.data
++}
++
++export async function saveReview(id: number, token: string, method: &#x27;POST&#x27; | &#x27;PATCH&#x27;, rating: number, comment: string) {
++  const result = await requestApi&lt;{ data: OwnReview }&gt;(&#x27;/library/&#x27; + id + &#x27;/review&#x27;, {
++    token, method, body: { rating, comment: comment.trim() || null },
++  })
++  return result.data
++}
++
++export function removeReview(id: number, token: string) {
++  return requestApi&lt;void&gt;(&#x27;/library/&#x27; + id + &#x27;/review&#x27;, { method: &#x27;DELETE&#x27;, token })
++}
+--- /dev/null
++++ b/apps/mobile/src/ui/avatar.tsx
+@@ -0,0 +1,32 @@
++import { useState } from &#x27;react&#x27;
++import { Image } from &#x27;expo-image&#x27;
++import { StyleSheet, Text, View } from &#x27;react-native&#x27;
++import { apiBase } from &#x27;../lib/api&#x27;
++import { colors } from &#x27;./theme&#x27;
++
++export function Avatar({ name, path, token, size = 42, version }: {
++  name: string
++  path?: string | null
++  token?: string
++  size?: number
++  version?: string
++}) {
++  const [failed, setFailed] = useState&lt;string&gt;()
++  const initials = name.trim().split(/\s+/).slice(0, 2).map((word) =&gt; word[0]).join(&#x27;&#x27;).toUpperCase()
++  const allowed = token ? /^\/api\/v1\/users\/\d+\/avatar$/ : /^\/api\/v1\/readers\/\d+\/avatar$/
++  const uri = path &amp;&amp; allowed.test(path) ? apiBase() + path + (version ? &#x27;?v=&#x27; + encodeURIComponent(version) : &#x27;&#x27;) : undefined
++  return (
++    &lt;View style={[styles.portrait, { width: size, height: size, borderRadius: size / 2 }]}
++      accessible={false} importantForAccessibility=&quot;no-hide-descendants&quot;&gt;
++      {uri &amp;&amp; failed !== uri ? (
++        &lt;Image style={StyleSheet.absoluteFill} contentFit=&quot;cover&quot; cachePolicy=&quot;none&quot;
++          source={{ uri, ...(token &amp;&amp; { headers: { Authorization: &#x27;Bearer &#x27; + token } }) }} onError={() =&gt; setFailed(uri)} /&gt;
++      ) : &lt;Text style={[styles.initials, { fontSize: Math.round(size * 0.32) }]}&gt;{initials || &#x27;–&#x27;}&lt;/Text&gt;}
++    &lt;/View&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  portrait: { overflow: &#x27;hidden&#x27;, alignItems: &#x27;center&#x27;, justifyContent: &#x27;center&#x27;, backgroundColor: &#x27;#494156&#x27;, flexShrink: 0 },
++  initials: { color: colors.cream, fontWeight: &#x27;600&#x27; },
++})
+--- /dev/null
++++ b/apps/mobile/src/ui/favorite-picker.tsx
+@@ -0,0 +1,81 @@
++import { useEffect, useState } from &#x27;react&#x27;
++import { Pressable, StyleSheet, Text, TextInput, View } from &#x27;react-native&#x27;
++import { getCatalog, getCatalogOptions, type NamedRelation } from &#x27;../lib/catalog&#x27;
++import { checkoutStyles as shared } from &#x27;./checkout&#x27;
++import { colors } from &#x27;./theme&#x27;
++
++export function FavoritePicker({ label, kind, selected, disabled, onSelect }: {
++  label: string
++  kind: &#x27;books&#x27; | &#x27;authors&#x27;
++  selected: NamedRelation | null
++  disabled: boolean
++  onSelect: (item: NamedRelation | null) =&gt; void
++}) {
++  const [expanded, setExpanded] = useState(false)
++  const [query, setQuery] = useState(&#x27;&#x27;)
++  const [items, setItems] = useState&lt;NamedRelation[]&gt;()
++  const [error, setError] = useState&lt;string&gt;()
++  const [attempt, setAttempt] = useState(0)
++
++  useEffect(() =&gt; {
++    if (!expanded) return
++    const controller = new AbortController()
++    setItems(undefined)
++    setError(undefined)
++    const timer = setTimeout(() =&gt; {
++      const lookup = kind === &#x27;books&#x27;
++        ? getCatalog(query.trim(), 1, controller.signal).then(({ data }) =&gt; data.map(({ id, title }) =&gt; ({ id, name: title })))
++        : getCatalogOptions(kind, query.trim(), 1, controller.signal).then(({ data }) =&gt; data)
++      lookup.then((value) =&gt; {
++        if (!controller.signal.aborted) setItems(value.slice(0, 6))
++      }).catch((failure: unknown) =&gt; {
++        if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : &#x27;Tente novamente.&#x27;)
++      })
++    }, 220)
++    return () =&gt; { clearTimeout(timer); controller.abort() }
++  }, [attempt, expanded, kind, query])
++
++  function pick(item: NamedRelation | null) {
++    onSelect(item)
++    setExpanded(false)
++    setQuery(&#x27;&#x27;)
++  }
++
++  return (
++    &lt;View style={styles.group}&gt;
++      &lt;Text style={shared.linkText}&gt;{label}&lt;/Text&gt;
++      &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityLabel={&#x27;Alterar &#x27; + label.toLowerCase()}
++        accessibilityState={{ expanded }} disabled={disabled} onPress={() =&gt; setExpanded((current) =&gt; !current)} style={styles.field}&gt;
++        &lt;Text style={styles.value}&gt;{selected?.name ?? &#x27;Nenhum&#x27;}&lt;/Text&gt;
++        &lt;Text style={shared.muted}&gt;{expanded ? &#x27;Fechar&#x27; : &#x27;Alterar&#x27;}&lt;/Text&gt;
++      &lt;/Pressable&gt;
++      {expanded &amp;&amp; (
++        &lt;View style={styles.options}&gt;
++          &lt;TextInput accessibilityLabel={&#x27;Buscar &#x27; + label.toLowerCase()} placeholder={kind === &#x27;books&#x27; ? &#x27;Buscar título&#x27; : &#x27;Buscar nome&#x27;}
++            placeholderTextColor={colors.muted} maxLength={255} value={query} onChangeText={setQuery} editable={!disabled} style={styles.search} /&gt;
++          {selected &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; disabled={disabled} style={shared.back} onPress={() =&gt; pick(null)}&gt;
++            &lt;Text style={shared.muted}&gt;Limpar escolha&lt;/Text&gt;
++          &lt;/Pressable&gt;}
++          {items?.map((item) =&gt; (
++            &lt;Pressable key={item.id} accessibilityRole=&quot;button&quot; disabled={disabled} onPress={() =&gt; pick(item)} style={styles.option}&gt;
++              &lt;Text style={styles.value}&gt;{item.name}&lt;/Text&gt;
++            &lt;/Pressable&gt;
++          ))}
++          {error ? &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityLabel=&quot;Tentar buscar novamente&quot; style={shared.back}
++            onPress={() =&gt; setAttempt((value) =&gt; value + 1)}&gt;&lt;Text style={shared.error}&gt;{error} Tentar novamente&lt;/Text&gt;&lt;/Pressable&gt;
++            : !items ? &lt;Text style={shared.muted}&gt;Buscando…&lt;/Text&gt;
++              : items.length === 0 &amp;&amp; &lt;Text style={shared.muted}&gt;Nenhum resultado.&lt;/Text&gt;}
++        &lt;/View&gt;
++      )}
++    &lt;/View&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  group: { gap: 8 },
++  field: { minHeight: 48, borderWidth: 1, borderColor: colors.line, padding: 12, borderRadius: 11, flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, justifyContent: &#x27;space-between&#x27;, gap: 10 },
++  value: { color: colors.text, flexShrink: 1, fontSize: 15 },
++  options: { backgroundColor: colors.recess, borderRadius: 12, padding: 10, gap: 4 },
++  search: { minHeight: 48, borderColor: colors.line, borderWidth: 1, borderRadius: 8, color: colors.text, paddingHorizontal: 10, fontSize: 16 },
++  option: { minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
++})
+--- /dev/null
++++ b/apps/mobile/src/ui/profile.tsx
+@@ -0,0 +1,126 @@
++import { useState } from &#x27;react&#x27;
++import { LinearGradient } from &#x27;expo-linear-gradient&#x27;
++import { Link } from &#x27;expo-router&#x27;
++import { Pressable, StyleSheet, Text, View } from &#x27;react-native&#x27;
++import { bookAuthors } from &#x27;../lib/catalog&#x27;
++import type { ReaderProfile } from &#x27;../lib/profile&#x27;
++import { Avatar } from &#x27;./avatar&#x27;
++import { BookCover } from &#x27;./book-cover&#x27;
++import { checkoutStyles as shared } from &#x27;./checkout&#x27;
++import { ReviewStars } from &#x27;./reviews&#x27;
++import { colors, serif } from &#x27;./theme&#x27;
++
++const memberSince = new Intl.DateTimeFormat(&#x27;pt-BR&#x27;, { month: &#x27;long&#x27;, year: &#x27;numeric&#x27; })
++
++export function ProfileView({ profile, owner }: {
++  profile: ReaderProfile
++  owner?: { token: string; avatarVersion?: string; isPublic: boolean; books: number | null; loading: boolean }
++}) {
++  const name = profile.fullName || &#x27;Leitor da Orelha&#x27;
++  const [limit, setLimit] = useState(5)
++  const date = new Date(profile.createdAt)
++  return (
++    &lt;&gt;
++      &lt;View style={styles.identity}&gt;
++        &lt;LinearGradient colors={[colors.surface, colors.surface, &#x27;#383149&#x27;]} locations={[0, 0.55, 1]}
++          start={{ x: 0, y: 0.4 }} end={{ x: 1, y: 0.7 }} style={StyleSheet.absoluteFill} /&gt;
++        &lt;View style={styles.person}&gt;
++          &lt;Avatar name={name} path={profile.avatarUrl} token={owner?.token} size={72} version={owner?.avatarVersion} /&gt;
++          &lt;View style={styles.personCopy}&gt;
++            &lt;Text accessibilityRole=&quot;header&quot; style={styles.name}&gt;{name}&lt;/Text&gt;
++            {Number.isFinite(date.getTime()) &amp;&amp; &lt;Text style={shared.muted}&gt;Desde {memberSince.format(date)}&lt;/Text&gt;}
++          &lt;/View&gt;
++        &lt;/View&gt;
++        {(profile.readCount !== null || owner?.books != null) &amp;&amp; (
++          &lt;View style={styles.stats}&gt;
++            {profile.readCount !== null &amp;&amp; &lt;View style={styles.stat}&gt;&lt;Text style={styles.count}&gt;{profile.readCount}&lt;/Text&gt;&lt;Text style={shared.muted}&gt;Concluídos&lt;/Text&gt;&lt;/View&gt;}
++            {owner?.books != null &amp;&amp; &lt;View style={styles.stat}&gt;&lt;Text style={styles.count}&gt;{owner.books}&lt;/Text&gt;&lt;Text style={shared.muted}&gt;Na biblioteca&lt;/Text&gt;&lt;/View&gt;}
++          &lt;/View&gt;
++        )}
++        {owner &amp;&amp; &lt;View style={styles.actions}&gt;
++          &lt;Link href=&quot;/conta&quot; asChild&gt;
++            &lt;Pressable accessibilityRole=&quot;link&quot; style={styles.edit}&gt;&lt;Text style={shared.primaryText}&gt;Editar perfil&lt;/Text&gt;&lt;/Pressable&gt;
++          &lt;/Link&gt;
++          {owner.isPublic &amp;&amp; (
++            &lt;Link href={{ pathname: &#x27;/leitores/[id]&#x27;, params: { id: String(profile.id) } }} asChild&gt;
++              &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.secondary}&gt;&lt;Text style={shared.linkText}&gt;Ver perfil público&lt;/Text&gt;&lt;/Pressable&gt;
++            &lt;/Link&gt;
++          )}
++        &lt;/View&gt;}
++      &lt;/View&gt;
++      {(owner || profile.favoriteBook || profile.favoriteAuthor) &amp;&amp; (
++        &lt;View style={shared.section}&gt;
++          &lt;Text accessibilityRole=&quot;header&quot; style={styles.heading}&gt;Histórias que ficam&lt;/Text&gt;
++          {profile.favoriteBook &amp;&amp; (
++            &lt;Link href={{ pathname: &#x27;/livros/[id]&#x27;, params: { id: String(profile.favoriteBook.id) } }} asChild&gt;
++              &lt;Pressable accessibilityRole=&quot;link&quot; style={styles.favorite}&gt;
++                &lt;BookCover book={profile.favoriteBook} style={styles.cover} compact /&gt;
++                &lt;View style={styles.personCopy}&gt;
++                  &lt;Text style={shared.muted}&gt;Livro favorito&lt;/Text&gt;
++                  &lt;Text style={styles.favoriteTitle}&gt;{profile.favoriteBook.title}&lt;/Text&gt;
++                  &lt;Text style={shared.muted}&gt;{bookAuthors(profile.favoriteBook)}&lt;/Text&gt;
++                &lt;/View&gt;
++              &lt;/Pressable&gt;
++            &lt;/Link&gt;
++          )}
++          {profile.favoriteAuthor &amp;&amp; (
++            &lt;View style={styles.favorite}&gt;
++              &lt;Avatar name={profile.favoriteAuthor.name} size={46} /&gt;
++              &lt;View style={styles.personCopy}&gt;&lt;Text style={shared.muted}&gt;Autor favorito&lt;/Text&gt;&lt;Text style={styles.favoriteTitle}&gt;{profile.favoriteAuthor.name}&lt;/Text&gt;&lt;/View&gt;
++            &lt;/View&gt;
++          )}
++          {owner &amp;&amp; !profile.favoriteAuthor &amp;&amp; !profile.favoriteBook &amp;&amp; (
++            &lt;Link href=&quot;/conta&quot; asChild&gt;
++              &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.secondary}&gt;&lt;Text style={shared.linkText}&gt;Escolher favoritos&lt;/Text&gt;&lt;/Pressable&gt;
++            &lt;/Link&gt;
++          )}
++        &lt;/View&gt;
++      )}
++      &lt;View style={shared.section}&gt;
++        &lt;View style={styles.reviewHead}&gt;
++          &lt;Text accessibilityRole=&quot;header&quot; style={styles.heading}&gt;Avaliações&lt;/Text&gt;
++          {!owner?.loading &amp;&amp; &lt;Text style={shared.muted}&gt;{profile.reviews.length} {profile.reviews.length === 1 ? &#x27;avaliação&#x27; : &#x27;avaliações&#x27;}&lt;/Text&gt;}
++        &lt;/View&gt;
++        {owner?.loading &amp;&amp; !profile.reviews.length ? &lt;Text style={shared.muted}&gt;Carregando avaliações…&lt;/Text&gt;
++          : !profile.reviews.length ? &lt;Text style={shared.muted}&gt;{owner ? &#x27;Avalie os livros da sua biblioteca.&#x27; : &#x27;Este leitor ainda não compartilhou avaliações.&#x27;}&lt;/Text&gt;
++            : profile.reviews.slice(0, limit).map((review) =&gt; (
++              &lt;Link key={review.id} href={owner
++                ? { pathname: &#x27;/meus-livros/[id]&#x27;, params: { id: String(review.bookId) } }
++                : { pathname: &#x27;/livros/[id]&#x27;, params: { id: String(review.bookId) } }} asChild&gt;
++                &lt;Pressable accessibilityRole=&quot;link&quot; style={styles.review}&gt;
++                  &lt;Text style={shared.sectionTitle}&gt;{review.bookTitle}&lt;/Text&gt;
++                  {review.bookAuthor &amp;&amp; &lt;Text style={shared.muted}&gt;{review.bookAuthor}&lt;/Text&gt;}
++                  &lt;ReviewStars rating={review.rating} /&gt;
++                  {review.comment &amp;&amp; &lt;Text style={styles.comment}&gt;{review.comment}&lt;/Text&gt;}
++                &lt;/Pressable&gt;
++              &lt;/Link&gt;
++            ))}
++        {limit &lt; profile.reviews.length &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; style={shared.secondary} onPress={() =&gt; setLimit(limit + 5)}&gt;
++          &lt;Text style={shared.linkText}&gt;Mais avaliações&lt;/Text&gt;
++        &lt;/Pressable&gt;}
++      &lt;/View&gt;
++      {owner &amp;&amp; &lt;Link href=&quot;/biblioteca&quot; asChild&gt;
++        &lt;Pressable accessibilityRole=&quot;link&quot; style={shared.secondary}&gt;&lt;Text style={shared.linkText}&gt;Abrir Meus livros&lt;/Text&gt;&lt;/Pressable&gt;
++      &lt;/Link&gt;}
++    &lt;/&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  identity: { overflow: &#x27;hidden&#x27;, borderRadius: 18, padding: 18, gap: 16 },
++  person: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 14 },
++  personCopy: { flex: 1, minWidth: 0, gap: 5 },
++  name: { color: colors.cream, fontFamily: serif, fontSize: 32, letterSpacing: -0.6 },
++  stats: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 26, paddingVertical: 10, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
++  stat: { gap: 2 },
++  count: { fontFamily: serif, color: colors.cream, fontSize: 26 },
++  actions: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 8 },
++  edit: { ...shared.primary, minHeight: 48, paddingHorizontal: 12 },
++  heading: { color: colors.cream, fontFamily: serif, fontSize: 25 },
++  favorite: { padding: 14, borderRadius: 14, backgroundColor: colors.surface, gap: 12, flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27; },
++  cover: { width: 56 },
++  favoriteTitle: { color: colors.cream, fontFamily: serif, fontSize: 22 },
++  reviewHead: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, alignItems: &#x27;baseline&#x27;, justifyContent: &#x27;space-between&#x27;, gap: 8 },
++  review: { borderTopWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingVertical: 12, gap: 5 },
++  comment: { color: colors.text, fontSize: 15, lineHeight: 23 },
++})
+--- /dev/null
++++ b/apps/mobile/src/ui/reviews.tsx
+@@ -0,0 +1,205 @@
++import { useCallback, useEffect, useRef, useState } from &#x27;react&#x27;
++import { Link, useFocusEffect } from &#x27;expo-router&#x27;
++import { Alert, Platform, Pressable, StyleSheet, Text, TextInput, View } from &#x27;react-native&#x27;
++import { ApiError } from &#x27;../lib/api&#x27;
++import { getBookReviews, getOwnReview, removeReview, saveReview, type OwnReview, type PublicReview } from &#x27;../lib/reviews&#x27;
++import { useSession } from &#x27;../lib/session&#x27;
++import { Avatar } from &#x27;./avatar&#x27;
++import { checkoutStyles as shared } from &#x27;./checkout&#x27;
++import { Status } from &#x27;./status&#x27;
++import { colors, serif } from &#x27;./theme&#x27;
++
++const stars = [1, 2, 3, 4, 5]
++const date = new Intl.DateTimeFormat(&#x27;pt-BR&#x27;, { dateStyle: &#x27;medium&#x27; })
++
++export function ReviewStars({ rating }: { rating: number }) {
++  return &lt;Text accessibilityLabel={rating + &#x27; de 5 estrelas&#x27;} style={styles.stars}&gt;
++    {stars.map((star) =&gt; star &lt;= rating ? &#x27;★&#x27; : &#x27;☆&#x27;).join(&#x27;&#x27;)}
++  &lt;/Text&gt;
++}
++
++export function BookReviews({ bookId }: { bookId: number }) {
++  const [page, setPage] = useState(1)
++  const [focused, setFocused] = useState(false)
++  const [result, setResult] = useState&lt;{ reviews: PublicReview[]; lastPage: number }&gt;()
++  const [error, setError] = useState&lt;string&gt;()
++  const [busy, setBusy] = useState(true)
++  const [attempt, setAttempt] = useState(0)
++
++  useFocusEffect(useCallback(() =&gt; {
++    setPage(1)
++    setResult(undefined)
++    setFocused(true)
++    return () =&gt; setFocused(false)
++  }, []))
++
++  useEffect(() =&gt; {
++    if (!focused) return
++    const controller = new AbortController()
++    setBusy(true)
++    setError(undefined)
++    getBookReviews(bookId, page, controller.signal).then(({ data, metadata }) =&gt; {
++      if (controller.signal.aborted) return
++      setResult((current) =&gt; ({
++        reviews: [...new Map([...(page === 1 ? [] : current?.reviews ?? []), ...data].map((review) =&gt; [review.id, review])).values()],
++        lastPage: metadata.lastPage,
++      }))
++    }).catch((failure: unknown) =&gt; {
++      if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : &#x27;Tente novamente.&#x27;)
++    }).finally(() =&gt; { if (!controller.signal.aborted) setBusy(false) })
++    return () =&gt; controller.abort()
++  }, [attempt, bookId, focused, page])
++
++  return (
++    &lt;View style={styles.section}&gt;
++      &lt;Text accessibilityRole=&quot;header&quot; style={styles.title}&gt;Avaliações&lt;/Text&gt;
++      {result?.reviews.map((review) =&gt; {
++        const name = review.reader?.fullName || (review.reader ? &#x27;Leitor da Orelha&#x27; : &#x27;Perfil privado&#x27;)
++        const identity = &lt;&gt;&lt;Avatar name={name} path={review.reader?.avatarUrl} /&gt;&lt;Text style={styles.name}&gt;{name}&lt;/Text&gt;&lt;/&gt;
++        return (
++          &lt;View key={review.id} style={styles.review}&gt;
++            {review.reader ? (
++              &lt;Link href={{ pathname: &#x27;/leitores/[id]&#x27;, params: { id: String(review.reader.id) } }} asChild&gt;
++                &lt;Pressable accessibilityRole=&quot;link&quot; accessibilityLabel={&#x27;Ver perfil de &#x27; + name} style={styles.identity}&gt;{identity}&lt;/Pressable&gt;
++              &lt;/Link&gt;
++            ) : &lt;View style={styles.identity}&gt;{identity}&lt;/View&gt;}
++            &lt;View style={styles.metadata}&gt;
++              &lt;ReviewStars rating={review.rating} /&gt;
++              &lt;Text style={shared.muted}&gt;{date.format(new Date(review.createdAt))}&lt;/Text&gt;
++            &lt;/View&gt;
++            {review.comment &amp;&amp; &lt;Text style={styles.comment}&gt;{review.comment}&lt;/Text&gt;}
++          &lt;/View&gt;
++        )
++      })}
++      {busy ? &lt;Text accessibilityLiveRegion=&quot;polite&quot; style={shared.muted}&gt;Carregando avaliações…&lt;/Text&gt;
++        : error ? &lt;Status title=&quot;Avaliações indisponíveis&quot; message={error} retry={() =&gt; setAttempt((value) =&gt; value + 1)} /&gt;
++          : !result?.reviews.length ? &lt;Text style={shared.muted}&gt;Este livro ainda não recebeu avaliações.&lt;/Text&gt;
++            : page &lt; result.lastPage ? (
++              &lt;Pressable accessibilityRole=&quot;button&quot; style={shared.secondary} onPress={() =&gt; setPage((value) =&gt; value + 1)}&gt;
++                &lt;Text style={shared.linkText}&gt;Mais avaliações&lt;/Text&gt;
++              &lt;/Pressable&gt;
++            ) : null}
++    &lt;/View&gt;
++  )
++}
++
++export function ReviewEditor({ bookId, token }: { bookId: number; token: string }) {
++  const { expireSession } = useSession()
++  const [review, setReview] = useState&lt;OwnReview | null&gt;()
++  const [rating, setRating] = useState(0)
++  const [comment, setComment] = useState(&#x27;&#x27;)
++  const [error, setError] = useState&lt;string&gt;()
++  const [notice, setNotice] = useState&lt;string&gt;()
++  const [busy, setBusy] = useState(false)
++  const [attempt, setAttempt] = useState(0)
++  const saving = useRef(false)
++
++  function restore(value: OwnReview | null) {
++    setReview(value)
++    setRating(value?.rating ?? 0)
++    setComment(value?.comment ?? &#x27;&#x27;)
++  }
++
++  useFocusEffect(useCallback(() =&gt; {
++    const controller = new AbortController()
++    getOwnReview(bookId, token, controller.signal).then((value) =&gt; {
++      if (!controller.signal.aborted) { restore(value); setError(undefined) }
++    }).catch((failure: unknown) =&gt; {
++      if (controller.signal.aborted) return
++      if (failure instanceof ApiError &amp;&amp; failure.status === 401) void expireSession(token).catch(() =&gt; undefined)
++      else setError(failure instanceof Error ? failure.message : &#x27;Confira a conexão.&#x27;)
++    })
++    return () =&gt; controller.abort()
++  }, [attempt, bookId, expireSession, token]))
++
++  async function submit(remove: boolean) {
++    if (saving.current || review === undefined || (!remove &amp;&amp; !rating)) return
++    saving.current = true
++    setBusy(true)
++    setError(undefined)
++    setNotice(undefined)
++    try {
++      if (remove) {
++        await removeReview(bookId, token)
++        restore(null)
++        setNotice(&#x27;Avaliação removida.&#x27;)
++      } else {
++        restore(await saveReview(bookId, token, review ? &#x27;PATCH&#x27; : &#x27;POST&#x27;, rating, comment))
++        setNotice(review ? &#x27;Avaliação atualizada.&#x27; : &#x27;Avaliação publicada.&#x27;)
++      }
++    } catch (failure) {
++      if (failure instanceof ApiError &amp;&amp; failure.status === 401) void expireSession(token).catch(() =&gt; undefined)
++      else setError(failure instanceof Error ? failure.message : &#x27;Não foi possível salvar.&#x27;)
++    } finally {
++      saving.current = false
++      setBusy(false)
++    }
++  }
++
++  const [confirming, setConfirming] = useState(false)
++  const disabled = busy || !rating || (review?.rating === rating &amp;&amp; (review.comment ?? &#x27;&#x27;) === comment.trim())
++  return (
++    &lt;View style={styles.section}&gt;
++      &lt;Text accessibilityRole=&quot;header&quot; style={styles.title}&gt;Minha avaliação&lt;/Text&gt;
++      {review === undefined ? (error
++        ? &lt;Status title=&quot;Não foi possível consultar sua avaliação&quot; message={error} retry={() =&gt; setAttempt((value) =&gt; value + 1)} /&gt;
++        : &lt;Text style={shared.muted}&gt;Carregando sua avaliação…&lt;/Text&gt;) : (
++        &lt;&gt;
++          {review?.moderationStatus === &#x27;hidden&#x27; &amp;&amp; &lt;Text style={shared.muted}&gt;Avaliação oculta pela moderação. {review.hiddenReason}&lt;/Text&gt;}
++          &lt;View style={styles.rating}&gt;
++            {stars.map((star) =&gt; (
++              &lt;Pressable key={star} accessibilityRole=&quot;radio&quot; accessibilityLabel={star + (star === 1 ? &#x27; estrela&#x27; : &#x27; estrelas&#x27;)}
++                accessibilityState={{ checked: rating === star }} disabled={busy}
++                onPress={() =&gt; setRating(star)} style={styles.starButton}&gt;
++                &lt;Text style={styles.star}&gt;{star &lt;= rating ? &#x27;★&#x27; : &#x27;☆&#x27;}&lt;/Text&gt;
++              &lt;/Pressable&gt;
++            ))}
++          &lt;/View&gt;
++          &lt;TextInput accessibilityLabel=&quot;Comentário (opcional)&quot; placeholder=&quot;Comentário (opcional)&quot; textAlignVertical=&quot;top&quot;
++            placeholderTextColor={colors.muted} multiline maxLength={1000} editable={!busy} value={comment}
++            onChangeText={setComment} style={styles.input} /&gt;
++          {error &amp;&amp; &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;{error}&lt;/Text&gt;}
++          {notice &amp;&amp; &lt;Text accessibilityLiveRegion=&quot;polite&quot; style={shared.linkText}&gt;{notice}&lt;/Text&gt;}
++          &lt;Pressable accessibilityRole=&quot;button&quot; disabled={disabled} onPress={() =&gt; void submit(false)}
++            style={[shared.primary, disabled &amp;&amp; shared.disabled]}&gt;
++            &lt;Text style={shared.primaryText}&gt;{busy ? &#x27;Salvando…&#x27; : review ? &#x27;Salvar avaliação&#x27; : &#x27;Publicar avaliação&#x27;}&lt;/Text&gt;
++          &lt;/Pressable&gt;
++          {review &amp;&amp; (
++            &lt;Pressable accessibilityRole=&quot;button&quot; disabled={busy} style={shared.back} onPress={() =&gt; {
++              if (Platform.OS === &#x27;web&#x27;) setConfirming(true)
++              else Alert.alert(&#x27;Remover avaliação?&#x27;, &#x27;Sua nota e comentário serão removidos.&#x27;, [
++                { text: &#x27;Cancelar&#x27;, style: &#x27;cancel&#x27; },
++                { text: &#x27;Remover&#x27;, style: &#x27;destructive&#x27;, onPress: () =&gt; void submit(true) },
++              ])
++            }}&gt;&lt;Text style={shared.error}&gt;Remover avaliação&lt;/Text&gt;&lt;/Pressable&gt;
++          )}
++          {confirming &amp;&amp; (
++            &lt;View style={styles.metadata}&gt;
++              &lt;Pressable accessibilityRole=&quot;button&quot; style={shared.secondary} onPress={() =&gt; setConfirming(false)}&gt;
++                &lt;Text style={shared.linkText}&gt;Manter avaliação&lt;/Text&gt;
++              &lt;/Pressable&gt;
++              &lt;Pressable accessibilityRole=&quot;button&quot; style={shared.secondary} onPress={() =&gt; { setConfirming(false); void submit(true) }}&gt;
++                &lt;Text style={shared.error}&gt;Confirmar remoção&lt;/Text&gt;
++              &lt;/Pressable&gt;
++            &lt;/View&gt;
++          )}
++        &lt;/&gt;
++      )}
++    &lt;/View&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  section: { marginTop: 24, paddingTop: 18, borderTopWidth: 1, borderColor: colors.line, gap: 12 },
++  title: { color: colors.cream, fontFamily: serif, fontSize: 25 },
++  review: { backgroundColor: colors.surface, borderRadius: 14, padding: 14, gap: 8 },
++  identity: { alignSelf: &#x27;flex-start&#x27;, minHeight: 48, flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, gap: 10, paddingEnd: 8 },
++  name: { color: colors.text, fontSize: 15, fontWeight: &#x27;700&#x27;, flexShrink: 1 },
++  metadata: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, alignItems: &#x27;center&#x27;, gap: 10 },
++  stars: { color: colors.cream, fontSize: 17, letterSpacing: 1 },
++  comment: { color: colors.text, fontSize: 15, lineHeight: 23 },
++  rating: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27; },
++  starButton: { minWidth: 48, minHeight: 48, justifyContent: &#x27;center&#x27;, alignItems: &#x27;center&#x27; },
++  star: { color: colors.cream, fontSize: 27 },
++  input: { color: colors.text, backgroundColor: colors.recess, fontSize: 16, minHeight: 100, borderWidth: 1, borderColor: colors.line, borderRadius: 12, padding: 12 },
++})
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

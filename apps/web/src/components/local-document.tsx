@@ -8,7 +8,7 @@ import {
 import { FileUp } from 'lucide-react'
 
 type Local = { file: File; kind: 'epub' | 'pdf' }
-export type RemoteDocument = { file: File; initialPosition?: string }
+export type RemoteDocument = { file: File; initialPosition?: string; publicationPages?: number }
 export type DocumentEntry = {
   position: string
   label: string
@@ -18,8 +18,8 @@ export type DocumentPosition = {
   position: string
   percentage: number
   page: number
-  totalPages?: number
-  sectionPages?: boolean
+  totalPages: number
+  estimatedPages?: boolean
   label: string
   atStart: boolean
   atEnd: boolean
@@ -52,6 +52,10 @@ const noHighlights: readonly DocumentHighlight[] = []
 type ReadingViewport = { width: number; height: number; columns: 1 | 2 }
 type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing'> & ReadingViewport
 const minSpreadWidth = 600
+
+export function pageAtPercentage(total: number, percentage: number) {
+  return 1 + Math.round(((total - 1) * percentage) / 100)
+}
 
 function measureReadingViewport(surface: HTMLElement, previous?: EpubLayout | null): ReadingViewport {
   const reader = surface.closest('.reader-shell')
@@ -114,6 +118,8 @@ export function LocalDocument({
   const [epubReady, setEpubReady] = useState(false)
   const [{ width, height, columns }, setViewport] = useState<ReadingViewport>({ width: 0, height: 0, columns: 1 })
   const epubQueue = useRef(Promise.resolve())
+  const latestEpubSeek = useRef(0)
+  const linearSections = useRef<import('epubjs/types/section').default[]>([])
   const appliedLayout = useRef<EpubLayout | null>(null)
   const pendingLayout = useRef<{ displayed: boolean } | null>(null)
   const epubNeedsDisplay = useRef(false)
@@ -179,11 +185,26 @@ export function LocalDocument({
       goTo: navigate,
       async goToPercentage(percentage) {
         selectedPdf.current = null
-        if (pdf.current) setPage(1 + Math.round(((pdf.current.numPages - 1) * percentage) / 100))
-        else if (epub.current && rendition.current) {
-          const target = epub.current.locations.cfiFromPercentage(percentage / 100)
-          if (target) await navigate(target)
+        if (pdf.current) {
+          setPage(pageAtPercentage(pdf.current.numPages, percentage))
+          return
         }
+        const book = epub.current
+        if (!book) return
+        selectedCfi.current = null
+        const revision = ++latestEpubSeek.current
+        await queueEpub(async (view) => {
+          if (revision !== latestEpubSeek.current) return
+          if (percentage === 0) {
+            await view.display()
+            return
+          }
+          const sections = linearSections.current
+          const target = book.locations.length()
+            ? book.locations.cfiFromPercentage(percentage / 100)
+            : sections[pageAtPercentage(sections.length, percentage) - 1]?.href
+          if (typeof target === 'string' && target) await view.display(target)
+        })
       },
       async search(query, signal) {
         const term = query.trim()
@@ -276,6 +297,7 @@ export function LocalDocument({
     setTotal(1)
     setEpubReady(false)
     epubQueue.current = Promise.resolve()
+    linearSections.current = []
     pendingLayout.current = null
     epubNeedsDisplay.current = false
     epubPosition.current = null
@@ -308,9 +330,17 @@ export function LocalDocument({
           await localBook.open(bytes)
           await localBook.ready
           if (!active) return
-          // Percentage must come from the actual EPUB locations, never a pseudo page count.
-          await localBook.locations.generate(1600)
+          const locations = await localBook.locations.generate(1600)
           if (!active) return
+          const sections: typeof linearSections.current = []
+          localBook.spine.each((section: (typeof sections)[number]) => {
+            if (section.linear) sections.push(section)
+          })
+          linearSections.current = sections
+          const declaredPages = remote?.publicationPages ?? 0
+          const totalPages = Number.isSafeInteger(declaredPages) && declaredPages > 0
+            ? declaredPages
+            : Math.max(1, locations.length, sections.length)
           const navigation = await localBook.loaded.navigation
           const contents: DocumentEntry[] = []
           function collect(items: typeof navigation.toc, depth = 0) {
@@ -372,7 +402,10 @@ export function LocalDocument({
               ? remote.initialPosition
               : undefined
             const anchor = resume ?? (repaginated && last ? last.anchor : firstVisible)
-            const fraction = localBook.locations.percentageFromCfi(anchor)
+            const fraction = locations.length
+              ? localBook.locations.percentageFromCfi(anchor)
+              : Math.max(0, sections.findIndex((section) => section.index === location.start.index))
+                / Math.max(1, sections.length - 1)
             const percentage = repaginated && last ? last.percentage :
               location.atEnd ? 100 : location.atStart ? 0 :
                 Math.round(Math.max(0, Math.min(1, fraction || 0)) * 10000) / 100
@@ -380,9 +413,9 @@ export function LocalDocument({
             callbacks.current.onPosition?.({
               position: anchor,
               percentage,
-              page: section?.page ?? 1,
-              totalPages: section?.total,
-              sectionPages: true,
+              page: pageAtPercentage(totalPages, percentage),
+              totalPages,
+              estimatedPages: true,
               label: text,
               atStart: location.atStart,
               atEnd: location.atEnd,

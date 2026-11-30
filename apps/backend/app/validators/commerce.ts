@@ -41,6 +41,7 @@ export const listLibraryValidator = vine.create({
   includeReviews: vine.enum(['true']).optional(),
 })
 export const catalogValidator = vine.create({
+  sort: vine.enum(['recent']).optional(),
   ...pagination(),
   search: vine.string().trim().maxLength(255).optional(),
   authorId: id().optional(),

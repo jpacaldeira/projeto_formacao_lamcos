@@ -7,12 +7,13 @@ import { ApiError } from '../../lib/api'
 import { bookAuthors } from '../../lib/catalog'
 import { getLibraryBook, libraryBookId } from '../../lib/reader'
 import { useSession } from '../../lib/session'
+import { ReviewEditor } from '../../ui/reviews'
 import { BookCover } from '../../ui/book-cover'
 import { Status } from '../../ui/status'
 import { colors, layout, serif } from '../../ui/theme'
 
 function OwnedBook({ id, token }: { id: number; token: string }) {
-  const { expireSession } = useSession()
+  const { expireSession, session } = useSession()
   const [attempt, setAttempt] = useState(0)
   const [entry, setEntry] = useState<LibraryEntry>()
   const [error, setError] = useState<string>()
@@ -61,6 +62,7 @@ function OwnedBook({ id, token }: { id: number; token: string }) {
         </Link>
       )}
       {Boolean(book.synopsis) && <Text style={styles.synopsis}>{book.synopsis}</Text>}
+      {session?.user.role === 'reader' && <ReviewEditor bookId={id} token={token} />}
     </>
   )
 }

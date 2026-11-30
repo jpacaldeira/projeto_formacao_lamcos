@@ -1,6 +1,7 @@
 import { ApiError, apiBase, requestApi, type ApiPage } from './api'
 
-type NamedRelation = { id: number; name: string }
+export type NamedRelation = { id: number; name: string; photoUrl?: string | null }
+export type CatalogFilters = { categoryId?: number; minPrice?: number; maxPrice?: number; sort?: 'recent' }
 
 export type Book = {
   id: number
@@ -18,6 +19,7 @@ export type Book = {
   coverUrl: string | null
   hasEbook: boolean
   averageRating: number | null
+  createdAt: string
   authors: NamedRelation[]
   categories: NamedRelation[]
 }
@@ -29,9 +31,18 @@ export function coverSource(path: string | null) {
   return undefined
 }
 
-export function getCatalog(search: string, page: number, signal: AbortSignal) {
-  const filter = search ? '&search=' + encodeURIComponent(search) : ''
-  return requestApi<ApiPage<Book>>('/catalog/books?page=' + page + '&perPage=24' + filter, { signal })
+export function getCatalog(search: string, page: number, signal: AbortSignal, filters: CatalogFilters = {}) {
+  const params = new URLSearchParams({ page: String(page), perPage: '24' })
+  if (search) params.set('search', search)
+  for (const [key, value] of Object.entries(filters)) {
+    if (value !== undefined) params.set(key, String(value))
+  }
+  return requestApi<ApiPage<Book>>('/catalog/books?' + params, { signal })
+}
+
+export function getCatalogOptions(kind: 'authors' | 'categories', search: string, page: number, signal: AbortSignal) {
+  const params = new URLSearchParams({ page: String(page), perPage: '24', ...(search && { search }) })
+  return requestApi<ApiPage<NamedRelation>>('/catalog/' + kind + '?' + params, { signal })
 }
 
 export async function getBook(id: number, signal: AbortSignal) {

@@ -37,6 +37,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
   const [working, setWorking] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const [error, setError] = useState('')
+  const [failedAvatar, setFailedAvatar] = useState<string>()
   const busy = working || signingOut
   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
 
@@ -122,7 +123,21 @@ export function AdminPanel({ user }: { user: StaffUser }) {
         </nav>
         <div className={styles.sidebarFooter}>
           <div className={styles.identity}>
-            <span aria-hidden>{initials}</span>
+            <span aria-hidden="true">
+              {user.avatarUrl && failedAvatar !== user.avatarUrl ? (
+                <img
+                  src={user.avatarUrl}
+                  width={35}
+                  height={35}
+                  alt=""
+                  ref={(image) => {
+                    // The request may have failed before React attached the error handler.
+                    if (image?.complete && !image.naturalWidth) setFailedAvatar(user.avatarUrl)
+                  }}
+                  onError={() => setFailedAvatar(user.avatarUrl)}
+                />
+              ) : initials}
+            </span>
             <div><strong>{user.name}</strong><small>{roleNames[user.role]}</small></div>
           </div>
           <Button type="button" variant="ghost" size="sm" onClick={signOut} disabled={busy}>

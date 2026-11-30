@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — admin-hidratacao-avatar</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: admin-hidratacao-avatar</h1>
+<p>Base <code>a7a64da3c705</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-11-30T17:01:23Z">2026-11-30T17:01:23Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/expo-catalogo-perfil-avaliacoes/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>5</div><div class="card"><b>Grafo base</b><br>1989 nós · 5229 relações</div><div class="card"><b>Grafo atual</b><br>1990 nós · 5233 relações</div><div class="card"><b>Delta estrutural</b><br>1 new node, 4 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/web/src/app/layout.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-panel.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin.module.css</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/lib/staff-session.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/tests/api-integration.spec.ts</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/web/src/app/layout.tsx b/apps/web/src/app/layout.tsx
+index 28ba40a..218d597 100644
+--- a/apps/web/src/app/layout.tsx
++++ b/apps/web/src/app/layout.tsx
+@@ -1,4 +1,4 @@
+-import type { Metadata } from &#x27;next&#x27;
++import type { Metadata, Viewport } from &#x27;next&#x27;
+ import &#x27;./globals.css&#x27;
+ import &#x27;./restored-storefront.css&#x27;
+ import &#x27;./restored-commerce.css&#x27;
+@@ -10,6 +10,8 @@ export const metadata: Metadata = {
+   robots: { index: false, follow: false },
+   icons: { icon: &#x27;/orelha-simbolo.svg&#x27; },
+ }
++export const viewport: Viewport = { colorScheme: &#x27;dark&#x27; }
++
+ export default function RootLayout({ children }: { children: React.ReactNode }) {
+   return (
+     &lt;html lang=&quot;pt-BR&quot; className=&quot;dark&quot; data-scroll-behavior=&quot;smooth&quot;&gt;
+diff --git a/apps/web/src/components/admin/admin-panel.tsx b/apps/web/src/components/admin/admin-panel.tsx
+index 224964e..416359d 100644
+--- a/apps/web/src/components/admin/admin-panel.tsx
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -37,6 +37,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   const [working, setWorking] = useState(false)
+   const [signingOut, setSigningOut] = useState(false)
+   const [error, setError] = useState(&#x27;&#x27;)
++  const [failedAvatar, setFailedAvatar] = useState&lt;string&gt;()
+   const busy = working || signingOut
+   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) =&gt; part[0]).join(&#x27;&#x27;).toUpperCase()
+ 
+@@ -122,7 +123,21 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+         &lt;/nav&gt;
+         &lt;div className={styles.sidebarFooter}&gt;
+           &lt;div className={styles.identity}&gt;
+-            &lt;span aria-hidden&gt;{initials}&lt;/span&gt;
++            &lt;span aria-hidden=&quot;true&quot;&gt;
++              {user.avatarUrl &amp;&amp; failedAvatar !== user.avatarUrl ? (
++                &lt;img
++                  src={user.avatarUrl}
++                  width={35}
++                  height={35}
++                  alt=&quot;&quot;
++                  ref={(image) =&gt; {
++                    // The request may have failed before React attached the error handler.
++                    if (image?.complete &amp;&amp; !image.naturalWidth) setFailedAvatar(user.avatarUrl)
++                  }}
++                  onError={() =&gt; setFailedAvatar(user.avatarUrl)}
++                /&gt;
++              ) : initials}
++            &lt;/span&gt;
+             &lt;div&gt;&lt;strong&gt;{user.name}&lt;/strong&gt;&lt;small&gt;{roleNames[user.role]}&lt;/small&gt;&lt;/div&gt;
+           &lt;/div&gt;
+           &lt;Button type=&quot;button&quot; variant=&quot;ghost&quot; size=&quot;sm&quot; onClick={signOut} disabled={busy}&gt;
+diff --git a/apps/web/src/components/admin/admin.module.css b/apps/web/src/components/admin/admin.module.css
+index 7354955..ee2b10e 100644
+--- a/apps/web/src/components/admin/admin.module.css
++++ b/apps/web/src/components/admin/admin.module.css
+@@ -79,12 +79,19 @@
+   place-items: center;
+   width: 35px;
+   height: 35px;
++  overflow: hidden;
+   border-radius: 50%;
+   background: var(--accent);
+   color: var(--primary);
+   font: 15px Georgia, serif;
+ }
+ 
++.identity &gt; span &gt; img {
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++
+ .identity strong, .identity small { display: block; overflow-wrap: anywhere; }
+ .identity strong { font-size: 14px; font-weight: 500; }
+ .identity small { color: var(--muted-foreground); font-size: 12px; }
+diff --git a/apps/web/src/lib/staff-session.ts b/apps/web/src/lib/staff-session.ts
+index fec9826..256b2e5 100644
+--- a/apps/web/src/lib/staff-session.ts
++++ b/apps/web/src/lib/staff-session.ts
+@@ -1,8 +1,9 @@
+ import { cookies } from &#x27;next/headers&#x27;
+ import { isStaffRole, type StaffRole } from &#x27;./admin-access&#x27;
++import { assetUrl } from &#x27;./api-client&#x27;
+ import { accessCookie, backendUrl } from &#x27;./backend&#x27;
+ 
+-export type StaffUser = { id: number; name: string; role: StaffRole }
++export type StaffUser = { id: number; name: string; role: StaffRole; avatarUrl: string }
+ type Session =
+   | { status: &#x27;staff&#x27;; user: StaffUser }
+   | { status: &#x27;signed-out&#x27; | &#x27;forbidden&#x27; | &#x27;unavailable&#x27; }
+@@ -29,7 +30,12 @@ export async function staffSession(): Promise&lt;Session&gt; {
+ 
+     return {
+       status: &#x27;staff&#x27;,
+-      user: { id: profile.id, name: profile.fullName?.trim() || profile.email, role: profile.role },
++      user: {
++        id: profile.id,
++        name: profile.fullName?.trim() || profile.email,
++        role: profile.role,
++        avatarUrl: assetUrl(typeof profile.avatarUrl === &#x27;string&#x27; ? profile.avatarUrl : null),
++      },
+     }
+   } catch {
+     return { status: &#x27;unavailable&#x27; }
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 57fbe26..e9d2b1d 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -551,6 +551,34 @@ test(&#x27;perfil público usa o layout do Meu perfil e exibe só os dados públicos&#x27;
+   await expect(main.getByText(&#x27;Uma avaliação pública.&#x27;)).toHaveCount(0)
+ })
+ 
++test(&#x27;painel mostra o avatar privado da equipe e usa iniciais se a foto falhar&#x27;, async ({ page }) =&gt; {
++  user.role = &#x27;editor&#x27;
++  const hydrationErrors: string[] = []
++  page.on(&#x27;console&#x27;, (message) =&gt; {
++    if (message.type() === &#x27;error&#x27; &amp;&amp; /hydrat/i.test(message.text())) hydrationErrors.push(message.text())
++  })
++
++  const avatarUrl = &#x27;/api/backend/users/9/avatar&#x27;
++  expect((await page.request.get(avatarUrl)).status()).toBe(401)
++  const login = await page.request.post(&#x27;/api/backend/auth/login&#x27;, {
++    headers: { &#x27;X-Orelha-Request&#x27;: &#x27;1&#x27; },
++    data: { email: user.email, password: &#x27;valid-password&#x27; },
++  })
++  expect(login.ok()).toBeTruthy()
++  await page.goto(&#x27;/admin&#x27;)
++
++  const sidebar = page.getByRole(&#x27;complementary&#x27;)
++  const avatar = sidebar.locator(&#x27;img[src=&quot;&#x27; + avatarUrl + &#x27;&quot;]&#x27;)
++  await expect(avatar).toBeVisible()
++  await expect.poll(() =&gt; avatar.evaluate((image: HTMLImageElement) =&gt; image.naturalWidth)).toBeGreaterThan(0)
++  await expect(page.locator(&#x27;meta[name=&quot;color-scheme&quot;]&#x27;)).toHaveAttribute(&#x27;content&#x27;, &#x27;dark&#x27;)
++
++  await page.route(&#x27;**&#x27; + avatarUrl, (route) =&gt; route.fulfill({ status: 404 }))
++  await page.reload()
++  await expect(sidebar.getByText(&#x27;LA&#x27;, { exact: true })).toBeVisible()
++  expect(hydrationErrors).toEqual([])
++})
++
+ test(&#x27;análise de e-book preenche páginas no rascunho e preserva título editado&#x27;, async ({ page }) =&gt; {
+   user.role = &#x27;editor&#x27;
+   const login = await page.request.post(&#x27;/api/backend/auth/login&#x27;, {
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

@@ -1,0 +1,37 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_web_src_app_layout_viewport",
+      "label": "viewport"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_web_src_lib_staff_session_staffsession",
+      "target": "apps_web_src_lib_api_client_asseturl",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_app_layout",
+      "target": "apps_web_src_app_layout_viewport",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_staff_session",
+      "target": "apps_web_src_lib_api_client_asseturl",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_lib_staff_session",
+      "target": "apps_web_src_lib_api_client",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "1 new node, 4 new edges"
+}

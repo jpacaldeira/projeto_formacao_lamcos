@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import * as ImagePicker from 'expo-image-picker'
 import { Link, Redirect } from 'expo-router'
 import {
   KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View,
@@ -6,6 +7,9 @@ import {
 } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { accountError, type Session } from '../lib/account'
+import { getBook, type NamedRelation } from '../lib/catalog'
+import { Avatar } from '../ui/avatar'
+import { FavoritePicker } from '../ui/favorite-picker'
 import { ApiError } from '../lib/api'
 import { canBuy } from '../lib/commerce'
 import { useSession } from '../lib/session'
@@ -44,11 +48,16 @@ function AccountForm({ session, section, onSaving }: {
   section: Section
   onSaving: (busy: boolean) => void
 }) {
-  const { saveProfile, changePassword, expireSession } = useSession()
+  const { saveProfile, changeAvatar, changePassword, expireSession } = useSession()
   const { user } = session
   const [name, setName] = useState(user.fullName ?? '')
   const [isPublic, setPublic] = useState(user.isPublic)
   const [showReadCount, setShowReadCount] = useState(user.showReadCount)
+  const [favoriteBook, setFavoriteBook] = useState<NamedRelation | null>(() =>
+    user.favoriteBookId ? { id: user.favoriteBookId, name: 'Livro selecionado' } : null)
+  const [favoriteAuthor, setFavoriteAuthor] = useState<NamedRelation | null>(() =>
+    user.favoriteAuthorId ? { id: user.favoriteAuthorId, name: user.favoriteAuthorName || 'Autor selecionado' } : null)
+  const [avatarBusy, setAvatarBusy] = useState(false)
   const [email, setEmail] = useState(user.email)
   const [currentPassword, setCurrentPassword] = useState('')
   const [password, setPassword] = useState('')
@@ -59,13 +68,62 @@ function AccountForm({ session, section, onSaving }: {
   const saving = useRef(false)
 
   const profile = section === 'profile'
+  useEffect(() => {
+    if (!profile || !user.favoriteBookId) return
+    const controller = new AbortController()
+    getBook(user.favoriteBookId, controller.signal).then(({ id, title }) => {
+      if (!controller.signal.aborted) {
+        setFavoriteBook((current) => current?.id === id ? { id, name: title } : current)
+      }
+    }).catch(() => undefined)
+    return () => controller.abort()
+  }, [profile, user.favoriteBookId])
   const changeEmail = section === 'email'
   const editingCredentials = !profile
   const dirty = profile
     ? name.trim() !== (user.fullName ?? '') || isPublic !== user.isPublic || showReadCount !== user.showReadCount
+      || (favoriteBook?.id ?? null) !== (user.favoriteBookId ?? null)
+      || (favoriteAuthor?.id ?? null) !== (user.favoriteAuthorId ?? null)
     : changeEmail ? email.trim() !== user.email && !!currentPassword : !!(currentPassword && password && confirmation)
-  const disabled = busy || !dirty
+  const disabled = busy || avatarBusy || !dirty
   const action = profile ? 'Salvar perfil' : changeEmail ? 'Atualizar e-mail' : 'Alterar senha'
+
+  async function updateAvatar(remove: boolean) {
+    if (saving.current) return
+    saving.current = true
+    setAvatarBusy(true)
+    onSaving(true)
+    setError(undefined)
+    setNotice(undefined)
+    try {
+      let form: FormData | null = null
+      if (!remove) {
+        const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8 })
+        if (result.canceled) return
+        const asset = result.assets[0]
+        const type = asset.file?.type || asset.mimeType ||
+          (asset.uri.match(/\.png$/i) ? 'image/png' : asset.uri.match(/\.webp$/i) ? 'image/webp' : 'image/jpeg')
+        const ext = ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' } as Record<string, string>)[type]
+        if (!ext || (asset.file?.size ?? asset.fileSize ?? 0) > 2 * 1024 * 1024) {
+          throw new Error('Escolha uma foto JPG, PNG ou WebP de até 2 MB.')
+        }
+        form = new FormData()
+        const name = 'avatar.' + ext
+        if (asset.file) form.append('avatar', asset.file, name)
+        else if (Platform.OS !== 'web') form.append('avatar', { uri: asset.uri, name, type } as unknown as Blob)
+        else throw new Error('Não foi possível ler a foto selecionada.')
+      }
+      await changeAvatar(form)
+      setNotice(remove ? 'Foto removida.' : 'Foto atualizada.')
+    } catch (failure) {
+      if (failure instanceof ApiError && failure.status === 401) void expireSession(session.token).catch(() => undefined)
+      else setError(accountError(failure, 'Não foi possível atualizar a foto.'))
+    } finally {
+      saving.current = false
+      setAvatarBusy(false)
+      onSaving(false)
+    }
+  }
 
   async function submit() {
     if (disabled || saving.current) return
@@ -94,6 +152,8 @@ function AccountForm({ session, section, onSaving }: {
           ...(name.trim() !== (user.fullName ?? '') && { fullName: name.trim() }),
           ...(isPublic !== user.isPublic && { isPublic }),
           ...(showReadCount !== user.showReadCount && { showReadCount }),
+          ...((favoriteBook?.id ?? null) !== (user.favoriteBookId ?? null) && { favoriteBookId: favoriteBook?.id ?? null }),
+          ...((favoriteAuthor?.id ?? null) !== (user.favoriteAuthorId ?? null) && { favoriteAuthorId: favoriteAuthor?.id ?? null }),
         })
         setNotice('Perfil atualizado.')
       } else if (changeEmail) {
@@ -121,6 +181,17 @@ function AccountForm({ session, section, onSaving }: {
       </Text>
       {profile && (
         <>
+          <View style={styles.photo}>
+            <Avatar name={user.fullName || user.email} path={user.avatarUrl} token={session.token} size={63} version={user.updatedAt} />
+            <View style={styles.photoActions}>
+              <Pressable accessibilityRole="button" style={shared.back} disabled={avatarBusy || busy} onPress={() => void updateAvatar(false)}>
+                <Text style={shared.linkText}>{avatarBusy ? 'Atualizando foto…' : 'Alterar foto'}</Text>
+              </Pressable>
+              {user.avatarUrl && <Pressable accessibilityRole="button" style={shared.back} disabled={avatarBusy || busy} onPress={() => void updateAvatar(true)}>
+                <Text style={shared.error}>Remover foto</Text>
+              </Pressable>}
+            </View>
+          </View>
           <Field label="Nome" autoComplete="name" value={name} onChangeText={setName} maxLength={255} editable={!busy} />
           {user.role === 'reader' && (
             <View style={shared.section}>
@@ -129,6 +200,8 @@ function AccountForm({ session, section, onSaving }: {
                 <PrivacySwitch label="Mostrar livros concluídos no perfil"
                   value={showReadCount} disabled={busy} onChange={setShowReadCount} />
               )}
+              <FavoritePicker label="Livro favorito" kind="books" selected={favoriteBook} disabled={busy || avatarBusy} onSelect={setFavoriteBook} />
+              <FavoritePicker label="Autor favorito" kind="authors" selected={favoriteAuthor} disabled={busy || avatarBusy} onSelect={setFavoriteAuthor} />
             </View>
           )}
         </>
@@ -163,9 +236,33 @@ function AccountForm({ session, section, onSaving }: {
   )
 }
 
+const questions = [
+  ['Onde encontro meus livros?', 'Abra Meus livros. Os títulos entram na biblioteca depois da aprovação do pagamento simulado.'],
+  ['Como funciona a compra?', 'O pagamento é simulado. Você pode escolher Pix à vista ou cartão em até três vezes sem juros. Confira o status em Meus pedidos.'],
+  ['Quem pode ver meu perfil?', 'Se o perfil estiver público, outros leitores podem ver seu nome, foto, favoritos e avaliações visíveis. Você escolhe se a contagem de livros concluídos aparece.'],
+  ['Onde mudo a aparência do leitor?', 'Abra um livro e toque em Aa. O tema e os ajustes ficam salvos neste aparelho.'],
+] as const
+
+function Help() {
+  const [open, setOpen] = useState<number>()
+  return (
+    <View style={shared.surface}>
+      {questions.map(([question, answer], index) => (
+        <View key={question} style={styles.helpRow}>
+          <Pressable accessibilityRole="button" accessibilityState={{ expanded: open === index }}
+            onPress={() => setOpen(open === index ? undefined : index)} style={shared.back}>
+            <Text style={shared.linkText}>{question}</Text>
+          </Pressable>
+          {open === index && <Text style={shared.muted}>{answer}</Text>}
+        </View>
+      ))}
+    </View>
+  )
+}
+
 function AccountContent({ session }: { session: Session }) {
   const { signOut } = useSession()
-  const [section, setSection] = useState<Section>('profile')
+  const [section, setSection] = useState<Section | 'help'>('profile')
   const [saving, setSaving] = useState(false)
   const [leaving, setLeaving] = useState(false)
   const [logoutError, setLogoutError] = useState<string>()
@@ -191,6 +288,11 @@ function AccountContent({ session }: { session: Session }) {
         <Text style={shared.muted}>{session.user.email}</Text>
       </View>
       <View style={styles.shortcuts}>
+        <Link href="/perfil" asChild>
+          <Pressable accessibilityRole="link" style={StyleSheet.flatten([shared.secondary, styles.shortcut])}>
+            <Text style={shared.linkText}>Meu perfil</Text>
+          </Pressable>
+        </Link>
         <Link href="/biblioteca" asChild>
           <Pressable accessibilityRole="link" style={StyleSheet.flatten([shared.secondary, styles.shortcut])}>
             <Text style={shared.linkText}>Meus livros</Text>
@@ -205,14 +307,14 @@ function AccountContent({ session }: { session: Session }) {
         )}
       </View>
       <View style={styles.tabs}>
-        {([['profile', 'Perfil'], ['email', 'E-mail'], ['password', 'Senha']] as const).map(([id, label]) => (
+        {([['profile', 'Perfil'], ['email', 'E-mail'], ['password', 'Senha'], ['help', 'Ajuda']] as const).map(([id, label]) => (
           <Pressable key={id} accessibilityRole="tab" accessibilityState={{ selected: section === id, disabled: saving }} disabled={saving}
             onPress={() => setSection(id)} style={[styles.tab, section === id && styles.selected]}>
             <Text style={section === id ? shared.linkText : shared.muted}>{label}</Text>
           </Pressable>
         ))}
       </View>
-      <AccountForm key={section} session={session} section={section} onSaving={setSaving} />
+      {section === 'help' ? <Help /> : <AccountForm key={section} session={session} section={section} onSaving={setSaving} />}
       {logoutError && <Text accessibilityRole="alert" style={shared.error}>{logoutError}</Text>}
       <Pressable accessibilityRole="button" accessibilityState={{ disabled: leaving || saving, busy: leaving }}
         disabled={leaving || saving} onPress={() => void leave()} style={shared.back}>
@@ -246,6 +348,9 @@ export default function AccountScreen() {
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
+  helpRow: { paddingBottom: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+  photo: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
+  photoActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
   identity: { gap: 6 },
   name: { color: colors.text, fontFamily: serif, fontSize: 23 },
   shortcuts: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },

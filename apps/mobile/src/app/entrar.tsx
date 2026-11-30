@@ -77,6 +77,7 @@ export default function LoginScreen() {
     }
     if (next === 'carrinho') return <Redirect href="/carrinho" />
     if (next === 'pedidos') return <Redirect href="/pedidos" />
+    if (next === 'perfil') return <Redirect href="/perfil" />
     if (next === 'conta') return <Redirect href="/conta" />
     return <Redirect href="/biblioteca" />
   }

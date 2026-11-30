@@ -1,0 +1,146 @@
+diff --git a/apps/web/src/app/layout.tsx b/apps/web/src/app/layout.tsx
+index 28ba40a..218d597 100644
+--- a/apps/web/src/app/layout.tsx
++++ b/apps/web/src/app/layout.tsx
+@@ -1,4 +1,4 @@
+-import type { Metadata } from 'next'
++import type { Metadata, Viewport } from 'next'
+ import './globals.css'
+ import './restored-storefront.css'
+ import './restored-commerce.css'
+@@ -10,6 +10,8 @@ export const metadata: Metadata = {
+   robots: { index: false, follow: false },
+   icons: { icon: '/orelha-simbolo.svg' },
+ }
++export const viewport: Viewport = { colorScheme: 'dark' }
++
+ export default function RootLayout({ children }: { children: React.ReactNode }) {
+   return (
+     <html lang="pt-BR" className="dark" data-scroll-behavior="smooth">
+diff --git a/apps/web/src/components/admin/admin-panel.tsx b/apps/web/src/components/admin/admin-panel.tsx
+index 224964e..416359d 100644
+--- a/apps/web/src/components/admin/admin-panel.tsx
++++ b/apps/web/src/components/admin/admin-panel.tsx
+@@ -37,6 +37,7 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+   const [working, setWorking] = useState(false)
+   const [signingOut, setSigningOut] = useState(false)
+   const [error, setError] = useState('')
++  const [failedAvatar, setFailedAvatar] = useState<string>()
+   const busy = working || signingOut
+   const initials = user.name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()
+ 
+@@ -122,7 +123,21 @@ export function AdminPanel({ user }: { user: StaffUser }) {
+         </nav>
+         <div className={styles.sidebarFooter}>
+           <div className={styles.identity}>
+-            <span aria-hidden>{initials}</span>
++            <span aria-hidden="true">
++              {user.avatarUrl && failedAvatar !== user.avatarUrl ? (
++                <img
++                  src={user.avatarUrl}
++                  width={35}
++                  height={35}
++                  alt=""
++                  ref={(image) => {
++                    // The request may have failed before React attached the error handler.
++                    if (image?.complete && !image.naturalWidth) setFailedAvatar(user.avatarUrl)
++                  }}
++                  onError={() => setFailedAvatar(user.avatarUrl)}
++                />
++              ) : initials}
++            </span>
+             <div><strong>{user.name}</strong><small>{roleNames[user.role]}</small></div>
+           </div>
+           <Button type="button" variant="ghost" size="sm" onClick={signOut} disabled={busy}>
+diff --git a/apps/web/src/components/admin/admin.module.css b/apps/web/src/components/admin/admin.module.css
+index 7354955..ee2b10e 100644
+--- a/apps/web/src/components/admin/admin.module.css
++++ b/apps/web/src/components/admin/admin.module.css
+@@ -79,12 +79,19 @@
+   place-items: center;
+   width: 35px;
+   height: 35px;
++  overflow: hidden;
+   border-radius: 50%;
+   background: var(--accent);
+   color: var(--primary);
+   font: 15px Georgia, serif;
+ }
+ 
++.identity > span > img {
++  width: 100%;
++  height: 100%;
++  object-fit: cover;
++}
++
+ .identity strong, .identity small { display: block; overflow-wrap: anywhere; }
+ .identity strong { font-size: 14px; font-weight: 500; }
+ .identity small { color: var(--muted-foreground); font-size: 12px; }
+diff --git a/apps/web/src/lib/staff-session.ts b/apps/web/src/lib/staff-session.ts
+index fec9826..256b2e5 100644
+--- a/apps/web/src/lib/staff-session.ts
++++ b/apps/web/src/lib/staff-session.ts
+@@ -1,8 +1,9 @@
+ import { cookies } from 'next/headers'
+ import { isStaffRole, type StaffRole } from './admin-access'
++import { assetUrl } from './api-client'
+ import { accessCookie, backendUrl } from './backend'
+ 
+-export type StaffUser = { id: number; name: string; role: StaffRole }
++export type StaffUser = { id: number; name: string; role: StaffRole; avatarUrl: string }
+ type Session =
+   | { status: 'staff'; user: StaffUser }
+   | { status: 'signed-out' | 'forbidden' | 'unavailable' }
+@@ -29,7 +30,12 @@ export async function staffSession(): Promise<Session> {
+ 
+     return {
+       status: 'staff',
+-      user: { id: profile.id, name: profile.fullName?.trim() || profile.email, role: profile.role },
++      user: {
++        id: profile.id,
++        name: profile.fullName?.trim() || profile.email,
++        role: profile.role,
++        avatarUrl: assetUrl(typeof profile.avatarUrl === 'string' ? profile.avatarUrl : null),
++      },
+     }
+   } catch {
+     return { status: 'unavailable' }
+diff --git a/apps/web/tests/api-integration.spec.ts b/apps/web/tests/api-integration.spec.ts
+index 57fbe26..e9d2b1d 100644
+--- a/apps/web/tests/api-integration.spec.ts
++++ b/apps/web/tests/api-integration.spec.ts
+@@ -551,6 +551,34 @@ test('perfil público usa o layout do Meu perfil e exibe só os dados públicos'
+   await expect(main.getByText('Uma avaliação pública.')).toHaveCount(0)
+ })
+ 
++test('painel mostra o avatar privado da equipe e usa iniciais se a foto falhar', async ({ page }) => {
++  user.role = 'editor'
++  const hydrationErrors: string[] = []
++  page.on('console', (message) => {
++    if (message.type() === 'error' && /hydrat/i.test(message.text())) hydrationErrors.push(message.text())
++  })
++
++  const avatarUrl = '/api/backend/users/9/avatar'
++  expect((await page.request.get(avatarUrl)).status()).toBe(401)
++  const login = await page.request.post('/api/backend/auth/login', {
++    headers: { 'X-Orelha-Request': '1' },
++    data: { email: user.email, password: 'valid-password' },
++  })
++  expect(login.ok()).toBeTruthy()
++  await page.goto('/admin')
++
++  const sidebar = page.getByRole('complementary')
++  const avatar = sidebar.locator('img[src="' + avatarUrl + '"]')
++  await expect(avatar).toBeVisible()
++  await expect.poll(() => avatar.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
++  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark')
++
++  await page.route('**' + avatarUrl, (route) => route.fulfill({ status: 404 }))
++  await page.reload()
++  await expect(sidebar.getByText('LA', { exact: true })).toBeVisible()
++  expect(hydrationErrors).toEqual([])
++})
++
+ test('análise de e-book preenche páginas no rascunho e preserva título editado', async ({ page }) => {
+   user.role = 'editor'
+   const login = await page.request.post('/api/backend/auth/login', {

@@ -5,11 +5,13 @@ const { pipeline } = require('node:stream/promises')
 const config = getDefaultConfig(__dirname)
 const backend = 'http://127.0.0.1:3333'
 const prefix = '/orelha-dev'
-const publicRead = /^\/(?:api\/v1\/catalog\/books(?:\/[1-9]\d*)?|uploads\/book-covers\/[\w.-]+)$/
+const publicRead = /^\/(?:api\/v1\/(?:catalog\/(?:books(?:\/[1-9]\d*(?:\/reviews)?)?|authors|categories)|readers\/[1-9]\d*(?:\/avatar)?)|uploads\/(?:book-covers|authors)\/[\w.-]+)$/
 
 const readerAssets = /^\/leitor\/(?:mobile(?:\.js|\.css|-annotations\.js)?|fflate\.js|epub-reader\.js|engine\/(?:reader-engine\.js|pdf(?:\.worker|\.renderer)?\.mjs|epub\.min\.js|jszip\.min\.js)|pdf-assets\/(?:cmaps|standard_fonts|wasm)\/[\w.-]+\.(?:bcmap|pfb|ttf|wasm))$/
 const libraryPath = /^\/api\/v1\/library\/[1-9]\d*(?:\/(access|file|progress))?$/
 const annotationPath = /^\/api\/v1\/library\/[1-9]\d*\/annotations(?:\/([1-9]\d*))?$/
+const reviewPath = /^\/api\/v1\/library\/[1-9]\d*\/review$/
+const avatarPath = /^\/api\/v1\/users\/[1-9]\d*\/avatar$/
 const orderPath = /^\/api\/v1\/orders\/[1-9]\d*(?:\/(simulate-payment|cancel))?$/
 const accountRoutes = new Map([
   ['/api/v1/orders', { methods: ['GET', 'POST'], auth: true, body: 'POST' }],
@@ -49,6 +51,12 @@ async function apiRelay(request, response, next) {
   const orderRoute = orderPath.exec(destination.pathname)
   const annotationRoute = annotationPath.exec(destination.pathname)
   const route = accountRoutes.get(destination.pathname) ??
+    (reviewPath.test(destination.pathname)
+      ? { methods: ['GET', 'POST', 'PATCH', 'DELETE'], auth: true, body: ['POST', 'PATCH'] }
+      : undefined) ??
+    (avatarPath.test(destination.pathname)
+      ? { methods: ['GET', 'POST', 'DELETE'], auth: true, multipart: request.method === 'POST' }
+      : undefined) ??
     (readerRoute ? readingRoutes[readerRoute[1] || 'details'] : undefined) ??
     (annotationRoute ? (annotationRoute[1] ? { methods: ['DELETE'], auth: true }
       : { methods: ['GET', 'POST'], auth: true, body: 'POST' }) : undefined) ??
@@ -62,7 +70,12 @@ async function apiRelay(request, response, next) {
     response.writeHead(405, { Allow: route.methods.join(', ') }).end()
     return
   }
-  const hasBody = route.body === true || route.body === request.method
+  const hasBody = route.body === true || route.body === request.method || route.body?.includes?.(request.method)
+  const contentType = request.headers['content-type']
+  if (route.multipart && !/^multipart\/form-data\s*;\s*boundary=/i.test(contentType ?? '')) {
+    response.writeHead(415).end()
+    return
+  }
   if (hasBody && request.headers['content-type']?.split(';', 1)[0].trim().toLowerCase() !== 'application/json') {
     response.writeHead(415).end()
     return
@@ -80,13 +93,14 @@ async function apiRelay(request, response, next) {
       if (request.headers.range) headers.range = request.headers.range
     }
     let body
-    if (hasBody) {
-      headers['content-type'] = 'application/json'
+    if (hasBody || route.multipart) {
+      headers['content-type'] = route.multipart ? contentType : 'application/json'
+      const limit = route.multipart ? 2 * 1024 * 1024 + 8192 : annotationRoute ? maxAnnotationJsonBytes : maxJsonBytes
       const chunks = []
       let bytes = 0
       for await (const chunk of request.iterator({ destroyOnReturn: false })) {
         bytes += chunk.length
-        if (bytes > (annotationRoute ? maxAnnotationJsonBytes : maxJsonBytes)) {
+        if (bytes > limit) {
           response.writeHead(413).end()
           request.resume()
           return

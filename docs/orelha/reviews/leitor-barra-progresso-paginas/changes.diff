@@ -1,0 +1,381 @@
+diff --git a/apps/web/src/app/restored-reading.css b/apps/web/src/app/restored-reading.css
+index ca5a1d7..0b871c0 100644
+--- a/apps/web/src/app/restored-reading.css
++++ b/apps/web/src/app/restored-reading.css
+@@ -896,6 +896,7 @@
+   min-width: 31px;
+   font-size: 10px;
+   font-variant-numeric: tabular-nums;
++  white-space: nowrap;
+ }
+ .restored-reader.focus-mode :is(.reader-secondary, .reader-book-label span) {
+   visibility: hidden;
+@@ -939,6 +940,10 @@
+   background: var(--reader-chrome);
+   color: var(--reader-chrome-ink);
+ }
++.restored-reader .reader-sync-status {
++  height: 38px;
++  padding-block: 0;
++}
+ .restored-reader .local-file-controls button {
+   color: inherit;
+ }
+@@ -1278,6 +1283,7 @@
+     z-index: 3;
+     inset-inline: 8px;
+     bottom: calc(45px + env(safe-area-inset-bottom));
++    height: auto;
+     flex-wrap: wrap;
+     gap: 4px 12px;
+     padding: 8px;
+diff --git a/apps/web/src/components/local-document.tsx b/apps/web/src/components/local-document.tsx
+index c9e81d0..7f721b8 100644
+--- a/apps/web/src/components/local-document.tsx
++++ b/apps/web/src/components/local-document.tsx
+@@ -8,7 +8,7 @@ import {
+ import { FileUp } from 'lucide-react'
+ 
+ type Local = { file: File; kind: 'epub' | 'pdf' }
+-export type RemoteDocument = { file: File; initialPosition?: string }
++export type RemoteDocument = { file: File; initialPosition?: string; publicationPages?: number }
+ export type DocumentEntry = {
+   position: string
+   label: string
+@@ -18,8 +18,8 @@ export type DocumentPosition = {
+   position: string
+   percentage: number
+   page: number
+-  totalPages?: number
+-  sectionPages?: boolean
++  totalPages: number
++  estimatedPages?: boolean
+   label: string
+   atStart: boolean
+   atEnd: boolean
+@@ -53,6 +53,10 @@ type ReadingViewport = { width: number; height: number; columns: 1 | 2 }
+ type EpubLayout = Pick<ReaderPreferences, 'size' | 'font' | 'spacing'> & ReadingViewport
+ const minSpreadWidth = 600
+ 
++export function pageAtPercentage(total: number, percentage: number) {
++  return 1 + Math.round(((total - 1) * percentage) / 100)
++}
++
+ function measureReadingViewport(surface: HTMLElement, previous?: EpubLayout | null): ReadingViewport {
+   const reader = surface.closest('.reader-shell')
+   const width = surface.clientWidth
+@@ -114,6 +118,8 @@ export function LocalDocument({
+   const [epubReady, setEpubReady] = useState(false)
+   const [{ width, height, columns }, setViewport] = useState<ReadingViewport>({ width: 0, height: 0, columns: 1 })
+   const epubQueue = useRef(Promise.resolve())
++  const latestEpubSeek = useRef(0)
++  const linearSections = useRef<import('epubjs/types/section').default[]>([])
+   const appliedLayout = useRef<EpubLayout | null>(null)
+   const pendingLayout = useRef<{ displayed: boolean } | null>(null)
+   const epubNeedsDisplay = useRef(false)
+@@ -179,11 +185,26 @@ export function LocalDocument({
+       goTo: navigate,
+       async goToPercentage(percentage) {
+         selectedPdf.current = null
+-        if (pdf.current) setPage(1 + Math.round(((pdf.current.numPages - 1) * percentage) / 100))
+-        else if (epub.current && rendition.current) {
+-          const target = epub.current.locations.cfiFromPercentage(percentage / 100)
+-          if (target) await navigate(target)
++        if (pdf.current) {
++          setPage(pageAtPercentage(pdf.current.numPages, percentage))
++          return
+         }
++        const book = epub.current
++        if (!book) return
++        selectedCfi.current = null
++        const revision = ++latestEpubSeek.current
++        await queueEpub(async (view) => {
++          if (revision !== latestEpubSeek.current) return
++          if (percentage === 0) {
++            await view.display()
++            return
++          }
++          const sections = linearSections.current
++          const target = book.locations.length()
++            ? book.locations.cfiFromPercentage(percentage / 100)
++            : sections[pageAtPercentage(sections.length, percentage) - 1]?.href
++          if (typeof target === 'string' && target) await view.display(target)
++        })
+       },
+       async search(query, signal) {
+         const term = query.trim()
+@@ -276,6 +297,7 @@ export function LocalDocument({
+     setTotal(1)
+     setEpubReady(false)
+     epubQueue.current = Promise.resolve()
++    linearSections.current = []
+     pendingLayout.current = null
+     epubNeedsDisplay.current = false
+     epubPosition.current = null
+@@ -308,9 +330,17 @@ export function LocalDocument({
+           await localBook.open(bytes)
+           await localBook.ready
+           if (!active) return
+-          // Percentage must come from the actual EPUB locations, never a pseudo page count.
+-          await localBook.locations.generate(1600)
++          const locations = await localBook.locations.generate(1600)
+           if (!active) return
++          const sections: typeof linearSections.current = []
++          localBook.spine.each((section: (typeof sections)[number]) => {
++            if (section.linear) sections.push(section)
++          })
++          linearSections.current = sections
++          const declaredPages = remote?.publicationPages ?? 0
++          const totalPages = Number.isSafeInteger(declaredPages) && declaredPages > 0
++            ? declaredPages
++            : Math.max(1, locations.length, sections.length)
+           const navigation = await localBook.loaded.navigation
+           const contents: DocumentEntry[] = []
+           function collect(items: typeof navigation.toc, depth = 0) {
+@@ -372,7 +402,10 @@ export function LocalDocument({
+               ? remote.initialPosition
+               : undefined
+             const anchor = resume ?? (repaginated && last ? last.anchor : firstVisible)
+-            const fraction = localBook.locations.percentageFromCfi(anchor)
++            const fraction = locations.length
++              ? localBook.locations.percentageFromCfi(anchor)
++              : Math.max(0, sections.findIndex((section) => section.index === location.start.index))
++                / Math.max(1, sections.length - 1)
+             const percentage = repaginated && last ? last.percentage :
+               location.atEnd ? 100 : location.atStart ? 0 :
+                 Math.round(Math.max(0, Math.min(1, fraction || 0)) * 10000) / 100
+@@ -380,9 +413,9 @@ export function LocalDocument({
+             callbacks.current.onPosition?.({
+               position: anchor,
+               percentage,
+-              page: section?.page ?? 1,
+-              totalPages: section?.total,
+-              sectionPages: true,
++              page: pageAtPercentage(totalPages, percentage),
++              totalPages,
++              estimatedPages: true,
+               label: text,
+               atStart: location.atStart,
+               atEnd: location.atEnd,
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 67b2731..39a8109 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -25,6 +25,7 @@ import { Button } from './ui/button'
+ import { Input } from './ui/input'
+ import {
+   LocalDocument,
++  pageAtPercentage,
+   type RemoteDocument,
+   type DocumentControls,
+   type DocumentEntry,
+@@ -97,6 +98,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   const [engineError, setEngineError] = useState('')
+   const [openAttempt, setOpenAttempt] = useState(0)
+   const [position, setPosition] = useState<DocumentPosition | null>(null)
++  const [seekPreview, setSeekPreview] = useState<number | null>(null)
+   const [contents, setContents] = useState<DocumentEntry[]>([])
+   const [matches, setMatches] = useState<DocumentEntry[]>([])
+   const [searchBusy, setSearchBusy] = useState(false)
+@@ -116,6 +118,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   const opener = useRef<HTMLElement | null>(null)
+   const panelRef = useRef<HTMLElement>(null)
+   const controls = useRef<DocumentControls | null>(null)
++  const seekPointer = useRef<number | null>(null)
++  const seekRevision = useRef(0)
++  const lastCapturedAt = useRef(0)
+   const pending = useRef<PendingProgress | null>(null)
+   const saving = useRef<PendingProgress | null>(null)
+   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+@@ -123,8 +128,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   const restartHandled = useRef('')
+   const mounted = useRef(true)
+   const preferences = state.reader
++  const visiblePercentage = seekPreview ?? position?.percentage ?? 0
++  const visiblePage = position && (seekPreview === null
++    ? position.page
++    : pageAtPercentage(position.totalPages, seekPreview))
+   const userId = state.userId
+   const bookId = book?.id
++  const publicationPages = book?.pages
+   const allowed = !book || state.owned.includes(book.id)
+   const key = `${userId ?? 'guest'}:${bookId ?? 'local'}`
+   const identity = useRef(key)
+@@ -178,16 +188,16 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         )
+         if (identity.current !== item.key) return
+         cacheProgress(item.userId, item.bookId, response)
+-        if (pending.current === item) pending.current = null
+-        const conflict =
+-          response.position !== item.value.position ||
+-          Math.abs(Number(response.percentage) - item.value.percentage) > 0.01
++        if (pending.current !== item) return
++        pending.current = null
++        const conflict = response.position !== item.value.position
+         if (mounted.current) {
+           setServerPosition(conflict ? response.position : null)
+-          setSyncStatus(pending.current ? 'pending' : conflict ? 'conflict' : 'saved')
++          setSyncStatus(conflict ? 'conflict' : 'saved')
+         }
+       } catch {
+-        if (identity.current === item.key && mounted.current) setSyncStatus('error')
++        if (identity.current === item.key && mounted.current && pending.current === item)
++          setSyncStatus('error')
+       } finally {
+         if (saving.current === item) saving.current = null
+         // A later movement captured while the request was in flight must still be saved.
+@@ -196,8 +206,10 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+           identity.current === pending.current.key &&
+           pending.current !== item &&
+           mounted.current
+-        )
++        ) {
++          if (timer.current) clearTimeout(timer.current)
+           timer.current = setTimeout(() => void flush(), 700)
++        }
+       }
+     },
+     [cacheProgress],
+@@ -225,7 +237,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     )
+       return
+     const percentage = next.restored && restart ? 0 : next.percentage
+-    if (percentage !== next.percentage) setPosition({ ...next, percentage })
++    if (percentage !== next.percentage) setPosition({ ...next, percentage, page: 1 })
++    const capturedAt = Math.max(Date.now(), lastCapturedAt.current + 1)
++    lastCapturedAt.current = capturedAt
+     pending.current = {
+       key,
+       userId,
+@@ -234,7 +248,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         position: next.position,
+         percentage,
+         lastDevice: 'web',
+-        capturedAt: new Date().toISOString(),
++        capturedAt: new Date(capturedAt).toISOString(),
+       },
+     }
+     setSyncStatus('pending')
+@@ -318,6 +332,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+             type: format === 'pdf' ? 'application/pdf' : 'application/epub+zip',
+           }),
+           initialPosition,
++          publicationPages,
+           ownerKey: activeKey,
+         })
+       } catch (error) {
+@@ -332,12 +347,13 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       active = false
+       abort.abort()
+     }
+-  }, [ready, bookId, userId, allowed, key, restart, openAttempt, cacheProgress])
++  }, [ready, bookId, userId, allowed, key, restart, openAttempt, cacheProgress, publicationPages])
+ 
+   useEffect(() => {
+     // Keep annotations through file retries, and clear them when the account or title changes.
+     setAnnotations([])
+     lastPosition.current = null
++    lastCapturedAt.current = 0
+     if (timer.current) clearTimeout(timer.current)
+     pending.current = null
+   }, [key])
+@@ -454,6 +470,18 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       notify(message(error, 'Não foi possível mudar a posição. Tente novamente.'))
+     }
+   }
++  function cancelSeek(pointer?: number) {
++    if (pointer !== undefined && seekPointer.current !== pointer) return
++    seekPointer.current = null
++    seekRevision.current++
++    setSeekPreview(null)
++  }
++  async function seek(percentage: number) {
++    const revision = ++seekRevision.current
++    setSeekPreview(percentage)
++    await run(() => controls.current?.goToPercentage(percentage))
++    if (seekRevision.current === revision) setSeekPreview(null)
++  }
+   function goTo(target: string) {
+     void run(() => controls.current?.goTo(target))
+     close()
+@@ -845,7 +873,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                   </select>
+                 </label>
+                 <p className="reader-help">
+-                  No EPUB, o contador mostra as páginas da seção e se ajusta à tela. O PDF mantém a diagramação original.
++                  O contador mostra o livro inteiro. No EPUB, a página é estimada. No PDF, é a página do arquivo.
+                 </p>
+               </>
+             ) : panel === 'tools' ? (
+@@ -1108,6 +1136,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+               onPosition={moved}
+               onError={setEngineError}
+               onReset={() => {
++                cancelSeek()
+                 setPosition(null)
+                 setEngineError('')
+               }}
+@@ -1132,12 +1161,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                         : 'O progresso será salvo conforme você lê.'}
+             </span>
+             {syncStatus === 'error' && (
+-              <Button variant="outline" onClick={() => void flush()}>
++              <Button variant="outline" size="sm" onClick={() => void flush()}>
+                 Tentar salvar novamente
+               </Button>
+             )}
+             {syncStatus === 'conflict' && serverPosition && (
+-              <Button variant="outline" onClick={() => goTo(serverPosition)}>
++              <Button variant="outline" size="sm" onClick={() => goTo(serverPosition)}>
+                 Restaurar posição salva
+               </Button>
+             )}
+@@ -1163,21 +1192,40 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+                 min="0"
+                 max="100"
+                 step="0.1"
+-                value={position?.percentage ?? 0}
++                value={visiblePercentage}
+                 disabled={!position || !!engineError}
++                onPointerDown={(event) => {
++                  if (!event.isPrimary || event.button !== 0) return
++                  seekPointer.current = event.pointerId
++                  seekRevision.current++
++                  event.currentTarget.setPointerCapture(event.pointerId)
++                }}
+                 onPointerUp={(event) => {
++                  if (seekPointer.current !== event.pointerId) return
++                  seekPointer.current = null
++                  void seek(event.currentTarget.valueAsNumber)
+                   if (event.currentTarget === document.activeElement)
+                     readingContent.current?.focus({ preventScroll: true })
+                 }}
+-                onChange={(event) =>
+-                  void run(() => controls.current?.goToPercentage(Number(event.target.value)))
+-                }
++                onPointerCancel={(event) => cancelSeek(event.pointerId)}
++                onLostPointerCapture={(event) => cancelSeek(event.pointerId)}
++                onChange={(event) => {
++                  const value = event.currentTarget.valueAsNumber
++                  if (seekPointer.current !== null) setSeekPreview(value)
++                  else void seek(value)
++                }}
+               />
+             </label>
+-            <span className="reader-percentage" aria-live="off">
+-              {preferences.progressDisplay === 'pages' && position?.totalPages
+-                ? `${position.page}/${position.totalPages}${position.sectionPages ? ' na seção' : ''}`
+-                : `${Math.round(position?.percentage ?? 0)}%`}
++            <span
++              className="reader-percentage"
++              aria-live="off"
++              title={preferences.progressDisplay === 'pages' && position?.estimatedPages
++                ? 'Estimativa de páginas do livro inteiro'
++                : undefined}
++            >
++              {preferences.progressDisplay === 'pages' && position
++                ? `${visiblePage}/${position.totalPages}`
++                : `${Math.round(visiblePercentage)}%`}
+             </span>
+             <Button
+               variant="ghost"

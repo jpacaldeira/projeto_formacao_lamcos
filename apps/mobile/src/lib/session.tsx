@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import * as SecureStore from 'expo-secure-store'
 import { Platform } from 'react-native'
 import {
-  getProfile, login, logout, signup, updatePassword, updateProfile,
+  getProfile, login, logout, saveAvatar, signup, updatePassword, updateProfile,
   type PasswordChange, type ProfileChanges, type Session, type Signup,
 } from './account'
 import { ApiError, configuredApiBase } from './api'
@@ -18,6 +18,7 @@ type SessionContextValue = {
   retryRestore: () => void
   signIn: (email: string, password: string, signal: AbortSignal) => Promise<void>
   createAccount: (input: Signup, signal: AbortSignal) => Promise<void>
+  changeAvatar: (form: FormData | null) => Promise<void>
   saveProfile: (input: ProfileChanges) => Promise<void>
   changePassword: (input: PasswordChange) => Promise<void>
   signOut: () => Promise<void>
@@ -147,6 +148,12 @@ export function SessionProvider({ children }: PropsWithChildren) {
     setSession((current) => current?.token === session.token ? { ...current, user: next } : current)
   }
 
+  async function changeAvatar(form: FormData | null) {
+    if (!session) return
+    const avatar = await saveAvatar(session.user.id, session.token, form)
+    setSession((current) => current?.token === session.token ? { ...current, user: { ...current.user, ...avatar } } : current)
+  }
+
   async function changePassword(input: PasswordChange) {
     if (!session) return
     await updatePassword(session.token, input)
@@ -164,7 +171,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   }
 
   return (
-    <SessionContext.Provider value={{ session, restoring, restoreError, retryRestore, signIn, createAccount, saveProfile, changePassword, signOut, expireSession }}>
+    <SessionContext.Provider value={{ session, restoring, restoreError, retryRestore, signIn, createAccount, saveProfile, changeAvatar, changePassword, signOut, expireSession }}>
       {children}
     </SessionContext.Provider>
   )

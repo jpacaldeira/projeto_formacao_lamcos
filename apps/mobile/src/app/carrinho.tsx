@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useFocusEffect, useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { getOwnedBooks } from '../lib/account'
 import { ApiError } from '../lib/api'
 import { useCart } from '../lib/cart'
 import { bookAuthors, bookPrice, formatMoney, getBook, type Book } from '../lib/catalog'
@@ -12,63 +13,77 @@ import { checkoutStyles as shared } from '../ui/checkout'
 import { Status } from '../ui/status'
 import { colors, layout } from '../ui/theme'
 
-type Line = { id: number; book: Book | null }
+type Line = { id: number; book: Book | null; owned: boolean }
 
 export default function CartScreen() {
   const router = useRouter()
-  const { session, restoring, expireSession } = useSession()
+  const { session, restoring, restoreError, expireSession, retryRestore } = useSession()
   const { bookIds, orders, ready, readError, retryRead, remove, rememberOrder, storageError } = useCart()
   const [attempt, setAttempt] = useState(0)
-  const [result, setResult] = useState<{ ids: number[]; lines: Line[] }>()
-  const [loadError, setLoadError] = useState<{ ids: number[]; message: string }>()
+  const [result, setResult] = useState<{ ids: number[]; token?: string; attempt: number; lines: Line[] }>()
+  const [loadError, setLoadError] = useState<{ ids: number[]; token?: string; attempt: number; message: string }>()
   const [submitError, setSubmitError] = useState<string>()
   const [payment, setPayment] = useState<PaymentMethod>('pix')
   const [installments, setInstallments] = useState(1)
   const [busy, setBusy] = useState(false)
   const pending = useRef(false)
   const visible = useRef(false)
+  const token = session?.token
   const orderId = session ? orders[session.user.id] : undefined
 
   useFocusEffect(useCallback(() => {
     visible.current = true
+    setAttempt((value) => value + 1)
     return () => { visible.current = false }
   }, []))
 
   useEffect(() => {
     if (!ready || !bookIds.length) return
     const controller = new AbortController()
-    Promise.all(bookIds.map(async (id): Promise<Line> => {
+    const check = token ? getOwnedBooks(token, bookIds, controller.signal) : Promise.resolve(null)
+    check.then((owned) => Promise.all(bookIds.map(async (id): Promise<Line> => {
+      const entry = owned?.get(id)
+      if (entry) return { id, book: entry.book, owned: true }
       try {
         const book = await getBook(id, controller.signal)
-        return { id, book: book.hasEbook ? book : null }
+        return { id, book: book.hasEbook ? book : null, owned: false }
       } catch (error) {
-        if (error instanceof ApiError && error.status === 404) return { id, book: null }
+        if (error instanceof ApiError && error.status === 404) return { id, book: null, owned: false }
         throw error
       }
-    })).then((lines) => {
-      if (!controller.signal.aborted) setResult({ ids: bookIds, lines })
+    }))).then((lines) => {
+      if (!controller.signal.aborted) {
+        setLoadError(undefined)
+        setResult({ ids: bookIds, token, attempt, lines })
+      }
     }).catch((error: unknown) => {
       if (!controller.signal.aborted) {
-        setLoadError({ ids: bookIds, message: error instanceof Error ? error.message : 'Tente novamente.' })
+        if (token && error instanceof ApiError && error.status === 401) {
+          void expireSession(token).catch(() => undefined)
+          return
+        }
+        setLoadError({ ids: bookIds, token, attempt, message: error instanceof Error ? error.message : 'Tente novamente.' })
       }
     })
     return () => controller.abort()
-  }, [attempt, bookIds, ready])
+  }, [attempt, bookIds, expireSession, ready, token])
 
-  const lines = result?.ids === bookIds ? result.lines : undefined
-  const failure = loadError?.ids === bookIds ? loadError.message : undefined
-  const unavailable = lines?.some(({ book }) => !book)
-  const total = (lines?.reduce((sum, { book }) =>
-    sum + (book ? Math.round((book.promoPrice ?? book.price) * 100) : 0), 0) ?? 0) / 100
+  const lines = result?.ids === bookIds && result.token === token && result.attempt === attempt ? result.lines : undefined
+  const failure = loadError?.ids === bookIds && loadError.token === token && loadError.attempt === attempt ? loadError.message : undefined
+  const available = lines?.flatMap(({ owned, book }) => !owned && book ? [book] : []) ?? []
+  const unavailable = lines?.some(({ owned, book }) => !owned && !book)
+  const subtotal = available.reduce((cents, book) => cents + Math.round(book.price * 100), 0)
+  const total = available.reduce((cents, book) => cents + Math.round((book.promoPrice ?? book.price) * 100), 0)
+  const installmentsLabel = installments === 1 ? 'À vista' : installments + '× de aprox. ' + formatMoney(total / installments / 100)
   const buyer = session && canBuy(session.user)
 
   async function continueCheckout() {
-    if (!session || !buyer || !lines?.length || unavailable || pending.current || orderId) return
+    if (!session || !buyer || !available.length || unavailable || pending.current || orderId) return
     pending.current = true
     setBusy(true)
     setSubmitError(undefined)
     try {
-      const order = await openOrder(session, bookIds, payment, installments)
+      const order = await openOrder(session, available.map(({ id }) => id), payment, installments)
       rememberOrder(session.user.id, order.id)
       if (visible.current) router.push({ pathname: '/pedidos/[id]', params: { id: String(order.id) } })
     } catch (error) {
@@ -76,6 +91,7 @@ export default function CartScreen() {
         void expireSession(session.token).catch(() => undefined)
       } else if (visible.current) {
         setSubmitError(error instanceof Error ? error.message : 'Não foi possível gerar o pedido.')
+        setAttempt((value) => value + 1)
       }
     } finally {
       pending.current = false
@@ -90,6 +106,7 @@ export default function CartScreen() {
           <Pressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>‹  Catálogo</Text></Pressable>
         </Link>
         <Text accessibilityRole="header" style={shared.title}>Seu carrinho</Text>
+        {bookIds.length > 0 && <Text style={shared.muted}>{bookIds.length} {bookIds.length === 1 ? 'edição digital' : 'edições digitais'}</Text>}
         {storageError && <Text accessibilityRole="alert" style={shared.error}>O carrinho fica disponível nesta sessão, mas não foi possível salvá-lo no aparelho.</Text>}
         {orderId && (
           <Link href={{ pathname: '/pedidos/[id]', params: { id: String(orderId) } }} asChild>
@@ -118,12 +135,17 @@ export default function CartScreen() {
           ) : !lines ? <Status title="Conferindo os livros" loading /> : (
             <>
               <View style={shared.section}>
-                {lines.map(({ id, book }) => (
+                {lines.map(({ id, book, owned }) => (
                   <View key={id} style={styles.item}>
                     {book && <BookCover book={book} style={styles.cover} compact />}
                     <View style={styles.itemCopy}>
                       <Text style={shared.sectionTitle}>{book?.title ?? 'Livro indisponível'}</Text>
-                      {book && <Text style={shared.muted}>{bookAuthors(book)} · {bookPrice(book)}</Text>}
+                      {book && <Text style={shared.muted}>{bookAuthors(book)}</Text>}
+                      {owned ? (
+                        <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(id) } }} asChild>
+                          <Pressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>Ver na biblioteca</Text></Pressable>
+                        </Link>
+                      ) : book && <Text style={styles.lineAmount}>{bookPrice(book)}</Text>}
                       <Pressable accessibilityRole="button" accessibilityLabel={book ? 'Remover ' + book.title : 'Remover livro indisponível'}
                         disabled={busy} onPress={() => { setSubmitError(undefined); remove(id) }} style={styles.remove}>
                         <Text style={shared.linkText}>Remover</Text>
@@ -134,14 +156,19 @@ export default function CartScreen() {
               </View>
 
               {!orderId && (
-                <View style={shared.surface}>
-                  <View style={shared.total}>
+                <View style={[shared.surface, styles.receipt]}>
+                  <Text accessibilityRole="header" style={shared.sectionTitle}>Resumo do pedido</Text>
+                  <View style={shared.total}><Text style={shared.muted}>Subtotal</Text><Text style={shared.muted}>{formatMoney(subtotal / 100)}</Text></View>
+                  {subtotal > total && <View style={shared.total}><Text style={shared.muted}>Desconto</Text><Text style={shared.muted}>−{formatMoney((subtotal - total) / 100)}</Text></View>}
+                  <View style={[shared.total, styles.receiptTotal]}>
                     <Text style={shared.sectionTitle}>Total estimado</Text>
-                    <Text style={shared.totalValue}>{formatMoney(total)}</Text>
+                    <Text style={shared.totalValue}>{formatMoney(total / 100)}</Text>
                   </View>
                   <Text style={shared.muted}>Pagamento simulado, sem cobrança.</Text>
                   {unavailable ? <Text accessibilityRole="alert" style={shared.error}>Remova os livros indisponíveis para continuar.</Text>
                     : restoring ? <Text style={shared.muted}>Recuperando sua conta…</Text>
+                      : restoreError ? <Status title="Não foi possível recuperar sua conta" retry={retryRestore} />
+                      : !available.length ? <Text style={shared.muted}>Os livros da sua biblioteca ficam fora da compra.</Text>
                       : !session ? (
                         <Link href={{ pathname: '/entrar', params: { next: 'carrinho' } }} replace asChild>
                           <Pressable accessibilityRole="link" style={shared.primary}>
@@ -162,7 +189,7 @@ export default function CartScreen() {
                           </View>
                           {payment === 'card' && (
                             <View style={shared.section}>
-                              <Text style={shared.muted}>Parcelamento sem juros</Text>
+                              <Text style={shared.muted}>{installmentsLabel} · sem juros</Text>
                               <View style={styles.options}>
                                 {[1, 2, 3].map((count) => (
                                   <Pressable key={count} accessibilityRole="radio" accessibilityLabel={count + ' parcelas'}
@@ -185,6 +212,11 @@ export default function CartScreen() {
                       )}
                 </View>
               )}
+              <Link href="/" dismissTo asChild>
+                <Pressable accessibilityRole="link" style={shared.secondary}>
+                  <Text style={shared.linkText}>Continuar explorando</Text>
+                </Pressable>
+              </Link>
             </>
           )}
       </ScrollView>
@@ -193,7 +225,10 @@ export default function CartScreen() {
 }
 
 const styles = StyleSheet.create({
-  item: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 10, borderBottomWidth: 1, borderColor: colors.line },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 14, backgroundColor: colors.surface },
+  lineAmount: { color: colors.cream, fontSize: 16, fontWeight: '600' },
+  receipt: { borderTopColor: '#ded0aa', borderTopWidth: 3 },
+  receiptTotal: { borderTopColor: colors.line, borderTopWidth: 1, paddingTop: 12 },
   cover: { width: 62, flexShrink: 0 },
   itemCopy: { flex: 1, minWidth: 0, gap: 5 },
   remove: { minHeight: 48, alignSelf: 'flex-start', justifyContent: 'center', paddingEnd: 12 },

@@ -105,7 +105,8 @@ export default class CatalogController {
         [term, `${phrase}%`, `%${phrase}%`]
       )
     }
-    query.orderBy('title').orderBy('id')
+    if (filters.sort === 'recent') query.orderBy('created_at', 'desc').orderBy('id', 'desc')
+    else query.orderBy('title').orderBy('id')
     if (filters.authorId)
       query.whereRaw(
         'EXISTS (SELECT 1 FROM author_book ab WHERE ab.book_id = books.id AND ab.author_id = ?)',

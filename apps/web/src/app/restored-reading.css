@@ -896,6 +896,7 @@
   min-width: 31px;
   font-size: 10px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 .restored-reader.focus-mode :is(.reader-secondary, .reader-book-label span) {
   visibility: hidden;
@@ -938,6 +939,10 @@
   border-top: 1px solid var(--reader-border);
   background: var(--reader-chrome);
   color: var(--reader-chrome-ink);
+}
+.restored-reader .reader-sync-status {
+  height: 38px;
+  padding-block: 0;
 }
 .restored-reader .local-file-controls button {
   color: inherit;
@@ -1278,6 +1283,7 @@
     z-index: 3;
     inset-inline: 8px;
     bottom: calc(45px + env(safe-area-inset-bottom));
+    height: auto;
     flex-wrap: wrap;
     gap: 4px 12px;
     padding: 8px;

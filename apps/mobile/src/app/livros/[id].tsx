@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react'
-import { Link, useLocalSearchParams, useRouter } from 'expo-router'
+import { useCallback, useState } from 'react'
+import { Link, useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
+import { getOwnedBooks, type LibraryEntry } from '../../lib/account'
+import { ApiError } from '../../lib/api'
+import { useSession } from '../../lib/session'
+import { BookReviews } from '../../ui/reviews'
 import { cartLimit, useCart } from '../../lib/cart'
 import { bookAuthors, bookPrice, bookRating, getBook, type Book } from '../../lib/catalog'
 import { BookCover } from '../../ui/book-cover'
@@ -13,10 +17,29 @@ type BookResult = { book: Book } | { error: string }
 
 function BookDetail({ id }: { id: number }) {
   const { bookIds, add, ready, readError } = useCart()
+  const router = useRouter()
   const { width, fontScale } = useWindowDimensions()
   const [attempt, setAttempt] = useState(0)
   const [result, setResult] = useState<BookResult>()
-  useEffect(() => {
+  const { session, restoring, restoreError, expireSession, retryRestore } = useSession()
+  const token = session?.token
+  const [license, setLicense] = useState<{ token: string; entry?: LibraryEntry; error?: string }>()
+  const [licenseAttempt, setLicenseAttempt] = useState(0)
+  useFocusEffect(useCallback(() => {
+    if (!token || !Number.isSafeInteger(id) || id < 1) return
+    const controller = new AbortController()
+    setLicense(undefined)
+    getOwnedBooks(token, [id], controller.signal).then((owned) => {
+      if (!controller.signal.aborted) setLicense({ token, entry: owned.get(id) })
+    }).catch((error: unknown) => {
+      if (controller.signal.aborted) return
+      if (error instanceof ApiError && error.status === 401) void expireSession(token).catch(() => undefined)
+      else setLicense({ token, error: error instanceof Error ? error.message : 'Confira a conexão.' })
+    })
+    return () => controller.abort()
+  }, [expireSession, id, licenseAttempt, token]))
+
+  useFocusEffect(useCallback(() => {
     if (!Number.isSafeInteger(id) || id < 1) return
     const controller = new AbortController()
     getBook(id, controller.signal)
@@ -28,7 +51,7 @@ function BookDetail({ id }: { id: number }) {
         setResult({ error: error instanceof Error ? error.message : 'Confira a conexão e tente novamente.' })
       })
     return () => controller.abort()
-  }, [id, attempt])
+  }, [id, attempt]))
 
   if (!Number.isSafeInteger(id) || id < 1) return <Status title="Livro indisponível" />
   if (!result) return <Status title="Carregando livro" loading />
@@ -40,6 +63,10 @@ function BookDetail({ id }: { id: number }) {
   }
   const { book } = result
   const inCart = bookIds.includes(id)
+  const check = token && license?.token === token ? license : undefined
+  const owned = check?.entry
+  const checking = restoring || Boolean(token && !check)
+  const canAdd = ready && bookIds.length < cartLimit
   const stacked = fontScale >= 1.45 || width < 340
   const specification = [
     ...(book.format ? [{ label: 'Formato', value: book.format.toUpperCase() }] : []),
@@ -66,12 +93,25 @@ function BookDetail({ id }: { id: number }) {
           )}
         </View>
       </View>
-      <View style={styles.offer}>
-        <Text style={styles.digital}>Edição digital</Text>
-        <Text style={styles.price}>{bookPrice(book)}</Text>
-      </View>
+      {!owned && !checking && !check?.error && !restoreError && (
+        <View style={styles.offer}>
+          <Text style={styles.digital}>Edição digital</Text>
+          <Text style={styles.price}>{bookPrice(book)}</Text>
+        </View>
+      )}
       <View style={styles.buy}>
-        {inCart ? (
+        {owned ? (
+          <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(id) } }} asChild>
+            <Pressable accessibilityRole="link" style={checkout.primary}>
+              <Text style={checkout.primaryText}>Ver na biblioteca</Text>
+            </Pressable>
+          </Link>
+        ) : checking ? (
+          <Text accessibilityLiveRegion="polite" style={checkout.muted}>Conferindo sua biblioteca…</Text>
+        ) : check?.error || restoreError ? (
+          <Status title="Não foi possível conferir o acesso" message={check?.error ?? restoreError ?? undefined}
+            retry={restoreError ? retryRestore : () => setLicenseAttempt((value) => value + 1)} />
+        ) : inCart ? (
           <Link href="/carrinho" asChild>
             <Pressable accessibilityRole="link" style={checkout.primary}>
               <Text style={checkout.primaryText}>Ver carrinho</Text>
@@ -84,11 +124,16 @@ function BookDetail({ id }: { id: number }) {
             </Pressable>
           </Link>
         ) : book.hasEbook ? (
-          <Pressable accessibilityRole="button" accessibilityState={{ disabled: !ready || bookIds.length >= cartLimit }}
-            disabled={!ready || bookIds.length >= cartLimit} onPress={() => add(id)}
-            style={({ pressed }) => [checkout.primary, pressed && checkout.pressed, (!ready || bookIds.length >= cartLimit) && checkout.disabled]}>
-            <Text style={checkout.primaryText}>{bookIds.length >= cartLimit ? 'Carrinho cheio' : 'Adicionar ao carrinho'}</Text>
-          </Pressable>
+          <>
+            <Pressable accessibilityRole="button" disabled={!canAdd} onPress={() => add(id)}
+              style={[checkout.secondary, !canAdd && checkout.disabled]}>
+              <Text style={checkout.linkText}>{bookIds.length >= cartLimit ? 'Carrinho cheio' : 'Adicionar ao carrinho'}</Text>
+            </Pressable>
+            {canAdd && <Pressable accessibilityRole="button" style={checkout.primary}
+              onPress={() => { add(id); router.push('/carrinho') }}>
+              <Text style={checkout.primaryText}>Comprar agora</Text>
+            </Pressable>}
+          </>
         ) : <Text style={checkout.muted}>Arquivo indisponível para compra.</Text>}
       </View>
       <View style={styles.section}>
@@ -106,6 +151,7 @@ function BookDetail({ id }: { id: number }) {
           ))}
         </View>
       </View>
+      <BookReviews bookId={id} />
     </ScrollView>
   )
 }
@@ -149,7 +195,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface, borderRadius: 12, alignItems: 'center',
     flexDirection: 'row', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6,
   },
-  buy: { marginTop: 12 },
+  buy: { marginTop: 12, gap: 8 },
   digital: { color: colors.muted, fontSize: 13 },
   price: { color: colors.cream, fontWeight: '700', fontSize: 23 },
   section: { marginTop: 23, borderTopWidth: 1, borderColor: colors.line, paddingTop: 18, gap: 10 },

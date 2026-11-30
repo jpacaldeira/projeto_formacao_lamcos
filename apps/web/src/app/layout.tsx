@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import './restored-storefront.css'
 import './restored-commerce.css'
@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
   icons: { icon: '/orelha-simbolo.svg' },
 }
+export const viewport: Viewport = { colorScheme: 'dark' }
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className="dark" data-scroll-behavior="smooth">

@@ -30,9 +30,9 @@ export class ApiError extends Error {
 }
 
 type RequestOptions = {
-  method?: 'GET' | 'POST' | 'PUT' | 'PATCH'
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
   token?: string
-  body?: object
+  body?: object | FormData
   signal?: AbortSignal
 }
 
@@ -44,15 +44,16 @@ export type ApiPage<T> = {
 export async function requestApi<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { body, method = 'GET', signal, token } = options
   const url = apiBase() + '/api/v1' + path
+  const multipart = body instanceof FormData
   const response = await fetch(url, {
     method,
     signal,
     headers: {
       Accept: 'application/json',
       ...(token && { Authorization: 'Bearer ' + token }),
-      ...(body && { 'Content-Type': 'application/json' }),
+      ...(body && !multipart && { 'Content-Type': 'application/json' }),
     },
-    body: body ? JSON.stringify(body) : undefined,
+    body: multipart ? body : body ? JSON.stringify(body) : undefined,
   }).catch((error: unknown) => {
     if (signal?.aborted) throw error
     throw new ApiError(0, 'Confira a conexão com a API da Orelha e tente novamente.')

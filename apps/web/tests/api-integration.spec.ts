@@ -551,6 +551,34 @@ test('perfil público usa o layout do Meu perfil e exibe só os dados públicos'
   await expect(main.getByText('Uma avaliação pública.')).toHaveCount(0)
 })
 
+test('painel mostra o avatar privado da equipe e usa iniciais se a foto falhar', async ({ page }) => {
+  user.role = 'editor'
+  const hydrationErrors: string[] = []
+  page.on('console', (message) => {
+    if (message.type() === 'error' && /hydrat/i.test(message.text())) hydrationErrors.push(message.text())
+  })
+
+  const avatarUrl = '/api/backend/users/9/avatar'
+  expect((await page.request.get(avatarUrl)).status()).toBe(401)
+  const login = await page.request.post('/api/backend/auth/login', {
+    headers: { 'X-Orelha-Request': '1' },
+    data: { email: user.email, password: 'valid-password' },
+  })
+  expect(login.ok()).toBeTruthy()
+  await page.goto('/admin')
+
+  const sidebar = page.getByRole('complementary')
+  const avatar = sidebar.locator('img[src="' + avatarUrl + '"]')
+  await expect(avatar).toBeVisible()
+  await expect.poll(() => avatar.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
+  await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'dark')
+
+  await page.route('**' + avatarUrl, (route) => route.fulfill({ status: 404 }))
+  await page.reload()
+  await expect(sidebar.getByText('LA', { exact: true })).toBeVisible()
+  expect(hydrationErrors).toEqual([])
+})
+
 test('análise de e-book preenche páginas no rascunho e preserva título editado', async ({ page }) => {
   user.role = 'editor'
   const login = await page.request.post('/api/backend/auth/login', {
@@ -875,14 +903,17 @@ async function openPagedReader(
   await expect(page.getByRole('slider', { name: 'Posição no livro' })).toBeEnabled()
 }
 
-test('setas do teclado voltam a virar páginas depois de usar o controle com o mouse', async ({ page }) => {
+test('barra do EPUB acompanha o arraste e as setas viram páginas após soltar', async ({ page }) => {
   await openPagedReader(page)
   const progress = page.getByRole('slider', { name: 'Posição no livro' })
   const box = (await progress.boundingBox())!
   const centerY = box.y + box.height / 2
   await page.mouse.move(box.x + 8, centerY)
   await page.mouse.down()
-  await page.mouse.move(box.x + box.width * 0.35, centerY, { steps: 5 })
+  await page.mouse.move(box.x + box.width * 0.35, centerY, { steps: 20 })
+  await expect(progress).toHaveValue(/^3[3-6](?:\.\d+)?$/)
+  await expect(page.locator('.reader-position > span')).toHaveText(/^Seção: página 1 de /)
+  expect(progressWrites).toBe(0)
   await page.mouse.up()
   await expect.poll(() => savedProgress?.percentage ?? 0).toBeGreaterThan(20)
   const target = savedProgress!.position
@@ -894,6 +925,35 @@ test('setas do teclado voltam a virar páginas depois de usar o controle com o m
 
   await progress.press('ArrowRight')
   await expect(progress).toBeFocused()
+  await page.getByRole('button', { name: 'Alterar aparência' }).click()
+  await page.getByLabel('Indicador de leitura').selectOption('pages')
+  await page.getByRole('button', { name: 'Fechar painel' }).click()
+  await expect(page.locator('.reader-percentage')).toHaveText(new RegExp('^[1-9][0-9]*/' + book.pageCount + '$'))
+  await expect(page.locator('.reader-position > span')).toHaveText(/^Seção: página \d+ de \d+$/)
+})
+
+test('aviso de progresso do EPUB não redimensiona a área de leitura', async ({ page }) => {
+  await openPagedReader(page)
+  const area = page.locator('.local-render-area')
+  const height = await area.evaluate((element) => element.clientHeight)
+  const next = page.getByRole('button', { name: 'Próxima página', exact: true })
+  const status = page.locator('.reader-sync-status')
+  let returnDifferentPosition = false
+  await page.route('**/api/backend/library/41/progress', async (route) => {
+    const response = await route.fetch()
+    const { data } = await response.json()
+    await route.fulfill({ response, json: { data: returnDifferentPosition
+      ? { ...data, position: 'epubcfi(/6/2!/4/2/1:0)', updatedAt: new Date(Date.now() + 5000).toISOString() }
+      : { ...data, percentage: data.percentage + 1 },
+    } })
+  })
+
+  await next.click()
+  await expect(status).toHaveAttribute('data-state', 'saved')
+  returnDifferentPosition = true
+  await next.click()
+  await expect(status.getByRole('button', { name: 'Restaurar posição salva' })).toBeVisible()
+  expect(await area.evaluate((element) => element.clientHeight)).toBe(height)
 })
 
 test('EPUB repagina sem cortar colunas ao mudar tamanho e espaçamento', async ({ page }) => {
