@@ -58,7 +58,9 @@ test.group('Contrato de erros | API', (group) => {
     const other = await client.post('/api/v1/auth/login').unsafeJson({ email: 'outra@livraria.test' })
     other.assertStatus(422)
 
-    const limited = await client.post('/api/v1/auth/login').unsafeJson({ email: 'AUSENTE@livraria.test' })
+    const limited = await client
+      .post('/api/v1/auth/login')
+      .unsafeJson({ email: ' '.repeat(260) + 'AUSENTE@livraria.test' })
     limited.assertStatus(429)
     limited.assertHeader('retry-after')
     limited.assertHeader('x-ratelimit-limit', '5')

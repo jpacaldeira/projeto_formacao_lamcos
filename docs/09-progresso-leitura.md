@@ -55,10 +55,10 @@ O corpo completo de PUT possui três campos obrigatórios:
 ```
 
 - `position`: texto de 1 a 2048 caracteres depois de remover espaços nas pontas.
-  Pode representar uma página (`"12"`) ou CFI de EPUB
-  (`"epubcfi(/6/2[chapter1]!/4/2/1:0)"`). É uma localização opaca: a API armazena
-  o texto, sem verificar se a página/CFI existe no arquivo. Essa interpretação
-  pertence à integração com o leitor visual.
+  Para PDF, envie `"page:12"` ou o número em texto, como `"12"`, aceito por compatibilidade.
+  Para EPUB, envie um CFI de posição, como `"epubcfi(/6/2[chapter1]!/4/2/1:0)"`.
+  A API devolve `422 INVALID_READING_POSITION` se a estrutura for incompatível com
+  o formato do livro. O leitor localiza a página ou o CFI dentro do arquivo.
 - `percentage`: número JSON de 0 a 100, inclusive, com até duas casas decimais.
   `"40"`, como string, não é aceito. Retornar de 50 para 10 é permitido para reler.
 - `lastDevice`: texto de 1 a 50 caracteres depois de aparar espaços. Exemplos:

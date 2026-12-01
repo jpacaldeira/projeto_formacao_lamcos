@@ -298,7 +298,7 @@ export class UserSchema extends BaseModel {
   @column()
   declare favoriteBookId: number | null
   @column()
-  declare fullName: string | null
+  declare fullName: string
   @column({ isPrimary: true })
   declare id: number
   @column()

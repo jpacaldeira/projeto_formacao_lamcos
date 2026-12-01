@@ -85,6 +85,29 @@ async function grant(reader: User, title: Book) {
 test.group('Marcações e anotações | API', (group) => {
   group.each.setup(() => truncateDatabase())
 
+  test('mantém a edição da marcação capturada mais recentemente', async ({ client, assert }) => {
+    const title = await book()
+    const reader = await user()
+    await grant(reader, title)
+    const created = await client.post(url(title.id)).loginAs(reader).json(highlight)
+    created.assertStatus(201)
+    const path = url(title.id, resource(created).id)
+    const send = (body: object) => client.patch(path).loginAs(reader).json(body)
+    const capturedAt = DateTime.utc().plus({ seconds: 2 }).toISO()!
+    const recent = await send({ note: 'Nota recente', capturedAt })
+    recent.assertStatus(200)
+    assert.equal(resource(recent).updatedAt, capturedAt)
+    for (const time of [DateTime.utc().minus({ seconds: 1 }).toISO()!, capturedAt]) {
+      const delayed = await send({ note: 'Nota atrasada', capturedAt: time })
+      delayed.assertStatus(200)
+      assert.deepEqual(resource(delayed), resource(recent))
+    }
+    await expectStatus(send({ capturedAt }), 422)
+    await expectStatus(send({ note: 'No futuro', capturedAt: DateTime.utc().plus({ minutes: 2 }).toISO() }), 422)
+    const stored = await client.get(path).loginAs(reader)
+    assert.deepEqual(resource(stored), resource(recent))
+  })
+
   test('bloqueia destaques no mesmo intervalo mesmo em envios concorrentes', async ({
     client,
     assert,

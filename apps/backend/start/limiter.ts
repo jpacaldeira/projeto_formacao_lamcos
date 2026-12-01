@@ -11,7 +11,9 @@ export async function loginIpThrottle({ request }: HttpContext, next: NextFn) {
 
 export const loginThrottle = limiter.define('login', ({ request }) => {
   const input: unknown = request.input('email')
-  const email = typeof input === 'string' && input.length <= 254 ? input.trim().toLowerCase() : ''
-  const account = createHash('sha256').update(email).digest('hex')
+  const email = typeof input === 'string' ? input.trim().toLowerCase() : ''
+  const account = createHash('sha256')
+    .update(email.length <= 254 ? email : '')
+    .digest('hex')
   return limiter.allowRequests(5).every('1 minute').usingKey(`${request.ip()}:${account}`)
 })

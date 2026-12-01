@@ -50,6 +50,40 @@ function userPage(response: { body: () => unknown }) {
 test.group('Usuários | gestão e conta própria', (group) => {
   group.each.setup(() => truncateDatabase())
 
+  test('exige nome e normaliza o e-mail do cadastro até o login e a edição', async ({ client, assert }) => {
+    const data = input()
+    for (const fullName of [null, '   ']) {
+      await expectStatus(client.post('/api/v1/auth/signup').unsafeJson({ ...data, fullName }), 422)
+    }
+    const created = await client.post('/api/v1/auth/signup').json({
+      ...data,
+      fullName: '  Pessoa nova  ',
+      email: data.email.toUpperCase(),
+    })
+    created.assertStatus(200)
+    created.assertBodyContains({ data: { user: { fullName: 'Pessoa nova', email: data.email } } })
+    await expectStatus(client.post('/api/v1/auth/signup').json(data), 422)
+    await expectStatus(client.post('/api/v1/auth/login').json({
+      email: data.email.toUpperCase(), password,
+    }), 200)
+
+    const owner = await User.findByOrFail('email', data.email)
+    const admin = await user('admin')
+    const managed = input()
+    const result = await client.post(base).loginAs(admin).json({ ...managed, email: managed.email.toUpperCase() })
+    result.assertStatus(201)
+    result.assertBodyContains({ data: { email: managed.email } })
+    await expectStatus(client.patch(base + '/' + owner.id).loginAs(admin).json({
+      email: managed.email.toUpperCase(),
+    }), 422)
+    const next = input().email
+    const changed = await client.patch('/api/v1/account/profile').loginAs(owner).json({
+      email: next.toUpperCase(), currentPassword: password,
+    })
+    changed.assertStatus(200)
+    assert.equal((await owner.refresh()).email, next)
+  })
+
   test('exige autenticação e somente admin gerencia contas', async ({ client }) => {
     await expectStatus(client.get(base), 401)
     const target = await user()

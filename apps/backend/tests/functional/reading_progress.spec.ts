@@ -186,6 +186,26 @@ test.group('Progresso de leitura | API', (group) => {
     assert.deepEqual(payload(read), payload(saved))
   })
 
+  test('rejeita posições incompatíveis com o formato do livro', async ({ client }) => {
+    const reader = await user()
+    const title = await book()
+    await grant(reader, title)
+    const send = (position: string) => client.put(url(title.id)).loginAs(reader).json({ ...input, position })
+    const cfi = 'epubcfi(/6/2[chapter1]!/4/2/1:0)'
+    for (const position of ['pagina doze', 'page:0', 'page:3.5', 'page:9007199254740992', cfi]) {
+      await expectStatus(send(position), 422)
+    }
+    await expectStatus(send('page:12'), 200)
+    await expectStatus(send('12'), 200)
+    title.format = 'epub'
+    await title.save()
+    for (const position of ['12', 'page:12', 'epubcfi(lixo)', 'epubcfi(/6/2[id!/4/2)']) {
+      await expectStatus(send(position), 422)
+    }
+    await expectStatus(send(cfi), 200)
+    await expectStatus(send('epubcfi(/6/2[cap^]1]!/4/2/1:3)'), 200)
+  })
+
   test('aceita extremos e localização EPUB; licença mantém acesso sem arquivo e com exclusão lógica', async ({
     client,
     assert,
@@ -194,7 +214,7 @@ test.group('Progresso de leitura | API', (group) => {
     const title = await book()
     await grant(reader, title)
     for (const status of ['unavailable', 'published'] as const) {
-      title.merge({ status, deletedAt: status === 'published' ? DateTime.utc() : null })
+      title.merge({ format: 'epub', status, deletedAt: status === 'published' ? DateTime.utc() : null })
       await title.save()
       const response = await client
         .put(url(title.id))

@@ -55,7 +55,7 @@ export default class AnnotationsController {
     response.header('Cache-Control', 'private, no-store')
     const { bookId, id } = await annotationIdValidator.validate(params)
     const input = await request.validateUsing(updateAnnotationValidator)
-    if (Object.keys(input).length === 0)
+    if (Object.keys(input).every((field) => field === 'capturedAt'))
       return response.unprocessableEntity({
         code: 'EMPTY_ANNOTATION_UPDATE',
         message: 'Envie ao menos um campo da marcação para alterar.',

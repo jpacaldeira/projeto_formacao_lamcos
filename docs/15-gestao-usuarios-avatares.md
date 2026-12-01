@@ -13,7 +13,11 @@ Set-Location apps/backend
 node ace migration:run
 ```
 
-O comando usa o ambiente configurado pelo desenvolvedor. Não é necessário apagar ou recriar o banco. As migrations antigas e a nulabilidade legada de nome/data de atualização foram preservadas.
+O comando usa o ambiente configurado pelo desenvolvedor. A migration
+`1796083200000_require_names_and_normalize_email.ts` torna o nome completo
+obrigatório e converte os e-mails existentes para minúsculas. Se encontrar um
+nome ausente ou contas com e-mails equivalentes, a migration para com um erro
+antes de alterar os registros. Resolva esses dados e rode o comando novamente.
 
 ## Endpoints
 
@@ -48,7 +52,7 @@ Exemplo de cadastro administrativo:
 }
 ```
 
-Nome é obrigatório neste cadastro; perfil omitido vira `reader` e status omitido vira ativo. Senhas têm de 8 a 32 caracteres, seguindo o limite já adotado no autocadastro. PATCH não aceita mudar senha; existe uma rota própria para isso. Campos não previstos são descartados pelo validator. O autocadastro continua criando somente leitores e sua compatibilidade anterior foi mantida.
+Nome é obrigatório neste cadastro; perfil omitido vira `reader` e status omitido vira ativo. Senhas têm de 8 a 32 caracteres, seguindo o limite já adotado no autocadastro. PATCH não aceita mudar senha; existe uma rota própria para isso. Campos não previstos são descartados pelo validator. O autocadastro exige nome e cria somente leitores. Cadastro, edição e login usam o e-mail em minúsculas após remover espaços nas pontas.
 
 Exemplo de troca de e-mail própria:
 

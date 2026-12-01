@@ -50,6 +50,7 @@ type AccessResponse = {
   url: string
   format: string
   progress: ProgressResponse | null
+  serverTime?: string
 }
 type Annotation = {
   id: number
@@ -59,6 +60,7 @@ type Annotation = {
   color: string
   note: string | null
   highlightedText: string | null
+  updatedAt: string
 }
 type PendingProgress = {
   key: string
@@ -121,6 +123,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   const seekPointer = useRef<number | null>(null)
   const seekRevision = useRef(0)
   const lastCapturedAt = useRef(0)
+  const serverClockOffset = useRef(0)
   const pending = useRef<PendingProgress | null>(null)
   const saving = useRef<PendingProgress | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -215,6 +218,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     [cacheProgress],
   )
 
+  function captureWriteTime(previous = 0) {
+    const instant = Math.max(Date.now() + serverClockOffset.current, lastCapturedAt.current + 1, previous + 1)
+    lastCapturedAt.current = instant
+    return new Date(instant).toISOString()
+  }
+
   function moved(next: DocumentPosition) {
     if (!book) {
       setPosition(next)
@@ -238,8 +247,6 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       return
     const percentage = next.restored && restart ? 0 : next.percentage
     if (percentage !== next.percentage) setPosition({ ...next, percentage, page: 1 })
-    const capturedAt = Math.max(Date.now(), lastCapturedAt.current + 1)
-    lastCapturedAt.current = capturedAt
     pending.current = {
       key,
       userId,
@@ -248,7 +255,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
         position: next.position,
         percentage,
         lastDevice: 'web',
-        capturedAt: new Date(capturedAt).toISOString(),
+        capturedAt: captureWriteTime(),
       },
     }
     setSyncStatus('pending')
@@ -294,6 +301,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     pending.current = pending.current?.key === activeKey ? pending.current : null
     async function open() {
       try {
+        const requestedAt = Date.now()
         const access = payload<AccessResponse>(
           await api(`/library/${bookId}/access`, {
             method: 'POST',
@@ -301,6 +309,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
           }),
         )
         if (!active || identity.current !== activeKey) return
+        const serverTime = Date.parse(access.serverTime ?? '')
+        const midpoint = Math.round((requestedAt + Date.now()) / 2)
+        serverClockOffset.current = Number.isFinite(serverTime) ? serverTime - midpoint : 0
         if (access.progress) cacheProgress(userId!, bookId!, access.progress)
         const format = access.format.toLowerCase()
         if (format !== 'epub' && format !== 'pdf')
@@ -354,6 +365,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
     setAnnotations([])
     lastPosition.current = null
     lastCapturedAt.current = 0
+    serverClockOffset.current = 0
     if (timer.current) clearTimeout(timer.current)
     pending.current = null
   }, [key])
@@ -562,6 +574,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
   async function saveHighlight() {
     if (!bookId || !position || annotationBusy) return
     const note = draft.trim() || null
+    const previousWrite = Date.parse(annotations.find((item) => item.id === editingNote)?.updatedAt ?? '')
+    const capturedAt = editingNote ? captureWriteTime(Number.isFinite(previousWrite) ? previousWrite : 0) : undefined
     const activeKey = key
     const activeSession = getSessionGeneration()
     setAnnotationBusy(true)
@@ -578,7 +592,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
           'Selecione um trecho do texto antes de salvar um destaque.',
         )
       const body = editingNote
-        ? { note }
+        ? { note, capturedAt }
         : {
             type: 'highlight',
             ...excerpt,
@@ -595,7 +609,11 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
       setAnnotations((items) => [item, ...items.filter((entry) => entry.id !== item.id)])
       setDraft('')
       setEditingNote(null)
-      notify(editingNote ? 'Nota atualizada.' : 'Destaque salvo na sua conta.')
+      if (capturedAt && Date.parse(item.updatedAt) > Date.parse(capturedAt)) {
+        notify('A nota mais recente já está na sua conta.')
+      } else {
+        notify(editingNote ? 'Nota atualizada.' : 'Destaque salvo na sua conta.')
+      }
     } catch (error) {
       if (identity.current === activeKey)
         notify(

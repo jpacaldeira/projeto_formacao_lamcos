@@ -93,8 +93,8 @@ destaque retorna 422. Para converter um destaque em marcador, envie os campos ju
 {"type":"bookmark","endPosition":null,"highlightedText":null}
 ```
 
-Corpo vazio ou contendo somente campos desconhecidos retorna 422
-`EMPTY_ANNOTATION_UPDATE`. `type`, `startPosition` e `color` não aceitam `null`.
+Corpo vazio, com apenas `capturedAt` ou contendo somente campos desconhecidos
+retorna `422 EMPTY_ANNOTATION_UPDATE`. `type`, `startPosition` e `color` não aceitam `null`.
 Erros de campos retornam 422 `VALIDATION_ERROR`; incoerência por tipo retorna
 `ANNOTATION_HIGHLIGHT_REQUIRED` ou `ANNOTATION_BOOKMARK_FIELDS`, também 422.
 
@@ -105,8 +105,8 @@ posição são permitidas. Repetir POST cria outra marcação; use PUT/PATCH par
 
 ## Privacidade, licença e sincronização
 
-Usuário vem do token, livro vem da rota e datas vêm do servidor. `userId`, `bookId`,
-`id`, `createdAt` e `updatedAt` enviados no corpo não trocam identidade ou recurso.
+Usuário vem do token e livro vem da rota. `userId`, `bookId`, `id`, `createdAt`
+e `updatedAt` enviados no corpo não trocam identidade ou recurso.
 Todas as consultas/mutações filtram usuário, livro e, quando aplicável, ID.
 Nem administrador, editor ou atendimento recebem acesso a marcações de outra conta.
 Contas internas com licença própria podem gerenciar suas próprias marcações.
@@ -122,17 +122,16 @@ de quem mantém licença. Revogação/reembolso bloqueia todas as operações se
 registros; nova licença ativa recupera os dados. DELETE é físico, só para o dono
 com licença ativa; depois dele, consulta/edição/exclusão daquele ID retorna 404.
 
-Em conflitos, a última gravação processada no servidor prevalece. O serviço
-serializa mutações pelo dono (`FOR NO KEY UPDATE`), verifica/bloqueia a licença
-(`FOR SHARE`) e bloqueia a anotação ao editar/excluir (`FOR UPDATE`). Essa ordem é
-compatível com comércio/progresso e impede mutações autorizadas depois de uma
-revogação concorrente confirmada. Edições parciais partem do estado atualizado
-após adquirir o lock e preservam campos omitidos.
+Em PUT/PATCH, envie `capturedAt` em UTC ISO 8601 com milissegundos para resolver
+conflitos pelo horário de cada edição. O horário pode estar até 30 segundos
+adiantado em relação ao servidor. Uma edição antiga ou repetida recebe a versão
+atual com `200` e sem sobrescrevê-la. Clientes que omitem o campo usam a ordem de
+chegada ao servidor. Os leitores web enviam o campo ao editar uma marcação.
 
-Datas usam UTC e milissegundos, em vez da precisão de segundos do SQL. Horário do
-aparelho não arbitra conflitos e não há sincronização offline. Respostas usam
-`Cache-Control: private, no-store`. Marcações pessoais não geram auditoria
-administrativa a cada operação.
+O serviço serializa as mutações pelo dono, confirma a licença ativa e bloqueia o
+registro durante edições e exclusões. As edições parciais partem da versão
+gravada no banco e preservam campos omitidos. Respostas usam
+`Cache-Control: private, no-store`.
 
 ## Onde o código foi alterado
 

@@ -1,4 +1,5 @@
 import vine from '@vinejs/vine'
+import { capturedAtField } from '#validators/reading_time'
 
 const id = () => vine.number().min(1).max(2_147_483_647).withoutDecimals()
 const type = () => vine.enum(['bookmark', 'highlight'])
@@ -23,6 +24,7 @@ export const createAnnotationValidator = vine.create({
   ...nullableFields(),
 })
 export const updateAnnotationValidator = vine.create({
+  capturedAt: capturedAtField(),
   type: type()
     .optional()
     .requiredWhen((field) => field.value !== undefined),

@@ -1,10 +1,10 @@
-import { DateTime } from 'luxon'
 import db from '@adonisjs/lucid/services/db'
 import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
 import type { Infer } from '@vinejs/vine/types'
 import Annotation from '#models/annotation'
 import License from '#models/license'
 import { CommerceError } from '#exceptions/commerce_error'
+import { readingWriteTime } from '#services/reading_time'
 import {
   createAnnotationValidator,
   type updateAnnotationValidator,
@@ -136,6 +136,9 @@ export default class AnnotationService {
         .forUpdate()
         .first()
       if (!annotation) return missing()
+      const { capturedAt, ...changes } = input
+      const writtenAt = readingWriteTime(capturedAt, 'INVALID_ANNOTATION_TIME')
+      if (capturedAt && writtenAt.toMillis() <= annotation.updatedAt.toMillis()) return annotation
       // Validar o estado completo impede que um PATCH deixe um destaque incompleto.
       const merged = await createAnnotationValidator.validate({
         type: annotation.type,
@@ -144,7 +147,7 @@ export default class AnnotationService {
         endPosition: annotation.endPosition,
         highlightedText: annotation.highlightedText,
         note: annotation.note,
-        ...input,
+        ...changes,
       })
       const data = values(merged)
       if (
@@ -153,7 +156,12 @@ export default class AnnotationService {
         data.endPosition !== annotation.endPosition
       )
         await assertUniqueHighlight(trx, userId, bookId, data, id)
-      annotation.merge({ ...data, updatedAt: DateTime.utc() })
+      // Clientes antigos omitem o horário. Neles vale a ordem de chegada, sem recuar o relógio.
+      const updatedAt =
+        !capturedAt && writtenAt <= annotation.updatedAt
+          ? annotation.updatedAt.plus({ milliseconds: 1 })
+          : writtenAt
+      annotation.merge({ ...data, updatedAt })
       await annotation.save()
       return annotation
     })

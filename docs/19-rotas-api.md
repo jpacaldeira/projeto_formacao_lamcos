@@ -37,7 +37,7 @@ Os códigos de domínio que os módulos já retornam continuam disponíveis. Use
 
 | Método | Rota | Acesso | Entrada e resposta |
 | --- | --- | --- | --- |
-| POST | `/auth/signup` | Público | `fullName` (aceita `null`), `email`, `password`, `passwordConfirmation`. Cria uma conta `reader` e retorna `data.user` e `data.token`. |
+| POST | `/auth/signup` | Público | `fullName` obrigatório, `email` normalizado em minúsculas, `password`, `passwordConfirmation`. Cria uma conta `reader` e retorna `data.user` e `data.token`. |
 | POST | `/auth/login` | Público | `email`, `password`. Retorna `data.user` e `data.token`. |
 | GET | `/account/profile` | Conta autenticada | Retorna o perfil da própria conta. |
 | PATCH | `/account/profile` | Conta autenticada | Campos opcionais `fullName`, `email`, `favoriteBookId`, `favoriteAuthorId`, `isPublic`, `showReadCount`. Envie `currentPassword` ao mudar o e-mail. A troca de e-mail revoga os tokens da conta. Use `null` para remover um favorito. |
@@ -123,11 +123,11 @@ Estas rotas exigem autenticação. O livro tem de estar na biblioteca da conta c
 | POST | `/library/:bookId/access` | Retorna `url` assinada, `expiresIn` (300 segundos), `format`, `pageCount`, `serverTime` e `progress`. O EPUB móvel usa a contagem da edição como referência para o indicador do livro inteiro. |
 | GET, HEAD | `/library/:bookId/file` | Use a URL assinada completa e o token da conta que pediu o link. GET retorna o arquivo completo (`200`) ou parte dele com `Range` (`206`). HEAD retorna `204` sem `Range` ou `206` com um intervalo válido. |
 | GET | `/library/:bookId/progress` | Retorna o progresso ou `data: null`. |
-| PUT | `/library/:bookId/progress` | `position`, `percentage` entre 0 e 100, `lastDevice` e `capturedAt` opcional em UTC ISO 8601 com milissegundos. |
+| PUT | `/library/:bookId/progress` | `position` no formato do livro (página de PDF ou CFI de EPUB), `percentage` entre 0 e 100, `lastDevice` e `capturedAt` opcional em UTC ISO 8601 com milissegundos. |
 | GET | `/library/:bookId/annotations` | Paginação e filtro `type`. |
 | POST | `/library/:bookId/annotations` | `type` (`bookmark` ou `highlight`), `startPosition`, `color` (`#RRGGBB`). Opcionais `endPosition`, `highlightedText`, `note`. Retorna `201`. |
 | GET | `/library/:bookId/annotations/:id` | Consulta uma anotação da conta. |
-| PUT, PATCH | `/library/:bookId/annotations/:id` | Atualiza os campos da anotação própria. |
+| PUT, PATCH | `/library/:bookId/annotations/:id` | Atualiza os campos da anotação própria. Aceita `capturedAt` em UTC ISO 8601 com milissegundos. Edições atrasadas recebem a versão atual. |
 | DELETE | `/library/:bookId/annotations/:id` | Remove uma anotação própria e retorna `204`. |
 
 Consulte os exemplos de [progresso](09-progresso-leitura.md), [anotações](10-anotacoes.md) e [acesso ao arquivo](08-pedidos-licencas-biblioteca.md#acesso-ao-arquivo).

@@ -1,17 +1,18 @@
 import vine from '@vinejs/vine'
 
 /**
- * Shared rules for email and password.
+ * Formato de nome e e-mail compartilhado com a gestão de contas.
  */
-const email = () => vine.string().email().maxLength(254)
+export const emailField = () => vine.string().trim().toLowerCase().email().maxLength(254)
+export const fullNameField = () => vine.string().trim().minLength(1).maxLength(255)
 const password = () => vine.string().minLength(8).maxLength(32)
 
 /**
  * Validator to use when performing self-signup
  */
 export const signupValidator = vine.create({
-  fullName: vine.string().maxLength(255).nullable(),
-  email: email().unique({ table: 'users', column: 'email' }),
+  fullName: fullNameField(),
+  email: emailField().unique({ table: 'users', column: 'email' }),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
 })
@@ -21,6 +22,6 @@ export const signupValidator = vine.create({
  * during login
  */
 export const loginValidator = vine.create({
-  email: email(),
+  email: emailField(),
   password: vine.string(),
 })

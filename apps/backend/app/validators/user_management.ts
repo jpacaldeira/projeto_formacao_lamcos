@@ -1,9 +1,8 @@
 import vine from '@vinejs/vine'
+import { emailField, fullNameField } from '#validators/user'
 
 export const USER_ROLES = ['admin', 'editor', 'support', 'reader'] as const
 const id = () => vine.number().min(1).max(2_147_483_647).withoutDecimals()
-const name = () => vine.string().trim().minLength(1).maxLength(255)
-const email = () => vine.string().email().maxLength(254)
 const password = () => vine.string().minLength(8).maxLength(32)
 
 export const userIdValidator = vine.create({ id: id() })
@@ -15,18 +14,18 @@ export const listUsersValidator = vine.create({
   isActive: vine.boolean().optional(),
 })
 export const createUserValidator = vine.create({
-  fullName: name(),
-  email: email(),
+  fullName: fullNameField(),
+  email: emailField(),
   password: password(),
   passwordConfirmation: password().sameAs('password'),
   role: vine.enum(USER_ROLES).optional(),
   isActive: vine.boolean().optional(),
 })
 export const updateUserValidator = vine.create({
-  fullName: name()
+  fullName: fullNameField()
     .optional()
     .requiredWhen((field) => field.value !== undefined),
-  email: email()
+  email: emailField()
     .optional()
     .requiredWhen((field) => field.value !== undefined),
   role: vine
@@ -39,10 +38,10 @@ export const updateUserValidator = vine.create({
     .requiredWhen((field) => field.value !== undefined),
 })
 export const updateProfileValidator = vine.create({
-  fullName: name()
+  fullName: fullNameField()
     .optional()
     .requiredWhen((field) => field.value !== undefined),
-  email: email()
+  email: emailField()
     .optional()
     .requiredWhen((field) => field.value !== undefined),
   currentPassword: vine.string().maxLength(32).optional(),

@@ -609,6 +609,7 @@ document.addEventListener('submit', (event) => {
   event.preventDefault()
   const form = event.target
   const formId = form.getAttribute('id')
+  const capturedAt = new Date(Date.now() + (state.reader?.clockOffset ?? 0)).toISOString()
   run(async () => {
     const data = Object.fromEntries(new FormData(form))
     if (formId === 'login-form' || formId === 'signup-form')
@@ -651,6 +652,7 @@ document.addEventListener('submit', (event) => {
           note: data.note.trim() || null,
           endPosition: data.type === 'highlight' ? data.endPosition : null,
           highlightedText: data.type === 'highlight' ? data.highlightedText : null,
+          ...(data.id && { capturedAt }),
         },
       })
     await loadBook(id)

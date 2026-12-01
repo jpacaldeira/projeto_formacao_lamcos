@@ -1,0 +1,497 @@
+diff --git a/apps/backend/app/controllers/annotations_controller.ts b/apps/backend/app/controllers/annotations_controller.ts
+index f540fe2..a2644f8 100644
+--- a/apps/backend/app/controllers/annotations_controller.ts
++++ b/apps/backend/app/controllers/annotations_controller.ts
+@@ -55,7 +55,7 @@ export default class AnnotationsController {
+     response.header('Cache-Control', 'private, no-store')
+     const { bookId, id } = await annotationIdValidator.validate(params)
+     const input = await request.validateUsing(updateAnnotationValidator)
+-    if (Object.keys(input).length === 0)
++    if (Object.keys(input).every((field) => field === 'capturedAt'))
+       return response.unprocessableEntity({
+         code: 'EMPTY_ANNOTATION_UPDATE',
+         message: 'Envie ao menos um campo da marcação para alterar.',
+diff --git a/apps/backend/app/models/annotation.ts b/apps/backend/app/models/annotation.ts
+index 05349fc..49b3bd8 100644
+--- a/apps/backend/app/models/annotation.ts
++++ b/apps/backend/app/models/annotation.ts
+@@ -1,3 +1,9 @@
++import { DateTime } from 'luxon'
++import { column } from '@adonisjs/lucid/orm'
+ import { AnnotationSchema } from '#database/schema'
+ 
+-export default class Annotation extends AnnotationSchema {}
++export default class Annotation extends AnnotationSchema {
++  // Preserva o horário da edição definido pelo serviço, inclusive em requisições atrasadas.
++  @column.dateTime({ autoCreate: true })
++  declare updatedAt: DateTime
++}
+diff --git a/apps/backend/app/services/annotation_service.ts b/apps/backend/app/services/annotation_service.ts
+index 3302643..aad01c2 100644
+--- a/apps/backend/app/services/annotation_service.ts
++++ b/apps/backend/app/services/annotation_service.ts
+@@ -1,10 +1,10 @@
+-import { DateTime } from 'luxon'
+ import db from '@adonisjs/lucid/services/db'
+ import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
+ import type { Infer } from '@vinejs/vine/types'
+ import Annotation from '#models/annotation'
+ import License from '#models/license'
+ import { CommerceError } from '#exceptions/commerce_error'
++import { readingWriteTime } from '#services/reading_time'
+ import {
+   createAnnotationValidator,
+   type updateAnnotationValidator,
+@@ -136,6 +136,9 @@ export default class AnnotationService {
+         .forUpdate()
+         .first()
+       if (!annotation) return missing()
++      const { capturedAt, ...changes } = input
++      const writtenAt = readingWriteTime(capturedAt, 'INVALID_ANNOTATION_TIME')
++      if (capturedAt && writtenAt.toMillis() <= annotation.updatedAt.toMillis()) return annotation
+       // Validar o estado completo impede que um PATCH deixe um destaque incompleto.
+       const merged = await createAnnotationValidator.validate({
+         type: annotation.type,
+@@ -144,7 +147,7 @@ export default class AnnotationService {
+         endPosition: annotation.endPosition,
+         highlightedText: annotation.highlightedText,
+         note: annotation.note,
+-        ...input,
++        ...changes,
+       })
+       const data = values(merged)
+       if (
+@@ -153,7 +156,12 @@ export default class AnnotationService {
+         data.endPosition !== annotation.endPosition
+       )
+         await assertUniqueHighlight(trx, userId, bookId, data, id)
+-      annotation.merge({ ...data, updatedAt: DateTime.utc() })
++      // Clientes antigos omitem o horário. Neles vale a ordem de chegada, sem recuar o relógio.
++      const updatedAt =
++        !capturedAt && writtenAt <= annotation.updatedAt
++          ? annotation.updatedAt.plus({ milliseconds: 1 })
++          : writtenAt
++      annotation.merge({ ...data, updatedAt })
+       await annotation.save()
+       return annotation
+     })
+diff --git a/apps/backend/app/services/reading_progress_service.ts b/apps/backend/app/services/reading_progress_service.ts
+index c294c0d..0ad23da 100644
+--- a/apps/backend/app/services/reading_progress_service.ts
++++ b/apps/backend/app/services/reading_progress_service.ts
+@@ -1,12 +1,28 @@
+-import { DateTime } from 'luxon'
+ import db from '@adonisjs/lucid/services/db'
+ import type { TransactionClientContract } from '@adonisjs/lucid/types/database'
+ import type { Infer } from '@vinejs/vine/types'
++import Book from '#models/book'
+ import License from '#models/license'
+ import ReadingProgress from '#models/reading_progress'
+ import { CommerceError } from '#exceptions/commerce_error'
++import { readingWriteTime } from '#services/reading_time'
+ import type { saveReadingProgressValidator } from '#validators/reading_progress'
+ 
++const cfiAssertion = String.raw`\[(?:\^[^\x00-\x1f]|[^[\]^\x00-\x1f])*\]`
++const cfiStep = String.raw`/[1-9]\d*(?:${cfiAssertion})?`
++const epubLocation = new RegExp(
++  String.raw`^epubcfi\((?:${cfiStep})+(?:!(?:(?:${cfiStep})+|/))*(?::\d+(?:${cfiAssertion})?)?\)$`,
++  'u'
++)
++
++function validPosition(position: string, format: Book['format']) {
++  if (format !== 'pdf' && epubLocation.test(position)) return true
++  if (format === 'epub') return false
++  // Positions recorded before the unified readers may contain only the page number.
++  const page = /^(?:page:)?([1-9]\d*)$/.exec(position)?.[1]
++  return page !== undefined && Number.isSafeInteger(Number(page))
++}
++
+ async function requireLicense(trx: TransactionClientContract, userId: number, bookId: number) {
+   // O lock mantém a licença válida até a transação terminar, inclusive contra revogação.
+   const license = await License.query({ client: trx })
+@@ -49,15 +65,17 @@ export default class ReadingProgressService {
+       await requireLicense(trx, userId, bookId)
+       // Sem filtrar books.status/deleted_at nem exigir arquivo em disco: a licença
+       // preserva o direito de leitura, mesmo se o catálogo ou o armazenamento mudar.
+-      const capturedAt = input.capturedAt
+-        ? DateTime.fromISO(input.capturedAt).toUTC()
+-        : DateTime.utc()
+-      if (!capturedAt.isValid || capturedAt.toMillis() > Date.now() + 30000)
++      const book = await Book.query({ client: trx })
++        .select('format')
++        .where('id', bookId)
++        .firstOrFail()
++      if (!validPosition(input.position, book.format))
+         throw new CommerceError(
+-          'INVALID_PROGRESS_TIME',
+-          'Horário de leitura inválido. Reabra o livro para sincronizar.',
++          'INVALID_READING_POSITION',
++          'A posição informada não é válida para o formato do livro.',
+           422
+         )
++      const capturedAt = readingWriteTime(input.capturedAt, 'INVALID_PROGRESS_TIME')
+       if (input.capturedAt) {
+         const existing = await ReadingProgress.query({ client: trx })
+           .where({ userId, bookId })
+diff --git a/apps/backend/app/validators/annotation.ts b/apps/backend/app/validators/annotation.ts
+index ab88ac7..6f3e149 100644
+--- a/apps/backend/app/validators/annotation.ts
++++ b/apps/backend/app/validators/annotation.ts
+@@ -1,4 +1,5 @@
+ import vine from '@vinejs/vine'
++import { capturedAtField } from '#validators/reading_time'
+ 
+ const id = () => vine.number().min(1).max(2_147_483_647).withoutDecimals()
+ const type = () => vine.enum(['bookmark', 'highlight'])
+@@ -23,6 +24,7 @@ export const createAnnotationValidator = vine.create({
+   ...nullableFields(),
+ })
+ export const updateAnnotationValidator = vine.create({
++  capturedAt: capturedAtField(),
+   type: type()
+     .optional()
+     .requiredWhen((field) => field.value !== undefined),
+diff --git a/apps/backend/app/validators/reading_progress.ts b/apps/backend/app/validators/reading_progress.ts
+index 2282495..afa7752 100644
+--- a/apps/backend/app/validators/reading_progress.ts
++++ b/apps/backend/app/validators/reading_progress.ts
+@@ -1,4 +1,5 @@
+ import vine from '@vinejs/vine'
++import { capturedAtField } from '#validators/reading_time'
+ 
+ export const readingProgressBookValidator = vine.create({
+   bookId: vine.number().min(1).max(2_147_483_647).withoutDecimals(),
+@@ -8,8 +9,5 @@ export const saveReadingProgressValidator = vine.create({
+   position: vine.string().trim().minLength(1).maxLength(2048),
+   percentage: vine.number({ strict: true }).min(0).max(100).decimal([0, 2]),
+   lastDevice: vine.string().trim().minLength(1).maxLength(50),
+-  capturedAt: vine
+-    .string()
+-    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)
+-    .optional(),
++  capturedAt: capturedAtField(),
+ })
+diff --git a/apps/backend/app/validators/user.ts b/apps/backend/app/validators/user.ts
+index 12951d3..9fe2634 100644
+--- a/apps/backend/app/validators/user.ts
++++ b/apps/backend/app/validators/user.ts
+@@ -1,17 +1,18 @@
+ import vine from '@vinejs/vine'
+ 
+ /**
+- * Shared rules for email and password.
++ * Formato de nome e e-mail compartilhado com a gestão de contas.
+  */
+-const email = () => vine.string().email().maxLength(254)
++export const emailField = () => vine.string().trim().toLowerCase().email().maxLength(254)
++export const fullNameField = () => vine.string().trim().minLength(1).maxLength(255)
+ const password = () => vine.string().minLength(8).maxLength(32)
+ 
+ /**
+  * Validator to use when performing self-signup
+  */
+ export const signupValidator = vine.create({
+-  fullName: vine.string().maxLength(255).nullable(),
+-  email: email().unique({ table: 'users', column: 'email' }),
++  fullName: fullNameField(),
++  email: emailField().unique({ table: 'users', column: 'email' }),
+   password: password(),
+   passwordConfirmation: password().sameAs('password'),
+ })
+@@ -21,6 +22,6 @@ export const signupValidator = vine.create({
+  * during login
+  */
+ export const loginValidator = vine.create({
+-  email: email(),
++  email: emailField(),
+   password: vine.string(),
+ })
+diff --git a/apps/backend/app/validators/user_management.ts b/apps/backend/app/validators/user_management.ts
+index ebb0fee..a0e8d93 100644
+--- a/apps/backend/app/validators/user_management.ts
++++ b/apps/backend/app/validators/user_management.ts
+@@ -1,9 +1,8 @@
+ import vine from '@vinejs/vine'
++import { emailField, fullNameField } from '#validators/user'
+ 
+ export const USER_ROLES = ['admin', 'editor', 'support', 'reader'] as const
+ const id = () => vine.number().min(1).max(2_147_483_647).withoutDecimals()
+-const name = () => vine.string().trim().minLength(1).maxLength(255)
+-const email = () => vine.string().email().maxLength(254)
+ const password = () => vine.string().minLength(8).maxLength(32)
+ 
+ export const userIdValidator = vine.create({ id: id() })
+@@ -15,18 +14,18 @@ export const listUsersValidator = vine.create({
+   isActive: vine.boolean().optional(),
+ })
+ export const createUserValidator = vine.create({
+-  fullName: name(),
+-  email: email(),
++  fullName: fullNameField(),
++  email: emailField(),
+   password: password(),
+   passwordConfirmation: password().sameAs('password'),
+   role: vine.enum(USER_ROLES).optional(),
+   isActive: vine.boolean().optional(),
+ })
+ export const updateUserValidator = vine.create({
+-  fullName: name()
++  fullName: fullNameField()
+     .optional()
+     .requiredWhen((field) => field.value !== undefined),
+-  email: email()
++  email: emailField()
+     .optional()
+     .requiredWhen((field) => field.value !== undefined),
+   role: vine
+@@ -39,10 +38,10 @@ export const updateUserValidator = vine.create({
+     .requiredWhen((field) => field.value !== undefined),
+ })
+ export const updateProfileValidator = vine.create({
+-  fullName: name()
++  fullName: fullNameField()
+     .optional()
+     .requiredWhen((field) => field.value !== undefined),
+-  email: email()
++  email: emailField()
+     .optional()
+     .requiredWhen((field) => field.value !== undefined),
+   currentPassword: vine.string().maxLength(32).optional(),
+diff --git a/apps/backend/database/schema.ts b/apps/backend/database/schema.ts
+index e5c9782..99b893a 100644
+--- a/apps/backend/database/schema.ts
++++ b/apps/backend/database/schema.ts
+@@ -298,7 +298,7 @@ export class UserSchema extends BaseModel {
+   @column()
+   declare favoriteBookId: number | null
+   @column()
+-  declare fullName: string | null
++  declare fullName: string
+   @column({ isPrimary: true })
+   declare id: number
+   @column()
+diff --git a/apps/backend/public/leitor/app.js b/apps/backend/public/leitor/app.js
+index 99c4b51..d124990 100644
+--- a/apps/backend/public/leitor/app.js
++++ b/apps/backend/public/leitor/app.js
+@@ -609,6 +609,7 @@ document.addEventListener('submit', (event) => {
+   event.preventDefault()
+   const form = event.target
+   const formId = form.getAttribute('id')
++  const capturedAt = new Date(Date.now() + (state.reader?.clockOffset ?? 0)).toISOString()
+   run(async () => {
+     const data = Object.fromEntries(new FormData(form))
+     if (formId === 'login-form' || formId === 'signup-form')
+@@ -651,6 +652,7 @@ document.addEventListener('submit', (event) => {
+           note: data.note.trim() || null,
+           endPosition: data.type === 'highlight' ? data.endPosition : null,
+           highlightedText: data.type === 'highlight' ? data.highlightedText : null,
++          ...(data.id && { capturedAt }),
+         },
+       })
+     await loadBook(id)
+diff --git a/apps/backend/start/limiter.ts b/apps/backend/start/limiter.ts
+index 1f19921..23666e7 100644
+--- a/apps/backend/start/limiter.ts
++++ b/apps/backend/start/limiter.ts
+@@ -11,7 +11,9 @@ export async function loginIpThrottle({ request }: HttpContext, next: NextFn) {
+ 
+ export const loginThrottle = limiter.define('login', ({ request }) => {
+   const input: unknown = request.input('email')
+-  const email = typeof input === 'string' && input.length <= 254 ? input.trim().toLowerCase() : ''
+-  const account = createHash('sha256').update(email).digest('hex')
++  const email = typeof input === 'string' ? input.trim().toLowerCase() : ''
++  const account = createHash('sha256')
++    .update(email.length <= 254 ? email : '')
++    .digest('hex')
+   return limiter.allowRequests(5).every('1 minute').usingKey(`${request.ip()}:${account}`)
+ })
+diff --git a/apps/web/src/components/reader.tsx b/apps/web/src/components/reader.tsx
+index 39a8109..ce7cb8e 100644
+--- a/apps/web/src/components/reader.tsx
++++ b/apps/web/src/components/reader.tsx
+@@ -50,6 +50,7 @@ type AccessResponse = {
+   url: string
+   format: string
+   progress: ProgressResponse | null
++  serverTime?: string
+ }
+ type Annotation = {
+   id: number
+@@ -59,6 +60,7 @@ type Annotation = {
+   color: string
+   note: string | null
+   highlightedText: string | null
++  updatedAt: string
+ }
+ type PendingProgress = {
+   key: string
+@@ -121,6 +123,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   const seekPointer = useRef<number | null>(null)
+   const seekRevision = useRef(0)
+   const lastCapturedAt = useRef(0)
++  const serverClockOffset = useRef(0)
+   const pending = useRef<PendingProgress | null>(null)
+   const saving = useRef<PendingProgress | null>(null)
+   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+@@ -215,6 +218,12 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     [cacheProgress],
+   )
+ 
++  function captureWriteTime(previous = 0) {
++    const instant = Math.max(Date.now() + serverClockOffset.current, lastCapturedAt.current + 1, previous + 1)
++    lastCapturedAt.current = instant
++    return new Date(instant).toISOString()
++  }
++
+   function moved(next: DocumentPosition) {
+     if (!book) {
+       setPosition(next)
+@@ -238,8 +247,6 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       return
+     const percentage = next.restored && restart ? 0 : next.percentage
+     if (percentage !== next.percentage) setPosition({ ...next, percentage, page: 1 })
+-    const capturedAt = Math.max(Date.now(), lastCapturedAt.current + 1)
+-    lastCapturedAt.current = capturedAt
+     pending.current = {
+       key,
+       userId,
+@@ -248,7 +255,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+         position: next.position,
+         percentage,
+         lastDevice: 'web',
+-        capturedAt: new Date(capturedAt).toISOString(),
++        capturedAt: captureWriteTime(),
+       },
+     }
+     setSyncStatus('pending')
+@@ -294,6 +301,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     pending.current = pending.current?.key === activeKey ? pending.current : null
+     async function open() {
+       try {
++        const requestedAt = Date.now()
+         const access = payload<AccessResponse>(
+           await api(`/library/${bookId}/access`, {
+             method: 'POST',
+@@ -301,6 +309,9 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+           }),
+         )
+         if (!active || identity.current !== activeKey) return
++        const serverTime = Date.parse(access.serverTime ?? '')
++        const midpoint = Math.round((requestedAt + Date.now()) / 2)
++        serverClockOffset.current = Number.isFinite(serverTime) ? serverTime - midpoint : 0
+         if (access.progress) cacheProgress(userId!, bookId!, access.progress)
+         const format = access.format.toLowerCase()
+         if (format !== 'epub' && format !== 'pdf')
+@@ -354,6 +365,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+     setAnnotations([])
+     lastPosition.current = null
+     lastCapturedAt.current = 0
++    serverClockOffset.current = 0
+     if (timer.current) clearTimeout(timer.current)
+     pending.current = null
+   }, [key])
+@@ -562,6 +574,8 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+   async function saveHighlight() {
+     if (!bookId || !position || annotationBusy) return
+     const note = draft.trim() || null
++    const previousWrite = Date.parse(annotations.find((item) => item.id === editingNote)?.updatedAt ?? '')
++    const capturedAt = editingNote ? captureWriteTime(Number.isFinite(previousWrite) ? previousWrite : 0) : undefined
+     const activeKey = key
+     const activeSession = getSessionGeneration()
+     setAnnotationBusy(true)
+@@ -578,7 +592,7 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+           'Selecione um trecho do texto antes de salvar um destaque.',
+         )
+       const body = editingNote
+-        ? { note }
++        ? { note, capturedAt }
+         : {
+             type: 'highlight',
+             ...excerpt,
+@@ -595,7 +609,11 @@ export function Reader({ book, restart = false }: { book?: Book; restart?: boole
+       setAnnotations((items) => [item, ...items.filter((entry) => entry.id !== item.id)])
+       setDraft('')
+       setEditingNote(null)
+-      notify(editingNote ? 'Nota atualizada.' : 'Destaque salvo na sua conta.')
++      if (capturedAt && Date.parse(item.updatedAt) > Date.parse(capturedAt)) {
++        notify('A nota mais recente já está na sua conta.')
++      } else {
++        notify(editingNote ? 'Nota atualizada.' : 'Destaque salvo na sua conta.')
++      }
+     } catch (error) {
+       if (identity.current === activeKey)
+         notify(
+--- /dev/null
++++ b/apps/backend/app/services/reading_time.ts
+@@ -0,0 +1,16 @@
++import { DateTime } from 'luxon'
++import { CommerceError } from '#exceptions/commerce_error'
++
++export function readingWriteTime(capturedAt: string | undefined, code: string) {
++  const now = DateTime.utc()
++  if (!capturedAt) return now
++
++  const writtenAt = DateTime.fromISO(capturedAt, { zone: 'utc' })
++  if (!writtenAt.isValid || writtenAt.toMillis() > now.toMillis() + 30_000)
++    throw new CommerceError(
++      code,
++      'Horário da alteração inválido. Reabra o livro para sincronizar.',
++      422
++    )
++  return writtenAt
++}
+--- /dev/null
++++ b/apps/backend/app/validators/reading_time.ts
+@@ -0,0 +1,7 @@
++import vine from '@vinejs/vine'
++
++export const capturedAtField = () =>
++  vine
++    .string()
++    .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/)
++    .optional()
+--- /dev/null
++++ b/apps/backend/database/migrations/1796083200000_require_names_and_normalize_email.ts
+@@ -0,0 +1,41 @@
++import { BaseSchema } from '@adonisjs/lucid/schema'
++
++export default class extends BaseSchema {
++  async up() {
++    this.defer(async (client) => {
++      await client.rawQuery('LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE')
++      const conflicts = await client.rawQuery(
++        'SELECT 1 FROM users GROUP BY lower(btrim(email)) HAVING count(*) > 1 LIMIT 1'
++      )
++      if (conflicts.rows.length)
++        throw new Error(
++          'Há contas com e-mails equivalentes. Resolva os conflitos antes da migração.'
++        )
++
++      const missingNames = await client.rawQuery(
++        "SELECT 1 FROM users WHERE full_name IS NULL OR full_name !~ '[^[:space:]]' LIMIT 1"
++      )
++      if (missingNames.rows.length)
++        throw new Error('Há contas sem nome completo. Preencha os nomes antes da migração.')
++
++      await client.rawQuery(
++        'UPDATE users SET email = lower(btrim(email)) WHERE email <> lower(btrim(email))'
++      )
++      await client.rawQuery(`
++        ALTER TABLE users
++          ALTER COLUMN full_name SET NOT NULL,
++          ADD CONSTRAINT users_full_name_nonblank CHECK (full_name ~ '[^[:space:]]'),
++          ADD CONSTRAINT users_email_normalized CHECK (email = lower(btrim(email)))
++      `)
++    })
++  }
++
++  async down() {
++    this.schema.raw(`
++      ALTER TABLE users
++        ALTER COLUMN full_name DROP NOT NULL,
++        DROP CONSTRAINT users_full_name_nonblank,
++        DROP CONSTRAINT users_email_normalized
++    `)
++  }
++}
