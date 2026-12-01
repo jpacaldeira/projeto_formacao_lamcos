@@ -1,0 +1,757 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_mobile_src_app_layout_navigation",
+      "label": "Navigation()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves",
+      "label": "catalog-shelves.tsx"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_booklabel",
+      "label": "bookLabel()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "label": "CatalogBookLink"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_catalogshelf",
+      "label": "CatalogShelf()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_edgefade",
+      "label": "EdgeFade()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_fadelocations",
+      "label": "fadeLocations"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_fadestops",
+      "label": "fadeStops"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "label": "FeaturedShelf()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_scrollevent",
+      "label": "ScrollEvent"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_styles",
+      "label": "styles"
+    },
+    {
+      "id": "apps_mobile_src_ui_motion",
+      "label": "motion.tsx"
+    },
+    {
+      "id": "apps_mobile_src_ui_motion_animatedpressable",
+      "label": "AnimatedPressable"
+    },
+    {
+      "id": "apps_mobile_src_ui_motion_motionpreferences",
+      "label": "MotionPreferences()"
+    },
+    {
+      "id": "apps_mobile_src_ui_motion_motionpressable",
+      "label": "MotionPressable"
+    },
+    {
+      "id": "apps_mobile_src_ui_motion_motionpressableprops",
+      "label": "MotionPressableProps"
+    },
+    {
+      "id": "apps_mobile_src_ui_motion_nativemotion",
+      "label": "nativeMotion"
+    },
+    {
+      "id": "apps_mobile_src_ui_motion_reducedmotion",
+      "label": "ReducedMotion"
+    },
+    {
+      "id": "apps_mobile_src_ui_motion_usemotionvalue",
+      "label": "useMotionValue()"
+    },
+    {
+      "id": "apps_mobile_src_ui_motion_usereducedmotion",
+      "label": "useReducedMotion()"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_mobile_src_app_index_booklink",
+      "label": "BookLink()"
+    },
+    {
+      "id": "apps_mobile_src_app_index_catalogshelf",
+      "label": "CatalogShelf()"
+    },
+    {
+      "id": "apps_mobile_src_app_index_featuredshelf",
+      "label": "FeaturedShelf()"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_mobile_src_app_biblioteca_librarylist",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho_cartscreen",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_ui_catalog_shelves_catalogshelf",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout_navigation",
+      "target": "apps_mobile_src_ui_motion_usereducedmotion",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout_rootlayout",
+      "target": "apps_mobile_src_app_layout_navigation",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout_rootlayout",
+      "target": "apps_mobile_src_ui_motion_motionpreferences",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id_bookdetail",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_book_cover_bookcover",
+      "target": "apps_mobile_src_ui_motion_usereducedmotion",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_booklabel",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_booklabel",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "target": "apps_mobile_src_ui_catalog_shelves_booklabel",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_catalogshelf",
+      "target": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_catalogshelf",
+      "target": "apps_mobile_src_ui_catalog_shelves_edgefade",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_catalogshelf",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_catalogshelf",
+      "target": "apps_mobile_src_ui_motion_usemotionvalue",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_catalog_shelves_booklabel",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_catalog_shelves_edgefade",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_motion_usemotionvalue",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_motion_usereducedmotion",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion_motionpressable",
+      "target": "apps_mobile_src_ui_motion_animatedpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion_motionpressable",
+      "target": "apps_mobile_src_ui_motion_usemotionvalue",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion_motionpressable",
+      "target": "apps_mobile_src_ui_motion_usereducedmotion",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_profile_profileview",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout",
+      "target": "apps_mobile_src_app_layout_navigation",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_booklabel",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_catalogshelf",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_edgefade",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_fadelocations",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_fadestops",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_scrollevent",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "apps_mobile_src_ui_motion_animatedpressable",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "apps_mobile_src_ui_motion_motionpreferences",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "apps_mobile_src_ui_motion_motionpressableprops",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "apps_mobile_src_ui_motion_nativemotion",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "apps_mobile_src_ui_motion_reducedmotion",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "apps_mobile_src_ui_motion_usemotionvalue",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "apps_mobile_src_ui_motion_usereducedmotion",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_catalog_shelves_catalogbooklink",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_catalog_shelves_catalogshelf",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout",
+      "target": "apps_mobile_src_ui_motion_motionpreferences",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout",
+      "target": "apps_mobile_src_ui_motion_usereducedmotion",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_book_cover",
+      "target": "apps_mobile_src_ui_motion_usereducedmotion",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_lib_catalog_book",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_motion_nativemotion",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_motion_usemotionvalue",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_motion_usereducedmotion",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_theme_serif",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_profile",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_biblioteca",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_carrinho",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_catalog_shelves",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_layout",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_livros_id",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_book_cover",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_lib_catalog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_book_cover",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "ref_expo_linear_gradient",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "ref_expo_router",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_motion",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_profile",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_mobile_src_app_index_booklink",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_booklink",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_booklink",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_app_index_booklink",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_app_index_catalogshelf",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_app_index_featuredshelf",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogshelf",
+      "target": "apps_mobile_src_app_index_booklink",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_featuredshelf",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_featuredshelf",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_featuredshelf",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_app_index_booklink",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_app_index_catalogshelf",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_app_index_featuredshelf",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_book_cover_bookcover",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_book_cover",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "ref_expo_linear_gradient",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "20 new nodes, 91 new edges, 3 nodes removed, 18 edges removed"
+}

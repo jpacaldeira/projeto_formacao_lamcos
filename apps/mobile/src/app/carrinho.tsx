@@ -12,6 +12,7 @@ import { BookCover } from '../ui/book-cover'
 import { checkoutStyles as shared } from '../ui/checkout'
 import { Status } from '../ui/status'
 import { colors, layout } from '../ui/theme'
+import { MotionPressable } from '../ui/motion'
 
 type Line = { id: number; book: Book | null; owned: boolean }
 
@@ -103,27 +104,27 @@ export default function CartScreen() {
     <SafeAreaView style={layout.screen}>
       <ScrollView contentContainerStyle={[layout.frame, shared.content]}>
         <Link href="/" dismissTo asChild>
-          <Pressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>‹  Catálogo</Text></Pressable>
+          <MotionPressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>‹  Catálogo</Text></MotionPressable>
         </Link>
         <Text accessibilityRole="header" style={shared.title}>Seu carrinho</Text>
         {bookIds.length > 0 && <Text style={shared.muted}>{bookIds.length} {bookIds.length === 1 ? 'edição digital' : 'edições digitais'}</Text>}
         {storageError && <Text accessibilityRole="alert" style={shared.error}>O carrinho fica disponível nesta sessão, mas não foi possível salvá-lo no aparelho.</Text>}
         {orderId && (
           <Link href={{ pathname: '/pedidos/[id]', params: { id: String(orderId) } }} asChild>
-            <Pressable accessibilityRole="link" style={shared.primary}>
+            <MotionPressable accessibilityRole="link" style={shared.primary}>
               <Text style={shared.primaryText}>Retomar pedido</Text>
-            </Pressable>
+            </MotionPressable>
           </Link>
         )}
         {readError ? <Status title="Não foi possível recuperar seu carrinho" retry={retryRead} />
           : !ready ? <Status title="Carregando carrinho" loading />
           : !bookIds.length ? (
-            <View style={shared.section}>
-              <Status title="Seu carrinho está vazio" />
+            <View style={[shared.surface, styles.empty]}>
+              <Text accessibilityRole="header" style={shared.sectionTitle}>Seu carrinho está vazio</Text>
               <Link href="/" dismissTo asChild>
-                <Pressable accessibilityRole="link" style={shared.secondary}>
-                  <Text style={shared.linkText}>Explorar catálogo</Text>
-                </Pressable>
+                <MotionPressable accessibilityRole="link" style={shared.primary}>
+                  <Text style={shared.primaryText}>Explorar catálogo</Text>
+                </MotionPressable>
               </Link>
             </View>
           ) : failure ? (
@@ -143,7 +144,7 @@ export default function CartScreen() {
                       {book && <Text style={shared.muted}>{bookAuthors(book)}</Text>}
                       {owned ? (
                         <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(id) } }} asChild>
-                          <Pressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>Ver na biblioteca</Text></Pressable>
+                          <MotionPressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>Ver na biblioteca</Text></MotionPressable>
                         </Link>
                       ) : book && <Text style={styles.lineAmount}>{bookPrice(book)}</Text>}
                       <Pressable accessibilityRole="button" accessibilityLabel={book ? 'Remover ' + book.title : 'Remover livro indisponível'}
@@ -171,20 +172,20 @@ export default function CartScreen() {
                       : !available.length ? <Text style={shared.muted}>Os livros da sua biblioteca ficam fora da compra.</Text>
                       : !session ? (
                         <Link href={{ pathname: '/entrar', params: { next: 'carrinho' } }} replace asChild>
-                          <Pressable accessibilityRole="link" style={shared.primary}>
+                          <MotionPressable accessibilityRole="link" style={shared.primary}>
                             <Text style={shared.primaryText}>Entrar para continuar</Text>
-                          </Pressable>
+                          </MotionPressable>
                         </Link>
                       ) : !buyer ? <Text style={shared.error}>Sua conta não pode fazer compras.</Text> : (
                         <>
                           <Text style={shared.sectionTitle}>Forma de pagamento</Text>
                           <View style={styles.options}>
                             {(['pix', 'card'] as const).map((method) => (
-                              <Pressable key={method} accessibilityRole="radio" accessibilityState={{ checked: payment === method, disabled: busy }}
+                              <MotionPressable key={method} accessibilityRole="radio" accessibilityState={{ checked: payment === method, disabled: busy }}
                                 disabled={busy} onPress={() => { setPayment(method); setSubmitError(undefined) }}
                                 style={[shared.secondary, styles.option, payment === method && styles.selected]}>
                                 <Text style={shared.linkText}>{method === 'pix' ? 'Pix' : 'Cartão'}</Text>
-                              </Pressable>
+                              </MotionPressable>
                             ))}
                           </View>
                           {payment === 'card' && (
@@ -192,30 +193,30 @@ export default function CartScreen() {
                               <Text style={shared.muted}>{installmentsLabel} · sem juros</Text>
                               <View style={styles.options}>
                                 {[1, 2, 3].map((count) => (
-                                  <Pressable key={count} accessibilityRole="radio" accessibilityLabel={count + ' parcelas'}
+                                  <MotionPressable key={count} accessibilityRole="radio" accessibilityLabel={count + ' parcelas'}
                                     accessibilityState={{ checked: installments === count, disabled: busy }}
                                     disabled={busy} onPress={() => { setInstallments(count); setSubmitError(undefined) }}
                                     style={[shared.secondary, styles.option, installments === count && styles.selected]}>
                                     <Text style={shared.linkText}>{count}×</Text>
-                                  </Pressable>
+                                  </MotionPressable>
                                 ))}
                               </View>
                             </View>
                           )}
                           {submitError && <Text accessibilityRole="alert" style={shared.error}>{submitError}</Text>}
-                          <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: busy }}
+                          <MotionPressable accessibilityRole="button" accessibilityState={{ busy, disabled: busy }}
                             disabled={busy} onPress={() => void continueCheckout()}
                             style={[shared.primary, busy && shared.disabled]}>
                             <Text style={shared.primaryText}>{busy ? 'Preparando…' : 'Revisar pedido'}</Text>
-                          </Pressable>
+                          </MotionPressable>
                         </>
                       )}
                 </View>
               )}
               <Link href="/" dismissTo asChild>
-                <Pressable accessibilityRole="link" style={shared.secondary}>
+                <MotionPressable accessibilityRole="link" style={shared.secondary}>
                   <Text style={shared.linkText}>Continuar explorando</Text>
-                </Pressable>
+                </MotionPressable>
               </Link>
             </>
           )}
@@ -225,9 +226,10 @@ export default function CartScreen() {
 }
 
 const styles = StyleSheet.create({
+  empty: { gap: 16, padding: 20 },
   item: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 14, backgroundColor: colors.surface },
   lineAmount: { color: colors.cream, fontSize: 16, fontWeight: '600' },
-  receipt: { borderTopColor: '#ded0aa', borderTopWidth: 3 },
+  receipt: { borderRadius: 16, padding: 18, borderTopColor: '#ded0aa', borderTopWidth: 3 },
   receiptTotal: { borderTopColor: colors.line, borderTopWidth: 1, paddingTop: 12 },
   cover: { width: 62, flexShrink: 0 },
   itemCopy: { flex: 1, minWidth: 0, gap: 5 },

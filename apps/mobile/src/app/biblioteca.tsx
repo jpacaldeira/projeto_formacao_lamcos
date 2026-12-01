@@ -9,6 +9,7 @@ import { useSession } from '../lib/session'
 import { BookCover } from '../ui/book-cover'
 import { Status } from '../ui/status'
 import { colors, layout, serif } from '../ui/theme'
+import { MotionPressable } from '../ui/motion'
 
 type Request = { page: number }
 type Result = { request: Request; entries: LibraryEntry[]; lastPage: number }
@@ -125,7 +126,7 @@ function LibraryList({ session }: { session: Session }) {
       }
       renderItem={({ item }) => (
         <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(item.book.id) } }} asChild>
-          <Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.entry, { width: cardWidth }])} android_ripple={{ color: '#fff5d61a' }}>
+          <MotionPressable accessibilityRole="link" style={StyleSheet.flatten([styles.entry, { width: cardWidth }])} android_ripple={{ color: '#fff5d61a' }}>
             <BookCover book={item.book} />
             <View style={styles.entryCopy}>
               <Text style={styles.bookTitle} numberOfLines={2}>{item.book.title}</Text>
@@ -135,7 +136,7 @@ function LibraryList({ session }: { session: Session }) {
                 <Text style={[styles.progress, item.book.accessSuspended && styles.error]}>{readingStatus(item)}</Text>
               </View>
             </View>
-          </Pressable>
+          </MotionPressable>
         </Link>
       )}
       ListEmptyComponent={loading ? (
@@ -146,9 +147,9 @@ function LibraryList({ session }: { session: Session }) {
         <View style={styles.empty}>
           <Status title="Sua biblioteca está vazia" message="Os livros da sua conta aparecerão aqui." />
           <Link href="/" asChild>
-            <Pressable accessibilityRole="link" style={styles.more}>
+            <MotionPressable accessibilityRole="link" style={styles.more}>
               <Text style={styles.actionText}>Ver catálogo</Text>
-            </Pressable>
+            </MotionPressable>
           </Link>
         </View>
       )}
@@ -159,9 +160,9 @@ function LibraryList({ session }: { session: Session }) {
           ) : loading && request.page > 1 ? (
             <Status title="Carregando mais livros" loading />
           ) : result && request.page < result.lastPage && (
-            <Pressable accessibilityRole="button" onPress={() => setRequest({ page: request.page + 1 })} style={styles.more}>
+            <MotionPressable accessibilityRole="button" onPress={() => setRequest({ page: request.page + 1 })} style={styles.more}>
               <Text style={styles.actionText}>Carregar mais livros</Text>
-            </Pressable>
+            </MotionPressable>
           )}
         </View>
       ) : undefined}

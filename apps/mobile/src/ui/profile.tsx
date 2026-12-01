@@ -9,6 +9,7 @@ import { BookCover } from './book-cover'
 import { checkoutStyles as shared } from './checkout'
 import { ReviewStars } from './reviews'
 import { colors, serif } from './theme'
+import { MotionPressable } from './motion'
 
 const memberSince = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
 
@@ -39,11 +40,11 @@ export function ProfileView({ profile, owner }: {
         )}
         {owner && <View style={styles.actions}>
           <Link href="/conta" asChild>
-            <Pressable accessibilityRole="link" style={styles.edit}><Text style={shared.primaryText}>Editar perfil</Text></Pressable>
+            <MotionPressable accessibilityRole="link" style={styles.edit}><Text style={shared.primaryText}>Editar perfil</Text></MotionPressable>
           </Link>
           {owner.isPublic && (
             <Link href={{ pathname: '/leitores/[id]', params: { id: String(profile.id) } }} asChild>
-              <Pressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Ver perfil público</Text></Pressable>
+              <MotionPressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Ver perfil público</Text></MotionPressable>
             </Link>
           )}
         </View>}
@@ -53,14 +54,14 @@ export function ProfileView({ profile, owner }: {
           <Text accessibilityRole="header" style={styles.heading}>Histórias que ficam</Text>
           {profile.favoriteBook && (
             <Link href={{ pathname: '/livros/[id]', params: { id: String(profile.favoriteBook.id) } }} asChild>
-              <Pressable accessibilityRole="link" style={styles.favorite}>
+              <MotionPressable accessibilityRole="link" style={styles.favorite}>
                 <BookCover book={profile.favoriteBook} style={styles.cover} compact />
                 <View style={styles.personCopy}>
                   <Text style={shared.muted}>Livro favorito</Text>
                   <Text style={styles.favoriteTitle}>{profile.favoriteBook.title}</Text>
                   <Text style={shared.muted}>{bookAuthors(profile.favoriteBook)}</Text>
                 </View>
-              </Pressable>
+              </MotionPressable>
             </Link>
           )}
           {profile.favoriteAuthor && (
@@ -71,7 +72,7 @@ export function ProfileView({ profile, owner }: {
           )}
           {owner && !profile.favoriteAuthor && !profile.favoriteBook && (
             <Link href="/conta" asChild>
-              <Pressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Escolher favoritos</Text></Pressable>
+              <MotionPressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Escolher favoritos</Text></MotionPressable>
             </Link>
           )}
         </View>
@@ -95,12 +96,12 @@ export function ProfileView({ profile, owner }: {
                 </Pressable>
               </Link>
             ))}
-        {limit < profile.reviews.length && <Pressable accessibilityRole="button" style={shared.secondary} onPress={() => setLimit(limit + 5)}>
+        {limit < profile.reviews.length && <MotionPressable accessibilityRole="button" style={shared.secondary} onPress={() => setLimit(limit + 5)}>
           <Text style={shared.linkText}>Mais avaliações</Text>
-        </Pressable>}
+        </MotionPressable>}
       </View>
       {owner && <Link href="/biblioteca" asChild>
-        <Pressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Abrir Meus livros</Text></Pressable>
+        <MotionPressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Abrir Meus livros</Text></MotionPressable>
       </Link>}
     </>
   )

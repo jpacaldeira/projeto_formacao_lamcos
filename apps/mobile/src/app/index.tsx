@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { LinearGradient } from 'expo-linear-gradient'
 import { Image } from 'expo-image'
 import { Link } from 'expo-router'
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
+import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { bookAuthors, bookPrice, getCatalog, type Book, type CatalogFilters } from '../lib/catalog'
+import { getCatalog, type Book, type CatalogFilters } from '../lib/catalog'
 import { useCart } from '../lib/cart'
 import { useSession } from '../lib/session'
 import { Avatar } from '../ui/avatar'
-import { BookCover } from '../ui/book-cover'
+import { CatalogBookLink, CatalogShelf, FeaturedShelf } from '../ui/catalog-shelves'
+import { MotionPressable } from '../ui/motion'
 import { Status } from '../ui/status'
 import { colors, layout, serif } from '../ui/theme'
 
@@ -37,100 +37,6 @@ function homeShelves(books: Book[], latest: Book[] | undefined, seed: number) {
 
 type CatalogResult = { request: CatalogRequest; books: Book[]; lastPage: number; total: number }
 type CatalogError = { request: CatalogRequest; message: string }
-
-function BookLink({ book, width }: { book: Book; width: number }) {
-  return (
-    <Link href={{ pathname: '/livros/[id]', params: { id: String(book.id) } }} asChild>
-      <Pressable
-        accessibilityRole="link"
-        accessibilityLabel={book.title + ', ' + bookAuthors(book) + ', ' + bookPrice(book)}
-        style={{ ...styles.card, width }}
-        android_ripple={{ color: '#fff5d61a' }}
-      >
-        <BookCover book={book} />
-        <View style={styles.cardCopy}>
-          <Text numberOfLines={2} style={styles.bookTitle}>{book.title}</Text>
-          <Text numberOfLines={2} style={styles.author}>{bookAuthors(book)}</Text>
-          <Text style={styles.price}>{bookPrice(book)}</Text>
-        </View>
-      </Pressable>
-    </Link>
-  )
-}
-
-function FeaturedShelf({ books, width }: { books: Book[]; width: number }) {
-  const [selected, setSelected] = useState(0)
-  const card = Math.round(Math.min(width * 0.47, 184))
-  const gap = 12
-  const focused = books[selected] ?? books[0]
-
-  return (
-    <View style={styles.opening}>
-      <Text accessibilityRole="header" style={styles.openingTitle}>
-        Só mais <Text style={styles.titleItalic}>um capítulo.</Text>
-      </Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast"
-        snapToInterval={card + gap} disableIntervalMomentum
-        contentContainerStyle={{ gap, paddingHorizontal: (width - card) / 2 }}
-        onScroll={(event) => {
-          const offset = event.nativeEvent.contentOffset.x
-          setSelected(Math.max(0, Math.min(books.length - 1, Math.round(offset / (card + gap)))))
-        }} scrollEventThrottle={32} style={styles.shelf}>
-        {books.map((book, index) => (
-          <Link key={book.id} href={{ pathname: '/livros/[id]', params: { id: String(book.id) } }} asChild>
-            <Pressable accessibilityRole="link" accessibilityLabel={'Ver detalhes de ' + book.title}
-              style={{ width: card, opacity: index === selected ? 1 : 0.74 }}>
-              <BookCover book={book} />
-            </Pressable>
-          </Link>
-        ))}
-      </ScrollView>
-      <View style={styles.dots} accessible={false} importantForAccessibility="no-hide-descendants">
-        {books.map((book, index) => <View key={book.id} style={[styles.dot, index === selected && styles.dotSelected]} />)}
-      </View>
-      <Link href={{ pathname: '/livros/[id]', params: { id: String(focused.id) } }} asChild>
-        <Pressable accessibilityRole="link" style={styles.openingCopy}>
-          <Text numberOfLines={2} style={styles.openingBook}>{focused.title}</Text>
-          <Text numberOfLines={2} style={styles.author}>{bookAuthors(focused)} · {bookPrice(focused)}</Text>
-        </Pressable>
-      </Link>
-    </View>
-  )
-}
-
-function CatalogShelf({ title, books, width, onExplore }: {
-  title: string
-  books: Book[]
-  width: number
-  onExplore?: () => void
-}) {
-  const [scroll, setScroll] = useState(0)
-  const cardWidth = Math.min(146, Math.round(width / 2.45))
-  const gap = 12
-  const max = Math.max(0, books.length * (cardWidth + gap) - gap - width)
-  if (!books.length) return null
-  return (
-    <View style={styles.catalogShelf}>
-      <View style={styles.heading}>
-        <Text accessibilityRole="header" style={styles.shelfTitle}>{title}</Text>
-        {onExplore && <Pressable accessibilityRole="button" onPress={onExplore} style={styles.shelfAction}>
-          <Text style={styles.clearLabel}>Ver categoria</Text>
-        </Pressable>}
-      </View>
-      <View>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast"
-          snapToInterval={cardWidth + gap} contentContainerStyle={{ gap }}
-          onScroll={(event) => setScroll(event.nativeEvent.contentOffset.x)} scrollEventThrottle={32}>
-          {books.map((book) => <BookLink key={book.id} book={book} width={cardWidth} />)}
-        </ScrollView>
-        {scroll > 1 && <LinearGradient pointerEvents="none" colors={[colors.background, '#1b1b2800']}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fadeLeft} />}
-        {scroll < max - 1 && <LinearGradient pointerEvents="none" colors={['#1b1b2800', colors.background]}
-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fadeRight} />}
-      </View>
-    </View>
-  )
-}
 
 export default function CatalogScreen() {
   const { session } = useSession()
@@ -213,20 +119,20 @@ export default function CatalogScreen() {
             </View>
             <View style={styles.headerActions}>
               <Link href="/carrinho" asChild>
-                <Pressable accessibilityRole="link" accessibilityLabel={bookIds.length ? 'Carrinho, ' + bookIds.length + ' livros' : 'Carrinho'}
+                <MotionPressable accessibilityRole="link" accessibilityLabel={bookIds.length ? 'Carrinho, ' + bookIds.length + ' livros' : 'Carrinho'}
                   style={styles.action} android_ripple={{ color: '#fff5d61a', borderless: true }}>
                   <View style={styles.bag} accessible={false}>
                     <View style={styles.bagHandle} />
                     {bookIds.length > 0 && <Text style={styles.cartCount}>{bookIds.length}</Text>}
                   </View>
-                </Pressable>
+                </MotionPressable>
               </Link>
               <Link href={session ? '/perfil' : '/entrar'} asChild>
-                <Pressable accessibilityRole="link" accessibilityLabel={session ? 'Meu perfil' : 'Entrar'}
+                <MotionPressable accessibilityRole="link" accessibilityLabel={session ? 'Meu perfil' : 'Entrar'}
                   style={styles.action} android_ripple={{ color: '#fff5d61a', borderless: true }}>
                   {session ? <Avatar name={accountName} path={session.user.avatarUrl} token={session.token} size={34} version={session.user.updatedAt} />
                     : <Text style={styles.clearLabel}>Entrar</Text>}
-                </Pressable>
+                </MotionPressable>
               </Link>
             </View>
           </View>
@@ -249,7 +155,7 @@ export default function CatalogScreen() {
         data={home ? [] : books ?? []}
         numColumns={columns}
         keyExtractor={(book) => String(book.id)}
-        renderItem={({ item }) => <BookLink book={item} width={cardWidth} />}
+        renderItem={({ item }) => <CatalogBookLink book={item} width={cardWidth} />}
         contentContainerStyle={[layout.frame, styles.content]}
         columnWrapperStyle={{ gap }}
         keyboardShouldPersistTaps="handled"
@@ -259,7 +165,7 @@ export default function CatalogScreen() {
         ListHeaderComponent={
           <View>
             {home && shelves.featured.length > 0 && <>
-              <FeaturedShelf key={shelfWidth + ':' + shelves.featured[0].id} books={shelves.featured} width={shelfWidth} />
+              <FeaturedShelf key={shelves.featured.map(({ id }) => id).join(':')} books={shelves.featured} width={shelfWidth} />
               <CatalogShelf title="Adicionados recentemente" books={shelves.recent} width={shelfWidth} />
               <CatalogShelf title="Para descobrir" books={shelves.discovery} width={shelfWidth} />
               {shelves.category && <CatalogShelf title={shelves.category.name} books={shelves.category.books}
@@ -270,9 +176,9 @@ export default function CatalogScreen() {
                   setBrowse(true)
                   setRequest({ search: '', page: 1, filters: { categoryId: category.id } })
                 }} />}
-              <Pressable accessibilityRole="button" style={styles.more} onPress={() => setBrowse(true)}>
+              <MotionPressable accessibilityRole="button" style={styles.more} onPress={() => setBrowse(true)}>
                 <Text style={styles.clearLabel}>Ver todos os livros</Text>
-              </Pressable>
+              </MotionPressable>
             </>}
             {!home && <>
               <View style={styles.heading}>
@@ -348,31 +254,13 @@ const styles = StyleSheet.create({
   input: { flex: 1, minWidth: 0, minHeight: 46, paddingHorizontal: 12, color: colors.text, fontSize: 15 },
   clear: { paddingHorizontal: 14, minHeight: 46, justifyContent: 'center' },
   clearLabel: { color: colors.cream, fontSize: 14, fontWeight: '600' },
-  opening: { alignItems: 'center', marginTop: 8, marginBottom: 26, gap: 12 },
-  openingTitle: { maxWidth: 520, fontFamily: serif, color: colors.cream, fontSize: 38, lineHeight: 42, letterSpacing: -1.4, textAlign: 'center', paddingHorizontal: 8 },
-  titleItalic: { fontStyle: 'italic' },
-  shelf: { width: '100%', marginTop: 3 },
-  dots: { flexDirection: 'row', alignItems: 'center', gap: 9, height: 10 },
-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.muted, opacity: 0.55 },
-  dotSelected: { width: 17, opacity: 1, backgroundColor: colors.cream },
-  openingCopy: { minHeight: 48, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'center', gap: 4 },
-  openingBook: { color: colors.cream, fontSize: 17, fontWeight: '600', textAlign: 'center' },
   heading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 16 },
-  catalogShelf: { marginBottom: 10 },
-  shelfTitle: { color: colors.cream, fontFamily: serif, fontSize: 25, flexShrink: 1 },
   shelfAction: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 },
-  fadeLeft: { position: 'absolute', left: 0, top: 0, bottom: 22, width: 20 },
-  fadeRight: { position: 'absolute', right: 0, top: 0, bottom: 22, width: 30 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 },
   filter: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 16 },
   filterSelected: { borderColor: '#ab9abf', backgroundColor: colors.surface },
   headingTitle: { color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
   count: { color: colors.muted, fontSize: 13 },
-  card: { marginBottom: 22 },
-  cardCopy: { gap: 4, paddingTop: 8, paddingHorizontal: 2 },
-  bookTitle: { color: colors.cream, fontSize: 15, lineHeight: 20, fontWeight: '600', textAlign: 'center' },
-  author: { color: colors.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' },
-  price: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: '600', marginTop: 3, textAlign: 'center' },
   pressed: { opacity: 0.8 },
   footer: { alignItems: 'center' },
   more: {

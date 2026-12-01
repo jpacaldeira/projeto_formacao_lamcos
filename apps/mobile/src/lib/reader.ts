@@ -7,6 +7,7 @@ export type ReadingAccess = {
   url: string
   format: 'epub' | 'pdf'
   serverTime: string
+  pageCount?: number
   progress: ReadingPosition | null
 }
 
@@ -41,6 +42,7 @@ type ReaderLaunch = {
   format: ReadingAccess['format']
   token: string
   position?: string
+  publicationPages?: number
   compact: true
   appearance?: Appearance
 }
@@ -115,6 +117,7 @@ export function readerSurface(id: number, access: ReadingAccess, token: string, 
     format: access.format,
     token,
     position: access.progress?.position,
+    publicationPages: access.pageCount,
     compact: true,
     appearance,
   }

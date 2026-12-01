@@ -12,6 +12,7 @@ import { BookCover } from '../../ui/book-cover'
 import { checkoutStyles as checkout } from '../../ui/checkout'
 import { Status } from '../../ui/status'
 import { colors, layout, serif } from '../../ui/theme'
+import { MotionPressable } from '../../ui/motion'
 
 type BookResult = { book: Book } | { error: string }
 
@@ -102,9 +103,9 @@ function BookDetail({ id }: { id: number }) {
       <View style={styles.buy}>
         {owned ? (
           <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(id) } }} asChild>
-            <Pressable accessibilityRole="link" style={checkout.primary}>
+            <MotionPressable accessibilityRole="link" style={checkout.primary}>
               <Text style={checkout.primaryText}>Ver na biblioteca</Text>
-            </Pressable>
+            </MotionPressable>
           </Link>
         ) : checking ? (
           <Text accessibilityLiveRegion="polite" style={checkout.muted}>Conferindo sua biblioteca…</Text>
@@ -113,26 +114,26 @@ function BookDetail({ id }: { id: number }) {
             retry={restoreError ? retryRestore : () => setLicenseAttempt((value) => value + 1)} />
         ) : inCart ? (
           <Link href="/carrinho" asChild>
-            <Pressable accessibilityRole="link" style={checkout.primary}>
+            <MotionPressable accessibilityRole="link" style={checkout.primary}>
               <Text style={checkout.primaryText}>Ver carrinho</Text>
-            </Pressable>
+            </MotionPressable>
           </Link>
         ) : readError && book.hasEbook ? (
           <Link href="/carrinho" asChild>
-            <Pressable accessibilityRole="link" style={checkout.secondary}>
+            <MotionPressable accessibilityRole="link" style={checkout.secondary}>
               <Text style={checkout.linkText}>Recuperar carrinho</Text>
-            </Pressable>
+            </MotionPressable>
           </Link>
         ) : book.hasEbook ? (
           <>
-            <Pressable accessibilityRole="button" disabled={!canAdd} onPress={() => add(id)}
+            <MotionPressable accessibilityRole="button" disabled={!canAdd} onPress={() => add(id)}
               style={[checkout.secondary, !canAdd && checkout.disabled]}>
               <Text style={checkout.linkText}>{bookIds.length >= cartLimit ? 'Carrinho cheio' : 'Adicionar ao carrinho'}</Text>
-            </Pressable>
-            {canAdd && <Pressable accessibilityRole="button" style={checkout.primary}
+            </MotionPressable>
+            {canAdd && <MotionPressable accessibilityRole="button" style={checkout.primary}
               onPress={() => { add(id); router.push('/carrinho') }}>
               <Text style={checkout.primaryText}>Comprar agora</Text>
-            </Pressable>}
+            </MotionPressable>}
           </>
         ) : <Text style={checkout.muted}>Arquivo indisponível para compra.</Text>}
       </View>

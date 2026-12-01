@@ -2,9 +2,11 @@ import { useState } from 'react'
 import { Image } from 'expo-image'
 import { StyleSheet, Text, View, type ViewStyle } from 'react-native'
 import { bookAuthors, coverSource, type Book } from '../lib/catalog'
+import { useReducedMotion } from './motion'
 import { colors, serif } from './theme'
 
 export function BookCover({ book, style, compact }: { book: Book; style?: ViewStyle; compact?: boolean }) {
+  const reduced = useReducedMotion()
   const uri = coverSource(book.coverUrl)
   const [failedBook, setFailedBook] = useState<Book>()
   return (
@@ -15,6 +17,7 @@ export function BookCover({ book, style, compact }: { book: Book; style?: ViewSt
           style={StyleSheet.absoluteFill}
           contentFit="contain"
           cachePolicy="memory-disk"
+          transition={reduced ? 0 : 170}
           recyclingKey={String(book.id)}
           onError={() => setFailedBook(book)}
         />

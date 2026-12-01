@@ -202,6 +202,19 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: -2px; 
   overscroll-behavior: contain;
 }
 .reader-sheet::backdrop { background: #14131dc2; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reader-sheet[open] { animation: reader-sheet-enter 210ms cubic-bezier(.2, .8, .25, 1); }
+  .reader-sheet[open]::backdrop { animation: reader-backdrop-enter 160ms ease-out; }
+  @keyframes reader-sheet-enter {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes reader-backdrop-enter {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
 .annotation-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .annotation-heading h1 { font: 1.75rem Georgia, serif; margin: 0; }
 #annotations h2 { font-size: 1rem; margin: 20px 0 4px; }

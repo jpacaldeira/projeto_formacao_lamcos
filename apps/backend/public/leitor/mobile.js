@@ -38,6 +38,7 @@ let opening = false
 let engine
 let annotations
 let locationState
+let publicationPages
 let pendingTurn = false
 let rendering = false
 let resizing = false
@@ -75,9 +76,11 @@ function showProgress(position) {
   if (!position) return
   meter.value = position.percentage
   pageLabel.textContent = position.label
-  percentage.textContent = appearance.progress === 'pages'
-    ? position.page ? position.page + '/' + position.total : position.sectionPage + '/' + position.sectionTotal + ' na seção'
-    : Math.round(position.percentage) + '%'
+  const total = position.total || publicationPages
+  const page = position.page || (total && 1 + Math.round((total - 1) * position.percentage / 100))
+  const showPages = appearance.progress === 'pages' && total
+  percentage.textContent = showPages ? page + '/' + total : Math.round(position.percentage) + '%'
+  percentage.title = showPages && !position.page ? 'Estimativa de páginas do livro inteiro' : ''
 }
 
 function restoreAppearance(saved) {
@@ -92,7 +95,7 @@ function epubAppearance() {
   return { ...themes[appearance.theme], size: appearance.size, spacing: appearance.spacing }
 }
 
-async function open({ file, format, token, position, compact, appearance: saved }) {
+async function open({ file, format, token, position, compact, publicationPages: pageCount, appearance: saved }) {
   if (opening || !['pdf', 'epub'].includes(format) || typeof file !== 'string' ||
       typeof token !== 'string' || !token) return
 
@@ -107,6 +110,7 @@ async function open({ file, format, token, position, compact, appearance: saved 
       !/^\/api\/v1\/library\/[1-9]\d*\/file$/.test(libraryPath) || !url.search) return
 
   opening = true
+  publicationPages = Number.isSafeInteger(pageCount) && pageCount > 0 ? pageCount : undefined
   reader.dataset.format = format
   if (compact === true) reader.dataset.compact = 'true'
   restoreAppearance(saved)

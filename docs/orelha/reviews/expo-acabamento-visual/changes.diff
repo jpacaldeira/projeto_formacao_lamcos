@@ -1,0 +1,1112 @@
+diff --git a/apps/backend/app/services/library_service.ts b/apps/backend/app/services/library_service.ts
+index b257817..820c9a9 100644
+--- a/apps/backend/app/services/library_service.ts
++++ b/apps/backend/app/services/library_service.ts
+@@ -43,6 +43,12 @@ export default class LibraryService {
+         },
+       }
+     )
+-    return { url, expiresIn: 300, format: book.format, serverTime: new Date().toISOString() }
++    return {
++      url,
++      expiresIn: 300,
++      format: book.format,
++      pageCount: book.pageCount,
++      serverTime: new Date().toISOString(),
++    }
+   }
+ }
+diff --git a/apps/backend/public/leitor/mobile.css b/apps/backend/public/leitor/mobile.css
+index a7d73f6..e2708a9 100644
+--- a/apps/backend/public/leitor/mobile.css
++++ b/apps/backend/public/leitor/mobile.css
+@@ -202,6 +202,19 @@ footer button:focus-visible { outline: 2px solid #ded1f1; outline-offset: -2px;
+   overscroll-behavior: contain;
+ }
+ .reader-sheet::backdrop { background: #14131dc2; }
++
++@media (prefers-reduced-motion: no-preference) {
++  .reader-sheet[open] { animation: reader-sheet-enter 210ms cubic-bezier(.2, .8, .25, 1); }
++  .reader-sheet[open]::backdrop { animation: reader-backdrop-enter 160ms ease-out; }
++  @keyframes reader-sheet-enter {
++    from { opacity: 0; transform: translateY(14px); }
++    to { opacity: 1; transform: translateY(0); }
++  }
++  @keyframes reader-backdrop-enter {
++    from { opacity: 0; }
++    to { opacity: 1; }
++  }
++}
+ .annotation-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+ .annotation-heading h1 { font: 1.75rem Georgia, serif; margin: 0; }
+ #annotations h2 { font-size: 1rem; margin: 20px 0 4px; }
+diff --git a/apps/backend/public/leitor/mobile.js b/apps/backend/public/leitor/mobile.js
+index cdf6036..515403b 100644
+--- a/apps/backend/public/leitor/mobile.js
++++ b/apps/backend/public/leitor/mobile.js
+@@ -38,6 +38,7 @@ let opening = false
+ let engine
+ let annotations
+ let locationState
++let publicationPages
+ let pendingTurn = false
+ let rendering = false
+ let resizing = false
+@@ -75,9 +76,11 @@ function showProgress(position) {
+   if (!position) return
+   meter.value = position.percentage
+   pageLabel.textContent = position.label
+-  percentage.textContent = appearance.progress === 'pages'
+-    ? position.page ? position.page + '/' + position.total : position.sectionPage + '/' + position.sectionTotal + ' na seção'
+-    : Math.round(position.percentage) + '%'
++  const total = position.total || publicationPages
++  const page = position.page || (total && 1 + Math.round((total - 1) * position.percentage / 100))
++  const showPages = appearance.progress === 'pages' && total
++  percentage.textContent = showPages ? page + '/' + total : Math.round(position.percentage) + '%'
++  percentage.title = showPages && !position.page ? 'Estimativa de páginas do livro inteiro' : ''
+ }
+ 
+ function restoreAppearance(saved) {
+@@ -92,7 +95,7 @@ function epubAppearance() {
+   return { ...themes[appearance.theme], size: appearance.size, spacing: appearance.spacing }
+ }
+ 
+-async function open({ file, format, token, position, compact, appearance: saved }) {
++async function open({ file, format, token, position, compact, publicationPages: pageCount, appearance: saved }) {
+   if (opening || !['pdf', 'epub'].includes(format) || typeof file !== 'string' ||
+       typeof token !== 'string' || !token) return
+ 
+@@ -107,6 +110,7 @@ async function open({ file, format, token, position, compact, appearance: saved
+       !/^\/api\/v1\/library\/[1-9]\d*\/file$/.test(libraryPath) || !url.search) return
+ 
+   opening = true
++  publicationPages = Number.isSafeInteger(pageCount) && pageCount > 0 ? pageCount : undefined
+   reader.dataset.format = format
+   if (compact === true) reader.dataset.compact = 'true'
+   restoreAppearance(saved)
+diff --git a/apps/mobile/src/app/_layout.tsx b/apps/mobile/src/app/_layout.tsx
+index 87a458f..dc8d126 100644
+--- a/apps/mobile/src/app/_layout.tsx
++++ b/apps/mobile/src/app/_layout.tsx
+@@ -2,14 +2,24 @@ import { Stack } from 'expo-router'
+ import { StatusBar } from 'expo-status-bar'
+ import { CartProvider } from '../lib/cart'
+ import { SessionProvider } from '../lib/session'
++import { MotionPreferences, useReducedMotion } from '../ui/motion'
+ import { colors } from '../ui/theme'
+ 
++function Navigation() {
++  const reduced = useReducedMotion()
++  return <Stack screenOptions={{
++    headerShown: false,
++    animation: reduced ? 'none' : 'fade_from_bottom',
++    contentStyle: { backgroundColor: colors.background },
++  }} />
++}
++
+ export default function RootLayout() {
+   return (
+     <SessionProvider>
+       <CartProvider>
+         <StatusBar style="light" />
+-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }} />
++        <MotionPreferences><Navigation /></MotionPreferences>
+       </CartProvider>
+     </SessionProvider>
+   )
+diff --git a/apps/mobile/src/app/biblioteca.tsx b/apps/mobile/src/app/biblioteca.tsx
+index fe833d9..5c40c5e 100644
+--- a/apps/mobile/src/app/biblioteca.tsx
++++ b/apps/mobile/src/app/biblioteca.tsx
+@@ -9,6 +9,7 @@ import { useSession } from '../lib/session'
+ import { BookCover } from '../ui/book-cover'
+ import { Status } from '../ui/status'
+ import { colors, layout, serif } from '../ui/theme'
++import { MotionPressable } from '../ui/motion'
+ 
+ type Request = { page: number }
+ type Result = { request: Request; entries: LibraryEntry[]; lastPage: number }
+@@ -125,7 +126,7 @@ function LibraryList({ session }: { session: Session }) {
+       }
+       renderItem={({ item }) => (
+         <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(item.book.id) } }} asChild>
+-          <Pressable accessibilityRole="link" style={StyleSheet.flatten([styles.entry, { width: cardWidth }])} android_ripple={{ color: '#fff5d61a' }}>
++          <MotionPressable accessibilityRole="link" style={StyleSheet.flatten([styles.entry, { width: cardWidth }])} android_ripple={{ color: '#fff5d61a' }}>
+             <BookCover book={item.book} />
+             <View style={styles.entryCopy}>
+               <Text style={styles.bookTitle} numberOfLines={2}>{item.book.title}</Text>
+@@ -135,7 +136,7 @@ function LibraryList({ session }: { session: Session }) {
+                 <Text style={[styles.progress, item.book.accessSuspended && styles.error]}>{readingStatus(item)}</Text>
+               </View>
+             </View>
+-          </Pressable>
++          </MotionPressable>
+         </Link>
+       )}
+       ListEmptyComponent={loading ? (
+@@ -146,9 +147,9 @@ function LibraryList({ session }: { session: Session }) {
+         <View style={styles.empty}>
+           <Status title="Sua biblioteca está vazia" message="Os livros da sua conta aparecerão aqui." />
+           <Link href="/" asChild>
+-            <Pressable accessibilityRole="link" style={styles.more}>
++            <MotionPressable accessibilityRole="link" style={styles.more}>
+               <Text style={styles.actionText}>Ver catálogo</Text>
+-            </Pressable>
++            </MotionPressable>
+           </Link>
+         </View>
+       )}
+@@ -159,9 +160,9 @@ function LibraryList({ session }: { session: Session }) {
+           ) : loading && request.page > 1 ? (
+             <Status title="Carregando mais livros" loading />
+           ) : result && request.page < result.lastPage && (
+-            <Pressable accessibilityRole="button" onPress={() => setRequest({ page: request.page + 1 })} style={styles.more}>
++            <MotionPressable accessibilityRole="button" onPress={() => setRequest({ page: request.page + 1 })} style={styles.more}>
+               <Text style={styles.actionText}>Carregar mais livros</Text>
+-            </Pressable>
++            </MotionPressable>
+           )}
+         </View>
+       ) : undefined}
+diff --git a/apps/mobile/src/app/carrinho.tsx b/apps/mobile/src/app/carrinho.tsx
+index f20895a..b37057c 100644
+--- a/apps/mobile/src/app/carrinho.tsx
++++ b/apps/mobile/src/app/carrinho.tsx
+@@ -12,6 +12,7 @@ import { BookCover } from '../ui/book-cover'
+ import { checkoutStyles as shared } from '../ui/checkout'
+ import { Status } from '../ui/status'
+ import { colors, layout } from '../ui/theme'
++import { MotionPressable } from '../ui/motion'
+ 
+ type Line = { id: number; book: Book | null; owned: boolean }
+ 
+@@ -103,27 +104,27 @@ export default function CartScreen() {
+     <SafeAreaView style={layout.screen}>
+       <ScrollView contentContainerStyle={[layout.frame, shared.content]}>
+         <Link href="/" dismissTo asChild>
+-          <Pressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>‹  Catálogo</Text></Pressable>
++          <MotionPressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>‹  Catálogo</Text></MotionPressable>
+         </Link>
+         <Text accessibilityRole="header" style={shared.title}>Seu carrinho</Text>
+         {bookIds.length > 0 && <Text style={shared.muted}>{bookIds.length} {bookIds.length === 1 ? 'edição digital' : 'edições digitais'}</Text>}
+         {storageError && <Text accessibilityRole="alert" style={shared.error}>O carrinho fica disponível nesta sessão, mas não foi possível salvá-lo no aparelho.</Text>}
+         {orderId && (
+           <Link href={{ pathname: '/pedidos/[id]', params: { id: String(orderId) } }} asChild>
+-            <Pressable accessibilityRole="link" style={shared.primary}>
++            <MotionPressable accessibilityRole="link" style={shared.primary}>
+               <Text style={shared.primaryText}>Retomar pedido</Text>
+-            </Pressable>
++            </MotionPressable>
+           </Link>
+         )}
+         {readError ? <Status title="Não foi possível recuperar seu carrinho" retry={retryRead} />
+           : !ready ? <Status title="Carregando carrinho" loading />
+           : !bookIds.length ? (
+-            <View style={shared.section}>
+-              <Status title="Seu carrinho está vazio" />
++            <View style={[shared.surface, styles.empty]}>
++              <Text accessibilityRole="header" style={shared.sectionTitle}>Seu carrinho está vazio</Text>
+               <Link href="/" dismissTo asChild>
+-                <Pressable accessibilityRole="link" style={shared.secondary}>
+-                  <Text style={shared.linkText}>Explorar catálogo</Text>
+-                </Pressable>
++                <MotionPressable accessibilityRole="link" style={shared.primary}>
++                  <Text style={shared.primaryText}>Explorar catálogo</Text>
++                </MotionPressable>
+               </Link>
+             </View>
+           ) : failure ? (
+@@ -143,7 +144,7 @@ export default function CartScreen() {
+                       {book && <Text style={shared.muted}>{bookAuthors(book)}</Text>}
+                       {owned ? (
+                         <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(id) } }} asChild>
+-                          <Pressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>Ver na biblioteca</Text></Pressable>
++                          <MotionPressable accessibilityRole="link" style={shared.back}><Text style={shared.linkText}>Ver na biblioteca</Text></MotionPressable>
+                         </Link>
+                       ) : book && <Text style={styles.lineAmount}>{bookPrice(book)}</Text>}
+                       <Pressable accessibilityRole="button" accessibilityLabel={book ? 'Remover ' + book.title : 'Remover livro indisponível'}
+@@ -171,20 +172,20 @@ export default function CartScreen() {
+                       : !available.length ? <Text style={shared.muted}>Os livros da sua biblioteca ficam fora da compra.</Text>
+                       : !session ? (
+                         <Link href={{ pathname: '/entrar', params: { next: 'carrinho' } }} replace asChild>
+-                          <Pressable accessibilityRole="link" style={shared.primary}>
++                          <MotionPressable accessibilityRole="link" style={shared.primary}>
+                             <Text style={shared.primaryText}>Entrar para continuar</Text>
+-                          </Pressable>
++                          </MotionPressable>
+                         </Link>
+                       ) : !buyer ? <Text style={shared.error}>Sua conta não pode fazer compras.</Text> : (
+                         <>
+                           <Text style={shared.sectionTitle}>Forma de pagamento</Text>
+                           <View style={styles.options}>
+                             {(['pix', 'card'] as const).map((method) => (
+-                              <Pressable key={method} accessibilityRole="radio" accessibilityState={{ checked: payment === method, disabled: busy }}
++                              <MotionPressable key={method} accessibilityRole="radio" accessibilityState={{ checked: payment === method, disabled: busy }}
+                                 disabled={busy} onPress={() => { setPayment(method); setSubmitError(undefined) }}
+                                 style={[shared.secondary, styles.option, payment === method && styles.selected]}>
+                                 <Text style={shared.linkText}>{method === 'pix' ? 'Pix' : 'Cartão'}</Text>
+-                              </Pressable>
++                              </MotionPressable>
+                             ))}
+                           </View>
+                           {payment === 'card' && (
+@@ -192,30 +193,30 @@ export default function CartScreen() {
+                               <Text style={shared.muted}>{installmentsLabel} · sem juros</Text>
+                               <View style={styles.options}>
+                                 {[1, 2, 3].map((count) => (
+-                                  <Pressable key={count} accessibilityRole="radio" accessibilityLabel={count + ' parcelas'}
++                                  <MotionPressable key={count} accessibilityRole="radio" accessibilityLabel={count + ' parcelas'}
+                                     accessibilityState={{ checked: installments === count, disabled: busy }}
+                                     disabled={busy} onPress={() => { setInstallments(count); setSubmitError(undefined) }}
+                                     style={[shared.secondary, styles.option, installments === count && styles.selected]}>
+                                     <Text style={shared.linkText}>{count}×</Text>
+-                                  </Pressable>
++                                  </MotionPressable>
+                                 ))}
+                               </View>
+                             </View>
+                           )}
+                           {submitError && <Text accessibilityRole="alert" style={shared.error}>{submitError}</Text>}
+-                          <Pressable accessibilityRole="button" accessibilityState={{ busy, disabled: busy }}
++                          <MotionPressable accessibilityRole="button" accessibilityState={{ busy, disabled: busy }}
+                             disabled={busy} onPress={() => void continueCheckout()}
+                             style={[shared.primary, busy && shared.disabled]}>
+                             <Text style={shared.primaryText}>{busy ? 'Preparando…' : 'Revisar pedido'}</Text>
+-                          </Pressable>
++                          </MotionPressable>
+                         </>
+                       )}
+                 </View>
+               )}
+               <Link href="/" dismissTo asChild>
+-                <Pressable accessibilityRole="link" style={shared.secondary}>
++                <MotionPressable accessibilityRole="link" style={shared.secondary}>
+                   <Text style={shared.linkText}>Continuar explorando</Text>
+-                </Pressable>
++                </MotionPressable>
+               </Link>
+             </>
+           )}
+@@ -225,9 +226,10 @@ export default function CartScreen() {
+ }
+ 
+ const styles = StyleSheet.create({
++  empty: { gap: 16, padding: 20 },
+   item: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 12, borderRadius: 14, backgroundColor: colors.surface },
+   lineAmount: { color: colors.cream, fontSize: 16, fontWeight: '600' },
+-  receipt: { borderTopColor: '#ded0aa', borderTopWidth: 3 },
++  receipt: { borderRadius: 16, padding: 18, borderTopColor: '#ded0aa', borderTopWidth: 3 },
+   receiptTotal: { borderTopColor: colors.line, borderTopWidth: 1, paddingTop: 12 },
+   cover: { width: 62, flexShrink: 0 },
+   itemCopy: { flex: 1, minWidth: 0, gap: 5 },
+diff --git a/apps/mobile/src/app/index.tsx b/apps/mobile/src/app/index.tsx
+index 0fd2010..ad03c2c 100644
+--- a/apps/mobile/src/app/index.tsx
++++ b/apps/mobile/src/app/index.tsx
+@@ -1,14 +1,14 @@
+ import { useEffect, useMemo, useState } from 'react'
+-import { LinearGradient } from 'expo-linear-gradient'
+ import { Image } from 'expo-image'
+ import { Link } from 'expo-router'
+-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
++import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
+ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+-import { bookAuthors, bookPrice, getCatalog, type Book, type CatalogFilters } from '../lib/catalog'
++import { getCatalog, type Book, type CatalogFilters } from '../lib/catalog'
+ import { useCart } from '../lib/cart'
+ import { useSession } from '../lib/session'
+ import { Avatar } from '../ui/avatar'
+-import { BookCover } from '../ui/book-cover'
++import { CatalogBookLink, CatalogShelf, FeaturedShelf } from '../ui/catalog-shelves'
++import { MotionPressable } from '../ui/motion'
+ import { Status } from '../ui/status'
+ import { colors, layout, serif } from '../ui/theme'
+ 
+@@ -38,100 +38,6 @@ function homeShelves(books: Book[], latest: Book[] | undefined, seed: number) {
+ type CatalogResult = { request: CatalogRequest; books: Book[]; lastPage: number; total: number }
+ type CatalogError = { request: CatalogRequest; message: string }
+ 
+-function BookLink({ book, width }: { book: Book; width: number }) {
+-  return (
+-    <Link href={{ pathname: '/livros/[id]', params: { id: String(book.id) } }} asChild>
+-      <Pressable
+-        accessibilityRole="link"
+-        accessibilityLabel={book.title + ', ' + bookAuthors(book) + ', ' + bookPrice(book)}
+-        style={{ ...styles.card, width }}
+-        android_ripple={{ color: '#fff5d61a' }}
+-      >
+-        <BookCover book={book} />
+-        <View style={styles.cardCopy}>
+-          <Text numberOfLines={2} style={styles.bookTitle}>{book.title}</Text>
+-          <Text numberOfLines={2} style={styles.author}>{bookAuthors(book)}</Text>
+-          <Text style={styles.price}>{bookPrice(book)}</Text>
+-        </View>
+-      </Pressable>
+-    </Link>
+-  )
+-}
+-
+-function FeaturedShelf({ books, width }: { books: Book[]; width: number }) {
+-  const [selected, setSelected] = useState(0)
+-  const card = Math.round(Math.min(width * 0.47, 184))
+-  const gap = 12
+-  const focused = books[selected] ?? books[0]
+-
+-  return (
+-    <View style={styles.opening}>
+-      <Text accessibilityRole="header" style={styles.openingTitle}>
+-        Só mais <Text style={styles.titleItalic}>um capítulo.</Text>
+-      </Text>
+-      <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast"
+-        snapToInterval={card + gap} disableIntervalMomentum
+-        contentContainerStyle={{ gap, paddingHorizontal: (width - card) / 2 }}
+-        onScroll={(event) => {
+-          const offset = event.nativeEvent.contentOffset.x
+-          setSelected(Math.max(0, Math.min(books.length - 1, Math.round(offset / (card + gap)))))
+-        }} scrollEventThrottle={32} style={styles.shelf}>
+-        {books.map((book, index) => (
+-          <Link key={book.id} href={{ pathname: '/livros/[id]', params: { id: String(book.id) } }} asChild>
+-            <Pressable accessibilityRole="link" accessibilityLabel={'Ver detalhes de ' + book.title}
+-              style={{ width: card, opacity: index === selected ? 1 : 0.74 }}>
+-              <BookCover book={book} />
+-            </Pressable>
+-          </Link>
+-        ))}
+-      </ScrollView>
+-      <View style={styles.dots} accessible={false} importantForAccessibility="no-hide-descendants">
+-        {books.map((book, index) => <View key={book.id} style={[styles.dot, index === selected && styles.dotSelected]} />)}
+-      </View>
+-      <Link href={{ pathname: '/livros/[id]', params: { id: String(focused.id) } }} asChild>
+-        <Pressable accessibilityRole="link" style={styles.openingCopy}>
+-          <Text numberOfLines={2} style={styles.openingBook}>{focused.title}</Text>
+-          <Text numberOfLines={2} style={styles.author}>{bookAuthors(focused)} · {bookPrice(focused)}</Text>
+-        </Pressable>
+-      </Link>
+-    </View>
+-  )
+-}
+-
+-function CatalogShelf({ title, books, width, onExplore }: {
+-  title: string
+-  books: Book[]
+-  width: number
+-  onExplore?: () => void
+-}) {
+-  const [scroll, setScroll] = useState(0)
+-  const cardWidth = Math.min(146, Math.round(width / 2.45))
+-  const gap = 12
+-  const max = Math.max(0, books.length * (cardWidth + gap) - gap - width)
+-  if (!books.length) return null
+-  return (
+-    <View style={styles.catalogShelf}>
+-      <View style={styles.heading}>
+-        <Text accessibilityRole="header" style={styles.shelfTitle}>{title}</Text>
+-        {onExplore && <Pressable accessibilityRole="button" onPress={onExplore} style={styles.shelfAction}>
+-          <Text style={styles.clearLabel}>Ver categoria</Text>
+-        </Pressable>}
+-      </View>
+-      <View>
+-        <ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast"
+-          snapToInterval={cardWidth + gap} contentContainerStyle={{ gap }}
+-          onScroll={(event) => setScroll(event.nativeEvent.contentOffset.x)} scrollEventThrottle={32}>
+-          {books.map((book) => <BookLink key={book.id} book={book} width={cardWidth} />)}
+-        </ScrollView>
+-        {scroll > 1 && <LinearGradient pointerEvents="none" colors={[colors.background, '#1b1b2800']}
+-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fadeLeft} />}
+-        {scroll < max - 1 && <LinearGradient pointerEvents="none" colors={['#1b1b2800', colors.background]}
+-          start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={styles.fadeRight} />}
+-      </View>
+-    </View>
+-  )
+-}
+-
+ export default function CatalogScreen() {
+   const { session } = useSession()
+   const { bookIds } = useCart()
+@@ -213,20 +119,20 @@ export default function CatalogScreen() {
+             </View>
+             <View style={styles.headerActions}>
+               <Link href="/carrinho" asChild>
+-                <Pressable accessibilityRole="link" accessibilityLabel={bookIds.length ? 'Carrinho, ' + bookIds.length + ' livros' : 'Carrinho'}
++                <MotionPressable accessibilityRole="link" accessibilityLabel={bookIds.length ? 'Carrinho, ' + bookIds.length + ' livros' : 'Carrinho'}
+                   style={styles.action} android_ripple={{ color: '#fff5d61a', borderless: true }}>
+                   <View style={styles.bag} accessible={false}>
+                     <View style={styles.bagHandle} />
+                     {bookIds.length > 0 && <Text style={styles.cartCount}>{bookIds.length}</Text>}
+                   </View>
+-                </Pressable>
++                </MotionPressable>
+               </Link>
+               <Link href={session ? '/perfil' : '/entrar'} asChild>
+-                <Pressable accessibilityRole="link" accessibilityLabel={session ? 'Meu perfil' : 'Entrar'}
++                <MotionPressable accessibilityRole="link" accessibilityLabel={session ? 'Meu perfil' : 'Entrar'}
+                   style={styles.action} android_ripple={{ color: '#fff5d61a', borderless: true }}>
+                   {session ? <Avatar name={accountName} path={session.user.avatarUrl} token={session.token} size={34} version={session.user.updatedAt} />
+                     : <Text style={styles.clearLabel}>Entrar</Text>}
+-                </Pressable>
++                </MotionPressable>
+               </Link>
+             </View>
+           </View>
+@@ -249,7 +155,7 @@ export default function CatalogScreen() {
+         data={home ? [] : books ?? []}
+         numColumns={columns}
+         keyExtractor={(book) => String(book.id)}
+-        renderItem={({ item }) => <BookLink book={item} width={cardWidth} />}
++        renderItem={({ item }) => <CatalogBookLink book={item} width={cardWidth} />}
+         contentContainerStyle={[layout.frame, styles.content]}
+         columnWrapperStyle={{ gap }}
+         keyboardShouldPersistTaps="handled"
+@@ -259,7 +165,7 @@ export default function CatalogScreen() {
+         ListHeaderComponent={
+           <View>
+             {home && shelves.featured.length > 0 && <>
+-              <FeaturedShelf key={shelfWidth + ':' + shelves.featured[0].id} books={shelves.featured} width={shelfWidth} />
++              <FeaturedShelf key={shelves.featured.map(({ id }) => id).join(':')} books={shelves.featured} width={shelfWidth} />
+               <CatalogShelf title="Adicionados recentemente" books={shelves.recent} width={shelfWidth} />
+               <CatalogShelf title="Para descobrir" books={shelves.discovery} width={shelfWidth} />
+               {shelves.category && <CatalogShelf title={shelves.category.name} books={shelves.category.books}
+@@ -270,9 +176,9 @@ export default function CatalogScreen() {
+                   setBrowse(true)
+                   setRequest({ search: '', page: 1, filters: { categoryId: category.id } })
+                 }} />}
+-              <Pressable accessibilityRole="button" style={styles.more} onPress={() => setBrowse(true)}>
++              <MotionPressable accessibilityRole="button" style={styles.more} onPress={() => setBrowse(true)}>
+                 <Text style={styles.clearLabel}>Ver todos os livros</Text>
+-              </Pressable>
++              </MotionPressable>
+             </>}
+             {!home && <>
+               <View style={styles.heading}>
+@@ -348,31 +254,13 @@ const styles = StyleSheet.create({
+   input: { flex: 1, minWidth: 0, minHeight: 46, paddingHorizontal: 12, color: colors.text, fontSize: 15 },
+   clear: { paddingHorizontal: 14, minHeight: 46, justifyContent: 'center' },
+   clearLabel: { color: colors.cream, fontSize: 14, fontWeight: '600' },
+-  opening: { alignItems: 'center', marginTop: 8, marginBottom: 26, gap: 12 },
+-  openingTitle: { maxWidth: 520, fontFamily: serif, color: colors.cream, fontSize: 38, lineHeight: 42, letterSpacing: -1.4, textAlign: 'center', paddingHorizontal: 8 },
+-  titleItalic: { fontStyle: 'italic' },
+-  shelf: { width: '100%', marginTop: 3 },
+-  dots: { flexDirection: 'row', alignItems: 'center', gap: 9, height: 10 },
+-  dot: { width: 4, height: 4, borderRadius: 2, backgroundColor: colors.muted, opacity: 0.55 },
+-  dotSelected: { width: 17, opacity: 1, backgroundColor: colors.cream },
+-  openingCopy: { minHeight: 48, paddingHorizontal: 10, justifyContent: 'center', alignItems: 'center', gap: 4 },
+-  openingBook: { color: colors.cream, fontSize: 17, fontWeight: '600', textAlign: 'center' },
+   heading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 16 },
+-  catalogShelf: { marginBottom: 10 },
+-  shelfTitle: { color: colors.cream, fontFamily: serif, fontSize: 25, flexShrink: 1 },
+   shelfAction: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 },
+-  fadeLeft: { position: 'absolute', left: 0, top: 0, bottom: 22, width: 20 },
+-  fadeRight: { position: 'absolute', right: 0, top: 0, bottom: 22, width: 30 },
+   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 },
+   filter: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 16 },
+   filterSelected: { borderColor: '#ab9abf', backgroundColor: colors.surface },
+   headingTitle: { color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
+   count: { color: colors.muted, fontSize: 13 },
+-  card: { marginBottom: 22 },
+-  cardCopy: { gap: 4, paddingTop: 8, paddingHorizontal: 2 },
+-  bookTitle: { color: colors.cream, fontSize: 15, lineHeight: 20, fontWeight: '600', textAlign: 'center' },
+-  author: { color: colors.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' },
+-  price: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: '600', marginTop: 3, textAlign: 'center' },
+   pressed: { opacity: 0.8 },
+   footer: { alignItems: 'center' },
+   more: {
+diff --git a/apps/mobile/src/app/livros/[id].tsx b/apps/mobile/src/app/livros/[id].tsx
+index 27648cf..d6ccf33 100644
+--- a/apps/mobile/src/app/livros/[id].tsx
++++ b/apps/mobile/src/app/livros/[id].tsx
+@@ -12,6 +12,7 @@ import { BookCover } from '../../ui/book-cover'
+ import { checkoutStyles as checkout } from '../../ui/checkout'
+ import { Status } from '../../ui/status'
+ import { colors, layout, serif } from '../../ui/theme'
++import { MotionPressable } from '../../ui/motion'
+ 
+ type BookResult = { book: Book } | { error: string }
+ 
+@@ -102,9 +103,9 @@ function BookDetail({ id }: { id: number }) {
+       <View style={styles.buy}>
+         {owned ? (
+           <Link href={{ pathname: '/meus-livros/[id]', params: { id: String(id) } }} asChild>
+-            <Pressable accessibilityRole="link" style={checkout.primary}>
++            <MotionPressable accessibilityRole="link" style={checkout.primary}>
+               <Text style={checkout.primaryText}>Ver na biblioteca</Text>
+-            </Pressable>
++            </MotionPressable>
+           </Link>
+         ) : checking ? (
+           <Text accessibilityLiveRegion="polite" style={checkout.muted}>Conferindo sua biblioteca…</Text>
+@@ -113,26 +114,26 @@ function BookDetail({ id }: { id: number }) {
+             retry={restoreError ? retryRestore : () => setLicenseAttempt((value) => value + 1)} />
+         ) : inCart ? (
+           <Link href="/carrinho" asChild>
+-            <Pressable accessibilityRole="link" style={checkout.primary}>
++            <MotionPressable accessibilityRole="link" style={checkout.primary}>
+               <Text style={checkout.primaryText}>Ver carrinho</Text>
+-            </Pressable>
++            </MotionPressable>
+           </Link>
+         ) : readError && book.hasEbook ? (
+           <Link href="/carrinho" asChild>
+-            <Pressable accessibilityRole="link" style={checkout.secondary}>
++            <MotionPressable accessibilityRole="link" style={checkout.secondary}>
+               <Text style={checkout.linkText}>Recuperar carrinho</Text>
+-            </Pressable>
++            </MotionPressable>
+           </Link>
+         ) : book.hasEbook ? (
+           <>
+-            <Pressable accessibilityRole="button" disabled={!canAdd} onPress={() => add(id)}
++            <MotionPressable accessibilityRole="button" disabled={!canAdd} onPress={() => add(id)}
+               style={[checkout.secondary, !canAdd && checkout.disabled]}>
+               <Text style={checkout.linkText}>{bookIds.length >= cartLimit ? 'Carrinho cheio' : 'Adicionar ao carrinho'}</Text>
+-            </Pressable>
+-            {canAdd && <Pressable accessibilityRole="button" style={checkout.primary}
++            </MotionPressable>
++            {canAdd && <MotionPressable accessibilityRole="button" style={checkout.primary}
+               onPress={() => { add(id); router.push('/carrinho') }}>
+               <Text style={checkout.primaryText}>Comprar agora</Text>
+-            </Pressable>}
++            </MotionPressable>}
+           </>
+         ) : <Text style={checkout.muted}>Arquivo indisponível para compra.</Text>}
+       </View>
+diff --git a/apps/mobile/src/lib/reader.ts b/apps/mobile/src/lib/reader.ts
+index 1dd4b50..55b693c 100644
+--- a/apps/mobile/src/lib/reader.ts
++++ b/apps/mobile/src/lib/reader.ts
+@@ -7,6 +7,7 @@ export type ReadingAccess = {
+   url: string
+   format: 'epub' | 'pdf'
+   serverTime: string
++  pageCount?: number
+   progress: ReadingPosition | null
+ }
+ 
+@@ -41,6 +42,7 @@ type ReaderLaunch = {
+   format: ReadingAccess['format']
+   token: string
+   position?: string
++  publicationPages?: number
+   compact: true
+   appearance?: Appearance
+ }
+@@ -115,6 +117,7 @@ export function readerSurface(id: number, access: ReadingAccess, token: string,
+     format: access.format,
+     token,
+     position: access.progress?.position,
++    publicationPages: access.pageCount,
+     compact: true,
+     appearance,
+   }
+diff --git a/apps/mobile/src/ui/book-cover.tsx b/apps/mobile/src/ui/book-cover.tsx
+index e9b332d..83d3b9e 100644
+--- a/apps/mobile/src/ui/book-cover.tsx
++++ b/apps/mobile/src/ui/book-cover.tsx
+@@ -2,9 +2,11 @@ import { useState } from 'react'
+ import { Image } from 'expo-image'
+ import { StyleSheet, Text, View, type ViewStyle } from 'react-native'
+ import { bookAuthors, coverSource, type Book } from '../lib/catalog'
++import { useReducedMotion } from './motion'
+ import { colors, serif } from './theme'
+ 
+ export function BookCover({ book, style, compact }: { book: Book; style?: ViewStyle; compact?: boolean }) {
++  const reduced = useReducedMotion()
+   const uri = coverSource(book.coverUrl)
+   const [failedBook, setFailedBook] = useState<Book>()
+   return (
+@@ -15,6 +17,7 @@ export function BookCover({ book, style, compact }: { book: Book; style?: ViewSt
+           style={StyleSheet.absoluteFill}
+           contentFit="contain"
+           cachePolicy="memory-disk"
++          transition={reduced ? 0 : 170}
+           recyclingKey={String(book.id)}
+           onError={() => setFailedBook(book)}
+         />
+diff --git a/apps/mobile/src/ui/profile.tsx b/apps/mobile/src/ui/profile.tsx
+index 19712fd..e8cf468 100644
+--- a/apps/mobile/src/ui/profile.tsx
++++ b/apps/mobile/src/ui/profile.tsx
+@@ -9,6 +9,7 @@ import { BookCover } from './book-cover'
+ import { checkoutStyles as shared } from './checkout'
+ import { ReviewStars } from './reviews'
+ import { colors, serif } from './theme'
++import { MotionPressable } from './motion'
+ 
+ const memberSince = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
+ 
+@@ -39,11 +40,11 @@ export function ProfileView({ profile, owner }: {
+         )}
+         {owner && <View style={styles.actions}>
+           <Link href="/conta" asChild>
+-            <Pressable accessibilityRole="link" style={styles.edit}><Text style={shared.primaryText}>Editar perfil</Text></Pressable>
++            <MotionPressable accessibilityRole="link" style={styles.edit}><Text style={shared.primaryText}>Editar perfil</Text></MotionPressable>
+           </Link>
+           {owner.isPublic && (
+             <Link href={{ pathname: '/leitores/[id]', params: { id: String(profile.id) } }} asChild>
+-              <Pressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Ver perfil público</Text></Pressable>
++              <MotionPressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Ver perfil público</Text></MotionPressable>
+             </Link>
+           )}
+         </View>}
+@@ -53,14 +54,14 @@ export function ProfileView({ profile, owner }: {
+           <Text accessibilityRole="header" style={styles.heading}>Histórias que ficam</Text>
+           {profile.favoriteBook && (
+             <Link href={{ pathname: '/livros/[id]', params: { id: String(profile.favoriteBook.id) } }} asChild>
+-              <Pressable accessibilityRole="link" style={styles.favorite}>
++              <MotionPressable accessibilityRole="link" style={styles.favorite}>
+                 <BookCover book={profile.favoriteBook} style={styles.cover} compact />
+                 <View style={styles.personCopy}>
+                   <Text style={shared.muted}>Livro favorito</Text>
+                   <Text style={styles.favoriteTitle}>{profile.favoriteBook.title}</Text>
+                   <Text style={shared.muted}>{bookAuthors(profile.favoriteBook)}</Text>
+                 </View>
+-              </Pressable>
++              </MotionPressable>
+             </Link>
+           )}
+           {profile.favoriteAuthor && (
+@@ -71,7 +72,7 @@ export function ProfileView({ profile, owner }: {
+           )}
+           {owner && !profile.favoriteAuthor && !profile.favoriteBook && (
+             <Link href="/conta" asChild>
+-              <Pressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Escolher favoritos</Text></Pressable>
++              <MotionPressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Escolher favoritos</Text></MotionPressable>
+             </Link>
+           )}
+         </View>
+@@ -95,12 +96,12 @@ export function ProfileView({ profile, owner }: {
+                 </Pressable>
+               </Link>
+             ))}
+-        {limit < profile.reviews.length && <Pressable accessibilityRole="button" style={shared.secondary} onPress={() => setLimit(limit + 5)}>
++        {limit < profile.reviews.length && <MotionPressable accessibilityRole="button" style={shared.secondary} onPress={() => setLimit(limit + 5)}>
+           <Text style={shared.linkText}>Mais avaliações</Text>
+-        </Pressable>}
++        </MotionPressable>}
+       </View>
+       {owner && <Link href="/biblioteca" asChild>
+-        <Pressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Abrir Meus livros</Text></Pressable>
++        <MotionPressable accessibilityRole="link" style={shared.secondary}><Text style={shared.linkText}>Abrir Meus livros</Text></MotionPressable>
+       </Link>}
+     </>
+   )
+--- /dev/null
++++ b/apps/mobile/src/ui/catalog-shelves.tsx
+@@ -0,0 +1,341 @@
++import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
++import { LinearGradient } from 'expo-linear-gradient'
++import { Link } from 'expo-router'
++import {
++  Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions,
++  type NativeScrollEvent, type NativeSyntheticEvent, type ViewStyle,
++} from 'react-native'
++import { bookAuthors, bookPrice, type Book } from '../lib/catalog'
++import { BookCover } from './book-cover'
++import { MotionPressable, nativeMotion, useMotionValue, useReducedMotion } from './motion'
++import { colors, serif } from './theme'
++
++const gap = 12
++const webSnapTrack = Platform.OS === 'web' ? { scrollSnapType: 'x mandatory' } as ViewStyle : undefined
++const webSnapCard = Platform.OS === 'web' ? { scrollSnapAlign: 'center' } as ViewStyle : undefined
++const fadeStops = [colors.background, '#1b1b28d9', '#1b1b2866', '#1b1b2800'] as const
++const fadeLocations = [0, 0.19, 0.6, 1] as const
++const bookLabel = (book: Book) => [book.title, bookAuthors(book), bookPrice(book)].join(', ')
++
++function EdgeFade({ edge, width, height, opacity }: {
++  edge: 'left' | 'right'
++  width: number
++  height: number
++  opacity?: Animated.AnimatedInterpolation<number>
++}) {
++  const from = edge === 'left' ? 0 : 1
++  return (
++    <Animated.View
++      pointerEvents="none"
++      accessibilityElementsHidden
++      importantForAccessibility="no-hide-descendants"
++      style={[styles.fade, { [edge]: 0, width, height, opacity }]}
++    >
++      <LinearGradient colors={fadeStops} locations={fadeLocations}
++        start={{ x: from, y: 0 }} end={{ x: 1 - from, y: 0 }} style={StyleSheet.absoluteFill} />
++    </Animated.View>
++  )
++}
++
++export const CatalogBookLink = memo(function CatalogBookLink({ book, width, copyOpacity }: {
++  book: Book
++  width: number
++  copyOpacity?: Animated.AnimatedInterpolation<number>
++}) {
++  return (
++    <Link href={{ pathname: '/livros/[id]', params: { id: String(book.id) } }} asChild>
++      <MotionPressable accessibilityRole="link" accessibilityLabel={bookLabel(book)}
++        style={StyleSheet.flatten([styles.card, { width }])} android_ripple={{ color: '#fff5d61a' }}>
++        <BookCover book={book} />
++        <Animated.View style={[styles.cardCopy, { opacity: copyOpacity }]}>
++          <Text numberOfLines={2} style={styles.bookTitle}>{book.title}</Text>
++          <Text numberOfLines={1} style={styles.author}>{bookAuthors(book)}</Text>
++          <Text style={styles.price}>{bookPrice(book)}</Text>
++        </Animated.View>
++      </MotionPressable>
++    </Link>
++  )
++})
++
++type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>
++
++export function FeaturedShelf({ books, width }: { books: Book[]; width: number }) {
++  const reduced = useReducedMotion()
++  const { height, fontScale } = useWindowDimensions()
++  const landscape = width >= 570 && height <= 500
++  const stageWidth = Math.min(landscape ? Math.round(width * 0.57) : width, 560)
++  const cardWidth = Math.round(Math.min(stageWidth * 0.47, landscape ? height * 0.29 : 188))
++  const cardHeight = cardWidth * 1.5
++  const stageHeight = cardHeight + 36
++  const step = cardWidth + 2
++  const count = books.length
++  const repeats = count > 1 ? 2 : 0
++  const first = Math.floor(count / 2)
++  const [selected, setSelected] = useState(first)
++  const selectedIndex = useRef(first)
++  const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
++  const initializedLayout = useRef('')
++  const pendingWebSnap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
++  const offset = useMotionValue((repeats + first) * step)
++  const caption = useMotionValue(1)
++  const logicalIndex = useCallback((slot: number) => ((slot - repeats) % count + count) % count, [count, repeats])
++  const coordinates = useMemo(
++    () => Array.from({ length: count + 2 * repeats }, (_, slot) => step * slot),
++    [count, repeats, step],
++  )
++
++  const coverStyles = useMemo(() => reduced || count < 2 ? [] : coordinates.map((x) => {
++    const range = [x - step, x - step / 2, x, x + step / 2, x + step]
++    return {
++      opacity: offset.interpolate({ inputRange: range, outputRange: [0.72, 0.86, 1, 0.86, 0.72], extrapolate: 'clamp' }),
++      transform: [
++        { translateY: offset.interpolate({ inputRange: range, outputRange: [12, 5, 0, 5, 12], extrapolate: 'clamp' }) },
++        { rotate: offset.interpolate({ inputRange: range, outputRange: ['10deg', '4deg', '0deg', '-4deg', '-10deg'], extrapolate: 'clamp' }) },
++        { scale: offset.interpolate({ inputRange: range, outputRange: [0.84, 0.93, 1, 0.93, 0.84], extrapolate: 'clamp' }) },
++      ],
++    }
++  }), [coordinates, count, offset, reduced, step])
++
++  const dotStyles = useMemo(() => reduced || count < 2 ? [] : Array.from({ length: count }, (_, index) => (
++    {
++      opacity: offset.interpolate({
++        inputRange: coordinates, outputRange: coordinates.map((_, slot) => logicalIndex(slot) === index ? 1 : 0.45),
++        extrapolate: 'clamp',
++      }),
++      transform: [{ scaleX: offset.interpolate({
++        inputRange: coordinates, outputRange: coordinates.map((_, slot) => logicalIndex(slot) === index ? 3.2 : 1),
++        extrapolate: 'clamp',
++      }) }],
++    }
++  )), [coordinates, count, logicalIndex, offset, reduced])
++
++  const center = useCallback((slot: number, animated: boolean) => {
++    const x = slot * step
++    if (!animated) offset.setValue(x)
++    scroll.current?.scrollTo({ x, animated })
++  }, [offset, step])
++
++  const positionInitialBook = useCallback(() => {
++    const layout = stageWidth + ':' + step
++    if (initializedLayout.current === layout) return
++    initializedLayout.current = layout
++    center(selectedIndex.current + repeats, false)
++  }, [center, repeats, stageWidth, step])
++
++  const settle = useCallback((x: number) => {
++    const slot = Math.max(0, Math.min(coordinates.length - 1, Math.round(x / step)))
++    if (Math.abs(x - slot * step) > 2) return
++    // The repeated cover and its neighbors are identical at both offsets.
++    if (slot < repeats || slot >= repeats + count) center(logicalIndex(slot) + repeats, false)
++  }, [center, coordinates.length, count, logicalIndex, repeats, step])
++
++  const onScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { x: offset } } }], {
++    useNativeDriver: nativeMotion,
++    listener: (event: ScrollEvent) => {
++      const x = event.nativeEvent.contentOffset.x
++      const next = logicalIndex(Math.round(x / step))
++      if (selectedIndex.current !== next) {
++        selectedIndex.current = next
++        setSelected(next)
++      }
++      if (Platform.OS === 'web') {
++        clearTimeout(pendingWebSnap.current)
++        pendingWebSnap.current = setTimeout(() => settle(x), 110)
++      }
++    },
++  }), [logicalIndex, offset, settle, step])
++
++  useEffect(() => () => clearTimeout(pendingWebSnap.current), [step])
++
++  useEffect(() => {
++    if (reduced) {
++      caption.setValue(1)
++      return
++    }
++    caption.setValue(0.65)
++    const animation = Animated.timing(caption, {
++      toValue: 1, duration: 185, easing: Easing.out(Easing.cubic),
++      useNativeDriver: nativeMotion, isInteraction: false,
++    })
++    animation.start()
++    return () => animation.stop()
++  }, [caption, reduced, selected])
++
++  const focused = books[selected] ?? books[0]
++  const fadeWidth = Math.round(Math.min(stageWidth * 0.15, 68))
++  const heading = (
++    <Text accessibilityRole="header"
++      style={[styles.openingTitle, (stageWidth < 380 || landscape) && styles.narrowTitle]}>
++      Só mais{stageWidth <= 430 || landscape ? '\n' : ' '}<Text style={styles.titleItalic}>um capítulo.</Text>
++    </Text>
++  )
++  const covers = (
++    <View style={[styles.openingStage, { width: stageWidth, height: stageHeight }]} testID="featured-stage">
++      <Animated.ScrollView
++        ref={scroll}
++        testID="featured-track"
++        horizontal
++        bounces={false}
++        showsHorizontalScrollIndicator={false}
++        decelerationRate="fast"
++        disableIntervalMomentum
++        snapToInterval={step}
++        scrollEventThrottle={16}
++        scrollEnabled={count > 1}
++        contentOffset={{ x: (repeats + first) * step, y: 0 }}
++        contentContainerStyle={{ gap: 2, paddingHorizontal: (stageWidth - cardWidth) / 2, paddingTop: 10 }}
++        onContentSizeChange={positionInitialBook}
++        onScroll={onScroll}
++        onMomentumScrollEnd={(event) => settle(event.nativeEvent.contentOffset.x)}
++        onScrollEndDrag={(event) => {
++          if (Math.abs(event.nativeEvent.velocity?.x ?? 1) < 0.01) settle(event.nativeEvent.contentOffset.x)
++        }}
++        style={webSnapTrack}
++      >
++        {coordinates.map((_, slot) => {
++          const index = logicalIndex(slot)
++          const book = books[index]
++          const copy = slot < repeats || slot >= repeats + count
++          return (
++            <View key={slot} style={[{ width: cardWidth, height: cardHeight }, webSnapCard]}>
++              <Animated.View style={coverStyles[slot]}>
++            <Link href={{ pathname: '/livros/[id]', params: { id: String(book.id) } }} asChild>
++              <Pressable accessibilityRole="link" accessibilityLabel={'Ver detalhes de ' + book.title}
++                accessible={!copy} aria-hidden={copy} tabIndex={copy ? -1 : 0}
++                importantForAccessibility={copy ? 'no-hide-descendants' : 'auto'}>
++                <BookCover book={book} />
++              </Pressable>
++            </Link>
++          </Animated.View>
++        </View>
++      )
++    })}
++  </Animated.ScrollView>
++  {count > 1 && <>
++    <EdgeFade edge="left" width={fadeWidth} height={stageHeight} />
++    <EdgeFade edge="right" width={fadeWidth} height={stageHeight} />
++  </>}
++</View>
++  )
++  const indicators = count > 1 && (
++<View style={styles.dots} testID="featured-indicators">
++  {books.map((book, index) => (
++    <Pressable key={book.id} accessibilityRole="button" accessibilityLabel={'Destacar ' + book.title}
++      aria-pressed={index === selected} style={styles.dotTarget}
++      onPress={() => center(index + repeats, !reduced)}>
++      <Animated.View style={[styles.dot, reduced
++        ? index === selected && styles.dotSelected
++        : dotStyles[index]]} />
++    </Pressable>
++  ))}
++</View>
++  )
++  const details = (
++<Animated.View style={[styles.caption, { opacity: caption }]}>
++    <Link href={{ pathname: '/livros/[id]', params: { id: String(focused.id) } }} asChild>
++      <MotionPressable accessibilityRole="link" accessibilityLabel={bookLabel(focused)}
++        style={StyleSheet.flatten([styles.openingCopy, { minHeight: 69 * Math.max(1, fontScale) }])}>
++        <Text numberOfLines={2} style={styles.openingBook}>{focused.title}</Text>
++        <View style={styles.openingMetadata}>
++          <Text numberOfLines={1} style={[styles.author, styles.openingAuthor]}>{bookAuthors(focused)}</Text>
++          <Text style={styles.openingPrice}>{bookPrice(focused)}</Text>
++        </View>
++      </MotionPressable>
++    </Link>
++    </Animated.View>
++  )
++
++  return landscape ? (
++    <View style={[styles.opening, styles.openingLandscape]}>
++      <View style={styles.landscapeCopy}>{heading}{details}</View>
++      <View>{covers}{indicators}</View>
++    </View>
++  ) : <View style={styles.opening}>{heading}{covers}{indicators}{details}</View>
++}
++
++export function CatalogShelf({ title, books, width, onExplore }: {
++  title: string
++  books: Book[]
++  width: number
++  onExplore?: () => void
++}) {
++  const offset = useMotionValue(0)
++  const cardWidth = Math.min(146, Math.round(width / 2.43))
++  const coverHeight = cardWidth * 1.5
++  const max = Math.max(0, books.length * (cardWidth + gap) - gap - width)
++  const fadeDistance = Math.min(44, max)
++  const onScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { x: offset } } }], {
++    useNativeDriver: nativeMotion,
++  }), [offset])
++  const copyOpacity = useMemo(() => max === 0 ? [] : books.map((_, index) => {
++    const left = index * (cardWidth + gap)
++    const enters = left + cardWidth - width
++    return offset.interpolate({
++      inputRange: [enters - 14, enters, left, left + 14],
++      outputRange: [0, 1, 1, 0],
++      extrapolate: 'clamp',
++    })
++  }), [books, cardWidth, max, offset, width])
++
++  if (!books.length) return null
++  return (
++    <View style={styles.catalogShelf}>
++      <View style={styles.heading}>
++        <Text accessibilityRole="header" style={styles.shelfTitle}>{title}</Text>
++        {onExplore && (
++          <MotionPressable accessibilityRole="button" onPress={onExplore} style={styles.shelfAction}>
++            <Text style={styles.actionLabel}>Ver categoria</Text>
++          </MotionPressable>
++        )}
++      </View>
++      <View testID="catalog-shelf">
++        <Animated.ScrollView horizontal showsHorizontalScrollIndicator={false} decelerationRate="normal"
++          contentContainerStyle={{ gap }} onScroll={onScroll} scrollEventThrottle={16}>
++          {books.map((book, index) => (
++            <CatalogBookLink key={book.id} book={book} width={cardWidth} copyOpacity={copyOpacity[index]} />
++          ))}
++        </Animated.ScrollView>
++        {max > 0 && <>
++          <EdgeFade edge="left" width={38} height={coverHeight}
++            opacity={offset.interpolate({ inputRange: [0, fadeDistance], outputRange: [0, 1], extrapolate: 'clamp' })} />
++          <EdgeFade edge="right" width={48} height={coverHeight}
++            opacity={offset.interpolate({ inputRange: [max - fadeDistance, max], outputRange: [1, 0], extrapolate: 'clamp' })} />
++        </>}
++      </View>
++    </View>
++  )
++}
++
++const styles = StyleSheet.create({
++  opening: { alignItems: 'center', marginTop: 10, marginBottom: 36, gap: 2 },
++  openingLandscape: { flexDirection: 'row', gap: 16, marginTop: 0, marginBottom: 20 },
++  landscapeCopy: { flex: 1, minWidth: 0 },
++  openingTitle: {
++    alignSelf: 'stretch', fontFamily: serif, color: colors.cream, fontSize: 47, lineHeight: 48,
++    letterSpacing: -1.3, textAlign: 'center', paddingHorizontal: 4, marginBottom: 10,
++  },
++  narrowTitle: { fontSize: 40, lineHeight: 43 },
++  titleItalic: { fontStyle: 'italic' },
++  openingStage: { overflow: 'hidden' },
++  dots: { flexDirection: 'row', justifyContent: 'center', minHeight: 44, marginTop: -8 },
++  dotTarget: { width: 48, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
++  dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.muted },
++  dotSelected: { width: 16, backgroundColor: colors.cream },
++  caption: { alignSelf: 'stretch', alignItems: 'center' },
++  openingCopy: { width: '100%', maxWidth: 360, paddingHorizontal: 8, alignItems: 'center', gap: 6 },
++  openingBook: { color: colors.cream, fontSize: 19, lineHeight: 24, fontWeight: '600', textAlign: 'center' },
++  openingMetadata: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 10, flexWrap: 'wrap' },
++  openingAuthor: { flexShrink: 1 },
++  openingPrice: { color: colors.cream, fontSize: 14, lineHeight: 19, fontWeight: '600' },
++  fade: { position: 'absolute', top: 0 },
++  catalogShelf: { marginBottom: 19 },
++  heading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 12 },
++  shelfTitle: { color: colors.cream, fontFamily: serif, fontSize: 24, lineHeight: 29, flexShrink: 1 },
++  shelfAction: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 },
++  actionLabel: { color: colors.cream, fontSize: 14, fontWeight: '600' },
++  card: { marginBottom: 14 },
++  cardCopy: { gap: 4, paddingTop: 9, paddingHorizontal: 3 },
++  bookTitle: { color: colors.cream, fontSize: 15, lineHeight: 20, fontWeight: '600', textAlign: 'center' },
++  author: { color: colors.muted, fontSize: 13, lineHeight: 18, textAlign: 'center' },
++  price: { color: colors.text, fontSize: 14, lineHeight: 19, fontWeight: '600', textAlign: 'center' },
++})
+--- /dev/null
++++ b/apps/mobile/src/ui/motion.tsx
+@@ -0,0 +1,74 @@
++import { createContext, forwardRef, useContext, useEffect, useState, type ComponentRef, type ReactNode } from 'react'
++import { AccessibilityInfo, Animated, Easing, Platform, Pressable, type GestureResponderEvent, type PressableProps, type StyleProp, type ViewStyle } from 'react-native'
++
++export const nativeMotion = Platform.OS !== 'web'
++const ReducedMotion = createContext(false)
++
++export function MotionPreferences({ children }: { children: ReactNode }) {
++  const [reduced, setReduced] = useState(() =>
++    Platform.OS === 'web' && typeof window !== 'undefined' &&
++      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
++  )
++
++  useEffect(() => {
++    if (Platform.OS === 'web') {
++      const media = window.matchMedia('(prefers-reduced-motion: reduce)')
++      const update = () => setReduced(media.matches)
++      update()
++      media.addEventListener('change', update)
++      return () => media.removeEventListener('change', update)
++    }
++    let active = true
++    void AccessibilityInfo.isReduceMotionEnabled().then((value) => {
++      if (active) setReduced(value)
++    }).catch(() => undefined)
++    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduced)
++    return () => {
++      active = false
++      subscription.remove()
++    }
++  }, [])
++
++  return <ReducedMotion.Provider value={reduced}>{children}</ReducedMotion.Provider>
++}
++
++export function useReducedMotion() {
++  return useContext(ReducedMotion)
++}
++
++export function useMotionValue(initial: number) {
++  const [value] = useState(() => new Animated.Value(initial))
++  return value
++}
++
++const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
++type MotionPressableProps = Omit<PressableProps, 'style'> & { style?: StyleProp<ViewStyle> }
++
++export const MotionPressable = forwardRef<ComponentRef<typeof Pressable>, MotionPressableProps>(function MotionPressable(
++  { style, onPressIn, onPressOut, ...props }, ref,
++) {
++  const reduced = useReducedMotion()
++  const scale = useMotionValue(1)
++
++  useEffect(() => {
++    if (reduced) scale.setValue(1)
++    return () => scale.stopAnimation()
++  }, [reduced, scale])
++
++  function press(event: GestureResponderEvent, pressed: boolean) {
++    if (!reduced) {
++      Animated.timing(scale, {
++        toValue: pressed ? 0.98 : 1,
++        duration: pressed ? 105 : 175,
++        easing: Easing.out(Easing.cubic),
++        useNativeDriver: nativeMotion,
++        isInteraction: false,
++      }).start()
++    }
++    if (pressed) onPressIn?.(event)
++    else onPressOut?.(event)
++  }
++
++  return <AnimatedPressable {...props} ref={ref} style={[style, !reduced && { transform: [{ scale }] }]}
++    onPressIn={(event) => press(event, true)} onPressOut={(event) => press(event, false)} />
++})
