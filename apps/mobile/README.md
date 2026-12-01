@@ -2,7 +2,7 @@
 
 O Expo Go é suficiente para executar a entrega local. Consulte o [guia do projeto](../../docs/20-documentacao-projeto.md) para arquitetura, rotas e demonstração integrada.
 
-O app mostra o catálogo público e permite entrar ou criar uma conta de leitor na Orelha. A busca consulta o Adonis por livro, autor ou categoria. A abertura tem um carrossel circular de cinco livros e o catálogo organiza os títulos em prateleiras. Toque numa capa para ver preço, sinopse, nota média e dados da edição. Os atalhos de preço e as prateleiras de categoria ajudam a navegar.
+O app mostra o catálogo público e permite entrar ou criar uma conta de leitor na Orelha. A busca consulta o Adonis por livro, autor ou categoria. A abertura tem um carrossel circular de cinco livros e o catálogo organiza os títulos em prateleiras. Toque numa capa para ver preço, sinopse, nota média e dados da edição. No catálogo, use **Filtros** para combinar autor, categoria e preço mínimo ou máximo. Os atalhos de preço continuam disponíveis.
 
 Depois de entrar, abra **Meus livros** para ver as edições da conta, o progresso salvo e eventuais suspensões de acesso. Puxe a lista para baixo para atualizar. Toque num livro para ver os detalhes da edição e escolha **Ler livro** ou **Continuar leitura**. O leitor abre EPUB e PDF com acesso autenticado e salva o progresso na conta ao virar a página. Em **Marcações**, salve páginas e reabra marcadores ou destaques. Selecione um trecho em EPUB ou em um PDF com texto selecionável para usar **Destacar seleção**. As marcações ficam na conta. O aplicativo nativo guarda o token no armazenamento seguro do aparelho. Na prévia web, a sessão dura enquanto a página está aberta.
 

@@ -139,7 +139,7 @@ export default class AuthorsController {
       await drive.use('authors').delete(key)
     } catch (error) {
       // A alteração no banco já foi confirmada; uma falha de limpeza não deve desfazê-la.
-      logger.warn({ err: error, key }, 'Não foi possível remover uma foto antiga de autor.')
+      logger.warn({ err: error }, 'Não foi possível remover uma foto antiga de autor.')
     }
   }
 }

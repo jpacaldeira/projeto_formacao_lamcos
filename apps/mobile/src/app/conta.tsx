@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { accountError, type Session } from '../lib/account'
 import { getBook, type NamedRelation } from '../lib/catalog'
 import { Avatar } from '../ui/avatar'
-import { FavoritePicker } from '../ui/favorite-picker'
+import { CatalogPicker } from '../ui/catalog-picker'
 import { ApiError } from '../lib/api'
 import { canBuy } from '../lib/commerce'
 import { useSession } from '../lib/session'
@@ -200,8 +200,8 @@ function AccountForm({ session, section, onSaving }: {
                 <PrivacySwitch label="Mostrar livros concluídos no perfil"
                   value={showReadCount} disabled={busy} onChange={setShowReadCount} />
               )}
-              <FavoritePicker label="Livro favorito" kind="books" selected={favoriteBook} disabled={busy || avatarBusy} onSelect={setFavoriteBook} />
-              <FavoritePicker label="Autor favorito" kind="authors" selected={favoriteAuthor} disabled={busy || avatarBusy} onSelect={setFavoriteAuthor} />
+              <CatalogPicker label="Livro favorito" kind="books" selected={favoriteBook} disabled={busy || avatarBusy} onSelect={setFavoriteBook} />
+              <CatalogPicker label="Autor favorito" kind="authors" selected={favoriteAuthor} disabled={busy || avatarBusy} onSelect={setFavoriteAuthor} />
             </View>
           )}
         </>

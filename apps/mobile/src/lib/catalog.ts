@@ -1,7 +1,7 @@
 import { ApiError, apiBase, requestApi, type ApiPage } from './api'
 
 export type NamedRelation = { id: number; name: string; photoUrl?: string | null }
-export type CatalogFilters = { categoryId?: number; minPrice?: number; maxPrice?: number; sort?: 'recent' }
+export type CatalogFilters = { authorId?: number; categoryId?: number; minPrice?: number; maxPrice?: number; sort?: 'recent' }
 
 export type Book = {
   id: number
@@ -40,8 +40,8 @@ export function getCatalog(search: string, page: number, signal: AbortSignal, fi
   return requestApi<ApiPage<Book>>('/catalog/books?' + params, { signal })
 }
 
-export function getCatalogOptions(kind: 'authors' | 'categories', search: string, page: number, signal: AbortSignal) {
-  const params = new URLSearchParams({ page: String(page), perPage: '24', ...(search && { search }) })
+export function getCatalogOptions(kind: 'authors' | 'categories', search: string, page: number, signal: AbortSignal, perPage = 24) {
+  const params = new URLSearchParams({ page: String(page), perPage: String(perPage), ...(search && { search }) })
   return requestApi<ApiPage<NamedRelation>>('/catalog/' + kind + '?' + params, { signal })
 }
 

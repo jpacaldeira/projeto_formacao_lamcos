@@ -1,0 +1,653 @@
+diff --git a/apps/backend/app/controllers/authors_controller.ts b/apps/backend/app/controllers/authors_controller.ts
+index a3529e9..a0c421d 100644
+--- a/apps/backend/app/controllers/authors_controller.ts
++++ b/apps/backend/app/controllers/authors_controller.ts
+@@ -139,7 +139,7 @@ export default class AuthorsController {
+       await drive.use('authors').delete(key)
+     } catch (error) {
+       // A alteração no banco já foi confirmada; uma falha de limpeza não deve desfazê-la.
+-      logger.warn({ err: error, key }, 'Não foi possível remover uma foto antiga de autor.')
++      logger.warn({ err: error }, 'Não foi possível remover uma foto antiga de autor.')
+     }
+   }
+ }
+diff --git a/apps/backend/app/controllers/book_media_controller.ts b/apps/backend/app/controllers/book_media_controller.ts
+index 2eb4a10..205ab80 100644
+--- a/apps/backend/app/controllers/book_media_controller.ts
++++ b/apps/backend/app/controllers/book_media_controller.ts
+@@ -189,7 +189,7 @@ export default class BookMediaController {
+     try {
+       await drive.use(disks[kind]).delete(key)
+     } catch (error) {
+-      logger.warn({ err: error, key, kind }, 'Falha na limpeza de arquivo de livro.')
++      logger.warn({ err: error, kind }, 'Falha na limpeza de arquivo de livro.')
+     }
+   }
+ }
+diff --git a/apps/backend/app/exceptions/handler.ts b/apps/backend/app/exceptions/handler.ts
+index a01158c..37706e8 100644
+--- a/apps/backend/app/exceptions/handler.ts
++++ b/apps/backend/app/exceptions/handler.ts
+@@ -5,6 +5,7 @@ import { errors } from '@vinejs/vine'
+ import { UserError } from '#exceptions/user_error'
+ import { CommerceError, commerceError } from '#exceptions/commerce_error'
+ import { type ApiError, internalApiError } from '#exceptions/api_error'
++import { safeLogError } from '#exceptions/logged_error'
+ 
+ const clientErrors: Partial<Record<number, ApiError>> = {
+   400: { code: 'BAD_REQUEST', message: 'A solicitação é inválida.' },
+@@ -111,6 +112,19 @@ export default class HttpExceptionHandler extends ExceptionHandler {
+    * @note You should not attempt to send a response from this method.
+    */
+   async report(error: unknown, ctx: HttpContext) {
+-    return super.report(error, ctx)
++    const httpError = this.toHttpError(error)
++    if (!this.shouldReport(httpError)) return
++
++    ctx.logger.log(
++      this.getErrorLogLevel(httpError),
++      {
++        ...this.context(ctx),
++        ...safeLogError(httpError),
++        status: httpError.status,
++        method: ctx.request.method(),
++        route: ctx.route?.pattern,
++      },
++      'Falha ao processar requisição HTTP.'
++    )
+   }
+ }
+diff --git a/apps/backend/app/exceptions/logged_error.ts b/apps/backend/app/exceptions/logged_error.ts
+new file mode 100644
+index 0000000..b7a28e8
+--- /dev/null
++++ b/apps/backend/app/exceptions/logged_error.ts
+@@ -0,0 +1,5 @@
++export function safeLogError(error: unknown) {
++  const code = typeof error === 'object' && error !== null && 'code' in error ? error.code : null
++  // Erros do PostgreSQL e de serviços externos podem incluir valores privados em detalhes e mensagens.
++  return { code: typeof code === 'string' && /^[A-Z0-9_]{1,64}$/.test(code) ? code : 'UNCLASSIFIED' }
++}
+diff --git a/apps/backend/config/logger.ts b/apps/backend/config/logger.ts
+index 71a4e3a..3e44db8 100644
+--- a/apps/backend/config/logger.ts
++++ b/apps/backend/config/logger.ts
+@@ -2,6 +2,7 @@ import env from '#start/env'
+ import app from '@adonisjs/core/services/app'
+ import { defineConfig, syncDestination, targets } from '@adonisjs/core/logger'
+ import type { InferLoggers } from '@adonisjs/core/types'
++import { safeLogError } from '#exceptions/logged_error'
+ 
+ const loggerConfig = defineConfig({
+   /**
+@@ -25,6 +26,27 @@ const loggerConfig = defineConfig({
+        * Minimum level to output (trace, debug, info, warn, error, fatal).
+        */
+       level: env.get('LOG_LEVEL'),
++      serializers: { err: safeLogError, error: safeLogError },
++      redact: {
++        paths: [
++          'password',
++          'passwordConfirmation',
++          'currentPassword',
++          'token',
++          'accessToken',
++          'authorization',
++          'cookie',
++          'req.headers',
++          'req.body',
++          'req.url',
++          'res.headers',
++          'request.headers',
++          'request.body',
++          'request.url',
++          'response.headers',
++        ],
++        remove: true,
++      },
+ 
+       /**
+        * Use sync destination in non-production for immediate flush.
+diff --git a/apps/mobile/src/app/conta.tsx b/apps/mobile/src/app/conta.tsx
+index a271b1c..0b87dda 100644
+--- a/apps/mobile/src/app/conta.tsx
++++ b/apps/mobile/src/app/conta.tsx
+@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
+ import { accountError, type Session } from '../lib/account'
+ import { getBook, type NamedRelation } from '../lib/catalog'
+ import { Avatar } from '../ui/avatar'
+-import { FavoritePicker } from '../ui/favorite-picker'
++import { CatalogPicker } from '../ui/catalog-picker'
+ import { ApiError } from '../lib/api'
+ import { canBuy } from '../lib/commerce'
+ import { useSession } from '../lib/session'
+@@ -200,8 +200,8 @@ function AccountForm({ session, section, onSaving }: {
+                 <PrivacySwitch label="Mostrar livros concluídos no perfil"
+                   value={showReadCount} disabled={busy} onChange={setShowReadCount} />
+               )}
+-              <FavoritePicker label="Livro favorito" kind="books" selected={favoriteBook} disabled={busy || avatarBusy} onSelect={setFavoriteBook} />
+-              <FavoritePicker label="Autor favorito" kind="authors" selected={favoriteAuthor} disabled={busy || avatarBusy} onSelect={setFavoriteAuthor} />
++              <CatalogPicker label="Livro favorito" kind="books" selected={favoriteBook} disabled={busy || avatarBusy} onSelect={setFavoriteBook} />
++              <CatalogPicker label="Autor favorito" kind="authors" selected={favoriteAuthor} disabled={busy || avatarBusy} onSelect={setFavoriteAuthor} />
+             </View>
+           )}
+         </>
+diff --git a/apps/mobile/src/app/index.tsx b/apps/mobile/src/app/index.tsx
+index e24de59..f109b3a 100644
+--- a/apps/mobile/src/app/index.tsx
++++ b/apps/mobile/src/app/index.tsx
+@@ -3,11 +3,12 @@ import { Image } from 'expo-image'
+ import { Link } from 'expo-router'
+ import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
+ import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
+-import { getCatalog, type Book, type CatalogFilters } from '../lib/catalog'
++import { formatMoney, getCatalog, type Book, type CatalogFilters } from '../lib/catalog'
+ import { useCart } from '../lib/cart'
+ import { useSession } from '../lib/session'
+ import { Avatar } from '../ui/avatar'
+ import { CatalogBookLink, CatalogShelf, FeaturedShelf } from '../ui/catalog-shelves'
++import { CatalogFilterPanel, type CatalogSelection } from '../ui/catalog-filters'
+ import { MotionPressable } from '../ui/motion'
+ import { Status } from '../ui/status'
+ import { colors, layout, serif } from '../ui/theme'
+@@ -46,7 +47,8 @@ export default function CatalogScreen() {
+   const width = window.width - insets.left - insets.right
+   const [input, setInput] = useState('')
+   const [browse, setBrowse] = useState(false)
+-  const [categoryName, setCategoryName] = useState<string>()
++  const [selection, setSelection] = useState<CatalogSelection>({ author: null, category: null })
++  const [filtersOpen, setFiltersOpen] = useState(false)
+   const [seed] = useState(Math.random)
+   const [request, setRequest] = useState<CatalogRequest>({ search: '', page: 1, filters: {} })
+   const [recentBooks, setRecentBooks] = useState<Book[]>()
+@@ -85,7 +87,14 @@ export default function CatalogScreen() {
+   const loading = result?.request !== request && !error
+   const books = listing?.books
+   const shelves = useMemo(() => homeShelves(books ?? [], recentBooks, seed), [books, recentBooks, seed])
+-  const home = !browse && !input.trim() && !request.search && !request.filters.categoryId && request.filters.maxPrice === undefined
++  const { minPrice, maxPrice } = request.filters
++  const hasFilters = Object.values(request.filters).some((value) => value !== undefined)
++  const home = !browse && !input.trim() && !request.search && !hasFilters
++  const priceRange = minPrice !== undefined && maxPrice !== undefined
++    ? formatMoney(minPrice) + ' a ' + formatMoney(maxPrice)
++    : minPrice !== undefined ? 'A partir de ' + formatMoney(minPrice)
++      : maxPrice !== undefined ? 'Até ' + formatMoney(maxPrice) : undefined
++  const filterSummary = [selection.author?.name, selection.category?.name, priceRange].filter(Boolean).join(' · ')
+   useEffect(() => {
+     if (!home) return
+     const controller = new AbortController()
+@@ -101,7 +110,8 @@ export default function CatalogScreen() {
+   const cardWidth = (Math.min(width, 1080) - 40 - gap * (columns - 1)) / columns
+   const retry = () => setRequest({ ...request })
+   const showHome = () => {
+-    setCategoryName(undefined)
++    setSelection({ author: null, category: null })
++    setFiltersOpen(false)
+     setBrowse(false)
+     setInput('')
+     setRequest({ search: '', page: 1, filters: {} })
+@@ -172,7 +182,7 @@ export default function CatalogScreen() {
+                 width={shelfWidth} onExplore={() => {
+                   const category = shelves.category
+                   if (!category) return
+-                  setCategoryName(category.name)
++                  setSelection({ author: null, category })
+                   setBrowse(true)
+                   setRequest({ search: '', page: 1, filters: { categoryId: category.id } })
+                 }} />}
+@@ -182,22 +192,41 @@ export default function CatalogScreen() {
+             </>}
+             {!home && <>
+               <View style={styles.heading}>
+-                <Text accessibilityRole="header" style={styles.headingTitle}>{request.search ? 'Resultados' : categoryName ?? 'Catálogo'}</Text>
++                <Text accessibilityRole="header" style={styles.headingTitle}>{request.search ? 'Resultados' : selection.category?.name ?? 'Catálogo'}</Text>
+                 {listing && <Text style={styles.count}>{listing.total} {listing.total === 1 ? 'livro' : 'livros'}</Text>}
+               </View>
+               <View style={styles.filters}>
+-                {([['Todos os preços', undefined], ['Grátis', 0], ['Até R$ 30', 30], ['Até R$ 60', 60]] as const).map(([label, maxPrice]) => (
+-                  <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: request.filters.maxPrice === maxPrice }}
+-                    style={[styles.filter, request.filters.maxPrice === maxPrice && styles.filterSelected]}
+-                    onPress={() => {
+-                      setBrowse(true)
+-                      setRequest({ ...request, page: 1, filters: { ...request.filters, maxPrice } })
+-                    }}><Text style={styles.clearLabel}>{label}</Text></Pressable>
+-                ))}
+-                {(browse || categoryName) && <Pressable accessibilityRole="button" style={styles.shelfAction} onPress={showHome}>
+-                  <Text style={styles.clearLabel}>Voltar às prateleiras</Text>
+-                </Pressable>}
++                <Pressable accessibilityRole="button" accessibilityState={{ expanded: filtersOpen }}
++                  style={[styles.filter, (filtersOpen || hasFilters) && styles.filterSelected]}
++                  onPress={() => setFiltersOpen((value) => !value)}>
++                  <Text style={styles.clearLabel}>{filtersOpen ? 'Fechar filtros' : 'Filtros'}</Text>
++                </Pressable>
++                {([['Todos os preços', undefined], ['Grátis', 0], ['Até R$ 30', 30], ['Até R$ 60', 60]] as const).map(([label, cap]) => {
++                  const selected = minPrice === undefined && maxPrice === cap
++                  return (
++                    <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected }}
++                      style={[styles.filter, selected && styles.filterSelected]}
++                      onPress={() => {
++                        setBrowse(true)
++                        setFiltersOpen(false)
++                        setRequest((current) => ({
++                          ...current, search: input.trim(), page: 1,
++                          filters: { ...current.filters, minPrice: undefined, maxPrice: cap },
++                        }))
++                      }}><Text style={styles.clearLabel}>{label}</Text></Pressable>
++                  )
++                })}
+               </View>
++              {filterSummary ? <Text style={styles.filterSummary}>{filterSummary}</Text> : null}
++              {filtersOpen && <CatalogFilterPanel selection={selection} filters={request.filters} onApply={(next, filters) => {
++                setSelection(next)
++                setBrowse(true)
++                setFiltersOpen(false)
++                setRequest({ search: input.trim(), page: 1, filters })
++              }} />}
++              {(browse || hasFilters) && <Pressable accessibilityRole="button" style={styles.shelfAction} onPress={showHome}>
++                <Text style={styles.clearLabel}>Voltar às prateleiras</Text>
++              </Pressable>}
+             </>}
+           </View>
+         }
+@@ -206,9 +235,9 @@ export default function CatalogScreen() {
+         ) : error ? (
+           <Status title="Catálogo indisponível" message={error} retry={retry} />
+         ) : (
+-          <Status title="Nenhum livro encontrado" message={request.search
+-            ? 'Tente outro título, autor ou categoria.'
+-            : 'Os livros publicados aparecerão aqui.'} />
++          <Status title="Nenhum livro encontrado" message={hasFilters
++            ? 'Ajuste os filtros para encontrar outros livros.'
++            : request.search ? 'Tente outro título, autor ou categoria.' : 'Os livros publicados aparecerão aqui.'} />
+         )}
+         ListFooterComponent={!home && books && books.length > 0 ? (
+           <View style={styles.footer}>
+@@ -255,11 +284,12 @@ const styles = StyleSheet.create({
+   clear: { paddingHorizontal: 14, minHeight: 46, justifyContent: 'center' },
+   clearLabel: { color: colors.cream, fontSize: 14, fontWeight: '600' },
+   heading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 16 },
+-  shelfAction: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 },
++  shelfAction: { minHeight: 48, alignSelf: 'flex-start', justifyContent: 'center', paddingEnd: 6 },
++  filterSummary: { color: colors.muted, marginBottom: 12, fontSize: 14, lineHeight: 20 },
+   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 },
+   filter: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 16 },
+   filterSelected: { borderColor: '#ab9abf', backgroundColor: colors.surface },
+-  headingTitle: { color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
++  headingTitle: { flexShrink: 1, color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
+   count: { color: colors.muted, fontSize: 13 },
+   pressed: { opacity: 0.8 },
+   footer: { alignItems: 'center' },
+diff --git a/apps/mobile/src/lib/catalog.ts b/apps/mobile/src/lib/catalog.ts
+index 9a60191..b7a5e5d 100644
+--- a/apps/mobile/src/lib/catalog.ts
++++ b/apps/mobile/src/lib/catalog.ts
+@@ -1,7 +1,7 @@
+ import { ApiError, apiBase, requestApi, type ApiPage } from './api'
+ 
+ export type NamedRelation = { id: number; name: string; photoUrl?: string | null }
+-export type CatalogFilters = { categoryId?: number; minPrice?: number; maxPrice?: number; sort?: 'recent' }
++export type CatalogFilters = { authorId?: number; categoryId?: number; minPrice?: number; maxPrice?: number; sort?: 'recent' }
+ 
+ export type Book = {
+   id: number
+@@ -40,8 +40,8 @@ export function getCatalog(search: string, page: number, signal: AbortSignal, fi
+   return requestApi<ApiPage<Book>>('/catalog/books?' + params, { signal })
+ }
+ 
+-export function getCatalogOptions(kind: 'authors' | 'categories', search: string, page: number, signal: AbortSignal) {
+-  const params = new URLSearchParams({ page: String(page), perPage: '24', ...(search && { search }) })
++export function getCatalogOptions(kind: 'authors' | 'categories', search: string, page: number, signal: AbortSignal, perPage = 24) {
++  const params = new URLSearchParams({ page: String(page), perPage: String(perPage), ...(search && { search }) })
+   return requestApi<ApiPage<NamedRelation>>('/catalog/' + kind + '?' + params, { signal })
+ }
+ 
+diff --git a/apps/mobile/src/ui/catalog-filters.tsx b/apps/mobile/src/ui/catalog-filters.tsx
+new file mode 100644
+index 0000000..7759c2d
+--- /dev/null
++++ b/apps/mobile/src/ui/catalog-filters.tsx
+@@ -0,0 +1,83 @@
++import { useState } from 'react'
++import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
++import type { CatalogFilters, NamedRelation } from '../lib/catalog'
++import { CatalogPicker } from './catalog-picker'
++import { checkoutStyles as shared } from './checkout'
++import { colors } from './theme'
++
++export type CatalogSelection = { author: NamedRelation | null; category: NamedRelation | null }
++
++function priceField(value: string) {
++  const trimmed = value.trim()
++  if (!trimmed) return undefined
++  return /^\d{1,6}(?:[,.]\d{1,2})?$/.test(trimmed) ? Number(trimmed.replace(',', '.')) : NaN
++}
++
++export function CatalogFilterPanel({ selection, filters, onApply }: {
++  selection: CatalogSelection
++  filters: CatalogFilters
++  onApply: (selection: CatalogSelection, filters: CatalogFilters) => void
++}) {
++  const [author, setAuthor] = useState(selection.author)
++  const [category, setCategory] = useState(selection.category)
++  const [min, setMin] = useState(String(filters.minPrice ?? '').replace('.', ','))
++  const [max, setMax] = useState(String(filters.maxPrice ?? '').replace('.', ','))
++  const [error, setError] = useState('')
++
++  function apply() {
++    const minPrice = priceField(min)
++    const maxPrice = priceField(max)
++    if (Number.isNaN(minPrice) || Number.isNaN(maxPrice)) {
++      setError('Informe um preço em reais com até duas casas decimais.')
++      return
++    }
++    if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
++      setError('O preço mínimo deve ser menor ou igual ao máximo.')
++      return
++    }
++    Keyboard.dismiss()
++    onApply({ author, category }, { authorId: author?.id, categoryId: category?.id, minPrice, maxPrice })
++  }
++
++  return (
++    <View style={shared.surface}>
++      <CatalogPicker label="Autor" kind="authors" selected={author}
++        emptyLabel="Todos os autores" canBrowse onSelect={setAuthor} />
++      <CatalogPicker label="Categoria" kind="categories" selected={category}
++        emptyLabel="Todas as categorias" canBrowse onSelect={setCategory} />
++      <View style={styles.prices}>
++        <View style={styles.field}>
++          <Text style={shared.linkText}>Preço mínimo (R$)</Text>
++          <TextInput accessibilityLabel="Preço mínimo (R$)" value={min} onChangeText={(value) => { setMin(value); setError('') }}
++            keyboardType="decimal-pad" maxLength={9} placeholder="0,00" placeholderTextColor={colors.muted}
++            style={styles.input} />
++        </View>
++        <View style={styles.field}>
++          <Text style={shared.linkText}>Preço máximo (R$)</Text>
++          <TextInput accessibilityLabel="Preço máximo (R$)" value={max} onChangeText={(value) => { setMax(value); setError('') }}
++            keyboardType="decimal-pad" maxLength={9} placeholder="Sem limite" placeholderTextColor={colors.muted}
++            style={styles.input} />
++        </View>
++      </View>
++      {error ? <Text accessibilityRole="alert" style={shared.error}>{error}</Text> : null}
++      <Pressable accessibilityRole="button" style={shared.primary} onPress={apply}>
++        <Text style={shared.primaryText}>Aplicar filtros</Text>
++      </Pressable>
++      <Pressable accessibilityRole="button" style={shared.secondary} onPress={() => {
++        Keyboard.dismiss()
++        onApply({ author: null, category: null }, {})
++      }}>
++        <Text style={shared.linkText}>Limpar filtros</Text>
++      </Pressable>
++    </View>
++  )
++}
++
++const styles = StyleSheet.create({
++  prices: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
++  field: { gap: 6, flex: 1, minWidth: 108 },
++  input: {
++    minHeight: 48, color: colors.text, backgroundColor: colors.recess, borderColor: colors.line,
++    borderWidth: 1, borderRadius: 9, paddingHorizontal: 10, fontSize: 16,
++  },
++})
+diff --git a/apps/mobile/src/ui/catalog-picker.tsx b/apps/mobile/src/ui/catalog-picker.tsx
+new file mode 100644
+index 0000000..9d95081
+--- /dev/null
++++ b/apps/mobile/src/ui/catalog-picker.tsx
+@@ -0,0 +1,103 @@
++import { useEffect, useState } from 'react'
++import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
++import { getCatalog, getCatalogOptions, type NamedRelation } from '../lib/catalog'
++import { checkoutStyles as shared } from './checkout'
++import { colors } from './theme'
++
++export function CatalogPicker({ label, kind, selected, disabled = false, emptyLabel = 'Nenhum', canBrowse = false, onSelect }: {
++  label: string
++  kind: 'books' | 'authors' | 'categories'
++  selected: NamedRelation | null
++  disabled?: boolean
++  emptyLabel?: string
++  canBrowse?: boolean
++  onSelect: (item: NamedRelation | null) => void
++}) {
++  const [expanded, setExpanded] = useState(false)
++  const [query, setQuery] = useState('')
++  const [items, setItems] = useState<NamedRelation[]>()
++  const [page, setPage] = useState(1)
++  const [lastPage, setLastPage] = useState(1)
++  const [error, setError] = useState<string>()
++  const [attempt, setAttempt] = useState(0)
++
++  useEffect(() => {
++    if (!expanded) return
++    const controller = new AbortController()
++    setItems(undefined)
++    setError(undefined)
++    const timer = setTimeout(() => {
++      const lookup = kind === 'books'
++        ? getCatalog(query.trim(), 1, controller.signal).then(({ data }) => ({
++          options: data.map(({ id, title }) => ({ id, name: title })), lastPage: 1,
++        }))
++        : getCatalogOptions(kind, query.trim(), page, controller.signal, canBrowse ? 6 : 24)
++          .then(({ data, metadata }) => ({ options: data, lastPage: canBrowse ? metadata.lastPage : 1 }))
++      lookup.then((value) => {
++        if (!controller.signal.aborted) {
++          setItems(value.options.slice(0, 6))
++          setLastPage(value.lastPage)
++        }
++      }).catch((failure: unknown) => {
++        if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Tente novamente.')
++      })
++    }, 220)
++    return () => { clearTimeout(timer); controller.abort() }
++  }, [attempt, canBrowse, expanded, kind, page, query])
++
++  function pick(item: NamedRelation | null) {
++    onSelect(item)
++    setExpanded(false)
++    setQuery('')
++    setPage(1)
++  }
++
++  return (
++    <View style={styles.group}>
++      <Text style={shared.linkText}>{label}</Text>
++      <Pressable accessibilityRole="button" accessibilityLabel={'Alterar ' + label.toLowerCase()}
++        accessibilityState={{ expanded }} disabled={disabled} onPress={() => setExpanded((current) => !current)} style={styles.field}>
++        <Text style={styles.value}>{selected?.name ?? emptyLabel}</Text>
++        <Text style={shared.muted}>{expanded ? 'Fechar' : 'Alterar'}</Text>
++      </Pressable>
++      {expanded && (
++        <View style={styles.options}>
++          <TextInput accessibilityLabel={'Buscar ' + label.toLowerCase()} placeholder={kind === 'books' ? 'Buscar título' : 'Buscar nome'}
++            placeholderTextColor={colors.muted} maxLength={255} value={query} onChangeText={(value) => { setQuery(value); setPage(1) }} editable={!disabled} style={styles.search} />
++          {selected && <Pressable accessibilityRole="button" disabled={disabled} style={shared.back} onPress={() => pick(null)}>
++            <Text style={shared.muted}>Limpar escolha</Text>
++          </Pressable>}
++          {items?.map((item) => (
++            <Pressable key={item.id} accessibilityRole="button" disabled={disabled} onPress={() => pick(item)} style={styles.option}>
++              <Text style={styles.value}>{item.name}</Text>
++            </Pressable>
++          ))}
++          {items && (page > 1 || page < lastPage) && (
++            <View style={styles.paging}>
++              {page > 1 && <Pressable accessibilityRole="button" disabled={disabled} style={shared.back} onPress={() => setPage(page - 1)}>
++                <Text style={shared.linkText}>Anteriores</Text>
++              </Pressable>}
++              {page < lastPage && <Pressable accessibilityRole="button" disabled={disabled} style={shared.back} onPress={() => setPage(page + 1)}>
++                <Text style={shared.linkText}>Mais opções</Text>
++              </Pressable>}
++            </View>
++          )}
++          {error ? <Pressable accessibilityRole="button" accessibilityLabel="Tentar buscar novamente" style={shared.back}
++            onPress={() => setAttempt((value) => value + 1)}><Text style={shared.error}>{error} Tentar novamente</Text></Pressable>
++            : !items ? <Text style={shared.muted}>Buscando…</Text>
++              : items.length === 0 && <Text style={shared.muted}>Nenhum resultado.</Text>}
++        </View>
++      )}
++    </View>
++  )
++}
++
++const styles = StyleSheet.create({
++  group: { gap: 8 },
++  field: { minHeight: 48, borderWidth: 1, borderColor: colors.line, padding: 12, borderRadius: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
++  value: { color: colors.text, flexShrink: 1, fontSize: 15 },
++  options: { backgroundColor: colors.recess, borderRadius: 12, padding: 10, gap: 4 },
++  search: { minHeight: 48, borderColor: colors.line, borderWidth: 1, borderRadius: 8, color: colors.text, paddingHorizontal: 10, fontSize: 16 },
++  paging: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
++  option: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
++})
+diff --git a/apps/mobile/src/ui/favorite-picker.tsx b/apps/mobile/src/ui/favorite-picker.tsx
+deleted file mode 100644
+index 5b0e6f7..0000000
+--- a/apps/mobile/src/ui/favorite-picker.tsx
++++ /dev/null
+@@ -1,81 +0,0 @@
+-import { useEffect, useState } from 'react'
+-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native'
+-import { getCatalog, getCatalogOptions, type NamedRelation } from '../lib/catalog'
+-import { checkoutStyles as shared } from './checkout'
+-import { colors } from './theme'
+-
+-export function FavoritePicker({ label, kind, selected, disabled, onSelect }: {
+-  label: string
+-  kind: 'books' | 'authors'
+-  selected: NamedRelation | null
+-  disabled: boolean
+-  onSelect: (item: NamedRelation | null) => void
+-}) {
+-  const [expanded, setExpanded] = useState(false)
+-  const [query, setQuery] = useState('')
+-  const [items, setItems] = useState<NamedRelation[]>()
+-  const [error, setError] = useState<string>()
+-  const [attempt, setAttempt] = useState(0)
+-
+-  useEffect(() => {
+-    if (!expanded) return
+-    const controller = new AbortController()
+-    setItems(undefined)
+-    setError(undefined)
+-    const timer = setTimeout(() => {
+-      const lookup = kind === 'books'
+-        ? getCatalog(query.trim(), 1, controller.signal).then(({ data }) => data.map(({ id, title }) => ({ id, name: title })))
+-        : getCatalogOptions(kind, query.trim(), 1, controller.signal).then(({ data }) => data)
+-      lookup.then((value) => {
+-        if (!controller.signal.aborted) setItems(value.slice(0, 6))
+-      }).catch((failure: unknown) => {
+-        if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : 'Tente novamente.')
+-      })
+-    }, 220)
+-    return () => { clearTimeout(timer); controller.abort() }
+-  }, [attempt, expanded, kind, query])
+-
+-  function pick(item: NamedRelation | null) {
+-    onSelect(item)
+-    setExpanded(false)
+-    setQuery('')
+-  }
+-
+-  return (
+-    <View style={styles.group}>
+-      <Text style={shared.linkText}>{label}</Text>
+-      <Pressable accessibilityRole="button" accessibilityLabel={'Alterar ' + label.toLowerCase()}
+-        accessibilityState={{ expanded }} disabled={disabled} onPress={() => setExpanded((current) => !current)} style={styles.field}>
+-        <Text style={styles.value}>{selected?.name ?? 'Nenhum'}</Text>
+-        <Text style={shared.muted}>{expanded ? 'Fechar' : 'Alterar'}</Text>
+-      </Pressable>
+-      {expanded && (
+-        <View style={styles.options}>
+-          <TextInput accessibilityLabel={'Buscar ' + label.toLowerCase()} placeholder={kind === 'books' ? 'Buscar título' : 'Buscar nome'}
+-            placeholderTextColor={colors.muted} maxLength={255} value={query} onChangeText={setQuery} editable={!disabled} style={styles.search} />
+-          {selected && <Pressable accessibilityRole="button" disabled={disabled} style={shared.back} onPress={() => pick(null)}>
+-            <Text style={shared.muted}>Limpar escolha</Text>
+-          </Pressable>}
+-          {items?.map((item) => (
+-            <Pressable key={item.id} accessibilityRole="button" disabled={disabled} onPress={() => pick(item)} style={styles.option}>
+-              <Text style={styles.value}>{item.name}</Text>
+-            </Pressable>
+-          ))}
+-          {error ? <Pressable accessibilityRole="button" accessibilityLabel="Tentar buscar novamente" style={shared.back}
+-            onPress={() => setAttempt((value) => value + 1)}><Text style={shared.error}>{error} Tentar novamente</Text></Pressable>
+-            : !items ? <Text style={shared.muted}>Buscando…</Text>
+-              : items.length === 0 && <Text style={shared.muted}>Nenhum resultado.</Text>}
+-        </View>
+-      )}
+-    </View>
+-  )
+-}
+-
+-const styles = StyleSheet.create({
+-  group: { gap: 8 },
+-  field: { minHeight: 48, borderWidth: 1, borderColor: colors.line, padding: 12, borderRadius: 11, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10 },
+-  value: { color: colors.text, flexShrink: 1, fontSize: 15 },
+-  options: { backgroundColor: colors.recess, borderRadius: 12, padding: 10, gap: 4 },
+-  search: { minHeight: 48, borderColor: colors.line, borderWidth: 1, borderRadius: 8, color: colors.text, paddingHorizontal: 10, fontSize: 16 },
+-  option: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+-})
+diff --git a/apps/web/src/components/admin/admin-book-editor.tsx b/apps/web/src/components/admin/admin-book-editor.tsx
+index 249067a..59430bd 100644
+--- a/apps/web/src/components/admin/admin-book-editor.tsx
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -93,6 +93,8 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   const [action, setAction] = useState<'save' | 'delete' | 'inspect' | Media>()
+   const [uploadProgress, setUploadProgress] = useState<UploadProgress>()
+   const uploadController = useRef<AbortController>(null)
++  const coverObjectUrl = useRef<string | undefined>(undefined)
++  const [coverPreview, setCoverPreview] = useState<string>()
+   const title = useRef<HTMLHeadingElement>(null)
+   const detailsForm = useRef<HTMLFormElement>(null)
+   const suggestedFields = useRef<Partial<Record<MetadataField, string>>>({})
+@@ -107,7 +109,17 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   }
+ 
+   useLayoutEffect(() => title.current?.focus(), [])
+-  useEffect(() => () => uploadController.current?.abort(), [])
++  useEffect(() => () => {
++    uploadController.current?.abort()
++    if (coverObjectUrl.current) URL.revokeObjectURL(coverObjectUrl.current)
++  }, [])
++
++  function previewCover(file?: File) {
++    if (coverObjectUrl.current) URL.revokeObjectURL(coverObjectUrl.current)
++    coverObjectUrl.current = file?.size && file.size <= files.cover.limit * 1024 * 1024 &&
++      /\.(jpe?g|png|webp)$/i.test(file.name) ? URL.createObjectURL(file) : undefined
++    setCoverPreview(coverObjectUrl.current)
++  }
+ 
+   useEffect(() => {
+     const controller = new AbortController()
+@@ -274,6 +286,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+       }
+       onMedia(updated)
+       form?.reset()
++      if (kind === 'cover' && form) previewCover()
+       setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : pageCountChanged
+         ? 'E-book atualizado. Contagem de páginas atualizada para ' + updated.pageCount + '.'
+         : 'E-book atualizado.') : 'Arquivo removido.')
+@@ -333,14 +346,22 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+                   <label className="grid min-w-0 gap-1 text-sm">
+                     {file.label}
+                     <Input type="file" name={kind} accept={file.accept} required disabled={busy}
++                      onChange={kind === 'cover' ? (event) => previewCover(event.currentTarget.files?.[0]) : undefined}
+                       className="min-w-0 text-sm file:mr-2 file:rounded file:bg-secondary file:px-2 file:py-1 file:text-foreground" />
+                   </label>
+                   <p className="text-xs text-muted-foreground">
+                     {uploaded ? (kind === 'cover' ? 'Capa cadastrada. ' : `Arquivo ${book.format?.toUpperCase() ?? ''} cadastrado. `) : ''}
+                     {file.hint}
+                   </p>
+-                  {kind === 'cover' && book.coverUrl && (
+-                    <img className="h-16 w-12 rounded object-contain object-left" src={assetUrl(book.coverUrl)} alt="Capa atual" />
++                  {kind === 'cover' && (coverPreview || book.coverUrl) && (
++                    <figure className="flex items-center gap-3 py-1">
++                      <img className="h-20 w-14 shrink-0 rounded object-contain object-left"
++                        src={coverPreview ?? assetUrl(book.coverUrl)}
++                        alt={coverPreview ? 'Prévia da capa selecionada' : 'Capa atual'} />
++                      <figcaption className="text-xs text-muted-foreground">
++                        {coverPreview ? 'Prévia · Aguardando envio' : 'Capa atual'}
++                      </figcaption>
++                    </figure>
+                   )}
+                   <div className="flex flex-wrap gap-2">
+                     <Button type="submit" variant="outline" disabled={busy}>Enviar {file.label.toLowerCase()}</Button>

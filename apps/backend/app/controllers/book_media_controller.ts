@@ -189,7 +189,7 @@ export default class BookMediaController {
     try {
       await drive.use(disks[kind]).delete(key)
     } catch (error) {
-      logger.warn({ err: error, key, kind }, 'Falha na limpeza de arquivo de livro.')
+      logger.warn({ err: error, kind }, 'Falha na limpeza de arquivo de livro.')
     }
   }
 }

@@ -1,0 +1,551 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_backend_app_exceptions_logged_error",
+      "label": "logged_error.ts"
+    },
+    {
+      "id": "apps_backend_app_exceptions_logged_error_safelogerror",
+      "label": "safeLogError()"
+    },
+    {
+      "id": "apps_backend_tests_unit_logged_error_spec",
+      "label": "logged_error.spec.ts"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_filters",
+      "label": "catalog-filters.tsx"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_filters_catalogfilterpanel",
+      "label": "CatalogFilterPanel()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_filters_catalogfilterpanel_apply",
+      "label": "apply()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_filters_catalogselection",
+      "label": "CatalogSelection"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_filters_pricefield",
+      "label": "priceField()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_filters_styles",
+      "label": "styles"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_picker",
+      "label": "catalog-picker.tsx"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "label": "CatalogPicker()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_picker_catalogpicker_pick",
+      "label": "pick()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_picker_styles",
+      "label": "styles"
+    },
+    {
+      "id": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_previewcover",
+      "label": "previewCover()"
+    }
+  ],
+  "removed_nodes": [
+    {
+      "id": "apps_mobile_src_ui_favorite_picker",
+      "label": "favorite-picker.tsx"
+    },
+    {
+      "id": "apps_mobile_src_ui_favorite_picker_favoritepicker",
+      "label": "FavoritePicker()"
+    },
+    {
+      "id": "apps_mobile_src_ui_favorite_picker_favoritepicker_pick",
+      "label": "pick()"
+    },
+    {
+      "id": "apps_mobile_src_ui_favorite_picker_styles",
+      "label": "styles"
+    }
+  ],
+  "new_edges": [
+    {
+      "source": "apps_backend_app_exceptions_handler_httpexceptionhandler_report",
+      "target": "apps_backend_app_exceptions_logged_error_safelogerror",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta_accountform",
+      "target": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index_catalogscreen",
+      "target": "apps_mobile_src_ui_catalog_filters_catalogfilterpanel",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters_catalogfilterpanel",
+      "target": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters_catalogfilterpanel_apply",
+      "target": "apps_mobile_src_ui_catalog_filters_pricefield",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "target": "apps_mobile_src_lib_catalog_getcatalog",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "target": "apps_mobile_src_lib_catalog_getcatalogoptions",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "target": "apps_mobile_src_ui_catalog_picker_catalogpicker_pick",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_previewcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_updatemedia",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_previewcover",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_exceptions_logged_error",
+      "target": "apps_backend_app_exceptions_logged_error_safelogerror",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_catalog_filters_catalogfilterpanel",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_catalog_filters_catalogselection",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_catalog_filters_pricefield",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_catalog_filters_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters_catalogfilterpanel",
+      "target": "apps_mobile_src_ui_catalog_filters_catalogfilterpanel_apply",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_ui_catalog_picker_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "target": "apps_mobile_src_ui_catalog_picker_catalogpicker_pick",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_web_src_components_admin_admin_book_editor_adminbookeditor",
+      "target": "apps_web_src_components_admin_admin_book_editor_adminbookeditor_previewcover",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_exceptions_handler",
+      "target": "apps_backend_app_exceptions_logged_error_safelogerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_logger",
+      "target": "apps_backend_app_exceptions_logged_error_safelogerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_logged_error_spec",
+      "target": "apps_backend_app_exceptions_handler_httpexceptionhandler",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_logged_error_spec",
+      "target": "apps_backend_app_exceptions_logged_error_safelogerror",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_lib_catalog_formatmoney",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_catalog_filters_catalogfilterpanel",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_catalog_filters_catalogselection",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_lib_catalog_catalogfilters",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_lib_catalog_namedrelation",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_catalog_picker_catalogpicker",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_lib_catalog_getcatalog",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_lib_catalog_getcatalogoptions",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_lib_catalog_namedrelation",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_app_exceptions_handler",
+      "target": "apps_backend_app_exceptions_logged_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_logger",
+      "target": "apps_backend_app_exceptions_logged_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_logged_error_spec",
+      "target": "apps_backend_app_exceptions_handler",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_logged_error_spec",
+      "target": "apps_backend_app_exceptions_logged_error",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_logged_error_spec",
+      "target": "ref_adonisjs_core",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_tests_unit_logged_error_spec",
+      "target": "ref_japa_runner",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_catalog_picker",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_index",
+      "target": "apps_mobile_src_ui_catalog_filters",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_lib_catalog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_catalog_picker",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_checkout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_filters",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_lib_catalog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_ui_checkout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_picker",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_backend_config_logger",
+      "target": "apps_backend_app_exceptions_logged_error_safelogerror",
+      "relation": "indirect_call",
+      "confidence": "INFERRED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_mobile_src_app_conta_accountform",
+      "target": "apps_mobile_src_ui_favorite_picker_favoritepicker",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker_favoritepicker",
+      "target": "apps_mobile_src_lib_catalog_getcatalog",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker_favoritepicker",
+      "target": "apps_mobile_src_lib_catalog_getcatalogoptions",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker_favoritepicker",
+      "target": "apps_mobile_src_ui_favorite_picker_favoritepicker_pick",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_ui_favorite_picker_favoritepicker",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_ui_favorite_picker_styles",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker_favoritepicker",
+      "target": "apps_mobile_src_ui_favorite_picker_favoritepicker_pick",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_favorite_picker_favoritepicker",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_lib_catalog_getcatalog",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_lib_catalog_getcatalogoptions",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_lib_catalog_namedrelation",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_ui_theme_colors",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_conta",
+      "target": "apps_mobile_src_ui_favorite_picker",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_lib_catalog",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_ui_checkout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "apps_mobile_src_ui_theme",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "ref_react",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_favorite_picker",
+      "target": "ref_react_native",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "14 new nodes, 59 new edges, 4 nodes removed, 19 edges removed"
+}

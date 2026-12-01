@@ -3,11 +3,12 @@ import { Image } from 'expo-image'
 import { Link } from 'expo-router'
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from 'react-native'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
-import { getCatalog, type Book, type CatalogFilters } from '../lib/catalog'
+import { formatMoney, getCatalog, type Book, type CatalogFilters } from '../lib/catalog'
 import { useCart } from '../lib/cart'
 import { useSession } from '../lib/session'
 import { Avatar } from '../ui/avatar'
 import { CatalogBookLink, CatalogShelf, FeaturedShelf } from '../ui/catalog-shelves'
+import { CatalogFilterPanel, type CatalogSelection } from '../ui/catalog-filters'
 import { MotionPressable } from '../ui/motion'
 import { Status } from '../ui/status'
 import { colors, layout, serif } from '../ui/theme'
@@ -46,7 +47,8 @@ export default function CatalogScreen() {
   const width = window.width - insets.left - insets.right
   const [input, setInput] = useState('')
   const [browse, setBrowse] = useState(false)
-  const [categoryName, setCategoryName] = useState<string>()
+  const [selection, setSelection] = useState<CatalogSelection>({ author: null, category: null })
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [seed] = useState(Math.random)
   const [request, setRequest] = useState<CatalogRequest>({ search: '', page: 1, filters: {} })
   const [recentBooks, setRecentBooks] = useState<Book[]>()
@@ -85,7 +87,14 @@ export default function CatalogScreen() {
   const loading = result?.request !== request && !error
   const books = listing?.books
   const shelves = useMemo(() => homeShelves(books ?? [], recentBooks, seed), [books, recentBooks, seed])
-  const home = !browse && !input.trim() && !request.search && !request.filters.categoryId && request.filters.maxPrice === undefined
+  const { minPrice, maxPrice } = request.filters
+  const hasFilters = Object.values(request.filters).some((value) => value !== undefined)
+  const home = !browse && !input.trim() && !request.search && !hasFilters
+  const priceRange = minPrice !== undefined && maxPrice !== undefined
+    ? formatMoney(minPrice) + ' a ' + formatMoney(maxPrice)
+    : minPrice !== undefined ? 'A partir de ' + formatMoney(minPrice)
+      : maxPrice !== undefined ? 'Até ' + formatMoney(maxPrice) : undefined
+  const filterSummary = [selection.author?.name, selection.category?.name, priceRange].filter(Boolean).join(' · ')
   useEffect(() => {
     if (!home) return
     const controller = new AbortController()
@@ -101,7 +110,8 @@ export default function CatalogScreen() {
   const cardWidth = (Math.min(width, 1080) - 40 - gap * (columns - 1)) / columns
   const retry = () => setRequest({ ...request })
   const showHome = () => {
-    setCategoryName(undefined)
+    setSelection({ author: null, category: null })
+    setFiltersOpen(false)
     setBrowse(false)
     setInput('')
     setRequest({ search: '', page: 1, filters: {} })
@@ -172,7 +182,7 @@ export default function CatalogScreen() {
                 width={shelfWidth} onExplore={() => {
                   const category = shelves.category
                   if (!category) return
-                  setCategoryName(category.name)
+                  setSelection({ author: null, category })
                   setBrowse(true)
                   setRequest({ search: '', page: 1, filters: { categoryId: category.id } })
                 }} />}
@@ -182,22 +192,41 @@ export default function CatalogScreen() {
             </>}
             {!home && <>
               <View style={styles.heading}>
-                <Text accessibilityRole="header" style={styles.headingTitle}>{request.search ? 'Resultados' : categoryName ?? 'Catálogo'}</Text>
+                <Text accessibilityRole="header" style={styles.headingTitle}>{request.search ? 'Resultados' : selection.category?.name ?? 'Catálogo'}</Text>
                 {listing && <Text style={styles.count}>{listing.total} {listing.total === 1 ? 'livro' : 'livros'}</Text>}
               </View>
               <View style={styles.filters}>
-                {([['Todos os preços', undefined], ['Grátis', 0], ['Até R$ 30', 30], ['Até R$ 60', 60]] as const).map(([label, maxPrice]) => (
-                  <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected: request.filters.maxPrice === maxPrice }}
-                    style={[styles.filter, request.filters.maxPrice === maxPrice && styles.filterSelected]}
-                    onPress={() => {
-                      setBrowse(true)
-                      setRequest({ ...request, page: 1, filters: { ...request.filters, maxPrice } })
-                    }}><Text style={styles.clearLabel}>{label}</Text></Pressable>
-                ))}
-                {(browse || categoryName) && <Pressable accessibilityRole="button" style={styles.shelfAction} onPress={showHome}>
-                  <Text style={styles.clearLabel}>Voltar às prateleiras</Text>
-                </Pressable>}
+                <Pressable accessibilityRole="button" accessibilityState={{ expanded: filtersOpen }}
+                  style={[styles.filter, (filtersOpen || hasFilters) && styles.filterSelected]}
+                  onPress={() => setFiltersOpen((value) => !value)}>
+                  <Text style={styles.clearLabel}>{filtersOpen ? 'Fechar filtros' : 'Filtros'}</Text>
+                </Pressable>
+                {([['Todos os preços', undefined], ['Grátis', 0], ['Até R$ 30', 30], ['Até R$ 60', 60]] as const).map(([label, cap]) => {
+                  const selected = minPrice === undefined && maxPrice === cap
+                  return (
+                    <Pressable key={label} accessibilityRole="button" accessibilityState={{ selected }}
+                      style={[styles.filter, selected && styles.filterSelected]}
+                      onPress={() => {
+                        setBrowse(true)
+                        setFiltersOpen(false)
+                        setRequest((current) => ({
+                          ...current, search: input.trim(), page: 1,
+                          filters: { ...current.filters, minPrice: undefined, maxPrice: cap },
+                        }))
+                      }}><Text style={styles.clearLabel}>{label}</Text></Pressable>
+                  )
+                })}
               </View>
+              {filterSummary ? <Text style={styles.filterSummary}>{filterSummary}</Text> : null}
+              {filtersOpen && <CatalogFilterPanel selection={selection} filters={request.filters} onApply={(next, filters) => {
+                setSelection(next)
+                setBrowse(true)
+                setFiltersOpen(false)
+                setRequest({ search: input.trim(), page: 1, filters })
+              }} />}
+              {(browse || hasFilters) && <Pressable accessibilityRole="button" style={styles.shelfAction} onPress={showHome}>
+                <Text style={styles.clearLabel}>Voltar às prateleiras</Text>
+              </Pressable>}
             </>}
           </View>
         }
@@ -206,9 +235,9 @@ export default function CatalogScreen() {
         ) : error ? (
           <Status title="Catálogo indisponível" message={error} retry={retry} />
         ) : (
-          <Status title="Nenhum livro encontrado" message={request.search
-            ? 'Tente outro título, autor ou categoria.'
-            : 'Os livros publicados aparecerão aqui.'} />
+          <Status title="Nenhum livro encontrado" message={hasFilters
+            ? 'Ajuste os filtros para encontrar outros livros.'
+            : request.search ? 'Tente outro título, autor ou categoria.' : 'Os livros publicados aparecerão aqui.'} />
         )}
         ListFooterComponent={!home && books && books.length > 0 ? (
           <View style={styles.footer}>
@@ -255,11 +284,12 @@ const styles = StyleSheet.create({
   clear: { paddingHorizontal: 14, minHeight: 46, justifyContent: 'center' },
   clearLabel: { color: colors.cream, fontSize: 14, fontWeight: '600' },
   heading: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12, marginBottom: 16 },
-  shelfAction: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 6 },
+  shelfAction: { minHeight: 48, alignSelf: 'flex-start', justifyContent: 'center', paddingEnd: 6 },
+  filterSummary: { color: colors.muted, marginBottom: 12, fontSize: 14, lineHeight: 20 },
   filters: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 18 },
   filter: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 16 },
   filterSelected: { borderColor: '#ab9abf', backgroundColor: colors.surface },
-  headingTitle: { color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
+  headingTitle: { flexShrink: 1, color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
   count: { color: colors.muted, fontSize: 13 },
   pressed: { opacity: 0.8 },
   footer: { alignItems: 'center' },

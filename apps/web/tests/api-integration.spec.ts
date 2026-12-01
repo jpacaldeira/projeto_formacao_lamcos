@@ -600,6 +600,33 @@ test('análise de e-book preenche páginas no rascunho e preserva título editad
   await expect(form.getByRole('status').filter({ hasText: 'Confira em Autores: Nome a conferir' })).toBeVisible()
 })
 
+test('mostra a capa escolhida antes de qualquer upload e limpa a prévia ao remover a seleção', async ({ page }) => {
+  user.role = 'editor'
+  const login = await page.request.post('/api/backend/auth/login', {
+    headers: { 'X-Orelha-Request': '1' },
+    data: { email: user.email, password: 'valid-password' },
+  })
+  expect(login.ok()).toBeTruthy()
+  await page.goto('/admin')
+  await page.getByRole('button', { name: 'Editar Livro do banco' }).click()
+
+  const requests: string[] = []
+  page.on('request', (request) => {
+    if (request.method() === 'POST' && new URL(request.url()).pathname.endsWith('/cover')) requests.push(request.url())
+  })
+  const input = page.getByLabel('Capa', { exact: true })
+  await input.setInputFiles({
+    name: 'capa.png', mimeType: 'image/png',
+    buffer: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6xR8AAAAASUVORK5CYII=', 'base64'),
+  })
+  const preview = page.getByRole('img', { name: 'Prévia da capa selecionada' })
+  await expect(preview).toHaveAttribute('src', /^blob:/)
+  await expect.poll(() => preview.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBe(1)
+  expect(requests).toEqual([])
+  await input.setInputFiles([])
+  await expect(preview).toHaveCount(0)
+})
+
 test('progresso do upload mostra envio, processamento e resultado do servidor', async ({ page }) => {
   user.role = 'editor'
   const login = await page.request.post('/api/backend/auth/login', {

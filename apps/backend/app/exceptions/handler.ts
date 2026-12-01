@@ -5,6 +5,7 @@ import { errors } from '@vinejs/vine'
 import { UserError } from '#exceptions/user_error'
 import { CommerceError, commerceError } from '#exceptions/commerce_error'
 import { type ApiError, internalApiError } from '#exceptions/api_error'
+import { safeLogError } from '#exceptions/logged_error'
 
 const clientErrors: Partial<Record<number, ApiError>> = {
   400: { code: 'BAD_REQUEST', message: 'A solicitação é inválida.' },
@@ -111,6 +112,19 @@ export default class HttpExceptionHandler extends ExceptionHandler {
    * @note You should not attempt to send a response from this method.
    */
   async report(error: unknown, ctx: HttpContext) {
-    return super.report(error, ctx)
+    const httpError = this.toHttpError(error)
+    if (!this.shouldReport(httpError)) return
+
+    ctx.logger.log(
+      this.getErrorLogLevel(httpError),
+      {
+        ...this.context(ctx),
+        ...safeLogError(httpError),
+        status: httpError.status,
+        method: ctx.request.method(),
+        route: ctx.route?.pattern,
+      },
+      'Falha ao processar requisição HTTP.'
+    )
   }
 }

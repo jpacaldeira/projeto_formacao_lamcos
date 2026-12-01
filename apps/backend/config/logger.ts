@@ -2,6 +2,7 @@ import env from '#start/env'
 import app from '@adonisjs/core/services/app'
 import { defineConfig, syncDestination, targets } from '@adonisjs/core/logger'
 import type { InferLoggers } from '@adonisjs/core/types'
+import { safeLogError } from '#exceptions/logged_error'
 
 const loggerConfig = defineConfig({
   /**
@@ -25,6 +26,27 @@ const loggerConfig = defineConfig({
        * Minimum level to output (trace, debug, info, warn, error, fatal).
        */
       level: env.get('LOG_LEVEL'),
+      serializers: { err: safeLogError, error: safeLogError },
+      redact: {
+        paths: [
+          'password',
+          'passwordConfirmation',
+          'currentPassword',
+          'token',
+          'accessToken',
+          'authorization',
+          'cookie',
+          'req.headers',
+          'req.body',
+          'req.url',
+          'res.headers',
+          'request.headers',
+          'request.body',
+          'request.url',
+          'response.headers',
+        ],
+        remove: true,
+      },
 
       /**
        * Use sync destination in non-production for immediate flush.

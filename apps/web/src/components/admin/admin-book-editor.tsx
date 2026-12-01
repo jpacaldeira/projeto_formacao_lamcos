@@ -93,6 +93,8 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
   const [action, setAction] = useState<'save' | 'delete' | 'inspect' | Media>()
   const [uploadProgress, setUploadProgress] = useState<UploadProgress>()
   const uploadController = useRef<AbortController>(null)
+  const coverObjectUrl = useRef<string | undefined>(undefined)
+  const [coverPreview, setCoverPreview] = useState<string>()
   const title = useRef<HTMLHeadingElement>(null)
   const detailsForm = useRef<HTMLFormElement>(null)
   const suggestedFields = useRef<Partial<Record<MetadataField, string>>>({})
@@ -107,7 +109,17 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
   }
 
   useLayoutEffect(() => title.current?.focus(), [])
-  useEffect(() => () => uploadController.current?.abort(), [])
+  useEffect(() => () => {
+    uploadController.current?.abort()
+    if (coverObjectUrl.current) URL.revokeObjectURL(coverObjectUrl.current)
+  }, [])
+
+  function previewCover(file?: File) {
+    if (coverObjectUrl.current) URL.revokeObjectURL(coverObjectUrl.current)
+    coverObjectUrl.current = file?.size && file.size <= files.cover.limit * 1024 * 1024 &&
+      /\.(jpe?g|png|webp)$/i.test(file.name) ? URL.createObjectURL(file) : undefined
+    setCoverPreview(coverObjectUrl.current)
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -274,6 +286,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
       }
       onMedia(updated)
       form?.reset()
+      if (kind === 'cover' && form) previewCover()
       setMediaNotice(form ? (kind === 'cover' ? 'Capa atualizada.' : pageCountChanged
         ? 'E-book atualizado. Contagem de páginas atualizada para ' + updated.pageCount + '.'
         : 'E-book atualizado.') : 'Arquivo removido.')
@@ -333,14 +346,22 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
                   <label className="grid min-w-0 gap-1 text-sm">
                     {file.label}
                     <Input type="file" name={kind} accept={file.accept} required disabled={busy}
+                      onChange={kind === 'cover' ? (event) => previewCover(event.currentTarget.files?.[0]) : undefined}
                       className="min-w-0 text-sm file:mr-2 file:rounded file:bg-secondary file:px-2 file:py-1 file:text-foreground" />
                   </label>
                   <p className="text-xs text-muted-foreground">
                     {uploaded ? (kind === 'cover' ? 'Capa cadastrada. ' : `Arquivo ${book.format?.toUpperCase() ?? ''} cadastrado. `) : ''}
                     {file.hint}
                   </p>
-                  {kind === 'cover' && book.coverUrl && (
-                    <img className="h-16 w-12 rounded object-contain object-left" src={assetUrl(book.coverUrl)} alt="Capa atual" />
+                  {kind === 'cover' && (coverPreview || book.coverUrl) && (
+                    <figure className="flex items-center gap-3 py-1">
+                      <img className="h-20 w-14 shrink-0 rounded object-contain object-left"
+                        src={coverPreview ?? assetUrl(book.coverUrl)}
+                        alt={coverPreview ? 'Prévia da capa selecionada' : 'Capa atual'} />
+                      <figcaption className="text-xs text-muted-foreground">
+                        {coverPreview ? 'Prévia · Aguardando envio' : 'Capa atual'}
+                      </figcaption>
+                    </figure>
                   )}
                   <div className="flex flex-wrap gap-2">
                     <Button type="submit" variant="outline" disabled={busy}>Enviar {file.label.toLowerCase()}</Button>

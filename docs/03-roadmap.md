@@ -18,7 +18,6 @@ A ordem inicial foi ambiente e API, catálogo, comércio, leitura, avaliações,
 ## Pontos de fechamento
 
 - **Homologação integrada.** Rodar o [roteiro de demonstração](20-documentacao-projeto.md#roteiro-de-demonstração) com API e PostgreSQL reais, incluindo uma leitura web → Expo no Android. Validação do bundle e testes em navegador ajudam a cobrir o código do Expo, enquanto o aparelho confirma aparência e gestos nativos.
-- **Filtros no Expo.** A API e a web têm filtros exatos de autor, categoria e faixa de preço. O app busca por autor, título e categoria, e já expõe atalhos de categoria e preço. Se o avaliador exigir os mesmos controles em ambas as interfaces, resta expor a seleção exata de autor e a faixa livre de preço no Expo.
-- **Produção.** A configuração de S3/MinIO está disponível. Provisionamento de buckets, credenciais de ambiente, publicação HTTPS e teste integrado com o armazenamento escolhido são etapas de operação. A homologação deve conferir também os logs e sua proteção de tokens, senhas e links assinados. O teste local usa `DRIVE_DRIVER=fs`. [Armazenamento](18-armazenamento.md)
+- **Produção.** A configuração de S3/MinIO está disponível. Provisionamento de buckets, credenciais de ambiente, publicação HTTPS e teste integrado com o armazenamento escolhido são etapas de operação. A API registra código de erro, rota e status sem os detalhes brutos da exceção. A homologação deve confirmar a mesma proteção nos logs do proxy e da infraestrutura. O teste local usa `DRIVE_DRIVER=fs`. [Armazenamento](18-armazenamento.md)
 
 O descritivo aceita documentação das rotas em README/Markdown ou Swagger/OpenAPI. A entrega usa a referência Markdown. O APK interno e o cache offline do Expo são opcionais.

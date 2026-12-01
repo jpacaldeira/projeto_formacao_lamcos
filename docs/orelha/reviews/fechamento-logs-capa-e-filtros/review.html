@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — fechamento-logs-capa-e-filtros</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: fechamento-logs-capa-e-filtros</h1>
+<p>Base <code>dd715d0c47db</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-12-01T19:06:54Z">2026-12-01T19:06:54Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/validacao-cadastro-e-leitura/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>12</div><div class="card"><b>Grafo base</b><br>2026 nós · 5362 relações</div><div class="card"><b>Grafo atual</b><br>2036 nós · 5402 relações</div><div class="card"><b>Delta estrutural</b><br>14 new nodes, 59 new edges, 4 nodes removed, 19 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/app/controllers/authors_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/controllers/book_media_controller.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/app/exceptions/handler.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/backend/app/exceptions/logged_error.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/backend/config/logger.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/conta.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/index.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/catalog.ts</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/ui/catalog-filters.tsx</code></td></tr>
+<tr><td>adicionado</td><td><code>apps/mobile/src/ui/catalog-picker.tsx</code></td></tr>
+<tr><td>removido</td><td><code>apps/mobile/src/ui/favorite-picker.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/web/src/components/admin/admin-book-editor.tsx</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/app/controllers/authors_controller.ts b/apps/backend/app/controllers/authors_controller.ts
+index a3529e9..a0c421d 100644
+--- a/apps/backend/app/controllers/authors_controller.ts
++++ b/apps/backend/app/controllers/authors_controller.ts
+@@ -139,7 +139,7 @@ export default class AuthorsController {
+       await drive.use(&#x27;authors&#x27;).delete(key)
+     } catch (error) {
+       // A alteração no banco já foi confirmada; uma falha de limpeza não deve desfazê-la.
+-      logger.warn({ err: error, key }, &#x27;Não foi possível remover uma foto antiga de autor.&#x27;)
++      logger.warn({ err: error }, &#x27;Não foi possível remover uma foto antiga de autor.&#x27;)
+     }
+   }
+ }
+diff --git a/apps/backend/app/controllers/book_media_controller.ts b/apps/backend/app/controllers/book_media_controller.ts
+index 2eb4a10..205ab80 100644
+--- a/apps/backend/app/controllers/book_media_controller.ts
++++ b/apps/backend/app/controllers/book_media_controller.ts
+@@ -189,7 +189,7 @@ export default class BookMediaController {
+     try {
+       await drive.use(disks[kind]).delete(key)
+     } catch (error) {
+-      logger.warn({ err: error, key, kind }, &#x27;Falha na limpeza de arquivo de livro.&#x27;)
++      logger.warn({ err: error, kind }, &#x27;Falha na limpeza de arquivo de livro.&#x27;)
+     }
+   }
+ }
+diff --git a/apps/backend/app/exceptions/handler.ts b/apps/backend/app/exceptions/handler.ts
+index a01158c..37706e8 100644
+--- a/apps/backend/app/exceptions/handler.ts
++++ b/apps/backend/app/exceptions/handler.ts
+@@ -5,6 +5,7 @@ import { errors } from &#x27;@vinejs/vine&#x27;
+ import { UserError } from &#x27;#exceptions/user_error&#x27;
+ import { CommerceError, commerceError } from &#x27;#exceptions/commerce_error&#x27;
+ import { type ApiError, internalApiError } from &#x27;#exceptions/api_error&#x27;
++import { safeLogError } from &#x27;#exceptions/logged_error&#x27;
+ 
+ const clientErrors: Partial&lt;Record&lt;number, ApiError&gt;&gt; = {
+   400: { code: &#x27;BAD_REQUEST&#x27;, message: &#x27;A solicitação é inválida.&#x27; },
+@@ -111,6 +112,19 @@ export default class HttpExceptionHandler extends ExceptionHandler {
+    * @note You should not attempt to send a response from this method.
+    */
+   async report(error: unknown, ctx: HttpContext) {
+-    return super.report(error, ctx)
++    const httpError = this.toHttpError(error)
++    if (!this.shouldReport(httpError)) return
++
++    ctx.logger.log(
++      this.getErrorLogLevel(httpError),
++      {
++        ...this.context(ctx),
++        ...safeLogError(httpError),
++        status: httpError.status,
++        method: ctx.request.method(),
++        route: ctx.route?.pattern,
++      },
++      &#x27;Falha ao processar requisição HTTP.&#x27;
++    )
+   }
+ }
+diff --git a/apps/backend/app/exceptions/logged_error.ts b/apps/backend/app/exceptions/logged_error.ts
+new file mode 100644
+index 0000000..b7a28e8
+--- /dev/null
++++ b/apps/backend/app/exceptions/logged_error.ts
+@@ -0,0 +1,5 @@
++export function safeLogError(error: unknown) {
++  const code = typeof error === &#x27;object&#x27; &amp;&amp; error !== null &amp;&amp; &#x27;code&#x27; in error ? error.code : null
++  // Erros do PostgreSQL e de serviços externos podem incluir valores privados em detalhes e mensagens.
++  return { code: typeof code === &#x27;string&#x27; &amp;&amp; /^[A-Z0-9_]{1,64}$/.test(code) ? code : &#x27;UNCLASSIFIED&#x27; }
++}
+diff --git a/apps/backend/config/logger.ts b/apps/backend/config/logger.ts
+index 71a4e3a..3e44db8 100644
+--- a/apps/backend/config/logger.ts
++++ b/apps/backend/config/logger.ts
+@@ -2,6 +2,7 @@ import env from &#x27;#start/env&#x27;
+ import app from &#x27;@adonisjs/core/services/app&#x27;
+ import { defineConfig, syncDestination, targets } from &#x27;@adonisjs/core/logger&#x27;
+ import type { InferLoggers } from &#x27;@adonisjs/core/types&#x27;
++import { safeLogError } from &#x27;#exceptions/logged_error&#x27;
+ 
+ const loggerConfig = defineConfig({
+   /**
+@@ -25,6 +26,27 @@ const loggerConfig = defineConfig({
+        * Minimum level to output (trace, debug, info, warn, error, fatal).
+        */
+       level: env.get(&#x27;LOG_LEVEL&#x27;),
++      serializers: { err: safeLogError, error: safeLogError },
++      redact: {
++        paths: [
++          &#x27;password&#x27;,
++          &#x27;passwordConfirmation&#x27;,
++          &#x27;currentPassword&#x27;,
++          &#x27;token&#x27;,
++          &#x27;accessToken&#x27;,
++          &#x27;authorization&#x27;,
++          &#x27;cookie&#x27;,
++          &#x27;req.headers&#x27;,
++          &#x27;req.body&#x27;,
++          &#x27;req.url&#x27;,
++          &#x27;res.headers&#x27;,
++          &#x27;request.headers&#x27;,
++          &#x27;request.body&#x27;,
++          &#x27;request.url&#x27;,
++          &#x27;response.headers&#x27;,
++        ],
++        remove: true,
++      },
+ 
+       /**
+        * Use sync destination in non-production for immediate flush.
+diff --git a/apps/mobile/src/app/conta.tsx b/apps/mobile/src/app/conta.tsx
+index a271b1c..0b87dda 100644
+--- a/apps/mobile/src/app/conta.tsx
++++ b/apps/mobile/src/app/conta.tsx
+@@ -9,7 +9,7 @@ import { SafeAreaView } from &#x27;react-native-safe-area-context&#x27;
+ import { accountError, type Session } from &#x27;../lib/account&#x27;
+ import { getBook, type NamedRelation } from &#x27;../lib/catalog&#x27;
+ import { Avatar } from &#x27;../ui/avatar&#x27;
+-import { FavoritePicker } from &#x27;../ui/favorite-picker&#x27;
++import { CatalogPicker } from &#x27;../ui/catalog-picker&#x27;
+ import { ApiError } from &#x27;../lib/api&#x27;
+ import { canBuy } from &#x27;../lib/commerce&#x27;
+ import { useSession } from &#x27;../lib/session&#x27;
+@@ -200,8 +200,8 @@ function AccountForm({ session, section, onSaving }: {
+                 &lt;PrivacySwitch label=&quot;Mostrar livros concluídos no perfil&quot;
+                   value={showReadCount} disabled={busy} onChange={setShowReadCount} /&gt;
+               )}
+-              &lt;FavoritePicker label=&quot;Livro favorito&quot; kind=&quot;books&quot; selected={favoriteBook} disabled={busy || avatarBusy} onSelect={setFavoriteBook} /&gt;
+-              &lt;FavoritePicker label=&quot;Autor favorito&quot; kind=&quot;authors&quot; selected={favoriteAuthor} disabled={busy || avatarBusy} onSelect={setFavoriteAuthor} /&gt;
++              &lt;CatalogPicker label=&quot;Livro favorito&quot; kind=&quot;books&quot; selected={favoriteBook} disabled={busy || avatarBusy} onSelect={setFavoriteBook} /&gt;
++              &lt;CatalogPicker label=&quot;Autor favorito&quot; kind=&quot;authors&quot; selected={favoriteAuthor} disabled={busy || avatarBusy} onSelect={setFavoriteAuthor} /&gt;
+             &lt;/View&gt;
+           )}
+         &lt;/&gt;
+diff --git a/apps/mobile/src/app/index.tsx b/apps/mobile/src/app/index.tsx
+index e24de59..f109b3a 100644
+--- a/apps/mobile/src/app/index.tsx
++++ b/apps/mobile/src/app/index.tsx
+@@ -3,11 +3,12 @@ import { Image } from &#x27;expo-image&#x27;
+ import { Link } from &#x27;expo-router&#x27;
+ import { FlatList, Pressable, StyleSheet, Text, TextInput, View, useWindowDimensions } from &#x27;react-native&#x27;
+ import { SafeAreaView, useSafeAreaInsets } from &#x27;react-native-safe-area-context&#x27;
+-import { getCatalog, type Book, type CatalogFilters } from &#x27;../lib/catalog&#x27;
++import { formatMoney, getCatalog, type Book, type CatalogFilters } from &#x27;../lib/catalog&#x27;
+ import { useCart } from &#x27;../lib/cart&#x27;
+ import { useSession } from &#x27;../lib/session&#x27;
+ import { Avatar } from &#x27;../ui/avatar&#x27;
+ import { CatalogBookLink, CatalogShelf, FeaturedShelf } from &#x27;../ui/catalog-shelves&#x27;
++import { CatalogFilterPanel, type CatalogSelection } from &#x27;../ui/catalog-filters&#x27;
+ import { MotionPressable } from &#x27;../ui/motion&#x27;
+ import { Status } from &#x27;../ui/status&#x27;
+ import { colors, layout, serif } from &#x27;../ui/theme&#x27;
+@@ -46,7 +47,8 @@ export default function CatalogScreen() {
+   const width = window.width - insets.left - insets.right
+   const [input, setInput] = useState(&#x27;&#x27;)
+   const [browse, setBrowse] = useState(false)
+-  const [categoryName, setCategoryName] = useState&lt;string&gt;()
++  const [selection, setSelection] = useState&lt;CatalogSelection&gt;({ author: null, category: null })
++  const [filtersOpen, setFiltersOpen] = useState(false)
+   const [seed] = useState(Math.random)
+   const [request, setRequest] = useState&lt;CatalogRequest&gt;({ search: &#x27;&#x27;, page: 1, filters: {} })
+   const [recentBooks, setRecentBooks] = useState&lt;Book[]&gt;()
+@@ -85,7 +87,14 @@ export default function CatalogScreen() {
+   const loading = result?.request !== request &amp;&amp; !error
+   const books = listing?.books
+   const shelves = useMemo(() =&gt; homeShelves(books ?? [], recentBooks, seed), [books, recentBooks, seed])
+-  const home = !browse &amp;&amp; !input.trim() &amp;&amp; !request.search &amp;&amp; !request.filters.categoryId &amp;&amp; request.filters.maxPrice === undefined
++  const { minPrice, maxPrice } = request.filters
++  const hasFilters = Object.values(request.filters).some((value) =&gt; value !== undefined)
++  const home = !browse &amp;&amp; !input.trim() &amp;&amp; !request.search &amp;&amp; !hasFilters
++  const priceRange = minPrice !== undefined &amp;&amp; maxPrice !== undefined
++    ? formatMoney(minPrice) + &#x27; a &#x27; + formatMoney(maxPrice)
++    : minPrice !== undefined ? &#x27;A partir de &#x27; + formatMoney(minPrice)
++      : maxPrice !== undefined ? &#x27;Até &#x27; + formatMoney(maxPrice) : undefined
++  const filterSummary = [selection.author?.name, selection.category?.name, priceRange].filter(Boolean).join(&#x27; · &#x27;)
+   useEffect(() =&gt; {
+     if (!home) return
+     const controller = new AbortController()
+@@ -101,7 +110,8 @@ export default function CatalogScreen() {
+   const cardWidth = (Math.min(width, 1080) - 40 - gap * (columns - 1)) / columns
+   const retry = () =&gt; setRequest({ ...request })
+   const showHome = () =&gt; {
+-    setCategoryName(undefined)
++    setSelection({ author: null, category: null })
++    setFiltersOpen(false)
+     setBrowse(false)
+     setInput(&#x27;&#x27;)
+     setRequest({ search: &#x27;&#x27;, page: 1, filters: {} })
+@@ -172,7 +182,7 @@ export default function CatalogScreen() {
+                 width={shelfWidth} onExplore={() =&gt; {
+                   const category = shelves.category
+                   if (!category) return
+-                  setCategoryName(category.name)
++                  setSelection({ author: null, category })
+                   setBrowse(true)
+                   setRequest({ search: &#x27;&#x27;, page: 1, filters: { categoryId: category.id } })
+                 }} /&gt;}
+@@ -182,22 +192,41 @@ export default function CatalogScreen() {
+             &lt;/&gt;}
+             {!home &amp;&amp; &lt;&gt;
+               &lt;View style={styles.heading}&gt;
+-                &lt;Text accessibilityRole=&quot;header&quot; style={styles.headingTitle}&gt;{request.search ? &#x27;Resultados&#x27; : categoryName ?? &#x27;Catálogo&#x27;}&lt;/Text&gt;
++                &lt;Text accessibilityRole=&quot;header&quot; style={styles.headingTitle}&gt;{request.search ? &#x27;Resultados&#x27; : selection.category?.name ?? &#x27;Catálogo&#x27;}&lt;/Text&gt;
+                 {listing &amp;&amp; &lt;Text style={styles.count}&gt;{listing.total} {listing.total === 1 ? &#x27;livro&#x27; : &#x27;livros&#x27;}&lt;/Text&gt;}
+               &lt;/View&gt;
+               &lt;View style={styles.filters}&gt;
+-                {([[&#x27;Todos os preços&#x27;, undefined], [&#x27;Grátis&#x27;, 0], [&#x27;Até R$ 30&#x27;, 30], [&#x27;Até R$ 60&#x27;, 60]] as const).map(([label, maxPrice]) =&gt; (
+-                  &lt;Pressable key={label} accessibilityRole=&quot;button&quot; accessibilityState={{ selected: request.filters.maxPrice === maxPrice }}
+-                    style={[styles.filter, request.filters.maxPrice === maxPrice &amp;&amp; styles.filterSelected]}
+-                    onPress={() =&gt; {
+-                      setBrowse(true)
+-                      setRequest({ ...request, page: 1, filters: { ...request.filters, maxPrice } })
+-                    }}&gt;&lt;Text style={styles.clearLabel}&gt;{label}&lt;/Text&gt;&lt;/Pressable&gt;
+-                ))}
+-                {(browse || categoryName) &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; style={styles.shelfAction} onPress={showHome}&gt;
+-                  &lt;Text style={styles.clearLabel}&gt;Voltar às prateleiras&lt;/Text&gt;
+-                &lt;/Pressable&gt;}
++                &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityState={{ expanded: filtersOpen }}
++                  style={[styles.filter, (filtersOpen || hasFilters) &amp;&amp; styles.filterSelected]}
++                  onPress={() =&gt; setFiltersOpen((value) =&gt; !value)}&gt;
++                  &lt;Text style={styles.clearLabel}&gt;{filtersOpen ? &#x27;Fechar filtros&#x27; : &#x27;Filtros&#x27;}&lt;/Text&gt;
++                &lt;/Pressable&gt;
++                {([[&#x27;Todos os preços&#x27;, undefined], [&#x27;Grátis&#x27;, 0], [&#x27;Até R$ 30&#x27;, 30], [&#x27;Até R$ 60&#x27;, 60]] as const).map(([label, cap]) =&gt; {
++                  const selected = minPrice === undefined &amp;&amp; maxPrice === cap
++                  return (
++                    &lt;Pressable key={label} accessibilityRole=&quot;button&quot; accessibilityState={{ selected }}
++                      style={[styles.filter, selected &amp;&amp; styles.filterSelected]}
++                      onPress={() =&gt; {
++                        setBrowse(true)
++                        setFiltersOpen(false)
++                        setRequest((current) =&gt; ({
++                          ...current, search: input.trim(), page: 1,
++                          filters: { ...current.filters, minPrice: undefined, maxPrice: cap },
++                        }))
++                      }}&gt;&lt;Text style={styles.clearLabel}&gt;{label}&lt;/Text&gt;&lt;/Pressable&gt;
++                  )
++                })}
+               &lt;/View&gt;
++              {filterSummary ? &lt;Text style={styles.filterSummary}&gt;{filterSummary}&lt;/Text&gt; : null}
++              {filtersOpen &amp;&amp; &lt;CatalogFilterPanel selection={selection} filters={request.filters} onApply={(next, filters) =&gt; {
++                setSelection(next)
++                setBrowse(true)
++                setFiltersOpen(false)
++                setRequest({ search: input.trim(), page: 1, filters })
++              }} /&gt;}
++              {(browse || hasFilters) &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; style={styles.shelfAction} onPress={showHome}&gt;
++                &lt;Text style={styles.clearLabel}&gt;Voltar às prateleiras&lt;/Text&gt;
++              &lt;/Pressable&gt;}
+             &lt;/&gt;}
+           &lt;/View&gt;
+         }
+@@ -206,9 +235,9 @@ export default function CatalogScreen() {
+         ) : error ? (
+           &lt;Status title=&quot;Catálogo indisponível&quot; message={error} retry={retry} /&gt;
+         ) : (
+-          &lt;Status title=&quot;Nenhum livro encontrado&quot; message={request.search
+-            ? &#x27;Tente outro título, autor ou categoria.&#x27;
+-            : &#x27;Os livros publicados aparecerão aqui.&#x27;} /&gt;
++          &lt;Status title=&quot;Nenhum livro encontrado&quot; message={hasFilters
++            ? &#x27;Ajuste os filtros para encontrar outros livros.&#x27;
++            : request.search ? &#x27;Tente outro título, autor ou categoria.&#x27; : &#x27;Os livros publicados aparecerão aqui.&#x27;} /&gt;
+         )}
+         ListFooterComponent={!home &amp;&amp; books &amp;&amp; books.length &gt; 0 ? (
+           &lt;View style={styles.footer}&gt;
+@@ -255,11 +284,12 @@ const styles = StyleSheet.create({
+   clear: { paddingHorizontal: 14, minHeight: 46, justifyContent: &#x27;center&#x27; },
+   clearLabel: { color: colors.cream, fontSize: 14, fontWeight: &#x27;600&#x27; },
+   heading: { flexDirection: &#x27;row&#x27;, justifyContent: &#x27;space-between&#x27;, alignItems: &#x27;baseline&#x27;, gap: 12, marginBottom: 16 },
+-  shelfAction: { minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 6 },
++  shelfAction: { minHeight: 48, alignSelf: &#x27;flex-start&#x27;, justifyContent: &#x27;center&#x27;, paddingEnd: 6 },
++  filterSummary: { color: colors.muted, marginBottom: 12, fontSize: 14, lineHeight: 20 },
+   filters: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 8, marginBottom: 18 },
+   filter: { minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 10, borderWidth: 1, borderColor: colors.line, borderRadius: 16 },
+   filterSelected: { borderColor: &#x27;#ab9abf&#x27;, backgroundColor: colors.surface },
+-  headingTitle: { color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
++  headingTitle: { flexShrink: 1, color: colors.cream, fontFamily: serif, fontSize: 30, letterSpacing: -0.4 },
+   count: { color: colors.muted, fontSize: 13 },
+   pressed: { opacity: 0.8 },
+   footer: { alignItems: &#x27;center&#x27; },
+diff --git a/apps/mobile/src/lib/catalog.ts b/apps/mobile/src/lib/catalog.ts
+index 9a60191..b7a5e5d 100644
+--- a/apps/mobile/src/lib/catalog.ts
++++ b/apps/mobile/src/lib/catalog.ts
+@@ -1,7 +1,7 @@
+ import { ApiError, apiBase, requestApi, type ApiPage } from &#x27;./api&#x27;
+ 
+ export type NamedRelation = { id: number; name: string; photoUrl?: string | null }
+-export type CatalogFilters = { categoryId?: number; minPrice?: number; maxPrice?: number; sort?: &#x27;recent&#x27; }
++export type CatalogFilters = { authorId?: number; categoryId?: number; minPrice?: number; maxPrice?: number; sort?: &#x27;recent&#x27; }
+ 
+ export type Book = {
+   id: number
+@@ -40,8 +40,8 @@ export function getCatalog(search: string, page: number, signal: AbortSignal, fi
+   return requestApi&lt;ApiPage&lt;Book&gt;&gt;(&#x27;/catalog/books?&#x27; + params, { signal })
+ }
+ 
+-export function getCatalogOptions(kind: &#x27;authors&#x27; | &#x27;categories&#x27;, search: string, page: number, signal: AbortSignal) {
+-  const params = new URLSearchParams({ page: String(page), perPage: &#x27;24&#x27;, ...(search &amp;&amp; { search }) })
++export function getCatalogOptions(kind: &#x27;authors&#x27; | &#x27;categories&#x27;, search: string, page: number, signal: AbortSignal, perPage = 24) {
++  const params = new URLSearchParams({ page: String(page), perPage: String(perPage), ...(search &amp;&amp; { search }) })
+   return requestApi&lt;ApiPage&lt;NamedRelation&gt;&gt;(&#x27;/catalog/&#x27; + kind + &#x27;?&#x27; + params, { signal })
+ }
+ 
+diff --git a/apps/mobile/src/ui/catalog-filters.tsx b/apps/mobile/src/ui/catalog-filters.tsx
+new file mode 100644
+index 0000000..7759c2d
+--- /dev/null
++++ b/apps/mobile/src/ui/catalog-filters.tsx
+@@ -0,0 +1,83 @@
++import { useState } from &#x27;react&#x27;
++import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from &#x27;react-native&#x27;
++import type { CatalogFilters, NamedRelation } from &#x27;../lib/catalog&#x27;
++import { CatalogPicker } from &#x27;./catalog-picker&#x27;
++import { checkoutStyles as shared } from &#x27;./checkout&#x27;
++import { colors } from &#x27;./theme&#x27;
++
++export type CatalogSelection = { author: NamedRelation | null; category: NamedRelation | null }
++
++function priceField(value: string) {
++  const trimmed = value.trim()
++  if (!trimmed) return undefined
++  return /^\d{1,6}(?:[,.]\d{1,2})?$/.test(trimmed) ? Number(trimmed.replace(&#x27;,&#x27;, &#x27;.&#x27;)) : NaN
++}
++
++export function CatalogFilterPanel({ selection, filters, onApply }: {
++  selection: CatalogSelection
++  filters: CatalogFilters
++  onApply: (selection: CatalogSelection, filters: CatalogFilters) =&gt; void
++}) {
++  const [author, setAuthor] = useState(selection.author)
++  const [category, setCategory] = useState(selection.category)
++  const [min, setMin] = useState(String(filters.minPrice ?? &#x27;&#x27;).replace(&#x27;.&#x27;, &#x27;,&#x27;))
++  const [max, setMax] = useState(String(filters.maxPrice ?? &#x27;&#x27;).replace(&#x27;.&#x27;, &#x27;,&#x27;))
++  const [error, setError] = useState(&#x27;&#x27;)
++
++  function apply() {
++    const minPrice = priceField(min)
++    const maxPrice = priceField(max)
++    if (Number.isNaN(minPrice) || Number.isNaN(maxPrice)) {
++      setError(&#x27;Informe um preço em reais com até duas casas decimais.&#x27;)
++      return
++    }
++    if (minPrice !== undefined &amp;&amp; maxPrice !== undefined &amp;&amp; minPrice &gt; maxPrice) {
++      setError(&#x27;O preço mínimo deve ser menor ou igual ao máximo.&#x27;)
++      return
++    }
++    Keyboard.dismiss()
++    onApply({ author, category }, { authorId: author?.id, categoryId: category?.id, minPrice, maxPrice })
++  }
++
++  return (
++    &lt;View style={shared.surface}&gt;
++      &lt;CatalogPicker label=&quot;Autor&quot; kind=&quot;authors&quot; selected={author}
++        emptyLabel=&quot;Todos os autores&quot; canBrowse onSelect={setAuthor} /&gt;
++      &lt;CatalogPicker label=&quot;Categoria&quot; kind=&quot;categories&quot; selected={category}
++        emptyLabel=&quot;Todas as categorias&quot; canBrowse onSelect={setCategory} /&gt;
++      &lt;View style={styles.prices}&gt;
++        &lt;View style={styles.field}&gt;
++          &lt;Text style={shared.linkText}&gt;Preço mínimo (R$)&lt;/Text&gt;
++          &lt;TextInput accessibilityLabel=&quot;Preço mínimo (R$)&quot; value={min} onChangeText={(value) =&gt; { setMin(value); setError(&#x27;&#x27;) }}
++            keyboardType=&quot;decimal-pad&quot; maxLength={9} placeholder=&quot;0,00&quot; placeholderTextColor={colors.muted}
++            style={styles.input} /&gt;
++        &lt;/View&gt;
++        &lt;View style={styles.field}&gt;
++          &lt;Text style={shared.linkText}&gt;Preço máximo (R$)&lt;/Text&gt;
++          &lt;TextInput accessibilityLabel=&quot;Preço máximo (R$)&quot; value={max} onChangeText={(value) =&gt; { setMax(value); setError(&#x27;&#x27;) }}
++            keyboardType=&quot;decimal-pad&quot; maxLength={9} placeholder=&quot;Sem limite&quot; placeholderTextColor={colors.muted}
++            style={styles.input} /&gt;
++        &lt;/View&gt;
++      &lt;/View&gt;
++      {error ? &lt;Text accessibilityRole=&quot;alert&quot; style={shared.error}&gt;{error}&lt;/Text&gt; : null}
++      &lt;Pressable accessibilityRole=&quot;button&quot; style={shared.primary} onPress={apply}&gt;
++        &lt;Text style={shared.primaryText}&gt;Aplicar filtros&lt;/Text&gt;
++      &lt;/Pressable&gt;
++      &lt;Pressable accessibilityRole=&quot;button&quot; style={shared.secondary} onPress={() =&gt; {
++        Keyboard.dismiss()
++        onApply({ author: null, category: null }, {})
++      }}&gt;
++        &lt;Text style={shared.linkText}&gt;Limpar filtros&lt;/Text&gt;
++      &lt;/Pressable&gt;
++    &lt;/View&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  prices: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, gap: 10 },
++  field: { gap: 6, flex: 1, minWidth: 108 },
++  input: {
++    minHeight: 48, color: colors.text, backgroundColor: colors.recess, borderColor: colors.line,
++    borderWidth: 1, borderRadius: 9, paddingHorizontal: 10, fontSize: 16,
++  },
++})
+diff --git a/apps/mobile/src/ui/catalog-picker.tsx b/apps/mobile/src/ui/catalog-picker.tsx
+new file mode 100644
+index 0000000..9d95081
+--- /dev/null
++++ b/apps/mobile/src/ui/catalog-picker.tsx
+@@ -0,0 +1,103 @@
++import { useEffect, useState } from &#x27;react&#x27;
++import { Pressable, StyleSheet, Text, TextInput, View } from &#x27;react-native&#x27;
++import { getCatalog, getCatalogOptions, type NamedRelation } from &#x27;../lib/catalog&#x27;
++import { checkoutStyles as shared } from &#x27;./checkout&#x27;
++import { colors } from &#x27;./theme&#x27;
++
++export function CatalogPicker({ label, kind, selected, disabled = false, emptyLabel = &#x27;Nenhum&#x27;, canBrowse = false, onSelect }: {
++  label: string
++  kind: &#x27;books&#x27; | &#x27;authors&#x27; | &#x27;categories&#x27;
++  selected: NamedRelation | null
++  disabled?: boolean
++  emptyLabel?: string
++  canBrowse?: boolean
++  onSelect: (item: NamedRelation | null) =&gt; void
++}) {
++  const [expanded, setExpanded] = useState(false)
++  const [query, setQuery] = useState(&#x27;&#x27;)
++  const [items, setItems] = useState&lt;NamedRelation[]&gt;()
++  const [page, setPage] = useState(1)
++  const [lastPage, setLastPage] = useState(1)
++  const [error, setError] = useState&lt;string&gt;()
++  const [attempt, setAttempt] = useState(0)
++
++  useEffect(() =&gt; {
++    if (!expanded) return
++    const controller = new AbortController()
++    setItems(undefined)
++    setError(undefined)
++    const timer = setTimeout(() =&gt; {
++      const lookup = kind === &#x27;books&#x27;
++        ? getCatalog(query.trim(), 1, controller.signal).then(({ data }) =&gt; ({
++          options: data.map(({ id, title }) =&gt; ({ id, name: title })), lastPage: 1,
++        }))
++        : getCatalogOptions(kind, query.trim(), page, controller.signal, canBrowse ? 6 : 24)
++          .then(({ data, metadata }) =&gt; ({ options: data, lastPage: canBrowse ? metadata.lastPage : 1 }))
++      lookup.then((value) =&gt; {
++        if (!controller.signal.aborted) {
++          setItems(value.options.slice(0, 6))
++          setLastPage(value.lastPage)
++        }
++      }).catch((failure: unknown) =&gt; {
++        if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : &#x27;Tente novamente.&#x27;)
++      })
++    }, 220)
++    return () =&gt; { clearTimeout(timer); controller.abort() }
++  }, [attempt, canBrowse, expanded, kind, page, query])
++
++  function pick(item: NamedRelation | null) {
++    onSelect(item)
++    setExpanded(false)
++    setQuery(&#x27;&#x27;)
++    setPage(1)
++  }
++
++  return (
++    &lt;View style={styles.group}&gt;
++      &lt;Text style={shared.linkText}&gt;{label}&lt;/Text&gt;
++      &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityLabel={&#x27;Alterar &#x27; + label.toLowerCase()}
++        accessibilityState={{ expanded }} disabled={disabled} onPress={() =&gt; setExpanded((current) =&gt; !current)} style={styles.field}&gt;
++        &lt;Text style={styles.value}&gt;{selected?.name ?? emptyLabel}&lt;/Text&gt;
++        &lt;Text style={shared.muted}&gt;{expanded ? &#x27;Fechar&#x27; : &#x27;Alterar&#x27;}&lt;/Text&gt;
++      &lt;/Pressable&gt;
++      {expanded &amp;&amp; (
++        &lt;View style={styles.options}&gt;
++          &lt;TextInput accessibilityLabel={&#x27;Buscar &#x27; + label.toLowerCase()} placeholder={kind === &#x27;books&#x27; ? &#x27;Buscar título&#x27; : &#x27;Buscar nome&#x27;}
++            placeholderTextColor={colors.muted} maxLength={255} value={query} onChangeText={(value) =&gt; { setQuery(value); setPage(1) }} editable={!disabled} style={styles.search} /&gt;
++          {selected &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; disabled={disabled} style={shared.back} onPress={() =&gt; pick(null)}&gt;
++            &lt;Text style={shared.muted}&gt;Limpar escolha&lt;/Text&gt;
++          &lt;/Pressable&gt;}
++          {items?.map((item) =&gt; (
++            &lt;Pressable key={item.id} accessibilityRole=&quot;button&quot; disabled={disabled} onPress={() =&gt; pick(item)} style={styles.option}&gt;
++              &lt;Text style={styles.value}&gt;{item.name}&lt;/Text&gt;
++            &lt;/Pressable&gt;
++          ))}
++          {items &amp;&amp; (page &gt; 1 || page &lt; lastPage) &amp;&amp; (
++            &lt;View style={styles.paging}&gt;
++              {page &gt; 1 &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; disabled={disabled} style={shared.back} onPress={() =&gt; setPage(page - 1)}&gt;
++                &lt;Text style={shared.linkText}&gt;Anteriores&lt;/Text&gt;
++              &lt;/Pressable&gt;}
++              {page &lt; lastPage &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; disabled={disabled} style={shared.back} onPress={() =&gt; setPage(page + 1)}&gt;
++                &lt;Text style={shared.linkText}&gt;Mais opções&lt;/Text&gt;
++              &lt;/Pressable&gt;}
++            &lt;/View&gt;
++          )}
++          {error ? &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityLabel=&quot;Tentar buscar novamente&quot; style={shared.back}
++            onPress={() =&gt; setAttempt((value) =&gt; value + 1)}&gt;&lt;Text style={shared.error}&gt;{error} Tentar novamente&lt;/Text&gt;&lt;/Pressable&gt;
++            : !items ? &lt;Text style={shared.muted}&gt;Buscando…&lt;/Text&gt;
++              : items.length === 0 &amp;&amp; &lt;Text style={shared.muted}&gt;Nenhum resultado.&lt;/Text&gt;}
++        &lt;/View&gt;
++      )}
++    &lt;/View&gt;
++  )
++}
++
++const styles = StyleSheet.create({
++  group: { gap: 8 },
++  field: { minHeight: 48, borderWidth: 1, borderColor: colors.line, padding: 12, borderRadius: 11, flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, justifyContent: &#x27;space-between&#x27;, gap: 10 },
++  value: { color: colors.text, flexShrink: 1, fontSize: 15 },
++  options: { backgroundColor: colors.recess, borderRadius: 12, padding: 10, gap: 4 },
++  search: { minHeight: 48, borderColor: colors.line, borderWidth: 1, borderRadius: 8, color: colors.text, paddingHorizontal: 10, fontSize: 16 },
++  paging: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, justifyContent: &#x27;space-between&#x27; },
++  option: { minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
++})
+diff --git a/apps/mobile/src/ui/favorite-picker.tsx b/apps/mobile/src/ui/favorite-picker.tsx
+deleted file mode 100644
+index 5b0e6f7..0000000
+--- a/apps/mobile/src/ui/favorite-picker.tsx
++++ /dev/null
+@@ -1,81 +0,0 @@
+-import { useEffect, useState } from &#x27;react&#x27;
+-import { Pressable, StyleSheet, Text, TextInput, View } from &#x27;react-native&#x27;
+-import { getCatalog, getCatalogOptions, type NamedRelation } from &#x27;../lib/catalog&#x27;
+-import { checkoutStyles as shared } from &#x27;./checkout&#x27;
+-import { colors } from &#x27;./theme&#x27;
+-
+-export function FavoritePicker({ label, kind, selected, disabled, onSelect }: {
+-  label: string
+-  kind: &#x27;books&#x27; | &#x27;authors&#x27;
+-  selected: NamedRelation | null
+-  disabled: boolean
+-  onSelect: (item: NamedRelation | null) =&gt; void
+-}) {
+-  const [expanded, setExpanded] = useState(false)
+-  const [query, setQuery] = useState(&#x27;&#x27;)
+-  const [items, setItems] = useState&lt;NamedRelation[]&gt;()
+-  const [error, setError] = useState&lt;string&gt;()
+-  const [attempt, setAttempt] = useState(0)
+-
+-  useEffect(() =&gt; {
+-    if (!expanded) return
+-    const controller = new AbortController()
+-    setItems(undefined)
+-    setError(undefined)
+-    const timer = setTimeout(() =&gt; {
+-      const lookup = kind === &#x27;books&#x27;
+-        ? getCatalog(query.trim(), 1, controller.signal).then(({ data }) =&gt; data.map(({ id, title }) =&gt; ({ id, name: title })))
+-        : getCatalogOptions(kind, query.trim(), 1, controller.signal).then(({ data }) =&gt; data)
+-      lookup.then((value) =&gt; {
+-        if (!controller.signal.aborted) setItems(value.slice(0, 6))
+-      }).catch((failure: unknown) =&gt; {
+-        if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : &#x27;Tente novamente.&#x27;)
+-      })
+-    }, 220)
+-    return () =&gt; { clearTimeout(timer); controller.abort() }
+-  }, [attempt, expanded, kind, query])
+-
+-  function pick(item: NamedRelation | null) {
+-    onSelect(item)
+-    setExpanded(false)
+-    setQuery(&#x27;&#x27;)
+-  }
+-
+-  return (
+-    &lt;View style={styles.group}&gt;
+-      &lt;Text style={shared.linkText}&gt;{label}&lt;/Text&gt;
+-      &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityLabel={&#x27;Alterar &#x27; + label.toLowerCase()}
+-        accessibilityState={{ expanded }} disabled={disabled} onPress={() =&gt; setExpanded((current) =&gt; !current)} style={styles.field}&gt;
+-        &lt;Text style={styles.value}&gt;{selected?.name ?? &#x27;Nenhum&#x27;}&lt;/Text&gt;
+-        &lt;Text style={shared.muted}&gt;{expanded ? &#x27;Fechar&#x27; : &#x27;Alterar&#x27;}&lt;/Text&gt;
+-      &lt;/Pressable&gt;
+-      {expanded &amp;&amp; (
+-        &lt;View style={styles.options}&gt;
+-          &lt;TextInput accessibilityLabel={&#x27;Buscar &#x27; + label.toLowerCase()} placeholder={kind === &#x27;books&#x27; ? &#x27;Buscar título&#x27; : &#x27;Buscar nome&#x27;}
+-            placeholderTextColor={colors.muted} maxLength={255} value={query} onChangeText={setQuery} editable={!disabled} style={styles.search} /&gt;
+-          {selected &amp;&amp; &lt;Pressable accessibilityRole=&quot;button&quot; disabled={disabled} style={shared.back} onPress={() =&gt; pick(null)}&gt;
+-            &lt;Text style={shared.muted}&gt;Limpar escolha&lt;/Text&gt;
+-          &lt;/Pressable&gt;}
+-          {items?.map((item) =&gt; (
+-            &lt;Pressable key={item.id} accessibilityRole=&quot;button&quot; disabled={disabled} onPress={() =&gt; pick(item)} style={styles.option}&gt;
+-              &lt;Text style={styles.value}&gt;{item.name}&lt;/Text&gt;
+-            &lt;/Pressable&gt;
+-          ))}
+-          {error ? &lt;Pressable accessibilityRole=&quot;button&quot; accessibilityLabel=&quot;Tentar buscar novamente&quot; style={shared.back}
+-            onPress={() =&gt; setAttempt((value) =&gt; value + 1)}&gt;&lt;Text style={shared.error}&gt;{error} Tentar novamente&lt;/Text&gt;&lt;/Pressable&gt;
+-            : !items ? &lt;Text style={shared.muted}&gt;Buscando…&lt;/Text&gt;
+-              : items.length === 0 &amp;&amp; &lt;Text style={shared.muted}&gt;Nenhum resultado.&lt;/Text&gt;}
+-        &lt;/View&gt;
+-      )}
+-    &lt;/View&gt;
+-  )
+-}
+-
+-const styles = StyleSheet.create({
+-  group: { gap: 8 },
+-  field: { minHeight: 48, borderWidth: 1, borderColor: colors.line, padding: 12, borderRadius: 11, flexDirection: &#x27;row&#x27;, alignItems: &#x27;center&#x27;, justifyContent: &#x27;space-between&#x27;, gap: 10 },
+-  value: { color: colors.text, flexShrink: 1, fontSize: 15 },
+-  options: { backgroundColor: colors.recess, borderRadius: 12, padding: 10, gap: 4 },
+-  search: { minHeight: 48, borderColor: colors.line, borderWidth: 1, borderRadius: 8, color: colors.text, paddingHorizontal: 10, fontSize: 16 },
+-  option: { minHeight: 48, justifyContent: &#x27;center&#x27;, paddingHorizontal: 8, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line },
+-})
+diff --git a/apps/web/src/components/admin/admin-book-editor.tsx b/apps/web/src/components/admin/admin-book-editor.tsx
+index 249067a..59430bd 100644
+--- a/apps/web/src/components/admin/admin-book-editor.tsx
++++ b/apps/web/src/components/admin/admin-book-editor.tsx
+@@ -93,6 +93,8 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   const [action, setAction] = useState&lt;&#x27;save&#x27; | &#x27;delete&#x27; | &#x27;inspect&#x27; | Media&gt;()
+   const [uploadProgress, setUploadProgress] = useState&lt;UploadProgress&gt;()
+   const uploadController = useRef&lt;AbortController&gt;(null)
++  const coverObjectUrl = useRef&lt;string | undefined&gt;(undefined)
++  const [coverPreview, setCoverPreview] = useState&lt;string&gt;()
+   const title = useRef&lt;HTMLHeadingElement&gt;(null)
+   const detailsForm = useRef&lt;HTMLFormElement&gt;(null)
+   const suggestedFields = useRef&lt;Partial&lt;Record&lt;MetadataField, string&gt;&gt;&gt;({})
+@@ -107,7 +109,17 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+   }
+ 
+   useLayoutEffect(() =&gt; title.current?.focus(), [])
+-  useEffect(() =&gt; () =&gt; uploadController.current?.abort(), [])
++  useEffect(() =&gt; () =&gt; {
++    uploadController.current?.abort()
++    if (coverObjectUrl.current) URL.revokeObjectURL(coverObjectUrl.current)
++  }, [])
++
++  function previewCover(file?: File) {
++    if (coverObjectUrl.current) URL.revokeObjectURL(coverObjectUrl.current)
++    coverObjectUrl.current = file?.size &amp;&amp; file.size &lt;= files.cover.limit * 1024 * 1024 &amp;&amp;
++      /\.(jpe?g|png|webp)$/i.test(file.name) ? URL.createObjectURL(file) : undefined
++    setCoverPreview(coverObjectUrl.current)
++  }
+ 
+   useEffect(() =&gt; {
+     const controller = new AbortController()
+@@ -274,6 +286,7 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+       }
+       onMedia(updated)
+       form?.reset()
++      if (kind === &#x27;cover&#x27; &amp;&amp; form) previewCover()
+       setMediaNotice(form ? (kind === &#x27;cover&#x27; ? &#x27;Capa atualizada.&#x27; : pageCountChanged
+         ? &#x27;E-book atualizado. Contagem de páginas atualizada para &#x27; + updated.pageCount + &#x27;.&#x27;
+         : &#x27;E-book atualizado.&#x27;) : &#x27;Arquivo removido.&#x27;)
+@@ -333,14 +346,22 @@ export function AdminBookEditor({ book, busy, setBusy, close, onSave, onMedia, o
+                   &lt;label className=&quot;grid min-w-0 gap-1 text-sm&quot;&gt;
+                     {file.label}
+                     &lt;Input type=&quot;file&quot; name={kind} accept={file.accept} required disabled={busy}
++                      onChange={kind === &#x27;cover&#x27; ? (event) =&gt; previewCover(event.currentTarget.files?.[0]) : undefined}
+                       className=&quot;min-w-0 text-sm file:mr-2 file:rounded file:bg-secondary file:px-2 file:py-1 file:text-foreground&quot; /&gt;
+                   &lt;/label&gt;
+                   &lt;p className=&quot;text-xs text-muted-foreground&quot;&gt;
+                     {uploaded ? (kind === &#x27;cover&#x27; ? &#x27;Capa cadastrada. &#x27; : `Arquivo ${book.format?.toUpperCase() ?? &#x27;&#x27;} cadastrado. `) : &#x27;&#x27;}
+                     {file.hint}
+                   &lt;/p&gt;
+-                  {kind === &#x27;cover&#x27; &amp;&amp; book.coverUrl &amp;&amp; (
+-                    &lt;img className=&quot;h-16 w-12 rounded object-contain object-left&quot; src={assetUrl(book.coverUrl)} alt=&quot;Capa atual&quot; /&gt;
++                  {kind === &#x27;cover&#x27; &amp;&amp; (coverPreview || book.coverUrl) &amp;&amp; (
++                    &lt;figure className=&quot;flex items-center gap-3 py-1&quot;&gt;
++                      &lt;img className=&quot;h-20 w-14 shrink-0 rounded object-contain object-left&quot;
++                        src={coverPreview ?? assetUrl(book.coverUrl)}
++                        alt={coverPreview ? &#x27;Prévia da capa selecionada&#x27; : &#x27;Capa atual&#x27;} /&gt;
++                      &lt;figcaption className=&quot;text-xs text-muted-foreground&quot;&gt;
++                        {coverPreview ? &#x27;Prévia · Aguardando envio&#x27; : &#x27;Capa atual&#x27;}
++                      &lt;/figcaption&gt;
++                    &lt;/figure&gt;
+                   )}
+                   &lt;div className=&quot;flex flex-wrap gap-2&quot;&gt;
+                     &lt;Button type=&quot;submit&quot; variant=&quot;outline&quot; disabled={busy}&gt;Enviar {file.label.toLowerCase()}&lt;/Button&gt;
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

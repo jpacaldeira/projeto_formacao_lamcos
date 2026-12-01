@@ -91,13 +91,13 @@ A URL de e-book dura 300 segundos e é vinculada à conta e à versão do acesso
 
 ### Publicação, retirada da loja e bloqueio
 
-O editor cria o rascunho, vincula autores e categorias e envia a capa e o arquivo EPUB/PDF. Pode analisar os metadados do arquivo para preencher informações disponíveis e confirmar vínculos de autoria. A web mostra prévia da capa e progresso do upload de e-book. A publicação exige autor, categoria, capa e arquivo, e a promoção é validada em relação ao preço normal.
+O editor cria o rascunho, vincula autores e categorias e envia a capa e o arquivo EPUB/PDF. Pode analisar os metadados do arquivo para preencher informações disponíveis e confirmar vínculos de autoria. A web mostra a prévia da capa escolhida antes do envio e o progresso do upload do e-book. A publicação exige autor, categoria, capa e arquivo, e a promoção é validada em relação ao preço normal.
 
 Marcar uma edição como **Indisponível** retira o título da loja e preserva o acesso de quem tem licença. **Excluir** exige que a edição esteja sem licenças ativas e registra uma exclusão lógica. Na aba de excluídos, é possível restaurar o mesmo registro como indisponível, preservando ID e histórico. O administrador pode **Bloquear acesso** com um motivo para suspender leitura e download, mantendo licenças, histórico e progresso. O desbloqueio devolve o acesso das licenças ativas. A publicação é uma ação posterior. [Catálogo](05-crud-livros.md) · [Implementação da disponibilidade](../apps/backend/app/services/book_service.ts)
 
 ### Catálogo, pedido e licença
 
-A API pagina o catálogo público e aceita busca e filtros de autor, categoria e valor. A web oferece filtros exatos de autor e categoria e faixa de preço. O Expo oferece busca por título, autor ou categoria, navegação por categoria e atalhos por faixa de preço. Para um livro já licenciado, a tela do app aponta para sua edição na biblioteca.
+A API pagina o catálogo público e aceita busca e filtros de autor, categoria e valor. A web oferece filtros exatos de autor e categoria e faixa de preço. O Expo oferece busca por título, autor ou categoria, filtros exatos de autor e categoria e faixa de preço livre ou por atalhos. Para um livro já licenciado, a tela do app aponta para sua edição na biblioteca.
 
 O carrinho prepara um pedido pendente. O servidor valida os itens, grava o preço de cada livro no pedido e rejeita títulos já licenciados. Uma aprovação simulada marca o pedido como pago e concede as licenças na mesma transação. Recusa, cancelamento ou reembolso ficam no histórico. O atendimento ou a administração informa o motivo para reembolsar um pago, com revogação das licenças daquela compra. A revogação direta no painel é para cortesia. [Guia de compra](08-pedidos-licencas-biblioteca.md)
 
@@ -127,7 +127,7 @@ As contas e os cenários já carregados estão no [guia dos seeders](17-seeders-
 
 - **API.** Em `apps/backend`, `node ace list:routes` mostra as rotas registradas. `npm.cmd run typecheck` e `npm.cmd run lint` verificam tipos e estilo. `npm.cmd test` atende à suíte Japa. Os casos com PostgreSQL devem usar o banco separado `livraria_test`. [Testes do backend](../apps/backend/tests/) · [Banco de testes](01-primeira-etapa.md#35-banco-separado-para-testes)
 - **Web e Expo.** `npm.cmd --prefix ../web run typecheck` e `npm.cmd --prefix ../mobile run typecheck` a partir de `apps/backend`. A suíte [Playwright da web](../apps/web/tests/) cobre fluxos com API controlada e arquivos locais. Use o roteiro acima para validar as três aplicações ligadas ao mesmo banco em uma execução de entrega.
-- **Produção e aparelho físico.** O driver remoto tem configuração por ambiente. A validação de buckets reais, a homologação em aparelho Android e as diferenças de cobertura entre interfaces aparecem no [roadmap](03-roadmap.md).
+- **Produção e aparelho físico.** O driver remoto tem configuração por ambiente. A validação de buckets reais, a homologação em aparelho Android e a validação operacional dos logs aparecem no [roadmap](03-roadmap.md).
 
 ## Guias por módulo
 
