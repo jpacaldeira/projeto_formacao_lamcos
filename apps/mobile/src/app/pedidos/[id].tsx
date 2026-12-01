@@ -58,8 +58,10 @@ function OrderContent({ id, session, history }: { id: number; session: Session; 
 
   useEffect(() => {
     if (!order) return
+    const missing = order.items.filter(({ bookTitle }) => !bookTitle)
+    if (!missing.length) return
     const controller = new AbortController()
-    Promise.all(order.items.map(async ({ bookId }) => {
+    Promise.all(missing.map(async ({ bookId }) => {
       try {
         if (order.status === 'paid') {
           const entry = await getLibraryBook(bookId, session.token, controller.signal).catch(() => null)
@@ -120,7 +122,7 @@ function OrderContent({ id, session, history }: { id: number; session: Session; 
         <Text accessibilityRole="header" style={shared.sectionTitle}>Resumo do pedido</Text>
         {order.items.map((item) => (
           <View key={item.id} style={styles.item}>
-            <Text style={styles.itemTitle}>{titles[item.bookId] ?? 'Livro #' + item.bookId}</Text>
+            <Text style={styles.itemTitle}>{item.bookTitle ?? titles[item.bookId] ?? 'Livro #' + item.bookId}</Text>
             <Text style={shared.muted}>{formatMoney(item.unitPrice)}</Text>
           </View>
         ))}

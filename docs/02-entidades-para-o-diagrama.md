@@ -1,4 +1,6 @@
-# Entidades para o diagrama SQL
+# Proposta inicial de entidades para o diagrama SQL
+
+> Este documento registra as escolhas do desenho inicial. O [modelo implementado](20-documentacao-projeto.md#modelo-de-dados-implementado) usa os nomes de tabelas e vínculos das migrations atuais.
 
 Resumo do que o descritivo pede, organizado por tabela. Nomes de tabelas e colunas são sugestões em inglês e snake_case; as decisões marcadas com (decisão) são minhas e podem ser mudadas, mas vale justificá-las, o descritivo incentiva isso.
 

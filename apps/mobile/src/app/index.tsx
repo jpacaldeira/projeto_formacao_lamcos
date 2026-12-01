@@ -128,11 +128,11 @@ export default function CatalogScreen() {
                 </MotionPressable>
               </Link>
               <Link href={session ? '/perfil' : '/entrar'} asChild>
-                <MotionPressable accessibilityRole="link" accessibilityLabel={session ? 'Meu perfil' : 'Entrar'}
+                <Pressable accessibilityRole="link" accessibilityLabel={session ? 'Meu perfil' : 'Entrar'}
                   style={styles.action} android_ripple={{ color: '#fff5d61a', borderless: true }}>
                   {session ? <Avatar name={accountName} path={session.user.avatarUrl} token={session.token} size={34} version={session.user.updatedAt} />
                     : <Text style={styles.clearLabel}>Entrar</Text>}
-                </MotionPressable>
+                </Pressable>
               </Link>
             </View>
           </View>

@@ -9,6 +9,8 @@ import { getLibraryBook, libraryBookId } from '../../lib/reader'
 import { useSession } from '../../lib/session'
 import { ReviewEditor } from '../../ui/reviews'
 import { BookCover } from '../../ui/book-cover'
+import { checkoutStyles } from '../../ui/checkout'
+import { MotionPressable } from '../../ui/motion'
 import { Status } from '../../ui/status'
 import { colors, layout, serif } from '../../ui/theme'
 
@@ -56,9 +58,9 @@ function OwnedBook({ id, token }: { id: number; token: string }) {
         </Text>
       ) : (
         <Link href={{ pathname: '/leitura/[id]', params: { id: String(id), title: book.title } }} asChild>
-          <Pressable accessibilityRole="link" style={({ pressed }) => [styles.read, pressed && styles.pressed]}>
-            <Text style={styles.readText}>{progress ? 'Continuar leitura' : 'Ler livro'}</Text>
-          </Pressable>
+          <MotionPressable accessibilityRole="link" style={checkoutStyles.primary}>
+            <Text style={checkoutStyles.primaryText}>{progress ? 'Continuar leitura' : 'Ler livro'}</Text>
+          </MotionPressable>
         </Link>
       )}
       {Boolean(book.synopsis) && <Text style={styles.synopsis}>{book.synopsis}</Text>}
@@ -102,7 +104,4 @@ const styles = StyleSheet.create({
   detail: { color: colors.muted, fontSize: 14 },
   notice: { color: colors.error, fontSize: 15, lineHeight: 22 },
   synopsis: { color: colors.muted, fontSize: 16, lineHeight: 24 },
-  read: { minHeight: 52, backgroundColor: colors.cream, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  readText: { color: colors.ink, fontSize: 16, fontWeight: '700' },
-  pressed: { opacity: 0.84 },
 })

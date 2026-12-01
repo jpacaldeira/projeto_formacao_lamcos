@@ -1,118 +1,91 @@
-# Livraria e Leitor de E-books
+# Orelha
 
-Plataforma de livraria digital com leitor de e-books integrado (web e mobile), inspirada no Kindle. Projeto de estágio técnico.
-
-## Stack
-
-| Camada | Tecnologia |
-|---|---|
-| API | AdonisJS v7, Lucid ORM, VineJS |
-| Web | Next.js (App Router), shadcn/ui, Tailwind |
-| Mobile | React Native + Expo |
-| Banco | PostgreSQL |
-| Arquivos | Drive local em dev, S3/MinIO em produção |
+Livraria digital com catálogo, compra simulada, biblioteca e leitor EPUB/PDF. A loja e o painel administrativo rodam na web. O aplicativo Expo usa a mesma API e a mesma conta para consultar a biblioteca, retomar a leitura e acessar as marcações.
 
 ## Estrutura
 
-```
-livraria-ebooks/
-  apps/
-    backend/   API REST (AdonisJS)
-    web/       Loja, biblioteca, leitor e painel admin (Next.js)
-    mobile/    App (Expo)
-  docs/        Guias e modelagem
-  docker-compose.yml   PostgreSQL para desenvolvimento
-```
-
-O starter `--kit=api` do AdonisJS gera um projeto simples na raiz; o conteúdo dele vai dentro de `apps/backend`.
+| Pasta | Tecnologia | Responsabilidade |
+| --- | --- | --- |
+| [apps/backend](apps/backend/) | AdonisJS 7, Lucid, VineJS e PostgreSQL | API REST, autorização, banco, regras de catálogo e compra, arquivos e leitura |
+| [apps/web](apps/web/) | Next.js App Router, React, Tailwind e componentes shadcn/ui | Loja, conta, biblioteca, leitor e painel administrativo |
+| [apps/mobile](apps/mobile/) | React Native, Expo Router e WebView | Loja, conta, compras, biblioteca e leitura no celular |
+| [docs](docs/) | Markdown e Mermaid | Guia de entrega, arquitetura, modelagem, rotas e guias por módulo |
 
 ## Requisitos
 
-- Node.js 24 ou superior (exigência do AdonisJS v7)
-- Docker e Docker Compose
-- Git
+- Node.js 24 ou superior, npm e Git.
+- PostgreSQL 16. O `docker-compose.yml` da raiz fornece o banco de desenvolvimento. Se já tiver um PostgreSQL local, use-o com as variáveis `DB_*` correspondentes.
+- Expo Go compatível com o SDK 58 para testar no celular.
 
 ## Como rodar a API localmente
 
-Com Docker Desktop aberto, execute na raiz do projeto (PowerShell):
+Os comandos abaixo usam PowerShell. Comece na raiz do repositório. Com Docker Desktop aberto, suba o banco.
 
 ```powershell
 docker compose up -d --wait postgres
 Set-Location apps/backend
-npm ci
+npm.cmd ci
 ```
 
-Na primeira configuração, crie o ambiente local e gere sua chave:
+Na primeira configuração, crie o ambiente e gere uma chave própria da instalação.
 
 ```powershell
 if (-not (Test-Path .env)) {
   Copy-Item .env.example .env
   node ace generate:key
 }
-```
-
-Depois, atualize os arquivos gerados, prepare o banco e inicie a API:
-
-```powershell
 node ace codegen
 node ace migration:run
 node ace db:seed
-npm run dev
+npm.cmd run dev
 ```
 
-A API responde em `http://127.0.0.1:3333`. As credenciais PostgreSQL do `.env.example` correspondem ao `docker-compose.yml` e servem para desenvolvimento local. O `.env` fica fora do Git.
+A API fica em [127.0.0.1:3333](http://127.0.0.1:3333). O `GET /` retorna `{"hello":"world"}`. As variáveis locais vêm de [apps/backend/.env.example](apps/backend/.env.example) e os arquivos usam o disco local por padrão. Os seeders de desenvolvimento carregam contas, catálogo, obras em domínio público, pedidos, licenças e avaliações.
 
-A configuração inicial usa PostgreSQL, tokens com validade de 7 dias e limite de 5 requisições de login por minuto por combinação de IP e e-mail, com teto de 50 por IP. O limitador usa memória, adequada para uma única instância local; seus contadores reiniciam com o processo.
+Ao voltar a trabalhar depois de reiniciar o PC, suba o banco e inicie novamente os processos da API, da web e do Expo que for usar. Reinstale as dependências quando os lockfiles mudarem. Rode as migrations após receber alterações de esquema. Use o [guia de demonstração](docs/17-seeders-demonstracao.md) para encontrar as contas e os cenários já carregados.
 
-Use `apps/backend/requests.http` para testar os endpoints existentes. Copie o campo `data.token` da resposta de cadastro ou login para a variável `@token` desse arquivo.
+## Como rodar a web
 
-Para verificar a configuração, execute `npm run typecheck` e `npm run lint` dentro de `apps/backend`.
+Em outro terminal, com a API em execução, parta da raiz do repositório.
 
-O catálogo inclui autores, categorias e livros. Consulte `docs/05-crud-livros.md` para as regras de publicação. Capas são públicas e os e-books ficam em um disco privado. Em desenvolvimento, os seeders preenchem contas, catálogo, obras de domínio público, pedidos e avaliações. Veja os acessos e as fontes no [guia dos dados de demonstração](docs/17-seeders-demonstracao.md). O Compose oferece PostgreSQL. Os uploads ficam em disco local por padrão. Para usar AWS S3 ou MinIO, veja o [guia de armazenamento](docs/18-armazenamento.md).
+```powershell
+Set-Location apps/backend
+npm.cmd --prefix ../web ci
+npm.cmd --prefix ../web run dev
+```
 
-A loja, a biblioteca, o leitor e o painel `/admin` rodam no Next.js. O painel usa as permissões da API e inclui gestão de contas, pedidos, licenças, moderação, indicadores e relatórios com CSV. O passo a passo para iniciar a web está em [apps/web/README.md](apps/web/README.md). O painel de teste do backend continua disponível em `/painel`.
+Abra a [loja](http://127.0.0.1:3000) ou o [painel administrativo](http://127.0.0.1:3000/admin). O login é compartilhado. O leitor volta à página que solicitou a autenticação ou abre **Meus livros** por padrão. A equipe entra em `/admin` e recebe o menu do seu papel. O Next se conecta à API pela origem interna definida em `API_BASE_URL`, com padrão `http://127.0.0.1:3333`.
 
-Detalhes do ambiente, do banco de testes e de cada passo em `docs/01-primeira-etapa.md`.
+## Como rodar o Expo
 
-A API também inclui loja pública, pedidos com pagamento simulado, licenças,
-cortesias, reembolsos e biblioteca pessoal. O arquivo é acessado por URL assinada
-de cinco minutos junto com token e licença ativa. Os exemplos dessa etapa estão
-em `apps/backend/commerce.http`; consulte `docs/08-pedidos-licencas-biblioteca.md`.
+Com a API rodando, abra um terceiro terminal na raiz.
 
-O progresso de leitura pode ser consultado e salvo por livro da própria biblioteca,
-com licença ativa, posição, percentual e último dispositivo. Os exemplos estão em
-`apps/backend/reading_progress.http`; consulte `docs/09-progresso-leitura.md`.
+```powershell
+Set-Location apps/backend
+npm.cmd --prefix ../mobile ci
+npm.cmd --prefix ../mobile start
+```
 
-Marcações privadas incluem marcadores, destaques e notas, com licença ativa e
-vários registros por livro/leitor. Os exemplos estão em `apps/backend/annotations.http`;
-consulte `docs/10-anotacoes.md`.
+No Android, escaneie o QR pelo Expo Go, com o celular e o PC conectados à mesma rede privada. O Metro encaminha as requisições do app para a API local na porta 3333. Para testar no navegador, rode `npm.cmd --prefix ../mobile run web`. Para apontar para outra instância, confira `EXPO_PUBLIC_API_URL` no [guia do Expo](apps/mobile/README.md).
 
-Avaliações incluem nota, comentário, moderação auditada e média das avaliações
-visíveis. Exemplos em `apps/backend/reviews.http`; guia em `docs/11-avaliacoes.md`.
+## Erros comuns na execução local
 
-A gestão administrativa de usuários e os avatares privados estão disponíveis pela API.
-Inclui inativação sem apagar histórico, edição do próprio perfil/senha e revogação de
-tokens. A migration nova de avatar precisa ser aplicada ao banco local antes de usar
-esta versão. Consulte `docs/15-gestao-usuarios-avatares.md` e `apps/backend/users.http`.
+| Sintoma | O que conferir |
+| --- | --- |
+| `ECONNREFUSED 127.0.0.1:5432` | Inicie o PostgreSQL usado pelo projeto e confira `DB_HOST` e `DB_PORT` em `apps/backend/.env`. |
+| `column "avatar_path" does not exist` | No backend, rode `node ace migration:run` com o mesmo banco usado pela API. |
+| `EADDRINUSE` na porta 3333 | Verifique qual processo já escuta nessa porta com `Get-NetTCPConnection -LocalPort 3333 -State Listen` e use uma instância da API por ambiente. |
+| A loja abre, mas não conecta à API | Abra `http://127.0.0.1:3333/` para conferir o backend. O Next e o Metro precisam alcançar a porta da API. |
+| Capas da demonstração retornam 404 | Confira o driver e os arquivos do diretório `storage` da instância da API que está rodando. Execute o seeder dessa mesma cópia no ambiente de desenvolvimento. |
 
 ## Documentação
 
-- [Referência das rotas da API](docs/19-rotas-api.md) reúne endpoints, permissões, entradas e códigos de erro.
-- `docs/01-primeira-etapa.md`: o que instalar, o que estudar e o passo a passo da etapa 1
-- `docs/02-entidades-para-o-diagrama.md`: entidades, campos, relacionamentos e regras extraídas do descritivo, para apoiar o diagrama SQL
-- `docs/03-roadmap.md`: ordem sugerida de implementação
-- `docs/04-crud-autores.md`: arquivos, regras, permissões, fotos, endpoints e testes de autores
-- `docs/05-crud-livros.md`: cadastro de livros, vínculos, publicação, exclusão lógica e testes
-- `docs/06-painel-catalogo.md`: painel visual em `/painel` para experimentar os três CRUDs
-- `docs/07-upload-livros.md`: envio, substituição e remoção de capa/e-book pelo painel e API
-- `docs/08-pedidos-licencas-biblioteca.md`: compra simulada, cortesia, reembolso, biblioteca e acesso protegido
-- `docs/09-progresso-leitura.md`: posição e percentual por leitor/livro, licença ativa e exemplos HTTP
-- `docs/10-anotacoes.md`: marcadores, destaques, notas e privacidade por leitor
-- `docs/11-avaliacoes.md`: avaliações próprias, moderação e nota média dos livros
-- `docs/12-interface-leitor.md`: interface simples em `/leitor` para testar compra, biblioteca e leitura
-- `docs/13-moderacao-leitura.md`: moderação no painel, formato do download e prévia PDF/EPUB
-- `docs/14-leitura-retomada.md`: URL assinada, renderização PDF/EPUB e retomada automática de página/CFI
-- `docs/15-gestao-usuarios-avatares.md`: gestão administrativa, perfil/senha próprios, avatares privados e explicação dos seeders/storage pendentes
-- [docs/16-fechamento-painel.md](docs/16-fechamento-painel.md) descreve os relatórios, as permissões do painel e as pendências de entrega da API.
-- [docs/17-seeders-demonstracao.md](docs/17-seeders-demonstracao.md) lista as obras de domínio público, as contas e os cenários de compra.
-- `docs/orelha/README.md`: fluxo automático do Orelha, setup do Graphify e revisões visuais por etapa
+| Quero entender ou testar | Onde encontrar |
+| --- | --- |
+| Escopo, arquitetura, banco, regras e roteiro de demonstração | [Documentação do projeto](docs/20-documentacao-projeto.md) |
+| Métodos HTTP, entradas, permissões e respostas | [Referência da API](docs/19-rotas-api.md) |
+| Contas, obras em domínio público, pedidos e avaliações de teste | [Dados de demonstração](docs/17-seeders-demonstracao.md) |
+| Visão geral, moderação, relatórios e exportação CSV | [Painel administrativo](docs/16-fechamento-painel.md) |
+| Desenvolvimento com disco local e configuração por ambiente | [Armazenamento S3/MinIO](docs/18-armazenamento.md) |
+| Situação atual e pontos a fechar | [Roadmap](docs/03-roadmap.md) |
+| Mapas de chamadas e revisões de implementação | [Orelha e Graphify](docs/orelha/README.md) |

@@ -1,0 +1,118 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_featuredbookcopy",
+      "label": "FeaturedBookCopy()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_featuredshelf_begintouch",
+      "label": "beginTouch()"
+    },
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_featuredshelf_endtouch",
+      "label": "endTouch()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_mobile_src_app_meus_livros_id_ownedbook",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index_orderhistory",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredbookcopy",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredbookcopy",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_catalog_shelves_featuredbookcopy",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves",
+      "target": "apps_mobile_src_ui_catalog_shelves_featuredbookcopy",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_catalog_shelves_featuredshelf_begintouch",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_catalog_shelves_featuredshelf_endtouch",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_meus_livros_id",
+      "target": "apps_mobile_src_ui_checkout_checkoutstyles",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_meus_livros_id",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_ui_motion_motionpressable",
+      "relation": "imports",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_meus_livros_id",
+      "target": "apps_mobile_src_ui_checkout",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_meus_livros_id",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_app_pedidos_index",
+      "target": "apps_mobile_src_ui_motion",
+      "relation": "imports_from",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_lib_catalog_bookauthors",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_lib_catalog_bookprice",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "summary": "3 new nodes, 14 new edges, 2 edges removed"
+}

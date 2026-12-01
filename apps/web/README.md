@@ -1,32 +1,41 @@
 # Orelha Web
 
-Web Next.js/React/TypeScript conectada ao AdonisJS. Catálogo, conta, pedidos, biblioteca, avaliações e leitor usam dados e permissões reais. O pagamento continua simulado, sem cobrança.
+A aplicação Next.js reúne catálogo, conta, pedidos, biblioteca, leitor e painel administrativo. O pagamento é simulado. O AdonisJS controla acesso e persistência. O navegador usa o proxy do Next em `/api/backend/*` e recebe a sessão em cookie HttpOnly.
 
 ## Rodar com a API
 
-Com o PostgreSQL do projeto configurado, abra um terminal em `apps/backend`:
+Prepare o banco e inicie o AdonisJS pelo [README da raiz](../../README.md#como-rodar-a-api-localmente). Em outro terminal, a partir da raiz do repositório:
 
 ```powershell
-npm ci
-node ace migration:run
-npm run dev
+Set-Location apps/backend
+npm.cmd --prefix ../web ci
+npm.cmd --prefix ../web run dev
 ```
 
-`npm ci` é necessário apenas para instalar dependências. A migration `apps/backend/database/migrations/1795046400000_add_public_profiles_and_payment_installments.ts` acrescenta favoritos, visibilidade pública e parcelas. Ela precisa ser aplicada no seu banco antes de usar esta versão; não foi executada nesta entrega.
+Abra a [loja local](http://127.0.0.1:3000) e use uma das [contas de demonstração](../../docs/17-seeders-demonstracao.md). O [painel](http://127.0.0.1:3000/admin) recebe contas da equipe e exibe o menu conforme o papel.
 
-Em outro terminal, também a partir de `apps/backend`:
+`API_BASE_URL` é configurada no servidor Next. O padrão é `http://127.0.0.1:3333`. No Codespaces, rode API e Next no mesmo ambiente e abra a porta 3000 encaminhada pelo VS Code. Assim o navegador usa o Next e o Next acessa a API pelo endereço interno.
+
+## Ler e verificar
+
+O leitor abre EPUB e PDF da biblioteca com licença ativa e registra progresso e marcações na conta. EPUB/PDF aberto pelo menu de arquivo local fica no dispositivo. A aparência é independente da loja.
+
+- [Contratos da API](../../docs/19-rotas-api.md)
+- [Painel e relatórios](../../docs/16-fechamento-painel.md)
+- [Arquitetura e demonstração integrada](../../docs/20-documentacao-projeto.md)
+- [Testes Playwright](tests/) e `npm.cmd --prefix ../web run typecheck` a partir de `apps/backend`
+
+Para rodar a suíte web com respostas controladas, abra dois terminais em `apps/backend`. No primeiro, inicie uma instância Next para os testes.
 
 ```powershell
-npm --prefix ../web ci
-npm --prefix ../web run dev
+$env:API_BASE_URL = 'http://127.0.0.1:3318'
+npm.cmd --prefix ../web run dev -- --port 3210
 ```
 
-Abra [Orelha local](http://127.0.0.1:3000). A API usa a porta 3333 por padrão. Se estiver em outro endereço, configure `API_BASE_URL` no ambiente do servidor Next antes de iniciá-lo. No Codespaces, execute os dois processos no mesmo container, mantenha a URL interna da API e exponha a porta da web para o navegador.
+No segundo, execute o Playwright.
 
-## Estado atual
+```powershell
+npm.cmd --prefix ../web test
+```
 
-O navegador conversa com `/api/backend/*`; o servidor Next guarda a sessão em cookie HttpOnly. Sem perfil demonstrativo de reserva. EPUB/PDF adquirido usa acesso assinado; arquivo do dispositivo fica local.
-
-Veja contratos, arquivos envolvidos e limites da verificação em [docs/integracao-api.md](docs/integracao-api.md). `docs/verificacao.md` e `docs/correcao-inicio.md` são históricos da demonstração visual; suas contagens de testes não validam esta integração.
-
-Acesse `/admin` com uma conta de administração, edição ou atendimento. Cada perfil recebe o menu correspondente às permissões da API. O administrador também pode consultar os indicadores, os relatórios e exportar as vendas em CSV. Veja [o guia do painel](../../docs/16-fechamento-painel.md).
+Os testes de integração levantam a API de teste na porta 3318. No Windows, o Playwright procura o Chrome instalado. Use `CHROME_PATH` para indicar outro caminho do executável. O roteiro do guia do projeto cobre também a validação com o backend e o banco reais.

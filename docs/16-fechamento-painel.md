@@ -1,6 +1,6 @@
 # Painel administrativo
 
-O login em `/entrar` direciona a equipe para `/admin`. As contas de desenvolvimento estão descritas em [docs/04-crud-autores.md](04-crud-autores.md). A interface faz as chamadas pelo proxy do Next.js, e o AdonisJS aplica as permissões em cada requisição.
+O login em `/entrar` direciona a equipe para `/admin`. As contas de desenvolvimento estão no [guia de demonstração](17-seeders-demonstracao.md#pedidos-e-avaliações) e na [lista de usuários de teste](04-crud-autores.md). A interface faz as chamadas pelo proxy do Next.js, e o AdonisJS aplica as permissões em cada requisição.
 
 | Perfil | Ações |
 | --- | --- |
@@ -32,4 +32,4 @@ Os uploads aceitam disco local, AWS S3 ou MinIO conforme o [guia de armazenament
 
 A [referência de rotas](19-rotas-api.md) reúne o contrato HTTP do painel e dos demais módulos. As instruções para preparar e executar a API estão no [README](../README.md#como-rodar-a-api-localmente).
 
-A aplicação Expo é uma entrega própria. A pasta `apps/mobile` ainda é um marcador.
+O aplicativo Expo oferece a experiência do leitor. A equipe administra a loja pelo painel web. [Guia do Expo](../apps/mobile/README.md)

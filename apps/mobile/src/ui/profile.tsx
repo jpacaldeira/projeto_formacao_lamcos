@@ -32,15 +32,15 @@ export function ProfileView({ profile, owner }: {
             {Number.isFinite(date.getTime()) && <Text style={shared.muted}>Desde {memberSince.format(date)}</Text>}
           </View>
         </View>
-        {(profile.readCount !== null || owner?.books != null) && (
+        {(owner || profile.readCount !== null) && (
           <View style={styles.stats}>
-            {profile.readCount !== null && <View style={styles.stat}><Text style={styles.count}>{profile.readCount}</Text><Text style={shared.muted}>Concluídos</Text></View>}
-            {owner?.books != null && <View style={styles.stat}><Text style={styles.count}>{owner.books}</Text><Text style={shared.muted}>Na biblioteca</Text></View>}
+            {(owner || profile.readCount !== null) && <View style={styles.stat}><Text style={styles.count}>{profile.readCount ?? '—'}</Text><Text style={shared.muted}>Concluídos</Text></View>}
+            {owner && <View style={styles.stat}><Text style={styles.count}>{owner.books ?? '—'}</Text><Text style={shared.muted}>Na biblioteca</Text></View>}
           </View>
         )}
         {owner && <View style={styles.actions}>
           <Link href="/conta" asChild>
-            <MotionPressable accessibilityRole="link" style={styles.edit}><Text style={shared.primaryText}>Editar perfil</Text></MotionPressable>
+            <MotionPressable accessibilityRole="link" style={styles.edit}><Text style={shared.primaryText}>Configurações</Text></MotionPressable>
           </Link>
           {owner.isPublic && (
             <Link href={{ pathname: '/leitores/[id]', params: { id: String(profile.id) } }} asChild>

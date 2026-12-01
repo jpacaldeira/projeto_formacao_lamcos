@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from 'react'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Link } from 'expo-router'
 import {
@@ -59,6 +59,18 @@ export const CatalogBookLink = memo(function CatalogBookLink({ book, width, copy
 
 type ScrollEvent = NativeSyntheticEvent<NativeScrollEvent>
 
+function FeaturedBookCopy({ book }: { book: Book }) {
+  return (
+    <>
+      <Text numberOfLines={2} style={styles.openingBook}>{book.title}</Text>
+      <View style={styles.openingMetadata}>
+        <Text numberOfLines={1} style={[styles.author, styles.openingAuthor]}>{bookAuthors(book)}</Text>
+        <Text style={styles.openingPrice}>{bookPrice(book)}</Text>
+      </View>
+    </>
+  )
+}
+
 export function FeaturedShelf({ books, width }: { books: Book[]; width: number }) {
   const reduced = useReducedMotion()
   const { height, fontScale } = useWindowDimensions()
@@ -69,15 +81,19 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
   const stageHeight = cardHeight + 36
   const step = cardWidth + 2
   const count = books.length
-  const repeats = count > 1 ? 2 : 0
+  const repeats = count > 1 ? 1 + Math.ceil((stageWidth - cardWidth) / (2 * step)) : 0
   const first = Math.floor(count / 2)
-  const [selected, setSelected] = useState(first)
+  const [selection, setSelection] = useState({ active: first, previous: first })
   const selectedIndex = useRef(first)
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null)
   const initializedLayout = useRef('')
-  const pendingWebSnap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const offset = useMotionValue((repeats + first) * step)
+  const touching = useRef(false)
+  const pendingSnap = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const initialOffset = useMemo(() => ({ x: (repeats + selectedIndex.current) * step, y: 0 }), [repeats, step])
+  const lastOffset = useRef(initialOffset.x)
+  const offset = useMotionValue(initialOffset.x)
   const caption = useMotionValue(1)
+  const previousOpacity = useMemo(() => caption.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), [caption])
   const logicalIndex = useCallback((slot: number) => ((slot - repeats) % count + count) % count, [count, repeats])
   const coordinates = useMemo(
     () => Array.from({ length: count + 2 * repeats }, (_, slot) => step * slot),
@@ -110,58 +126,72 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
   )), [coordinates, count, logicalIndex, offset, reduced])
 
   const center = useCallback((slot: number, animated: boolean) => {
-    const x = slot * step
-    if (!animated) offset.setValue(x)
-    scroll.current?.scrollTo({ x, animated })
-  }, [offset, step])
+    clearTimeout(pendingSnap.current)
+    scroll.current?.scrollTo({ x: slot * step, animated })
+  }, [step])
 
   const positionInitialBook = useCallback(() => {
-    const layout = stageWidth + ':' + step
+    const layout = stageWidth + ':' + step + ':' + repeats
     if (initializedLayout.current === layout) return
     initializedLayout.current = layout
     center(selectedIndex.current + repeats, false)
   }, [center, repeats, stageWidth, step])
 
   const settle = useCallback((x: number) => {
+    if (touching.current) return
     const slot = Math.max(0, Math.min(coordinates.length - 1, Math.round(x / step)))
     if (Math.abs(x - slot * step) > 2) return
-    // The repeated cover and its neighbors are identical at both offsets.
-    if (slot < repeats || slot >= repeats + count) center(logicalIndex(slot) + repeats, false)
+    const active = logicalIndex(slot)
+    const previous = selectedIndex.current
+    if (previous !== active) {
+      selectedIndex.current = active
+      setSelection({ active, previous })
+    }
+    // Recenter only after the snap; keep the same neighboring covers visible.
+    if (slot < repeats || slot >= repeats + count) center(active + repeats, false)
   }, [center, coordinates.length, count, logicalIndex, repeats, step])
+
+  const scheduleSettle = useCallback(() => {
+    clearTimeout(pendingSnap.current)
+    if (!touching.current) pendingSnap.current = setTimeout(() => settle(lastOffset.current), 115)
+  }, [settle])
 
   const onScroll = useMemo(() => Animated.event([{ nativeEvent: { contentOffset: { x: offset } } }], {
     useNativeDriver: nativeMotion,
     listener: (event: ScrollEvent) => {
-      const x = event.nativeEvent.contentOffset.x
-      const next = logicalIndex(Math.round(x / step))
-      if (selectedIndex.current !== next) {
-        selectedIndex.current = next
-        setSelected(next)
-      }
-      if (Platform.OS === 'web') {
-        clearTimeout(pendingWebSnap.current)
-        pendingWebSnap.current = setTimeout(() => settle(x), 110)
-      }
+      lastOffset.current = event.nativeEvent.contentOffset.x
+      scheduleSettle()
     },
-  }), [logicalIndex, offset, settle, step])
+  }), [offset, scheduleSettle])
 
-  useEffect(() => () => clearTimeout(pendingWebSnap.current), [step])
+  useEffect(() => () => clearTimeout(pendingSnap.current), [scheduleSettle])
 
-  useEffect(() => {
-    if (reduced) {
+  useLayoutEffect(() => {
+    if (reduced || selection.previous === selection.active) {
       caption.setValue(1)
       return
     }
-    caption.setValue(0.65)
+    caption.setValue(0)
     const animation = Animated.timing(caption, {
-      toValue: 1, duration: 185, easing: Easing.out(Easing.cubic),
+      toValue: 1, duration: 220, easing: Easing.inOut(Easing.quad),
       useNativeDriver: nativeMotion, isInteraction: false,
     })
     animation.start()
     return () => animation.stop()
-  }, [caption, reduced, selected])
+  }, [caption, reduced, selection])
 
-  const focused = books[selected] ?? books[0]
+  function beginTouch() {
+    touching.current = true
+    clearTimeout(pendingSnap.current)
+  }
+
+  function endTouch() {
+    touching.current = false
+    scheduleSettle()
+  }
+
+  const focused = books[selection.active] ?? books[0]
+  const previous = books[selection.previous] ?? focused
   const fadeWidth = Math.round(Math.min(stageWidth * 0.15, 68))
   const heading = (
     <Text accessibilityRole="header"
@@ -182,14 +212,16 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
         snapToInterval={step}
         scrollEventThrottle={16}
         scrollEnabled={count > 1}
-        contentOffset={{ x: (repeats + first) * step, y: 0 }}
+        contentOffset={initialOffset}
+        removeClippedSubviews={false}
+        onTouchStart={beginTouch}
+        onTouchEnd={endTouch}
+        onTouchCancel={endTouch}
         contentContainerStyle={{ gap: 2, paddingHorizontal: (stageWidth - cardWidth) / 2, paddingTop: 10 }}
         onContentSizeChange={positionInitialBook}
         onScroll={onScroll}
         onMomentumScrollEnd={(event) => settle(event.nativeEvent.contentOffset.x)}
-        onScrollEndDrag={(event) => {
-          if (Math.abs(event.nativeEvent.velocity?.x ?? 1) < 0.01) settle(event.nativeEvent.contentOffset.x)
-        }}
+        onScrollEndDrag={endTouch}
         style={webSnapTrack}
       >
         {coordinates.map((_, slot) => {
@@ -221,28 +253,33 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
     <View style={styles.dots} testID="featured-indicators">
       {books.map((book, index) => (
         <Pressable key={book.id} accessibilityRole="button" accessibilityLabel={'Destacar ' + book.title}
-          aria-pressed={index === selected} style={styles.dotTarget}
+          aria-pressed={index === selection.active} style={styles.dotTarget}
           onPress={() => center(index + repeats, !reduced)}>
           <Animated.View style={[styles.dot, reduced
-            ? index === selected && styles.dotSelected
+            ? index === selection.active && styles.dotSelected
             : dotStyles[index]]} />
         </Pressable>
       ))}
     </View>
   )
   const details = (
-    <Animated.View style={[styles.caption, { opacity: caption }]}>
-      <Link href={{ pathname: '/livros/[id]', params: { id: String(focused.id) } }} asChild>
-        <MotionPressable accessibilityRole="link" accessibilityLabel={bookLabel(focused)}
-          style={StyleSheet.flatten([styles.openingCopy, { minHeight: 69 * Math.max(1, fontScale) }])}>
-          <Text numberOfLines={2} style={styles.openingBook}>{focused.title}</Text>
-          <View style={styles.openingMetadata}>
-            <Text numberOfLines={1} style={[styles.author, styles.openingAuthor]}>{bookAuthors(focused)}</Text>
-            <Text style={styles.openingPrice}>{bookPrice(focused)}</Text>
-          </View>
-        </MotionPressable>
-      </Link>
-    </Animated.View>
+    <View style={[styles.caption, { minHeight: 69 * Math.max(1, fontScale) }]}>
+      {!reduced && selection.previous !== selection.active && (
+        <Animated.View pointerEvents="none" aria-hidden
+          importantForAccessibility="no-hide-descendants"
+          style={[styles.previousCaption, { opacity: previousOpacity }]}>
+          <View style={styles.openingCopy}><FeaturedBookCopy book={previous} /></View>
+        </Animated.View>
+      )}
+      <Animated.View style={[styles.currentCaption, { opacity: caption }]}>
+        <Link href={{ pathname: '/livros/[id]', params: { id: String(focused.id) } }} asChild>
+          <MotionPressable accessibilityRole="link" accessibilityLabel={bookLabel(focused)}
+            style={styles.openingCopy}>
+            <FeaturedBookCopy book={focused} />
+          </MotionPressable>
+        </Link>
+      </Animated.View>
+    </View>
   )
 
   return landscape ? (
@@ -271,7 +308,7 @@ export function CatalogShelf({ title, books, width, onExplore }: {
     const left = index * (cardWidth + gap)
     const enters = left + cardWidth - width
     return offset.interpolate({
-      inputRange: [enters - 14, enters, left, left + 14],
+      inputRange: [enters - 36, enters, left, left + 36],
       outputRange: [0, 1, 1, 0],
       extrapolate: 'clamp',
     })
@@ -321,8 +358,10 @@ const styles = StyleSheet.create({
   dotTarget: { width: 48, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.muted },
   dotSelected: { width: 16, backgroundColor: colors.cream },
-  caption: { alignSelf: 'stretch', alignItems: 'center' },
-  openingCopy: { width: '100%', maxWidth: 360, paddingHorizontal: 8, alignItems: 'center', gap: 6 },
+  caption: { alignSelf: 'stretch', position: 'relative', alignItems: 'center' },
+  previousCaption: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
+  currentCaption: { width: '100%', alignItems: 'center' },
+  openingCopy: { width: '100%', maxWidth: 360, minHeight: 48, paddingHorizontal: 8, alignItems: 'center', gap: 6 },
   openingBook: { color: colors.cream, fontSize: 19, lineHeight: 24, fontWeight: '600', textAlign: 'center' },
   openingMetadata: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'center', gap: 10, flexWrap: 'wrap' },
   openingAuthor: { flexShrink: 1 },

@@ -1,5 +1,7 @@
 # Integração web com a API
 
+> Este guia registra a primeira integração da web. O [guia consolidado](../../../docs/20-documentacao-projeto.md) cobre também o painel, os relatórios e o Expo.
+
 A web usa a API AdonisJS. Catálogo e perfis públicos dispensam conta; biblioteca, pedidos e leitura adquirida exigem sessão e autorização. Visual aprovado preservado.
 
 ## Requisições e sessão

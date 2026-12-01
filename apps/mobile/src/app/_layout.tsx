@@ -11,7 +11,10 @@ function Navigation() {
     headerShown: false,
     animation: reduced ? 'none' : 'fade_from_bottom',
     contentStyle: { backgroundColor: colors.background },
-  }} />
+  }}>
+    <Stack.Screen name="perfil" options={{ animation: reduced ? 'none' : 'fade', animationDuration: 180 }} />
+    <Stack.Screen name="conta" options={{ animation: reduced ? 'none' : 'fade', animationDuration: 180 }} />
+  </Stack>
 }
 
 export default function RootLayout() {

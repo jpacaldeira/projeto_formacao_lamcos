@@ -1,5 +1,7 @@
 # Primeira etapa: ambiente e API no ar
 
+> Registro da etapa inicial. Para executar a versão atual da API, web e Expo, siga o [README](../README.md). O procedimento do banco de testes está na seção 3.5.
+
 Objetivo: ter o ambiente instalado, o banco rodando, a API do AdonisJS criada e um primeiro endpoint funcionando com autenticação. Web e mobile só entram depois.
 
 ## 1. O que instalar

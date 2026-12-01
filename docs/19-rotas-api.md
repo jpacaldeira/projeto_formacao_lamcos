@@ -28,7 +28,7 @@ Um erro usa `code` para decisões no cliente e `message` para exibição. Quando
 | `413` | `PAYLOAD_TOO_LARGE` | O corpo excedeu o limite do servidor HTTP. |
 | `416` | `RANGE_NOT_SATISFIABLE` | O intervalo de bytes é inválido. O cabeçalho `Content-Range` informa o tamanho do arquivo. |
 | `422` | `VALIDATION_ERROR`, `INVALID_BOOK_FILE`, `UNPROCESSABLE_ENTITY` | Um campo ou arquivo não passou na validação ou o corpo não pode ser processado. |
-| `429` | `RATE_LIMITED` | O login excedeu cinco tentativas por IP em um minuto. Respeite `Retry-After` em segundos. |
+| `429` | `RATE_LIMITED` | O login excedeu cinco tentativas por IP e e-mail ou o teto de cinquenta por IP, em um minuto. Respeite `Retry-After` em segundos. |
 | `5xx` | `INTERNAL_ERROR` | A API envia uma mensagem genérica. Inclua o `x-request-id` ao relatar a falha. |
 
 Os códigos de domínio que os módulos já retornam continuam disponíveis. Use o `code` para tratar um erro específico e o status HTTP como alternativa para códigos que o cliente desconhece.
@@ -40,7 +40,7 @@ Os códigos de domínio que os módulos já retornam continuam disponíveis. Use
 | POST | `/auth/signup` | Público | `fullName` (aceita `null`), `email`, `password`, `passwordConfirmation`. Cria uma conta `reader` e retorna `data.user` e `data.token`. |
 | POST | `/auth/login` | Público | `email`, `password`. Retorna `data.user` e `data.token`. |
 | GET | `/account/profile` | Conta autenticada | Retorna o perfil da própria conta. |
-| PATCH | `/account/profile` | Conta autenticada | Campos opcionais `fullName`, `email`, `favoriteBookId`, `favoriteAuthorId`, `isPublic`, `showReadCount`. Envie `currentPassword` ao mudar o e-mail. Use `null` para remover um favorito. |
+| PATCH | `/account/profile` | Conta autenticada | Campos opcionais `fullName`, `email`, `favoriteBookId`, `favoriteAuthorId`, `isPublic`, `showReadCount`. Envie `currentPassword` ao mudar o e-mail. A troca de e-mail revoga os tokens da conta. Use `null` para remover um favorito. |
 | POST | `/account/password` | Conta autenticada | `currentPassword`, `password`, `passwordConfirmation`. Revoga os tokens da conta e retorna `204`. |
 | POST | `/account/logout` | Conta autenticada | Revoga o token usado na requisição. Retorna `message`. |
 | GET | `/readers/:id` | Público | Perfil de uma conta ativa e pública com favoritos e avaliações visíveis. Exibe a contagem de leituras quando a conta permite. |
@@ -50,7 +50,7 @@ Os códigos de domínio que os módulos já retornam continuam disponíveis. Use
 
 | Método | Rota | Filtros e resposta |
 | --- | --- | --- |
-| GET | `/catalog/books` | Paginação e filtros `search`, `authorId`, `categoryId`, `minPrice`, `maxPrice`. Retorna livros publicados. |
+| GET | `/catalog/books` | Paginação, `search`, filtros `authorId`, `categoryId`, `minPrice`, `maxPrice` e ordenação opcional `sort=recent`. Retorna livros publicados. |
 | GET | `/catalog/books/:id` | Detalhes de um livro publicado. |
 | GET | `/catalog/books/:id/reviews` | Avaliações visíveis de um livro publicado, com paginação. |
 | GET | `/catalog/authors` | Autores, com `search` e paginação. |
@@ -72,7 +72,7 @@ As operações abaixo valem para cada coleção do quadro seguinte. `PUT` e `PAT
 | --- | --- | --- | --- |
 | `/authors` | `admin`, `editor` | `search` | `name` obrigatório. Opcionais `bio`, `nationality`, `birthDate` (`AAAA-MM-DD`). [Autores](04-crud-autores.md) |
 | `/categories` | `admin`, `editor` | `search`, `rootOnly` | `name` obrigatório. Opcionais `slug`, `description`, `parentId`, `displayOrder`. Use `parentId` para criar subcategorias. |
-| `/books` | `admin`, `editor` | `search`, `status`, `format`, `authorId`, `categoryId` | Obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price`, `status`. Opcionais `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds`, `categoryIds`. O status pode ser `draft`, `published` ou `unavailable`. [Regras de publicação](05-crud-livros.md#publicação-e-arquivos) |
+| `/books` | `admin`, `editor` | `search`, `status`, `format`, `authorId`, `categoryId`, `deleted` | Obrigatórios `title`, `synopsis`, `language`, `pageCount`, `publicationYear`, `publisher`, `price`, `status`. Opcionais `isbn`, `subtitle`, `promoPrice`, `format`, `authorIds`, `categoryIds`. O status pode ser `draft`, `published` ou `unavailable`. [Regras de publicação](05-crud-livros.md#publicação-e-arquivos) |
 | `/users` | `admin` | `search`, `role`, `isActive` | Cadastro com `fullName`, `email`, `password`, `passwordConfirmation` e, opcionalmente, `role`, `isActive`. A edição aceita `fullName`, `email`, `role`, `isActive`. A exclusão desativa a conta. [Usuários](15-gestao-usuarios-avatares.md) |
 
 | Método | Rota | Acesso | Entrada e resposta |
@@ -80,6 +80,10 @@ As operações abaixo valem para cada coleção do quadro seguinte. `PUT` e `PAT
 | POST | `/authors/:id/photo` | `admin`, `editor` | Campo `photo` no multipart. Retorna o autor. |
 | DELETE | `/authors/:id/photo` | `admin`, `editor` | Remove a foto e retorna `204`. |
 | GET | `/books/upload-limits` | `admin`, `editor` | Retorna `data.ebookMaxSizeMb`. |
+| POST | `/books/ebook-metadata` | `admin`, `editor` | Campo `ebook` em multipart. Analisa metadados disponíveis e sugere vínculos de autoria. Retorna a análise para revisão antes de salvar a edição. |
+| POST | `/books/:id/restore` | `admin`, `editor` | Restaura um livro excluído como indisponível. Retorna o livro. |
+| POST | `/books/:id/block-access` | `admin` | `reason` obrigatório. Suspende leitura e download e marca o livro como indisponível. Retorna o livro. |
+| POST | `/books/:id/unblock-access` | `admin` | Remove a suspensão. A publicação continua sendo uma ação separada. Retorna o livro. |
 | POST | `/books/:id/cover` | `admin`, `editor` | Campo `cover` no multipart. Retorna o livro. |
 | DELETE | `/books/:id/cover` | `admin`, `editor` | Remove a capa e retorna o livro. |
 | POST | `/books/:id/ebook` | `admin`, `editor` | Campo `ebook` no multipart (`pdf` ou `epub`). Retorna o livro. |
@@ -88,13 +92,15 @@ As operações abaixo valem para cada coleção do quadro seguinte. `PUT` e `PAT
 | POST | `/users/:id/avatar` | Titular ou `admin` | Campo `avatar` no multipart. Retorna o usuário. |
 | DELETE | `/users/:id/avatar` | Titular ou `admin` | Remove o avatar e retorna `204`. |
 
+Use `deleted=true` para listar os livros excluídos. O `DELETE /books/:id` é lógico e retorna `409` com `BOOK_HAS_ACTIVE_LICENSES` quando há licenças ativas. Mudar para `unavailable` remove a edição da loja e mantém os acessos existentes.
+
 Fotos, avatares e capas aceitam JPEG, PNG ou WebP de até 2 MB. Para e-books, consulte o limite vigente em `/books/upload-limits`. As regras de substituição e armazenamento estão nos guias de [uploads](07-upload-livros.md) e [armazenamento](18-armazenamento.md).
 
 ## Pedidos e licenças
 
 | Método | Rota | Acesso | Entrada e resposta |
 | --- | --- | --- | --- |
-| GET | `/orders` | `reader`, `admin`, `support` | Paginação, `status` e `userId` para a equipe. O leitor vê os próprios pedidos. |
+| GET | `/orders` | `reader`, `admin`, `support` | Paginação, `status` e `userId` para a equipe. O leitor vê os próprios pedidos. Os itens incluem `bookTitle` quando o livro é encontrado. |
 | GET | `/orders/:id` | `reader`, `admin`, `support` | Pedido e itens. O leitor pode consultar os próprios pedidos. |
 | POST | `/orders` | `reader`, `admin` | `bookIds`, `paymentMethod` (`card` ou `pix`), `paymentInstallments` (opcional, até 3 no cartão). Cria pedido pendente e retorna `201`. |
 | POST | `/orders/:id/simulate-payment` | `reader`, `admin` | `outcome` (`approved` ou `refused`). O pedido precisa pertencer à conta do token. Uma aprovação libera as licenças. |
@@ -114,7 +120,7 @@ Estas rotas exigem autenticação. O livro tem de estar na biblioteca da conta c
 | --- | --- | --- |
 | GET | `/library` | Livros da conta, com paginação. Use `includeReviews=true` para incluir as avaliações próprias. |
 | GET | `/library/:bookId` | Detalhes do livro na biblioteca. |
-| POST | `/library/:bookId/access` | Retorna `url` assinada, `expiresIn` (300 segundos), `format`, `serverTime` e `progress`. |
+| POST | `/library/:bookId/access` | Retorna `url` assinada, `expiresIn` (300 segundos), `format`, `pageCount`, `serverTime` e `progress`. O EPUB móvel usa a contagem da edição como referência para o indicador do livro inteiro. |
 | GET, HEAD | `/library/:bookId/file` | Use a URL assinada completa e o token da conta que pediu o link. GET retorna o arquivo completo (`200`) ou parte dele com `Range` (`206`). HEAD retorna `204` sem `Range` ou `206` com um intervalo válido. |
 | GET | `/library/:bookId/progress` | Retorna o progresso ou `data: null`. |
 | PUT | `/library/:bookId/progress` | `position`, `percentage` entre 0 e 100, `lastDevice` e `capturedAt` opcional em UTC ISO 8601 com milissegundos. |
@@ -131,7 +137,7 @@ Consulte os exemplos de [progresso](09-progresso-leitura.md), [anotações](10-a
 | Método | Rota | Acesso | Entrada e resposta |
 | --- | --- | --- | --- |
 | GET | `/library/:bookId/review` | `reader` | Avaliação própria ou `data: null`. |
-| POST | `/library/:bookId/review` | `reader` com licença | `rating` inteiro de 1 a 5, `comment` opcional. Cria uma avaliação por livro e retorna `201`. |
+| POST | `/library/:bookId/review` | `reader` com licença | `rating` inteiro de 1 a 5, `comment` opcional de até 1000 caracteres. Cria uma avaliação por livro e retorna `201`. |
 | PATCH | `/library/:bookId/review` | `reader` com licença | Atualiza `rating` e/ou `comment`. |
 | DELETE | `/library/:bookId/review` | `reader` | Remove a avaliação própria e retorna `204`. |
 | GET | `/reviews` | `admin`, `support` | Paginação e filtros `bookId`, `moderationStatus` (`visible` ou `hidden`). |
@@ -156,4 +162,15 @@ O [guia do painel](16-fechamento-painel.md#relatórios-da-api) explica como os r
 
 Os arquivos `.http` em [`apps/backend`](../apps/backend/) cobrem [conta e avatar](../apps/backend/users.http), [autores](../apps/backend/authors.http), [livros](../apps/backend/books.http), [pedidos e licenças](../apps/backend/commerce.http), [progresso](../apps/backend/reading_progress.http), [anotações](../apps/backend/annotations.http) e [avaliações](../apps/backend/reviews.http). Substitua o token e os IDs pelos valores do ambiente.
 
-O Adonis também serve `GET /` como resposta de verificação e as interfaces de demonstração em `/painel` e `/leitor`.
+## Rotas fora da API versionada
+
+| Método | Caminho | Finalidade |
+| --- | --- | --- |
+| GET | `/` | Resposta de verificação do Adonis. |
+| GET | `/painel`, `/painel/styles.css`, `/painel/app.js` | Interface de demonstração do backend e seus recursos. |
+| GET | `/leitor`, `/leitor/styles.css`, `/leitor/app.js` | Interface de demonstração do leitor web do backend. |
+| GET | `/leitor/mobile`, `/leitor/mobile.js`, `/leitor/mobile.css`, `/leitor/mobile-annotations.js` | Interface do leitor usada pelo Expo em WebView. |
+| GET | `/leitor/epub-reader.js`, `/leitor/fflate.js`, `/leitor/engine/:asset`, `/leitor/pdf-assets/:group/:asset` | Recursos do leitor servidos pelo backend. |
+| GET | `/uploads/authors/*`, `/uploads/book-covers/*` | Fotos de autores e capas no driver local. O driver S3 gera URLs públicas da mídia. |
+
+Em `apps/backend`, `node ace list:routes` lista os caminhos registrados e seus métodos.

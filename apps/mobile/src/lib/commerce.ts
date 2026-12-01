@@ -15,7 +15,7 @@ export type Order = {
   paymentInstallments: number
   payments: number[]
   totalAmount: number
-  items: { id: number; bookId: number; unitPrice: number }[]
+  items: { id: number; bookId: number; unitPrice: number; bookTitle?: string | null }[]
 }
 
 const creating = new Set<number>()

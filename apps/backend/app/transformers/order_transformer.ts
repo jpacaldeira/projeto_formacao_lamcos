@@ -12,7 +12,7 @@ export function paymentAmounts(totalAmount: string, installments: number): numbe
   return Array.from({ length: count }, (_, index) => base + (index < total % count ? 1 : 0))
 }
 
-export async function orderResources(orders: Order[], includeReferences = false) {
+export async function orderResources(orders: Order[], includeAccount = false) {
   const items = orders.length
     ? await OrderItem.query()
         .whereIn(
@@ -21,14 +21,15 @@ export async function orderResources(orders: Order[], includeReferences = false)
         )
         .orderBy('id')
     : []
-  const references = includeReferences
-    ? await commerceReferences(orders.map((order) => order.userId), items.map((item) => item.bookId))
-    : undefined
+  const references = await commerceReferences(
+    includeAccount ? orders.map((order) => order.userId) : [],
+    items.map((item) => item.bookId)
+  )
   return orders.map((order) => ({
     id: order.id,
     orderNumber: order.orderNumber,
     userId: order.userId,
-    ...(references && { account: references.accounts.get(order.userId) ?? null }),
+    ...(includeAccount && { account: references.accounts.get(order.userId) ?? null }),
     status: order.status,
     paymentMethod: order.paymentMethod,
     paymentInstallments: order.paymentInstallments ?? 1,
@@ -43,7 +44,8 @@ export async function orderResources(orders: Order[], includeReferences = false)
         id: item.id,
         bookId: item.bookId,
         unitPrice: Number(item.unitPrice),
-        ...(references && { book: references.books.get(item.bookId) ?? null }),
+        bookTitle: references.books.get(item.bookId)?.title ?? null,
+        ...(includeAccount && { book: references.books.get(item.bookId) ?? null }),
       })),
   }))
 }

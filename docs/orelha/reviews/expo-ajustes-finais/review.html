@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — expo-ajustes-finais</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: expo-ajustes-finais</h1>
+<p>Base <code>dbd234905c32</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-12-01T16:54:14Z">2026-12-01T16:54:14Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/expo-acabamento-visual/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>9</div><div class="card"><b>Grafo base</b><br>2010 nós · 5315 relações</div><div class="card"><b>Grafo atual</b><br>2013 nós · 5327 relações</div><div class="card"><b>Delta estrutural</b><br>3 new nodes, 14 new edges, 2 edges removed</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/app/transformers/order_transformer.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/_layout.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/index.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/meus-livros/[id].tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/pedidos/[id].tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/app/pedidos/index.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/lib/commerce.ts</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/ui/catalog-shelves.tsx</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/src/ui/profile.tsx</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/app/transformers/order_transformer.ts b/apps/backend/app/transformers/order_transformer.ts
+index 5cec002..34a8c82 100644
+--- a/apps/backend/app/transformers/order_transformer.ts
++++ b/apps/backend/app/transformers/order_transformer.ts
+@@ -12,7 +12,7 @@ export function paymentAmounts(totalAmount: string, installments: number): numbe
+   return Array.from({ length: count }, (_, index) =&gt; base + (index &lt; total % count ? 1 : 0))
+ }
+ 
+-export async function orderResources(orders: Order[], includeReferences = false) {
++export async function orderResources(orders: Order[], includeAccount = false) {
+   const items = orders.length
+     ? await OrderItem.query()
+         .whereIn(
+@@ -21,14 +21,15 @@ export async function orderResources(orders: Order[], includeReferences = false)
+         )
+         .orderBy(&#x27;id&#x27;)
+     : []
+-  const references = includeReferences
+-    ? await commerceReferences(orders.map((order) =&gt; order.userId), items.map((item) =&gt; item.bookId))
+-    : undefined
++  const references = await commerceReferences(
++    includeAccount ? orders.map((order) =&gt; order.userId) : [],
++    items.map((item) =&gt; item.bookId)
++  )
+   return orders.map((order) =&gt; ({
+     id: order.id,
+     orderNumber: order.orderNumber,
+     userId: order.userId,
+-    ...(references &amp;&amp; { account: references.accounts.get(order.userId) ?? null }),
++    ...(includeAccount &amp;&amp; { account: references.accounts.get(order.userId) ?? null }),
+     status: order.status,
+     paymentMethod: order.paymentMethod,
+     paymentInstallments: order.paymentInstallments ?? 1,
+@@ -43,7 +44,8 @@ export async function orderResources(orders: Order[], includeReferences = false)
+         id: item.id,
+         bookId: item.bookId,
+         unitPrice: Number(item.unitPrice),
+-        ...(references &amp;&amp; { book: references.books.get(item.bookId) ?? null }),
++        bookTitle: references.books.get(item.bookId)?.title ?? null,
++        ...(includeAccount &amp;&amp; { book: references.books.get(item.bookId) ?? null }),
+       })),
+   }))
+ }
+diff --git a/apps/mobile/src/app/_layout.tsx b/apps/mobile/src/app/_layout.tsx
+index dc8d126..69d0ab0 100644
+--- a/apps/mobile/src/app/_layout.tsx
++++ b/apps/mobile/src/app/_layout.tsx
+@@ -11,7 +11,10 @@ function Navigation() {
+     headerShown: false,
+     animation: reduced ? &#x27;none&#x27; : &#x27;fade_from_bottom&#x27;,
+     contentStyle: { backgroundColor: colors.background },
+-  }} /&gt;
++  }}&gt;
++    &lt;Stack.Screen name=&quot;perfil&quot; options={{ animation: reduced ? &#x27;none&#x27; : &#x27;fade&#x27;, animationDuration: 180 }} /&gt;
++    &lt;Stack.Screen name=&quot;conta&quot; options={{ animation: reduced ? &#x27;none&#x27; : &#x27;fade&#x27;, animationDuration: 180 }} /&gt;
++  &lt;/Stack&gt;
+ }
+ 
+ export default function RootLayout() {
+diff --git a/apps/mobile/src/app/index.tsx b/apps/mobile/src/app/index.tsx
+index ad03c2c..e24de59 100644
+--- a/apps/mobile/src/app/index.tsx
++++ b/apps/mobile/src/app/index.tsx
+@@ -128,11 +128,11 @@ export default function CatalogScreen() {
+                 &lt;/MotionPressable&gt;
+               &lt;/Link&gt;
+               &lt;Link href={session ? &#x27;/perfil&#x27; : &#x27;/entrar&#x27;} asChild&gt;
+-                &lt;MotionPressable accessibilityRole=&quot;link&quot; accessibilityLabel={session ? &#x27;Meu perfil&#x27; : &#x27;Entrar&#x27;}
++                &lt;Pressable accessibilityRole=&quot;link&quot; accessibilityLabel={session ? &#x27;Meu perfil&#x27; : &#x27;Entrar&#x27;}
+                   style={styles.action} android_ripple={{ color: &#x27;#fff5d61a&#x27;, borderless: true }}&gt;
+                   {session ? &lt;Avatar name={accountName} path={session.user.avatarUrl} token={session.token} size={34} version={session.user.updatedAt} /&gt;
+                     : &lt;Text style={styles.clearLabel}&gt;Entrar&lt;/Text&gt;}
+-                &lt;/MotionPressable&gt;
++                &lt;/Pressable&gt;
+               &lt;/Link&gt;
+             &lt;/View&gt;
+           &lt;/View&gt;
+diff --git a/apps/mobile/src/app/meus-livros/[id].tsx b/apps/mobile/src/app/meus-livros/[id].tsx
+index 7b79017..c5066f8 100644
+--- a/apps/mobile/src/app/meus-livros/[id].tsx
++++ b/apps/mobile/src/app/meus-livros/[id].tsx
+@@ -9,6 +9,8 @@ import { getLibraryBook, libraryBookId } from &#x27;../../lib/reader&#x27;
+ import { useSession } from &#x27;../../lib/session&#x27;
+ import { ReviewEditor } from &#x27;../../ui/reviews&#x27;
+ import { BookCover } from &#x27;../../ui/book-cover&#x27;
++import { checkoutStyles } from &#x27;../../ui/checkout&#x27;
++import { MotionPressable } from &#x27;../../ui/motion&#x27;
+ import { Status } from &#x27;../../ui/status&#x27;
+ import { colors, layout, serif } from &#x27;../../ui/theme&#x27;
+ 
+@@ -56,9 +58,9 @@ function OwnedBook({ id, token }: { id: number; token: string }) {
+         &lt;/Text&gt;
+       ) : (
+         &lt;Link href={{ pathname: &#x27;/leitura/[id]&#x27;, params: { id: String(id), title: book.title } }} asChild&gt;
+-          &lt;Pressable accessibilityRole=&quot;link&quot; style={({ pressed }) =&gt; [styles.read, pressed &amp;&amp; styles.pressed]}&gt;
+-            &lt;Text style={styles.readText}&gt;{progress ? &#x27;Continuar leitura&#x27; : &#x27;Ler livro&#x27;}&lt;/Text&gt;
+-          &lt;/Pressable&gt;
++          &lt;MotionPressable accessibilityRole=&quot;link&quot; style={checkoutStyles.primary}&gt;
++            &lt;Text style={checkoutStyles.primaryText}&gt;{progress ? &#x27;Continuar leitura&#x27; : &#x27;Ler livro&#x27;}&lt;/Text&gt;
++          &lt;/MotionPressable&gt;
+         &lt;/Link&gt;
+       )}
+       {Boolean(book.synopsis) &amp;&amp; &lt;Text style={styles.synopsis}&gt;{book.synopsis}&lt;/Text&gt;}
+@@ -102,7 +104,4 @@ const styles = StyleSheet.create({
+   detail: { color: colors.muted, fontSize: 14 },
+   notice: { color: colors.error, fontSize: 15, lineHeight: 22 },
+   synopsis: { color: colors.muted, fontSize: 16, lineHeight: 24 },
+-  read: { minHeight: 52, backgroundColor: colors.cream, borderRadius: 12, alignItems: &#x27;center&#x27;, justifyContent: &#x27;center&#x27; },
+-  readText: { color: colors.ink, fontSize: 16, fontWeight: &#x27;700&#x27; },
+-  pressed: { opacity: 0.84 },
+ })
+diff --git a/apps/mobile/src/app/pedidos/[id].tsx b/apps/mobile/src/app/pedidos/[id].tsx
+index ad20f53..cb92dd5 100644
+--- a/apps/mobile/src/app/pedidos/[id].tsx
++++ b/apps/mobile/src/app/pedidos/[id].tsx
+@@ -58,8 +58,10 @@ function OrderContent({ id, session, history }: { id: number; session: Session;
+ 
+   useEffect(() =&gt; {
+     if (!order) return
++    const missing = order.items.filter(({ bookTitle }) =&gt; !bookTitle)
++    if (!missing.length) return
+     const controller = new AbortController()
+-    Promise.all(order.items.map(async ({ bookId }) =&gt; {
++    Promise.all(missing.map(async ({ bookId }) =&gt; {
+       try {
+         if (order.status === &#x27;paid&#x27;) {
+           const entry = await getLibraryBook(bookId, session.token, controller.signal).catch(() =&gt; null)
+@@ -120,7 +122,7 @@ function OrderContent({ id, session, history }: { id: number; session: Session;
+         &lt;Text accessibilityRole=&quot;header&quot; style={shared.sectionTitle}&gt;Resumo do pedido&lt;/Text&gt;
+         {order.items.map((item) =&gt; (
+           &lt;View key={item.id} style={styles.item}&gt;
+-            &lt;Text style={styles.itemTitle}&gt;{titles[item.bookId] ?? &#x27;Livro #&#x27; + item.bookId}&lt;/Text&gt;
++            &lt;Text style={styles.itemTitle}&gt;{item.bookTitle ?? titles[item.bookId] ?? &#x27;Livro #&#x27; + item.bookId}&lt;/Text&gt;
+             &lt;Text style={shared.muted}&gt;{formatMoney(item.unitPrice)}&lt;/Text&gt;
+           &lt;/View&gt;
+         ))}
+diff --git a/apps/mobile/src/app/pedidos/index.tsx b/apps/mobile/src/app/pedidos/index.tsx
+index 18e4377..0a11a54 100644
+--- a/apps/mobile/src/app/pedidos/index.tsx
++++ b/apps/mobile/src/app/pedidos/index.tsx
+@@ -8,6 +8,7 @@ import { formatMoney } from &#x27;../../lib/catalog&#x27;
+ import { canBuy, getOrderHistory, orderStatusLabel, type Order } from &#x27;../../lib/commerce&#x27;
+ import { useSession } from &#x27;../../lib/session&#x27;
+ import { checkoutStyles as shared } from &#x27;../../ui/checkout&#x27;
++import { MotionPressable } from &#x27;../../ui/motion&#x27;
+ import { Status } from &#x27;../../ui/status&#x27;
+ import { colors, layout } from &#x27;../../ui/theme&#x27;
+ 
+@@ -63,19 +64,28 @@ function OrderHistory({ session }: { session: Session }) {
+       ListHeaderComponent={&lt;OrderHeader /&gt;}
+       renderItem={({ item }) =&gt; (
+         &lt;Link href={{ pathname: &#x27;/pedidos/[id]&#x27;, params: { id: String(item.id), origem: &#x27;historico&#x27; } }} asChild&gt;
+-          &lt;Pressable accessibilityRole=&quot;link&quot; style={({ pressed }) =&gt; [styles.order, pressed &amp;&amp; shared.pressed]}&gt;
++          &lt;MotionPressable accessibilityRole=&quot;link&quot; style={styles.order}&gt;
+             &lt;View style={styles.row}&gt;
+-              &lt;Text style={shared.sectionTitle}&gt;{item.orderNumber}&lt;/Text&gt;
++              &lt;Text style={shared.linkText}&gt;{orderStatusLabel[item.status]}&lt;/Text&gt;
++              &lt;Text style={styles.date}&gt;{orderDate.format(new Date(item.createdAt))}&lt;/Text&gt;
++            &lt;/View&gt;
++            &lt;View style={styles.items}&gt;
++              {item.items.map((entry) =&gt; (
++                &lt;View key={entry.id} style={styles.item}&gt;
++                  &lt;Text style={styles.bookTitle}&gt;{entry.bookTitle ?? &#x27;Livro #&#x27; + entry.bookId}&lt;/Text&gt;
++                  &lt;Text style={styles.itemAmount}&gt;{formatMoney(entry.unitPrice)}&lt;/Text&gt;
++                &lt;/View&gt;
++              ))}
++            &lt;/View&gt;
++            &lt;View style={styles.row}&gt;
++              &lt;Text style={shared.muted}&gt;{item.paymentMethod === &#x27;pix&#x27; ? &#x27;Pix&#x27; : &#x27;Cartão&#x27;} · Total&lt;/Text&gt;
+               &lt;Text style={styles.amount}&gt;{formatMoney(item.totalAmount)}&lt;/Text&gt;
+             &lt;/View&gt;
+             &lt;View style={styles.row}&gt;
+-              &lt;Text style={shared.muted}&gt;{orderDate.format(new Date(item.createdAt))} · {item.paymentMethod === &#x27;pix&#x27; ? &#x27;Pix&#x27; : &#x27;Cartão&#x27;}&lt;/Text&gt;
+-              &lt;Text style={item.status === &#x27;paid&#x27; || item.status === &#x27;pending&#x27; ? shared.linkText : shared.muted}&gt;
+-                {orderStatusLabel[item.status]}
+-              &lt;/Text&gt;
++              &lt;Text style={styles.number}&gt;{item.orderNumber}&lt;/Text&gt;
++              &lt;Text style={shared.linkText}&gt;{item.status === &#x27;pending&#x27; ? &#x27;Retomar pedido ›&#x27; : &#x27;Ver detalhes ›&#x27;}&lt;/Text&gt;
+             &lt;/View&gt;
+-            {item.status === &#x27;pending&#x27; &amp;&amp; &lt;Text style={shared.linkText}&gt;Retomar pedido ›&lt;/Text&gt;}
+-          &lt;/Pressable&gt;
++          &lt;/MotionPressable&gt;
+         &lt;/Link&gt;
+       )}
+       ListEmptyComponent={error ? failureState
+@@ -131,7 +141,13 @@ export default function OrdersScreen() {
+ }
+ 
+ const styles = StyleSheet.create({
+-  order: { paddingVertical: 16, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line, gap: 7 },
++  order: { backgroundColor: colors.surface, borderRadius: 14, padding: 16, gap: 12 },
++  items: { borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.line, paddingVertical: 10, gap: 9 },
++  item: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;baseline&#x27;, gap: 12 },
++  date: { color: colors.muted, fontSize: 13 },
++  bookTitle: { flex: 1, minWidth: 0, color: colors.cream, fontSize: 16, lineHeight: 22, fontWeight: &#x27;600&#x27; },
++  itemAmount: { color: colors.muted, fontSize: 13, fontVariant: [&#x27;tabular-nums&#x27;] },
++  number: { color: colors.muted, fontSize: 12, flexShrink: 1 },
+   row: { flexDirection: &#x27;row&#x27;, flexWrap: &#x27;wrap&#x27;, justifyContent: &#x27;space-between&#x27;, alignItems: &#x27;baseline&#x27;, columnGap: 16, rowGap: 4 },
+   amount: { color: colors.cream, fontSize: 17, fontWeight: &#x27;700&#x27;, fontVariant: [&#x27;tabular-nums&#x27;] },
+   empty: { alignItems: &#x27;center&#x27; },
+diff --git a/apps/mobile/src/lib/commerce.ts b/apps/mobile/src/lib/commerce.ts
+index 9aff7ab..3c567b7 100644
+--- a/apps/mobile/src/lib/commerce.ts
++++ b/apps/mobile/src/lib/commerce.ts
+@@ -15,7 +15,7 @@ export type Order = {
+   paymentInstallments: number
+   payments: number[]
+   totalAmount: number
+-  items: { id: number; bookId: number; unitPrice: number }[]
++  items: { id: number; bookId: number; unitPrice: number; bookTitle?: string | null }[]
+ }
+ 
+ const creating = new Set&lt;number&gt;()
+diff --git a/apps/mobile/src/ui/catalog-shelves.tsx b/apps/mobile/src/ui/catalog-shelves.tsx
+index b78c26e..0a8e8a2 100644
+--- a/apps/mobile/src/ui/catalog-shelves.tsx
++++ b/apps/mobile/src/ui/catalog-shelves.tsx
+@@ -1,4 +1,4 @@
+-import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from &#x27;react&#x27;
++import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from &#x27;react&#x27;
+ import { LinearGradient } from &#x27;expo-linear-gradient&#x27;
+ import { Link } from &#x27;expo-router&#x27;
+ import {
+@@ -59,6 +59,18 @@ export const CatalogBookLink = memo(function CatalogBookLink({ book, width, copy
+ 
+ type ScrollEvent = NativeSyntheticEvent&lt;NativeScrollEvent&gt;
+ 
++function FeaturedBookCopy({ book }: { book: Book }) {
++  return (
++    &lt;&gt;
++      &lt;Text numberOfLines={2} style={styles.openingBook}&gt;{book.title}&lt;/Text&gt;
++      &lt;View style={styles.openingMetadata}&gt;
++        &lt;Text numberOfLines={1} style={[styles.author, styles.openingAuthor]}&gt;{bookAuthors(book)}&lt;/Text&gt;
++        &lt;Text style={styles.openingPrice}&gt;{bookPrice(book)}&lt;/Text&gt;
++      &lt;/View&gt;
++    &lt;/&gt;
++  )
++}
++
+ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }) {
+   const reduced = useReducedMotion()
+   const { height, fontScale } = useWindowDimensions()
+@@ -69,15 +81,19 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+   const stageHeight = cardHeight + 36
+   const step = cardWidth + 2
+   const count = books.length
+-  const repeats = count &gt; 1 ? 2 : 0
++  const repeats = count &gt; 1 ? 1 + Math.ceil((stageWidth - cardWidth) / (2 * step)) : 0
+   const first = Math.floor(count / 2)
+-  const [selected, setSelected] = useState(first)
++  const [selection, setSelection] = useState({ active: first, previous: first })
+   const selectedIndex = useRef(first)
+   const scroll = useRef&lt;ComponentRef&lt;typeof ScrollView&gt;&gt;(null)
+   const initializedLayout = useRef(&#x27;&#x27;)
+-  const pendingWebSnap = useRef&lt;ReturnType&lt;typeof setTimeout&gt; | undefined&gt;(undefined)
+-  const offset = useMotionValue((repeats + first) * step)
++  const touching = useRef(false)
++  const pendingSnap = useRef&lt;ReturnType&lt;typeof setTimeout&gt; | undefined&gt;(undefined)
++  const initialOffset = useMemo(() =&gt; ({ x: (repeats + selectedIndex.current) * step, y: 0 }), [repeats, step])
++  const lastOffset = useRef(initialOffset.x)
++  const offset = useMotionValue(initialOffset.x)
+   const caption = useMotionValue(1)
++  const previousOpacity = useMemo(() =&gt; caption.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), [caption])
+   const logicalIndex = useCallback((slot: number) =&gt; ((slot - repeats) % count + count) % count, [count, repeats])
+   const coordinates = useMemo(
+     () =&gt; Array.from({ length: count + 2 * repeats }, (_, slot) =&gt; step * slot),
+@@ -110,58 +126,72 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+   )), [coordinates, count, logicalIndex, offset, reduced])
+ 
+   const center = useCallback((slot: number, animated: boolean) =&gt; {
+-    const x = slot * step
+-    if (!animated) offset.setValue(x)
+-    scroll.current?.scrollTo({ x, animated })
+-  }, [offset, step])
++    clearTimeout(pendingSnap.current)
++    scroll.current?.scrollTo({ x: slot * step, animated })
++  }, [step])
+ 
+   const positionInitialBook = useCallback(() =&gt; {
+-    const layout = stageWidth + &#x27;:&#x27; + step
++    const layout = stageWidth + &#x27;:&#x27; + step + &#x27;:&#x27; + repeats
+     if (initializedLayout.current === layout) return
+     initializedLayout.current = layout
+     center(selectedIndex.current + repeats, false)
+   }, [center, repeats, stageWidth, step])
+ 
+   const settle = useCallback((x: number) =&gt; {
++    if (touching.current) return
+     const slot = Math.max(0, Math.min(coordinates.length - 1, Math.round(x / step)))
+     if (Math.abs(x - slot * step) &gt; 2) return
+-    // The repeated cover and its neighbors are identical at both offsets.
+-    if (slot &lt; repeats || slot &gt;= repeats + count) center(logicalIndex(slot) + repeats, false)
++    const active = logicalIndex(slot)
++    const previous = selectedIndex.current
++    if (previous !== active) {
++      selectedIndex.current = active
++      setSelection({ active, previous })
++    }
++    // Recenter only after the snap; keep the same neighboring covers visible.
++    if (slot &lt; repeats || slot &gt;= repeats + count) center(active + repeats, false)
+   }, [center, coordinates.length, count, logicalIndex, repeats, step])
+ 
++  const scheduleSettle = useCallback(() =&gt; {
++    clearTimeout(pendingSnap.current)
++    if (!touching.current) pendingSnap.current = setTimeout(() =&gt; settle(lastOffset.current), 115)
++  }, [settle])
++
+   const onScroll = useMemo(() =&gt; Animated.event([{ nativeEvent: { contentOffset: { x: offset } } }], {
+     useNativeDriver: nativeMotion,
+     listener: (event: ScrollEvent) =&gt; {
+-      const x = event.nativeEvent.contentOffset.x
+-      const next = logicalIndex(Math.round(x / step))
+-      if (selectedIndex.current !== next) {
+-        selectedIndex.current = next
+-        setSelected(next)
+-      }
+-      if (Platform.OS === &#x27;web&#x27;) {
+-        clearTimeout(pendingWebSnap.current)
+-        pendingWebSnap.current = setTimeout(() =&gt; settle(x), 110)
+-      }
++      lastOffset.current = event.nativeEvent.contentOffset.x
++      scheduleSettle()
+     },
+-  }), [logicalIndex, offset, settle, step])
++  }), [offset, scheduleSettle])
+ 
+-  useEffect(() =&gt; () =&gt; clearTimeout(pendingWebSnap.current), [step])
++  useEffect(() =&gt; () =&gt; clearTimeout(pendingSnap.current), [scheduleSettle])
+ 
+-  useEffect(() =&gt; {
+-    if (reduced) {
++  useLayoutEffect(() =&gt; {
++    if (reduced || selection.previous === selection.active) {
+       caption.setValue(1)
+       return
+     }
+-    caption.setValue(0.65)
++    caption.setValue(0)
+     const animation = Animated.timing(caption, {
+-      toValue: 1, duration: 185, easing: Easing.out(Easing.cubic),
++      toValue: 1, duration: 220, easing: Easing.inOut(Easing.quad),
+       useNativeDriver: nativeMotion, isInteraction: false,
+     })
+     animation.start()
+     return () =&gt; animation.stop()
+-  }, [caption, reduced, selected])
++  }, [caption, reduced, selection])
+ 
+-  const focused = books[selected] ?? books[0]
++  function beginTouch() {
++    touching.current = true
++    clearTimeout(pendingSnap.current)
++  }
++
++  function endTouch() {
++    touching.current = false
++    scheduleSettle()
++  }
++
++  const focused = books[selection.active] ?? books[0]
++  const previous = books[selection.previous] ?? focused
+   const fadeWidth = Math.round(Math.min(stageWidth * 0.15, 68))
+   const heading = (
+     &lt;Text accessibilityRole=&quot;header&quot;
+@@ -182,14 +212,16 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+         snapToInterval={step}
+         scrollEventThrottle={16}
+         scrollEnabled={count &gt; 1}
+-        contentOffset={{ x: (repeats + first) * step, y: 0 }}
++        contentOffset={initialOffset}
++        removeClippedSubviews={false}
++        onTouchStart={beginTouch}
++        onTouchEnd={endTouch}
++        onTouchCancel={endTouch}
+         contentContainerStyle={{ gap: 2, paddingHorizontal: (stageWidth - cardWidth) / 2, paddingTop: 10 }}
+         onContentSizeChange={positionInitialBook}
+         onScroll={onScroll}
+         onMomentumScrollEnd={(event) =&gt; settle(event.nativeEvent.contentOffset.x)}
+-        onScrollEndDrag={(event) =&gt; {
+-          if (Math.abs(event.nativeEvent.velocity?.x ?? 1) &lt; 0.01) settle(event.nativeEvent.contentOffset.x)
+-        }}
++        onScrollEndDrag={endTouch}
+         style={webSnapTrack}
+       &gt;
+         {coordinates.map((_, slot) =&gt; {
+@@ -221,28 +253,33 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+     &lt;View style={styles.dots} testID=&quot;featured-indicators&quot;&gt;
+       {books.map((book, index) =&gt; (
+         &lt;Pressable key={book.id} accessibilityRole=&quot;button&quot; accessibilityLabel={&#x27;Destacar &#x27; + book.title}
+-          aria-pressed={index === selected} style={styles.dotTarget}
++          aria-pressed={index === selection.active} style={styles.dotTarget}
+           onPress={() =&gt; center(index + repeats, !reduced)}&gt;
+           &lt;Animated.View style={[styles.dot, reduced
+-            ? index === selected &amp;&amp; styles.dotSelected
++            ? index === selection.active &amp;&amp; styles.dotSelected
+             : dotStyles[index]]} /&gt;
+         &lt;/Pressable&gt;
+       ))}
+     &lt;/View&gt;
+   )
+   const details = (
+-    &lt;Animated.View style={[styles.caption, { opacity: caption }]}&gt;
+-      &lt;Link href={{ pathname: &#x27;/livros/[id]&#x27;, params: { id: String(focused.id) } }} asChild&gt;
+-        &lt;MotionPressable accessibilityRole=&quot;link&quot; accessibilityLabel={bookLabel(focused)}
+-          style={StyleSheet.flatten([styles.openingCopy, { minHeight: 69 * Math.max(1, fontScale) }])}&gt;
+-          &lt;Text numberOfLines={2} style={styles.openingBook}&gt;{focused.title}&lt;/Text&gt;
+-          &lt;View style={styles.openingMetadata}&gt;
+-            &lt;Text numberOfLines={1} style={[styles.author, styles.openingAuthor]}&gt;{bookAuthors(focused)}&lt;/Text&gt;
+-            &lt;Text style={styles.openingPrice}&gt;{bookPrice(focused)}&lt;/Text&gt;
+-          &lt;/View&gt;
+-        &lt;/MotionPressable&gt;
+-      &lt;/Link&gt;
+-    &lt;/Animated.View&gt;
++    &lt;View style={[styles.caption, { minHeight: 69 * Math.max(1, fontScale) }]}&gt;
++      {!reduced &amp;&amp; selection.previous !== selection.active &amp;&amp; (
++        &lt;Animated.View pointerEvents=&quot;none&quot; aria-hidden
++          importantForAccessibility=&quot;no-hide-descendants&quot;
++          style={[styles.previousCaption, { opacity: previousOpacity }]}&gt;
++          &lt;View style={styles.openingCopy}&gt;&lt;FeaturedBookCopy book={previous} /&gt;&lt;/View&gt;
++        &lt;/Animated.View&gt;
++      )}
++      &lt;Animated.View style={[styles.currentCaption, { opacity: caption }]}&gt;
++        &lt;Link href={{ pathname: &#x27;/livros/[id]&#x27;, params: { id: String(focused.id) } }} asChild&gt;
++          &lt;MotionPressable accessibilityRole=&quot;link&quot; accessibilityLabel={bookLabel(focused)}
++            style={styles.openingCopy}&gt;
++            &lt;FeaturedBookCopy book={focused} /&gt;
++          &lt;/MotionPressable&gt;
++        &lt;/Link&gt;
++      &lt;/Animated.View&gt;
++    &lt;/View&gt;
+   )
+ 
+   return landscape ? (
+@@ -271,7 +308,7 @@ export function CatalogShelf({ title, books, width, onExplore }: {
+     const left = index * (cardWidth + gap)
+     const enters = left + cardWidth - width
+     return offset.interpolate({
+-      inputRange: [enters - 14, enters, left, left + 14],
++      inputRange: [enters - 36, enters, left, left + 36],
+       outputRange: [0, 1, 1, 0],
+       extrapolate: &#x27;clamp&#x27;,
+     })
+@@ -321,8 +358,10 @@ const styles = StyleSheet.create({
+   dotTarget: { width: 48, minHeight: 44, alignItems: &#x27;center&#x27;, justifyContent: &#x27;center&#x27; },
+   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.muted },
+   dotSelected: { width: 16, backgroundColor: colors.cream },
+-  caption: { alignSelf: &#x27;stretch&#x27;, alignItems: &#x27;center&#x27; },
+-  openingCopy: { width: &#x27;100%&#x27;, maxWidth: 360, paddingHorizontal: 8, alignItems: &#x27;center&#x27;, gap: 6 },
++  caption: { alignSelf: &#x27;stretch&#x27;, position: &#x27;relative&#x27;, alignItems: &#x27;center&#x27; },
++  previousCaption: { position: &#x27;absolute&#x27;, top: 0, left: 0, right: 0, alignItems: &#x27;center&#x27; },
++  currentCaption: { width: &#x27;100%&#x27;, alignItems: &#x27;center&#x27; },
++  openingCopy: { width: &#x27;100%&#x27;, maxWidth: 360, minHeight: 48, paddingHorizontal: 8, alignItems: &#x27;center&#x27;, gap: 6 },
+   openingBook: { color: colors.cream, fontSize: 19, lineHeight: 24, fontWeight: &#x27;600&#x27;, textAlign: &#x27;center&#x27; },
+   openingMetadata: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;baseline&#x27;, justifyContent: &#x27;center&#x27;, gap: 10, flexWrap: &#x27;wrap&#x27; },
+   openingAuthor: { flexShrink: 1 },
+diff --git a/apps/mobile/src/ui/profile.tsx b/apps/mobile/src/ui/profile.tsx
+index e8cf468..0dc5cbd 100644
+--- a/apps/mobile/src/ui/profile.tsx
++++ b/apps/mobile/src/ui/profile.tsx
+@@ -32,15 +32,15 @@ export function ProfileView({ profile, owner }: {
+             {Number.isFinite(date.getTime()) &amp;&amp; &lt;Text style={shared.muted}&gt;Desde {memberSince.format(date)}&lt;/Text&gt;}
+           &lt;/View&gt;
+         &lt;/View&gt;
+-        {(profile.readCount !== null || owner?.books != null) &amp;&amp; (
++        {(owner || profile.readCount !== null) &amp;&amp; (
+           &lt;View style={styles.stats}&gt;
+-            {profile.readCount !== null &amp;&amp; &lt;View style={styles.stat}&gt;&lt;Text style={styles.count}&gt;{profile.readCount}&lt;/Text&gt;&lt;Text style={shared.muted}&gt;Concluídos&lt;/Text&gt;&lt;/View&gt;}
+-            {owner?.books != null &amp;&amp; &lt;View style={styles.stat}&gt;&lt;Text style={styles.count}&gt;{owner.books}&lt;/Text&gt;&lt;Text style={shared.muted}&gt;Na biblioteca&lt;/Text&gt;&lt;/View&gt;}
++            {(owner || profile.readCount !== null) &amp;&amp; &lt;View style={styles.stat}&gt;&lt;Text style={styles.count}&gt;{profile.readCount ?? &#x27;—&#x27;}&lt;/Text&gt;&lt;Text style={shared.muted}&gt;Concluídos&lt;/Text&gt;&lt;/View&gt;}
++            {owner &amp;&amp; &lt;View style={styles.stat}&gt;&lt;Text style={styles.count}&gt;{owner.books ?? &#x27;—&#x27;}&lt;/Text&gt;&lt;Text style={shared.muted}&gt;Na biblioteca&lt;/Text&gt;&lt;/View&gt;}
+           &lt;/View&gt;
+         )}
+         {owner &amp;&amp; &lt;View style={styles.actions}&gt;
+           &lt;Link href=&quot;/conta&quot; asChild&gt;
+-            &lt;MotionPressable accessibilityRole=&quot;link&quot; style={styles.edit}&gt;&lt;Text style={shared.primaryText}&gt;Editar perfil&lt;/Text&gt;&lt;/MotionPressable&gt;
++            &lt;MotionPressable accessibilityRole=&quot;link&quot; style={styles.edit}&gt;&lt;Text style={shared.primaryText}&gt;Configurações&lt;/Text&gt;&lt;/MotionPressable&gt;
+           &lt;/Link&gt;
+           {owner.isPublic &amp;&amp; (
+             &lt;Link href={{ pathname: &#x27;/leitores/[id]&#x27;, params: { id: String(profile.id) } }} asChild&gt;
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>
