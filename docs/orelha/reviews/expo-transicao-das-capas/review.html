@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — expo-transicao-das-capas</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: expo-transicao-das-capas</h1>
+<p>Base <code>5930e5685b73</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-12-01T18:20:19Z">2026-12-01T18:20:19Z</time></p>
+<p>Grafo-base Graphify: <code>docs/orelha/reviews/expo-ajustes-finais/graph.json</code></p>
+<nav><a href="base-graph.json">Grafo-base (JSON)</a><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>1</div><div class="card"><b>Grafo base</b><br>2013 nós · 5327 relações</div><div class="card"><b>Grafo atual</b><br>2014 nós · 5329 relações</div><div class="card"><b>Delta estrutural</b><br>1 new node, 2 new edges</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/mobile/src/ui/catalog-shelves.tsx</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/mobile/src/ui/catalog-shelves.tsx b/apps/mobile/src/ui/catalog-shelves.tsx
+index 0a8e8a2..a484f33 100644
+--- a/apps/mobile/src/ui/catalog-shelves.tsx
++++ b/apps/mobile/src/ui/catalog-shelves.tsx
+@@ -1,8 +1,8 @@
+-import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentRef } from &#x27;react&#x27;
++import { memo, useCallback, useEffect, useMemo, useRef, useState, type ComponentRef } from &#x27;react&#x27;
+ import { LinearGradient } from &#x27;expo-linear-gradient&#x27;
+ import { Link } from &#x27;expo-router&#x27;
+ import {
+-  Animated, Easing, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions,
++  Animated, Platform, Pressable, ScrollView, StyleSheet, Text, View, useWindowDimensions,
+   type NativeScrollEvent, type NativeSyntheticEvent, type ViewStyle,
+ } from &#x27;react-native&#x27;
+ import { bookAuthors, bookPrice, type Book } from &#x27;../lib/catalog&#x27;
+@@ -81,9 +81,10 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+   const stageHeight = cardHeight + 36
+   const step = cardWidth + 2
+   const count = books.length
+-  const repeats = count &gt; 1 ? 1 + Math.ceil((stageWidth - cardWidth) / (2 * step)) : 0
++  const visibleNeighbors = Math.ceil((stageWidth - cardWidth) / (2 * step))
++  const repeats = count &gt; 1 ? Math.max(count, visibleNeighbors + 2) : 0
+   const first = Math.floor(count / 2)
+-  const [selection, setSelection] = useState({ active: first, previous: first })
++  const [selection, setSelection] = useState(first)
+   const selectedIndex = useRef(first)
+   const scroll = useRef&lt;ComponentRef&lt;typeof ScrollView&gt;&gt;(null)
+   const initializedLayout = useRef(&#x27;&#x27;)
+@@ -92,8 +93,6 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+   const initialOffset = useMemo(() =&gt; ({ x: (repeats + selectedIndex.current) * step, y: 0 }), [repeats, step])
+   const lastOffset = useRef(initialOffset.x)
+   const offset = useMotionValue(initialOffset.x)
+-  const caption = useMotionValue(1)
+-  const previousOpacity = useMemo(() =&gt; caption.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), [caption])
+   const logicalIndex = useCallback((slot: number) =&gt; ((slot - repeats) % count + count) % count, [count, repeats])
+   const coordinates = useMemo(
+     () =&gt; Array.from({ length: count + 2 * repeats }, (_, slot) =&gt; step * slot),
+@@ -125,6 +124,17 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+     }
+   )), [coordinates, count, logicalIndex, offset, reduced])
+ 
++  const captionOpacities = useMemo(() =&gt; reduced || count &lt; 2 ? [] : books.map((_, index) =&gt; {
++    const inputRange: number[] = []
++    const outputRange: number[] = []
++    coordinates.forEach((x, slot) =&gt; {
++      if (logicalIndex(slot) !== index) return
++      inputRange.push(x - step / 2, x - step * 0.16, x + step * 0.16, x + step / 2)
++      outputRange.push(0, 1, 1, 0)
++    })
++    return offset.interpolate({ inputRange, outputRange, extrapolate: &#x27;clamp&#x27; })
++  }), [books, coordinates, count, logicalIndex, offset, reduced, step])
++
+   const center = useCallback((slot: number, animated: boolean) =&gt; {
+     clearTimeout(pendingSnap.current)
+     scroll.current?.scrollTo({ x: slot * step, animated })
+@@ -134,22 +144,27 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+     const layout = stageWidth + &#x27;:&#x27; + step + &#x27;:&#x27; + repeats
+     if (initializedLayout.current === layout) return
+     initializedLayout.current = layout
+-    center(selectedIndex.current + repeats, false)
+-  }, [center, repeats, stageWidth, step])
++    const slot = selectedIndex.current + repeats
++    lastOffset.current = slot * step
++    offset.setValue(lastOffset.current)
++    center(slot, false)
++  }, [center, offset, repeats, stageWidth, step])
+ 
+   const settle = useCallback((x: number) =&gt; {
+     if (touching.current) return
+     const slot = Math.max(0, Math.min(coordinates.length - 1, Math.round(x / step)))
+     if (Math.abs(x - slot * step) &gt; 2) return
+     const active = logicalIndex(slot)
+-    const previous = selectedIndex.current
+-    if (previous !== active) {
++    if (selectedIndex.current !== active) {
+       selectedIndex.current = active
+-      setSelection({ active, previous })
++      setSelection(active)
++    }
++    // Keep a full loop in either direction before moving back to the middle.
++    const lastSafeSlot = coordinates.length - 1 - visibleNeighbors
++    if (count &gt; 1 &amp;&amp; (slot &lt;= visibleNeighbors || slot &gt;= lastSafeSlot)) {
++      center(active + repeats, false)
+     }
+-    // Recenter only after the snap; keep the same neighboring covers visible.
+-    if (slot &lt; repeats || slot &gt;= repeats + count) center(active + repeats, false)
+-  }, [center, coordinates.length, count, logicalIndex, repeats, step])
++  }, [center, coordinates.length, count, logicalIndex, repeats, step, visibleNeighbors])
+ 
+   const scheduleSettle = useCallback(() =&gt; {
+     clearTimeout(pendingSnap.current)
+@@ -166,19 +181,6 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+ 
+   useEffect(() =&gt; () =&gt; clearTimeout(pendingSnap.current), [scheduleSettle])
+ 
+-  useLayoutEffect(() =&gt; {
+-    if (reduced || selection.previous === selection.active) {
+-      caption.setValue(1)
+-      return
+-    }
+-    caption.setValue(0)
+-    const animation = Animated.timing(caption, {
+-      toValue: 1, duration: 220, easing: Easing.inOut(Easing.quad),
+-      useNativeDriver: nativeMotion, isInteraction: false,
+-    })
+-    animation.start()
+-    return () =&gt; animation.stop()
+-  }, [caption, reduced, selection])
+ 
+   function beginTouch() {
+     touching.current = true
+@@ -190,8 +192,16 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+     scheduleSettle()
+   }
+ 
+-  const focused = books[selection.active] ?? books[0]
+-  const previous = books[selection.previous] ?? focused
++  function selectBook(index: number) {
++    const current = lastOffset.current / step
++    let closest = index + repeats
++    for (const slot of [closest - count, closest + count]) {
++      if (slot &lt; visibleNeighbors || slot &gt;= coordinates.length - visibleNeighbors) continue
++      if (Math.abs(slot - current) &lt; Math.abs(closest - current)) closest = slot
++    }
++    center(closest, !reduced)
++  }
++
+   const fadeWidth = Math.round(Math.min(stageWidth * 0.15, 68))
+   const heading = (
+     &lt;Text accessibilityRole=&quot;header&quot;
+@@ -209,7 +219,7 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+         showsHorizontalScrollIndicator={false}
+         decelerationRate=&quot;fast&quot;
+         disableIntervalMomentum
+-        snapToInterval={step}
++        snapToOffsets={coordinates}
+         scrollEventThrottle={16}
+         scrollEnabled={count &gt; 1}
+         contentOffset={initialOffset}
+@@ -220,7 +230,7 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+         contentContainerStyle={{ gap: 2, paddingHorizontal: (stageWidth - cardWidth) / 2, paddingTop: 10 }}
+         onContentSizeChange={positionInitialBook}
+         onScroll={onScroll}
+-        onMomentumScrollEnd={(event) =&gt; settle(event.nativeEvent.contentOffset.x)}
++        onMomentumScrollEnd={scheduleSettle}
+         onScrollEndDrag={endTouch}
+         style={webSnapTrack}
+       &gt;
+@@ -253,32 +263,34 @@ export function FeaturedShelf({ books, width }: { books: Book[]; width: number }
+     &lt;View style={styles.dots} testID=&quot;featured-indicators&quot;&gt;
+       {books.map((book, index) =&gt; (
+         &lt;Pressable key={book.id} accessibilityRole=&quot;button&quot; accessibilityLabel={&#x27;Destacar &#x27; + book.title}
+-          aria-pressed={index === selection.active} style={styles.dotTarget}
+-          onPress={() =&gt; center(index + repeats, !reduced)}&gt;
++          aria-pressed={index === selection} style={styles.dotTarget}
++          onPress={() =&gt; selectBook(index)}&gt;
+           &lt;Animated.View style={[styles.dot, reduced
+-            ? index === selection.active &amp;&amp; styles.dotSelected
++            ? index === selection &amp;&amp; styles.dotSelected
+             : dotStyles[index]]} /&gt;
+         &lt;/Pressable&gt;
+       ))}
+     &lt;/View&gt;
+   )
+   const details = (
+-    &lt;View style={[styles.caption, { minHeight: 69 * Math.max(1, fontScale) }]}&gt;
+-      {!reduced &amp;&amp; selection.previous !== selection.active &amp;&amp; (
+-        &lt;Animated.View pointerEvents=&quot;none&quot; aria-hidden
+-          importantForAccessibility=&quot;no-hide-descendants&quot;
+-          style={[styles.previousCaption, { opacity: previousOpacity }]}&gt;
+-          &lt;View style={styles.openingCopy}&gt;&lt;FeaturedBookCopy book={previous} /&gt;&lt;/View&gt;
+-        &lt;/Animated.View&gt;
+-      )}
+-      &lt;Animated.View style={[styles.currentCaption, { opacity: caption }]}&gt;
+-        &lt;Link href={{ pathname: &#x27;/livros/[id]&#x27;, params: { id: String(focused.id) } }} asChild&gt;
+-          &lt;MotionPressable accessibilityRole=&quot;link&quot; accessibilityLabel={bookLabel(focused)}
+-            style={styles.openingCopy}&gt;
+-            &lt;FeaturedBookCopy book={focused} /&gt;
+-          &lt;/MotionPressable&gt;
+-        &lt;/Link&gt;
+-      &lt;/Animated.View&gt;
++    &lt;View style={[styles.caption, { minHeight: 73 * Math.max(1, fontScale) }]} testID=&quot;featured-caption&quot;&gt;
++      {books.map((book, index) =&gt; {
++        const selected = index === selection
++        return (
++          &lt;Animated.View key={book.id} pointerEvents={selected ? &#x27;auto&#x27; : &#x27;none&#x27;}
++            aria-hidden={!selected} importantForAccessibility={selected ? &#x27;auto&#x27; : &#x27;no-hide-descendants&#x27;}
++            style={[styles.captionLayer, !selected &amp;&amp; StyleSheet.absoluteFill, {
++              opacity: captionOpacities[index] ?? (selected ? 1 : 0),
++            }]}&gt;
++            &lt;Link href={{ pathname: &#x27;/livros/[id]&#x27;, params: { id: String(book.id) } }} asChild&gt;
++              &lt;MotionPressable accessibilityRole=&quot;link&quot; accessibilityLabel={bookLabel(book)}
++                tabIndex={selected ? 0 : -1} style={styles.openingCopy}&gt;
++                &lt;FeaturedBookCopy book={book} /&gt;
++              &lt;/MotionPressable&gt;
++            &lt;/Link&gt;
++          &lt;/Animated.View&gt;
++        )
++      })}
+     &lt;/View&gt;
+   )
+ 
+@@ -359,11 +371,10 @@ const styles = StyleSheet.create({
+   dot: { width: 5, height: 5, borderRadius: 3, backgroundColor: colors.muted },
+   dotSelected: { width: 16, backgroundColor: colors.cream },
+   caption: { alignSelf: &#x27;stretch&#x27;, position: &#x27;relative&#x27;, alignItems: &#x27;center&#x27; },
+-  previousCaption: { position: &#x27;absolute&#x27;, top: 0, left: 0, right: 0, alignItems: &#x27;center&#x27; },
+-  currentCaption: { width: &#x27;100%&#x27;, alignItems: &#x27;center&#x27; },
++  captionLayer: { width: &#x27;100%&#x27;, alignItems: &#x27;center&#x27; },
+   openingCopy: { width: &#x27;100%&#x27;, maxWidth: 360, minHeight: 48, paddingHorizontal: 8, alignItems: &#x27;center&#x27;, gap: 6 },
+   openingBook: { color: colors.cream, fontSize: 19, lineHeight: 24, fontWeight: &#x27;600&#x27;, textAlign: &#x27;center&#x27; },
+-  openingMetadata: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;baseline&#x27;, justifyContent: &#x27;center&#x27;, gap: 10, flexWrap: &#x27;wrap&#x27; },
++  openingMetadata: { flexDirection: &#x27;row&#x27;, alignItems: &#x27;baseline&#x27;, justifyContent: &#x27;center&#x27;, gap: 10 },
+   openingAuthor: { flexShrink: 1 },
+   openingPrice: { color: colors.cream, fontSize: 14, lineHeight: 19, fontWeight: &#x27;600&#x27; },
+   fade: { position: &#x27;absolute&#x27;, top: 0 },
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>

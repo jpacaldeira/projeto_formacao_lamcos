@@ -1,0 +1,25 @@
+{
+  "new_nodes": [
+    {
+      "id": "apps_mobile_src_ui_catalog_shelves_featuredshelf_selectbook",
+      "label": "selectBook()"
+    }
+  ],
+  "removed_nodes": [],
+  "new_edges": [
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_catalog_shelves_featuredshelf_selectbook",
+      "relation": "calls",
+      "confidence": "EXTRACTED"
+    },
+    {
+      "source": "apps_mobile_src_ui_catalog_shelves_featuredshelf",
+      "target": "apps_mobile_src_ui_catalog_shelves_featuredshelf_selectbook",
+      "relation": "contains",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "removed_edges": [],
+  "summary": "1 new node, 2 new edges"
+}
