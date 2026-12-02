@@ -40,7 +40,7 @@ node ace db:seed
 npm.cmd run dev
 ```
 
-A API fica em [127.0.0.1:3333](http://127.0.0.1:3333). O `GET /` retorna `{"hello":"world"}`. As variáveis locais vêm de [apps/backend/.env.example](apps/backend/.env.example) e os arquivos usam o disco local por padrão. Os seeders de desenvolvimento carregam contas, catálogo, obras em domínio público, pedidos, licenças e avaliações.
+A API fica em [127.0.0.1:3333](http://127.0.0.1:3333). O `GET /` retorna `{"hello":"world"}`. As variáveis locais vêm de [apps/backend/.env.example](apps/backend/.env.example). O backend usa disco local por padrão (`DRIVE_DRIVER=fs`) e já suporta S3 e MinIO por configuração de ambiente. Os seeders de desenvolvimento carregam contas, catálogo, obras em domínio público, pedidos, licenças e avaliações.
 
 Ao voltar a trabalhar depois de reiniciar o PC, suba o banco e inicie novamente os processos da API, da web e do Expo que for usar. Reinstale as dependências quando os lockfiles mudarem. Rode as migrations após receber alterações de esquema. Use o [guia de demonstração](docs/17-seeders-demonstracao.md) para encontrar as contas e os cenários já carregados.
 
@@ -82,10 +82,11 @@ No Android, escaneie o QR pelo Expo Go, com o celular e o PC conectados à mesma
 
 | Quero entender ou testar | Onde encontrar |
 | --- | --- |
+| Índice de guias, planos e auditorias | [Documentos da Orelha](docs/documentos-orelha/README.md) |
 | Escopo, arquitetura, banco, regras e roteiro de demonstração | [Documentação do projeto](docs/20-documentacao-projeto.md) |
 | Métodos HTTP, entradas, permissões e respostas | [Referência da API](docs/19-rotas-api.md) |
 | Contas, obras em domínio público, pedidos e avaliações de teste | [Dados de demonstração](docs/17-seeders-demonstracao.md) |
 | Visão geral, moderação, relatórios e exportação CSV | [Painel administrativo](docs/16-fechamento-painel.md) |
-| Desenvolvimento com disco local e configuração por ambiente | [Armazenamento S3/MinIO](docs/18-armazenamento.md) |
+| Disco local padrão e configuração de S3 ou MinIO | [Guia de armazenamento](docs/18-armazenamento.md) |
 | Situação atual e pontos a fechar | [Roadmap](docs/03-roadmap.md) |
 | Mapas de chamadas e revisões de implementação | [Orelha e Graphify](docs/orelha/README.md) |
