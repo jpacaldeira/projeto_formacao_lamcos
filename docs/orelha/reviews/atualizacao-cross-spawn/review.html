@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review Orelha — atualizacao-cross-spawn</title>
+<style>
+:root{color-scheme:light dark;font:16px/1.55 system-ui,sans-serif}body{max-width:1100px;margin:2rem auto;padding:0 1rem}h1,h2{line-height:1.2}.cards{display:flex;flex-wrap:wrap;gap:1rem}.card{border:1px solid #8886;border-radius:.7rem;padding:.8rem 1rem;min-width:180px}nav a{display:inline-block;margin:.25rem .75rem .25rem 0}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;text-align:left;padding:.45rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:70vh;overflow:auto;border:1px solid #8886;padding:1rem;border-radius:.5rem}code{font-family:ui-monospace,monospace}small{opacity:.8}
+</style>
+<body><h1>Review da etapa: atualizacao-cross-spawn</h1>
+<p>Base <code>e78b79983776</code> → <code>árvore de trabalho</code></p>
+<p>Gerado em <time datetime="2026-12-02T17:15:28Z">2026-12-02T17:15:28Z</time></p>
+
+<nav><a href="graph.html">Mapa Graphify</a><a href="callflow.html">Fluxo de chamadas</a><a href="README.md">Resumo em Markdown</a><a href="delta.json">Delta do grafo (JSON)</a><a href="sections.json">Áreas do fluxo (JSON)</a><a href="changes.diff">Diff do Git</a><a href="environment.txt">Versões do ambiente</a></nav>
+<div class="cards"><div class="card"><b>Arquivos no escopo</b><br>2</div><div class="card"><b>Grafo base</b><br>2036 nós · 5402 relações</div><div class="card"><b>Grafo atual</b><br>2036 nós · 5402 relações</div><div class="card"><b>Delta estrutural</b><br>no changes</div></div>
+<h2>Arquivos comparados</h2><table><thead><tr><th>Estado</th><th>Arquivo</th></tr></thead><tbody><tr><td>modificado</td><td><code>apps/backend/package-lock.json</code></td></tr>
+<tr><td>modificado</td><td><code>apps/mobile/package-lock.json</code></td></tr></tbody></table>
+<h2>Diff de código e configuração</h2><p>O Diff do Git detecta mudanças de conteúdo que não alteram as conexões do grafo.</p><details><summary>Mostrar diff completo</summary><pre>diff --git a/apps/backend/package-lock.json b/apps/backend/package-lock.json
+index 78b4da9..f35ce0b 100644
+--- a/apps/backend/package-lock.json
++++ b/apps/backend/package-lock.json
+@@ -3898,9 +3898,9 @@
+       }
+     },
+     &quot;node_modules/cross-spawn&quot;: {
+-      &quot;version&quot;: &quot;7.0.6&quot;,
+-      &quot;resolved&quot;: &quot;https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz&quot;,
+-      &quot;integrity&quot;: &quot;sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==&quot;,
++      &quot;version&quot;: &quot;7.1.0&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==&quot;,
+       &quot;devOptional&quot;: true,
+       &quot;license&quot;: &quot;MIT&quot;,
+       &quot;dependencies&quot;: {
+diff --git a/apps/mobile/package-lock.json b/apps/mobile/package-lock.json
+index 79f0228..2a5915b 100644
+--- a/apps/mobile/package-lock.json
++++ b/apps/mobile/package-lock.json
+@@ -3295,9 +3295,9 @@
+       }
+     },
+     &quot;node_modules/cross-spawn&quot;: {
+-      &quot;version&quot;: &quot;7.0.6&quot;,
+-      &quot;resolved&quot;: &quot;https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.0.6.tgz&quot;,
+-      &quot;integrity&quot;: &quot;sha512-uV2QOWP2nWzsy2aMp8aRibhi9dlzF5Hgh5SHaB9OiTGEyDTiJJyx0uy51QXdyWbtAHNua4XJzUKca3OzKUd3vA==&quot;,
++      &quot;version&quot;: &quot;7.1.0&quot;,
++      &quot;resolved&quot;: &quot;https://registry.npmjs.org/cross-spawn/-/cross-spawn-7.1.0.tgz&quot;,
++      &quot;integrity&quot;: &quot;sha512-/PHUIV1x/hZLpJN8KmyV2aYkT8pll4RjQ59TmhwkL/9B4HdOtlBQ2pos6iB2cfVRzpGHk3HXlRa8sdVYrPjIYw==&quot;,
+       &quot;license&quot;: &quot;MIT&quot;,
+       &quot;dependencies&quot;: {
+         &quot;path-key&quot;: &quot;^3.1.0&quot;,
+</pre></details>
+<h2>Limitações verificadas</h2><ul><li>Não foi detectada uma limitação específica além das limitações gerais da extração estática.</li><li>O Graphify extrai relações estáticas; confira no código qualquer comportamento dinâmico de middleware ou IoC do Adonis.</li><li>O call-flow usa comunidades do grafo para orientar a navegação e não substitui a leitura do código.</li></ul>
+<h2>Ambiente</h2><p>Graphify 0.9.102 · Python 3.12.10 · backend de linguagem desativado.</p>
+<p><small>O mapa usa os artefatos reais do Graphify. A extração estática pode não resolver chamadas dinâmicas do Adonis. A visualização do Graphify pode buscar bibliotecas externas na CDN.</small></p>
+</body></html>
